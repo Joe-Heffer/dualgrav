@@ -42,6 +42,17 @@ This takes about a minute. It draws a million stars for each population, in a st
 * `mock.csv`: Jeans estimates from the stars, with standard errors, next to the noise-free and true values
 * `mock.json`: parameters, random seed, git commit and package versions
 
+## The first-pass sample
+
+To fetch the red clump stars in the development slice and count them, run:
+
+```sh
+uv run python scripts/fetch_development_slice.py
+uv run python scripts/select_first_pass_sample.py
+```
+
+The first script streams up to about 2.5 GB and keeps about 260 MB in `data/`. It took about ten minutes. It fetches no velocities. The second writes `first_pass_counts.csv` and `first_pass_counts.json` to `results/`, and the selected stars to `data/`. The choices and counts are in [decision 0003](decisions/0003-first-pass-sample.md).
+
 ## Figures that explain the method
 
 To draw figures that explain the method, run:
@@ -50,13 +61,15 @@ To draw figures that explain the method, run:
 uv run python scripts/explain_figures.py
 ```
 
-It uses no survey data, and writes:
+It reads no survey data, and writes:
 
 * `explain_slice.png`: the development slice, from above and from the side
+* `explain_selection.png`: how the two populations of real stars are chosen, with the star counts
+* `explain_populations.png`: the two populations in the toy model
 * `explain_toy.png`: simulated stars after a breathing kick, and the error in each population over time
 * `explain_figures.json`: parameters, git commit and package versions
 
-The [figures page](figures.md) shows both.
+The [figures page](figures.md) shows them.
 
 ## Checks
 

@@ -1,4 +1,4 @@
-# dualgrav
+# Stellar populations and the Milky Way’s gravity
 
 **Can two groups of stars tell us when we have measured the Milky Way’s gravity wrongly?**
 
@@ -24,12 +24,13 @@ It’s early days. So far there are two simple computer models of a disc of star
 
 The models already show the catch at work. When the whole disc is pushed the same way and moves in its own gravity, one of the two estimation methods gives both groups the same wrong answer.
 
-No real star data has been used yet, so the project can’t say anything about the Milky Way itself. The [limitations page](limitations.md) explains what the models leave out.
+Scripts now fetch a sample of real stars and count them, but no gravity has been estimated from them, so the project can’t say anything about the Milky Way itself. The [limitations page](limitations.md) explains what the models leave out.
 
 ## Find out more
 
 * [Getting started](getting-started.md): run the models yourself
 * [Figures](figures.md): pictures of the method
+* [The two populations](populations.md): how they are chosen
 * [Limitations](limitations.md): what the results do not show
 * [Project plan](plan.md): the full scientific background and what comes next
 * [Code reference](reference/index.md): the `dualgrav` Python package

@@ -1,0 +1,323 @@
+"""Download the red clump stars in the development slice, without velocities.
+
+The red clump and AspGap catalogues are all-sky files that cannot be filtered
+before transfer. This script streams them and keeps only rows with Galactic
+longitude 60° to 120°. Rows outside the slice are dropped in memory and are
+never written. See docs/decisions/0003-first-pass-sample.md.
+
+No radial velocity or proper motion is requested from any source, because the
+line that divides the populations must be fixed first.
+
+Each stage is skipped if its output exists, so a failed run can be repeated.
+
+Usage: uv run python scripts/fetch_development_slice.py [--data-dir data]
+"""
+
+import argparse
+import csv
+import io
+import json
+import time
+import urllib.parse
+import urllib.request
+from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import numpy as np
+
+from dualgrav.provenance import run_metadata
+from dualgrav.sample import LONGITUDE_RANGE
+
+ATTEMPTS = 6
+CONNECTIONS = 4
+
+RED_CLUMP_URL = "https://nadc.china-vo.org/res/file_upload/download?id={}"
+RED_CLUMP_HEADER_BYTES = 14_400
+RED_CLUMP_CHUNK_ROWS = 50_000
+# File id, size in bytes and number of rows, on 27 December 2026.
+RED_CLUMP_FILES = {
+    "tier1": (1467622, 63_878_400, 532_189),
+    "tier2": (1467623, 784_206_720, 6_534_931),
+}
+RED_CLUMP_DTYPE = np.dtype(
+    [
+        ("source_id", ">i8"),
+        *((name, ">f8") for name in ("ra", "dec", "l", "b", "parallax")),
+        *(
+            (name, ">f4")
+            for name in (
+                "parallax_error",
+                "ruwe",
+                "teff",
+                "logg",
+                "feh",
+                "DeltaPi1_pred",
+                "DeltaPi1_sigma",
+                "DeltaNu_pred",
+                "DeltaNu_sigma",
+                "M_Ks",
+                "A_Ks",
+            )
+        ),
+        *((name, ">f8") for name in ("d_phot", "d_phot_err", "d_phot_err_percent")),
+        ("DeltaPi1_pimax", ">f4"),
+    ]
+)
+
+ASPGAP_URL = (
+    "https://zenodo.org/api/records/10469859/files/JDrgb_37m.hdf5/content"  # v4
+)
+ASPGAP_BYTES = 8_272_621_016
+ASPGAP_ROWS = 36_931_122
+ASPGAP_CHUNK_ROWS = 1_000_000
+ASPGAP_MAX_GAP_ROWS = 20_000
+# Byte offset and type of each uncompressed column, read from the HDF5 header.
+ASPGAP_COLUMNS = {
+    "source_id": (8_728, "<i8"),
+    "moh_xp": (7_090_821_016, "<f4"),
+    "e_moh_xp": (7_238_545_504, "<f8"),
+    "aom_xp": (7_533_996_528, "<f4"),
+    "e_aom_xp": (7_681_721_016, "<f8"),
+}
+
+GAIA_URL = "https://gea.esac.esa.int/tap-server/tap/async"
+GAIA_STEP_DEG = 10
+GAIA_TIMEOUT_S = 1_500
+# The archive silently returns 50,000 rows if no limit is given.
+GAIA_MAX_ROWS = 3_000_000
+# Wider than the cuts, which need the corrected parallax. The cuts imply
+# |b| > 5.1° and a corrected parallax of 0.42 to 2 mas.
+GAIA_COLUMNS = (
+    "source_id, l, b, ecl_lat, parallax, parallax_error, ruwe, phot_g_mean_mag, "
+    "bp_rp, grvs_mag, nu_eff_used_in_astrometry, pseudocolour, "
+    "astrometric_params_solved"
+)
+GAIA_QUERY = """\
+SELECT {columns}
+FROM gaiadr3.gaia_source
+WHERE l >= {low} AND l < {high} AND ABS(b) > 5
+  AND parallax BETWEEN 0.3 AND 2.1 AND parallax_over_error > 8
+  AND ruwe < 1.4 AND grvs_mag < 13 AND radial_velocity IS NOT NULL"""
+
+
+def retry[T](action: Callable[[], T]) -> T:
+    """Call a function again after network errors, waiting longer each time."""
+    for attempt in range(ATTEMPTS):
+        try:
+            return action()
+        except OSError as error:
+            if attempt == ATTEMPTS - 1:
+                raise
+            print(f"Retrying after: {error}", flush=True)
+            time.sleep(5 * 2**attempt)
+    raise AssertionError("unreachable")
+
+
+def read_range(url: str, start: int, length: int, total: int) -> bytes:
+    """Read part of a remote file, and check that the file has not changed."""
+
+    def action() -> bytes:
+        request = urllib.request.Request(
+            url, headers={"Range": f"bytes={start}-{start + length - 1}"}
+        )
+        with urllib.request.urlopen(request, timeout=120) as response:
+            expected = f"bytes {start}-{start + length - 1}/{total}"
+            found = response.headers.get("Content-Range")
+            if found != expected:
+                raise ValueError(f"Expected range {expected!r}, got {found!r}")
+            content = response.read()
+        if len(content) != length:
+            raise OSError(f"Got {len(content)} bytes of {length}")
+        return content
+
+    return retry(action)
+
+
+def fetch_red_clump(tier: str) -> np.ndarray:
+    """Stream one red clump catalogue and return its rows inside the slice."""
+    file_id, total, n_rows = RED_CLUMP_FILES[tier]
+    size = RED_CLUMP_DTYPE.itemsize
+
+    def chunk(first: int) -> np.ndarray:
+        count = min(RED_CLUMP_CHUNK_ROWS, n_rows - first)
+        content = read_range(
+            RED_CLUMP_URL.format(file_id),
+            RED_CLUMP_HEADER_BYTES + first * size,
+            count * size,
+            total,
+        )
+        rows = np.frombuffer(content, RED_CLUMP_DTYPE)
+        low, high = LONGITUDE_RANGE
+        return rows[(rows["l"] >= low) & (rows["l"] < high)]
+
+    with ThreadPoolExecutor(CONNECTIONS) as pool:
+        rows = np.concatenate(
+            list(pool.map(chunk, range(0, n_rows, RED_CLUMP_CHUNK_ROWS)))
+        )
+    return rows.astype(rows.dtype.newbyteorder("="))
+
+
+def group_rows(rows: np.ndarray, max_gap: int) -> list[np.ndarray]:
+    """Split sorted row numbers wherever the gap is larger than max_gap."""
+    return np.split(rows, np.flatnonzero(np.diff(rows) > max_gap) + 1)
+
+
+def fetch_aspgap(wanted: np.ndarray) -> np.ndarray:
+    """Return AspGap chemistry for the wanted stars."""
+
+    def read(name: str, first: int, count: int) -> np.ndarray:
+        offset, dtype = ASPGAP_COLUMNS[name]
+        size = np.dtype(dtype).itemsize
+        content = read_range(
+            ASPGAP_URL, offset + first * size, count * size, ASPGAP_BYTES
+        )
+        return np.frombuffer(content, dtype)
+
+    def matching_rows(first: int) -> np.ndarray:
+        ids = read("source_id", first, min(ASPGAP_CHUNK_ROWS, ASPGAP_ROWS - first))
+        return first + np.flatnonzero(np.isin(ids, wanted))
+
+    with ThreadPoolExecutor(CONNECTIONS) as pool:
+        rows = np.concatenate(
+            list(pool.map(matching_rows, range(0, ASPGAP_ROWS, ASPGAP_CHUNK_ROWS)))
+        )
+        groups = [
+            part
+            for group in group_rows(rows, ASPGAP_MAX_GAP_ROWS)
+            for part in np.split(
+                group,
+                np.flatnonzero(np.diff((group - group[0]) // ASPGAP_CHUNK_ROWS)) + 1,
+            )
+        ]
+        print(f"AspGap: {rows.size} matches in {len(groups)} blocks", flush=True)
+
+        def block(name: str, group: np.ndarray) -> np.ndarray:
+            first = int(group[0])
+            return read(name, first, int(group[-1]) - first + 1)[group - first]
+
+        columns = {
+            name: np.concatenate(list(pool.map(block, [name] * len(groups), groups)))
+            for name in ASPGAP_COLUMNS
+        }
+    result = np.empty(
+        rows.size, [(name, dtype) for name, (_, dtype) in ASPGAP_COLUMNS.items()]
+    )
+    for name, values in columns.items():
+        result[name] = values
+    return result
+
+
+def run_gaia_query(query: str) -> str:
+    """Run one asynchronous query on the Gaia archive and return the CSV."""
+    form = {
+        "REQUEST": "doQuery",
+        "LANG": "ADQL",
+        "FORMAT": "csv",
+        "PHASE": "RUN",
+        "MAXREC": GAIA_MAX_ROWS,
+        "QUERY": query,
+    }
+    data = urllib.parse.urlencode(form).encode()
+
+    def submit() -> str:
+        with urllib.request.urlopen(GAIA_URL, data, timeout=120) as response:
+            return response.url
+
+    def get(url: str) -> str:
+        def action() -> str:
+            with urllib.request.urlopen(url, timeout=300) as response:
+                return response.read().decode()
+
+        return retry(action)
+
+    job = retry(submit)
+    deadline = time.monotonic() + GAIA_TIMEOUT_S
+    while (phase := get(f"{job}/phase").strip()) != "COMPLETED":
+        if phase in {"ERROR", "ABORTED"} or time.monotonic() > deadline:
+            raise RuntimeError(f"Gaia job {job} ended in phase {phase}")
+        time.sleep(5)
+    return get(f"{job}/results/result")
+
+
+def fetch_gaia() -> np.ndarray:
+    """Return Gaia DR3 columns for bright stars with a velocity in the slice."""
+
+    def fetch(low: int) -> tuple[list[str], list[tuple[float, ...]]]:
+        limits = {"low": low, "high": low + GAIA_STEP_DEG}
+        count_query = GAIA_QUERY.format(columns="COUNT(*) AS n", **limits)
+        expected = int(run_gaia_query(count_query).split()[1])
+        reader = csv.reader(
+            io.StringIO(
+                run_gaia_query(GAIA_QUERY.format(columns=GAIA_COLUMNS, **limits))
+            )
+        )
+        names = next(reader)
+        rows = [
+            (int(row[0]), *(float(value or "nan") for value in row[1:]))
+            for row in reader
+        ]
+        if len(rows) != expected:
+            raise RuntimeError(f"Gaia returned {len(rows)} rows of {expected}")
+        print(f"Gaia: {len(rows)} rows from l = {low}°", flush=True)
+        return names, rows
+
+    low, high = (int(limit) for limit in LONGITUDE_RANGE)
+    with ThreadPoolExecutor(3) as pool:
+        parts = list(pool.map(fetch, range(low, high, GAIA_STEP_DEG)))
+    names = parts[0][0]
+    rows = [row for _, part in parts for row in part]
+    dtype = [(name, "i8" if name == "source_id" else "f8") for name in names]
+    return np.array(rows, dtype)
+
+
+def main() -> None:
+    """Fetch each source in turn, and record what was fetched."""
+    parser = argparse.ArgumentParser(description="Download the development slice.")
+    parser.add_argument("--data-dir", type=Path, default=Path("data"))
+    args = parser.parse_args()
+    args.data_dir.mkdir(parents=True, exist_ok=True)
+
+    def stage(name: str, fetch: Callable[[], np.ndarray]) -> np.ndarray:
+        path = args.data_dir / f"slice_{name}.npy"
+        if not path.exists():
+            partial = path.with_suffix(".partial.npy")
+            np.save(partial, fetch())
+            partial.rename(path)
+        rows = np.load(path)
+        print(f"{path}: {rows.size} rows", flush=True)
+        return rows
+
+    independent = {
+        "tier1": lambda: fetch_red_clump("tier1"),
+        "tier2": lambda: fetch_red_clump("tier2"),
+        "gaia": fetch_gaia,
+    }
+    with ThreadPoolExecutor(len(independent)) as pool:
+        futures = {
+            name: pool.submit(stage, name, fetch) for name, fetch in independent.items()
+        }
+        tables = {name: future.result() for name, future in futures.items()}
+    wanted = np.union1d(tables["tier1"]["source_id"], tables["tier2"]["source_id"])
+    tables["aspgap"] = stage("aspgap", lambda: fetch_aspgap(wanted))
+
+    metadata = run_metadata(
+        {
+            "longitude_range_deg": LONGITUDE_RANGE,
+            "red_clump_url": RED_CLUMP_URL,
+            "red_clump_files": RED_CLUMP_FILES,
+            "aspgap_url": ASPGAP_URL,
+            "gaia_url": GAIA_URL,
+            "gaia_query": GAIA_QUERY,
+            "gaia_columns": GAIA_COLUMNS,
+            "rows_kept": {name: int(rows.size) for name, rows in tables.items()},
+        },
+        seed=None,
+    )
+    record = args.data_dir / "slice.json"
+    record.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
+    print(f"Wrote {record}")
+
+
+if __name__ == "__main__":
+    main()

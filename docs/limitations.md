@@ -1,6 +1,6 @@
 # Limitations
 
-dualgrav contains two toy models of a disc, both in one dimension. In the first, the gravity is fixed. In the second, the stars supply the disc’s gravity, so the disc moves with them. Neither uses real data, and nothing here yet supports a claim about the Milky Way’s gravity.
+dualgrav contains two toy models of a disc, both in one dimension. In the first, the gravity is fixed. In the second, the stars supply the disc’s gravity, so the disc moves with them. Neither uses real data. Real stars have been [selected and counted](decisions/0003-first-pass-sample.md), but no gravity has been estimated from them, and nothing here yet supports a claim about the Milky Way’s gravity.
 
 These are the main things to keep in mind when reading the results:
 

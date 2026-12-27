@@ -1,8 +1,9 @@
 """Draw figures that explain the method, and write their metadata.
 
-One figure shows the development slice of decision 0002. The other shows a toy
-population after a breathing kick, and the error in a steady-state estimate.
-Neither uses survey data.
+The figures show the development slice and the choice of two populations from
+decision 0002, the populations in the toy model, and a toy population after a
+breathing kick with the error in a steady-state estimate. None reads survey data.
+Star counts are copied from decision 0003.
 
 Usage: uv run python scripts/explain_figures.py [--output-dir results]
 """
@@ -10,6 +11,7 @@ Usage: uv run python scripts/explain_figures.py [--output-dir results]
 import argparse
 import json
 from dataclasses import asdict
+from itertools import pairwise
 from pathlib import Path
 
 import matplotlib
@@ -20,6 +22,7 @@ import numpy as np
 from matplotlib.axes import Axes
 from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.patches import Circle, Rectangle, Wedge
+from select_first_pass_sample import LINE
 
 from dualgrav.disturbances import breathing_kick
 from dualgrav.dynamics import trace_back
@@ -36,6 +39,21 @@ DISTANCE_KPC = (0.5, 2.0)
 ABS_HEIGHT_PC = (200.0, 1200.0)
 MEASUREMENT_HEIGHTS_PC = (400.0, 800.0)
 SUN_HEIGHT_PC = 20.8
+TIER = 2
+G_RVS_LIMIT = 13
+PARALLAX_ERROR_LIMIT_PERCENT = 10
+RUWE_LIMIT = 1.4
+ALPHA_GAP_DEX = 0.05
+MINIMUM_STARS = {"high": 10_000, "low": 2_000}
+# Tier 2 results recorded in decision 0003. The data are not read here.
+STAR_COUNTS = {"low": 41_781, "gap": 4_945, "high": 5_114}
+LINE_MINIMA = (
+    (-0.55, 0.191),
+    (-0.45, 0.187),
+    (-0.35, 0.161),
+    (-0.25, 0.153),
+    (0.05, 0.085),
+)
 
 KICK_AMPLITUDE_KMS = 5.0
 BREATHING_SCALE_HEIGHT = 500.0
@@ -175,6 +193,153 @@ def plot_slice(path: Path) -> None:
     plt.close(fig)
 
 
+def draw_selection_steps(ax: Axes) -> None:
+    """Draw the cuts from all stars to two populations, as a chain of boxes."""
+    inner, outer = DISTANCE_KPC
+    low, high = ABS_HEIGHT_PC
+    steps = (
+        "All stars in Gaia",
+        f"Galactic longitude {LONGITUDE_DEG[0]:.0f}° to {LONGITUDE_DEG[1]:.0f}°",
+        f"{inner} to {outer:.0f} kpc away, {low:.0f} to {high:,.0f} pc from the plane",
+        f"Primary red clump stars (Yu and Chen, Tier {TIER})",
+        f"G_RVS below {G_RVS_LIMIT}, parallax error below "
+        f"{PARALLAX_ERROR_LIMIT_PERCENT}%,\nRUWE below {RUWE_LIMIT}, "
+        "valid radial velocity",
+        "Split by [α/M] from AspGap",
+    )
+    centred = {"ha": "center", "va": "center"}
+    box = {"boxstyle": "round,pad=0.5", "facecolor": "white", "edgecolor": BASELINE}
+    rows = np.linspace(0.95, 0.27, len(steps))
+    for y, text in zip(rows, steps, strict=True):
+        ax.text(0.5, y, text, bbox=box, **centred)
+    arrow = {"arrowstyle": "->", "color": MUTED}
+    for upper, lower in pairwise(rows):
+        ax.annotate("", (0.5, lower + 0.05), (0.5, upper - 0.05), arrowprops=arrow)
+    for x, group, colour in ((0.2, "high", "hot"), (0.8, "low", "cold")):
+        ax.annotate("", (x, 0.14), (0.5, rows[-1] - 0.045), arrowprops=arrow)
+        ax.text(
+            x,
+            0.07,
+            "High-α" if group == "high" else "Low-α",
+            color="white",
+            weight="bold",
+            bbox=box | {"facecolor": COLOURS[colour], "edgecolor": "none"},
+            **centred,
+        )
+        ax.text(
+            x,
+            -0.04,
+            f"at least {MINIMUM_STARS[group]:,} wanted\nper window and side",
+            color=MUTED,
+            **centred,
+        )
+    ax.set(xlim=(0, 1), ylim=(-0.1, 1), title="From all stars to two populations")
+    ax.axis("off")
+
+
+def draw_dividing_line(ax: Axes) -> None:
+    """Draw the fixed line and gap between the populations, with no stars."""
+    metals = np.linspace(-1.0, 0.4, 281)
+    line = LINE.alpha(metals)
+    half = ALPHA_GAP_DEX / 2
+    bottom, top = -0.05, 0.3
+    ax.fill_between(
+        metals, line + half, top, color=COLOURS["hot"], alpha=0.85, linewidth=0
+    )
+    ax.fill_between(
+        metals, bottom, line - half, color=COLOURS["cold"], alpha=0.85, linewidth=0
+    )
+    ax.plot(metals, line, color=INK, linestyle="--", linewidth=1)
+    ax.plot(*zip(*LINE_MINIMA, strict=True), "o", color=INK, label="Fitted minima")
+    centred = {"ha": "center", "va": "center", "color": "white", "weight": "bold"}
+    ax.text(-0.3, 0.25, "High-α population", **centred)
+    ax.text(-0.3, 0.04, "Low-α population", **centred)
+    ax.legend(frameon=False, loc="upper right", labelcolor="white")
+    ax.set(
+        xlim=(metals[0], metals[-1]),
+        ylim=(bottom, top),
+        xlabel="Metals, [M/H] (dex)",
+        ylabel="Alpha elements, [α/M] (dex)",
+        title=f"The fixed line, with a gap of {ALPHA_GAP_DEX} dex",
+    )
+
+
+def draw_star_counts(ax: Axes) -> None:
+    """Draw how the Tier 2 sample divides between the two populations."""
+    total = sum(STAR_COUNTS.values())
+    colours = {"low": COLOURS["cold"], "gap": BASELINE, "high": COLOURS["hot"]}
+    names = {"low": "Low-α", "gap": "In the gap, not used", "high": "High-α"}
+    for row, (group, count) in enumerate(STAR_COUNTS.items()):
+        ax.barh(row, count, color=colours[group], height=0.6)
+        ax.text(
+            count + 500,
+            row,
+            f"{count:,} ({100 * count / total:.0f}%)",
+            va="center",
+            color=MUTED,
+        )
+    ax.set_yticks(range(len(STAR_COUNTS)), [names[group] for group in STAR_COUNTS])
+    ax.invert_yaxis()
+    ax.set(
+        xlim=(0, 55_000),
+        xlabel="Stars (Tier 2, all heights)",
+        title=f"The split of {total:,} stars is far from even",
+    )
+
+
+def plot_selection(path: Path) -> None:
+    """Draw how the two populations of real stars are chosen."""
+    fig = plt.figure(figsize=(11, 6.8), layout="constrained")
+    layout = fig.add_gridspec(2, 2, width_ratios=(1.1, 1), height_ratios=(2, 1))
+    draw_selection_steps(fig.add_subplot(layout[:, 0]))
+    draw_dividing_line(fig.add_subplot(layout[0, 1]))
+    draw_star_counts(fig.add_subplot(layout[1, 1]))
+    fig.savefig(path, dpi=200)
+    plt.close(fig)
+
+
+def plot_toy_populations(path: Path, potential: DiscHaloPotential) -> None:
+    """Draw the two toy populations before any kick, with equal total numbers."""
+    fig, (speeds, heights) = plt.subplots(1, 2, figsize=(11, 4.2), layout="constrained")
+    v_kms = np.linspace(-80, 80, 801)
+    z = np.linspace(-3000, 3000, 1201)
+    for population, sigma in POPULATIONS.items():
+        label = f"{population.capitalize()} population ({sigma:.0f} km/s)"
+        # At fixed height the velocities are Gaussian with dispersion sigma.
+        for ax, x, f in (
+            (speeds, v_kms, np.exp(-((v_kms / sigma) ** 2) / 2)),
+            (
+                heights,
+                z,
+                isothermal(z, np.zeros_like(z), sigma, potential),
+            ),
+        ):
+            share = 100 * f / f.sum() / (x[1] - x[0])
+            ax.plot(x, share, color=COLOURS[population], linewidth=2, label=label)
+    speeds.set(
+        xlabel="Vertical velocity (km/s)",
+        ylabel="Share of population, % per km/s",
+        title="Hot stars move faster",
+        ylim=(0, None),
+    )
+    heights.set(
+        xlim=(-1500, 1500),
+        xlabel="Height (pc)",
+        ylabel="Share of population, % per pc",
+        title="So they reach greater heights",
+        ylim=(0, None),
+    )
+    speeds.legend(frameon=False, fontsize=9, loc="upper left")
+    fig.suptitle(
+        "Toy model: two populations made separately, with equal numbers. No kick.",
+        x=0.01,
+        ha="left",
+        fontsize=11,
+    )
+    fig.savefig(path, dpi=200)
+    plt.close(fig)
+
+
 def plot_toy(path: Path, potential: DiscHaloPotential, grid: Grid) -> None:
     """Draw the cold population after a kick, and the error in both populations."""
     kick = breathing_kick(KICK_AMPLITUDE_KMS, BREATHING_SCALE_HEIGHT)
@@ -258,7 +423,7 @@ def plot_toy(path: Path, potential: DiscHaloPotential, grid: Grid) -> None:
 
 
 def main() -> None:
-    """Draw both figures and write their metadata."""
+    """Draw the figures and write their metadata."""
     parser = argparse.ArgumentParser(description="Draw figures of the method.")
     parser.add_argument("--output-dir", type=Path, default=Path("results"))
     output_dir = parser.parse_args().output_dir
@@ -274,6 +439,17 @@ def main() -> None:
                 "measurement_heights_pc": MEASUREMENT_HEIGHTS_PC,
                 "sun_height_pc": SUN_HEIGHT_PC,
             },
+            "selection": {
+                "tier": TIER,
+                "g_rvs_limit": G_RVS_LIMIT,
+                "parallax_error_limit_percent": PARALLAX_ERROR_LIMIT_PERCENT,
+                "ruwe_limit": RUWE_LIMIT,
+                "alpha_gap_dex": ALPHA_GAP_DEX,
+                "minimum_stars": MINIMUM_STARS,
+                "dividing_line": asdict(LINE),
+                "tier2_star_counts": STAR_COUNTS,
+                "line_minima": LINE_MINIMA,
+            },
             "toy": {
                 "potential": {"type": type(potential).__name__, **asdict(potential)},
                 "grid": asdict(grid),
@@ -288,15 +464,29 @@ def main() -> None:
         },
         seed=None,
     )
-    slice_figure, toy_figure, record = (
+    slice_figure, selection_figure, populations_figure, toy_figure, record = (
         output_dir / f"explain_{name}"
-        for name in ("slice.png", "toy.png", "figures.json")
+        for name in (
+            "slice.png",
+            "selection.png",
+            "populations.png",
+            "toy.png",
+            "figures.json",
+        )
     )
     with plt.rc_context(STYLE):
         plot_slice(slice_figure)
+        plot_selection(selection_figure)
+        plot_toy_populations(populations_figure, potential)
         plot_toy(toy_figure, potential, grid)
     record.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
-    for path in (slice_figure, toy_figure, record):
+    for path in (
+        slice_figure,
+        selection_figure,
+        populations_figure,
+        toy_figure,
+        record,
+    ):
         print(f"Wrote {path}")
 
 

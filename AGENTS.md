@@ -30,6 +30,7 @@ uv run --group docs mkdocs build --strict
 * `src/dualgrav/simulation.py`: combines the above into snapshots of f(z, v, t)
 * `src/dualgrav/selfgravity.py`: disc that moves in its own gravity, and its snapshots
 * `src/dualgrav/mock.py`: random star samples from the same model
+* `src/dualgrav/sample.py`: cuts and chemical split for the red clump sample
 * `src/dualgrav/estimators.py`: steady-state acceleration estimates
 * `src/dualgrav/metrics.py`: RMS errors in time windows
 * `src/dualgrav/provenance.py`: run metadata

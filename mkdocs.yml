@@ -1,4 +1,4 @@
-site_name: dualgrav
+site_name: Stellar populations and the Milky Way’s gravity
 site_description: Tests of how well comparing stellar populations measures errors in Galactic gravity estimates
 site_url: https://joe-heffer.github.io/dualgrav/
 repo_url: https://github.com/Joe-Heffer/dualgrav
@@ -34,11 +34,13 @@ nav:
   - Home: index.md
   - Getting started: getting-started.md
   - Figures: figures.md
+  - The two populations: populations.md
   - Limitations: limitations.md
   - Project plan: plan.md
   - Decisions:
       - Repository structure: decisions/0001-repository-structure.md
       - Development slice: decisions/0002-development-slice.md
+      - First-pass sample: decisions/0003-first-pass-sample.md
   - Literature: literature/README.md
   - Code reference: reference/index.md
 

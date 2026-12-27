@@ -12,7 +12,13 @@ from pathlib import Path
 from mkdocs.structure.files import File
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "explain_figures.py"
-NAMES = ("explain_slice.png", "explain_toy.png", "explain_figures.json")
+NAMES = (
+    "explain_slice.png",
+    "explain_selection.png",
+    "explain_populations.png",
+    "explain_toy.png",
+    "explain_figures.json",
+)
 _output = None
 
 
