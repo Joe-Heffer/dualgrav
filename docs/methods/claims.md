@@ -8,6 +8,7 @@ This page lists the claims that the project’s conclusions rest on, and what ch
 |---|---|
 | Symbolic | Computer algebra finds that the formula follows from the stated assumptions, for the continuous equations |
 | Numerical | The code agrees with the claim in the cases that were run, within a tolerance |
+| Written proof | An argument from stated assumptions. It is only as good as the people who have checked it |
 | Open | Nothing in the repository checks it yet |
 
 The symbolic checks are in `tests/test_symbolic.py`. Each one also tests a false version of its claim, which must fail. This guards against a check that would pass whatever it was given.
@@ -23,10 +24,11 @@ The symbolic checks are in `tests/test_symbolic.py`. Each one also tests a false
 | A uniformly kicked disc moves as a rigid body | One dimension, a uniform halo that stays still, and a disc that starts in equilibrium | Yes | `test_selfgravity.py` |
 | Every population then has the same `least_squares` and `jeans_central` error | As above, with each population even in velocity before the kick | Yes | `test_selfgravity.py` |
 | The `jeans_raw` error then differs between populations | Their density gradients differ and the disc is moving | Yes | `test_selfgravity.py` |
-| Pointwise estimates agree between populations | Each is a function of the same distorted quantity $Q$. This holds if both start as functions of the same energy | Yes | `test_physics.py`, fixed potential only |
-| A free $\partial Q/\partial t$ absorbs any change in acceleration | As above | Yes, for two populations | |
+| Pointwise estimates agree between populations | Each is a function of the same distorted quantity $Q$. This holds if both start as functions of the same energy. [Written proof](uniqueness.md#populations-that-share-contours), not yet checked by a person | Yes | `test_physics.py`, fixed potential only |
+| A free $\partial Q/\partial t$ absorbs any change in acceleration | As above, with a written proof for any number of populations | Yes, for two populations | |
+| If $\partial Q/\partial t$ is limited to a linear class, extra populations do not change the joint test | As above, and one population has $F'(Q) \neq 0$ everywhere. [Written proof](uniqueness.md#populations-that-share-contours), not yet checked by a person | | |
 | Isothermal populations that start to accelerate together look like a steady state in another potential | All have the same acceleration, and no mean velocity yet | Yes | |
-| The joint test decides whether the acceleration is unique | Not all stated yet | Open, [#32](https://github.com/Joe-Heffer/dualgrav/issues/32) | |
+| The joint test decides whether the acceleration is unique | Linear classes, perfect data, and at least one acceleration that fits. [Written proof](uniqueness.md#the-joint-test) with the full list, not yet checked by a person | Two examples only | |
 | Unmodelled selection adds $\sigma^2\,\partial\ln(S_\text{true}/S_\text{model})/\partial z$ | Selection depends on height and not on velocity. Exact for `jeans_central` | Yes | |
 
 For least squares, “exactly Gaussian” matters. If the velocities are skewed and the skewness is changing, there can be an error even when the mean velocity is steady. The symbolic checks include an example. After a kick the velocities are not exactly Gaussian, so [#31](https://github.com/Joe-Heffer/dualgrav/issues/31) should compare the simulations with the general formula given there.

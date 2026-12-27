@@ -205,6 +205,44 @@ def test_shared_contours_absorb_any_change_in_acceleration():
     assert not is_zero(needed_rate("F1", shared) - needed_rate("F2", other))
 
 
+def test_shared_contours_give_a_shared_pointwise_error():
+    """The estimate minus the true acceleration is (∂Q/∂t)/(∂Q/∂v), for any F."""
+    contour = sp.Function("Q")(z, v, t)
+    f = sp.Function("F")(contour)
+    true = -(sp.diff(f, t) + v * sp.diff(f, z)) / sp.diff(f, v)
+    error = (-v * sp.diff(f, z) / sp.diff(f, v) - true).doit()
+    expected = sp.diff(contour, t) / sp.diff(contour, v)
+    assert is_zero(error - expected)
+    assert not is_zero(error + expected)
+
+
+def test_joint_test_can_pass_when_no_acceleration_fits():
+    """A Gaussian with a mean velocity cannot be steady if its density varies.
+
+    With only zero rates allowed, b ∂f/∂v = 0 forces b = 0, so the test passes.
+    The acceleration that a steady state needs varies with velocity, so none fits.
+    """
+    drift, b = sp.symbols("drift b", nonzero=True)
+    f = sp.Function("n", positive=True)(z) * sp.exp(-((v - drift) ** 2) / 2)
+    assert not is_zero(b * sp.diff(f, v))
+    needed = -v * sp.diff(f, z) / sp.diff(f, v)
+    assert not is_zero(sp.diff(needed, v))
+    assert is_zero(sp.diff(needed.subs(drift, 0), v))  # without drift, one fits
+
+
+def test_linked_populations_can_pass_when_each_alone_fails():
+    """Rates (h ∂f1/∂v, -h ∂f2/∂v) allow any b for one population, but not both."""
+    b, h = sp.symbols("b h", real=True)
+    slope_1, slope_2 = sp.symbols("slope_1 slope_2", nonzero=True)
+    first = (b - h) * slope_1
+    second = (b + h) * slope_2
+    assert sp.solve(first, h) == [b]
+    assert sp.solve(second, h) == [-b]
+    assert sp.solve([first, second], [b, h], dict=True) == [{b: 0, h: 0}]
+    same_sign = (b - h) * slope_2
+    assert sp.solve([first, same_sign], [b, h], dict=True) == [{b: h}]
+
+
 def test_shared_acceleration_looks_like_another_steady_state():
     """At the start of a shared acceleration, every dispersion gives one answer."""
     start = sp.symbols("start", real=True)
