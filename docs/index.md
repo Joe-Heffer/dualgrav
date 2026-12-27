@@ -1,34 +1,30 @@
 # Stellar populations and the Milky Way’s gravity
 
-When stellar populations disagree about the Milky Way’s gravity, how much of the disagreement is caused by disequilibrium, and how much of the true error does it miss?
+**Can two groups of stars tell us when we have measured the Milky Way’s gravity wrongly?**
 
-Most methods for measuring the Galaxy’s gravity assume that its stars are in a steady state. The Galaxy has been disturbed, so the answers contain an error. Two populations of stars at the same place feel the same gravity, so they should give the same answer. If they disagree, something is wrong with at least one of the estimates. If they agree, they may still share an error.
+We can’t see dark matter, but we can see how stars move. Stars near the Sun bob up and down through the disc of the Milky Way, and their motion shows how strongly gravity pulls them back. From that, astronomers can estimate how much matter is there, including dark matter.
 
-This project measures how far that comparison can be trusted, first in simulations where the true gravity is known. [Banik, Widrow and Dodelson (2017)](https://arxiv.org/abs/1608.03338) proposed the comparison.
+Most of these estimates assume that the Galaxy has settled into a steady state. It hasn’t. Something has disturbed the disc, and its stars are still moving in response. That can throw the estimates off, and it is hard to tell by how much.
 
-## Status
+## The idea
 
-!!! warning "Nothing here yet supports a claim about gravity"
+Take two groups of stars in the same place: a “cold” group with slow vertical motions, and a “hot” group with faster ones. Both feel the same gravity, so both should give the same answer. If they disagree, something has gone wrong. The disturbance could be to blame, or the way the stars were selected, or the method itself.
 
-    There are two tested 1D toy models, and a selected sample of real stars. No gravity has been estimated from the real stars.
+There is a catch. Both groups can be wrong by the same amount, and then they agree on the wrong answer.
 
-| Part | State |
-|---|---|
-| Toy model with fixed gravity | Working and tested |
-| Toy model where the disc moves in its own gravity | Working and tested. One figure in the plan is [not reproduced](limitations.md) |
-| Mock star samples | Working and tested |
-| Sample of real stars | Selected and split by chemistry. There are [too few high-α stars](sample.md#there-are-too-few-high-stars) |
-| Gravity from real stars | Not started |
+This project asks how much of the disagreement comes from the disturbance, and how much of the error the comparison misses. The idea of comparing groups of stars [was published in 2017](https://arxiv.org/abs/1608.03338) by Banik, Widrow and Dodelson. The aim here is to find out how far it can be trusted.
 
-## Main results so far
+![Simulated cold stars winding up in height and velocity after a kick, above the error in the gravity estimate over time for the cold and hot groups](figures/explain_toy.png)
 
-These come from the toy models, and are not predictions for the Milky Way.
+*Top: simulated stars wind into a spiral after a kick. Bottom: the error in the gravity estimate from each group as time passes. The [results page](results.md) has the details.*
 
-* After a kick, both populations give a wrong acceleration. The cold population usually has the larger error, and the errors fade over hundreds of millions of years.
-* When the whole disc is pushed one way and moves in its own gravity, a least-squares fit gives both populations the same error. Comparing them reveals nothing.
-* When the two sides of the disc are pushed apart, the populations disagree.
+## Where it’s up to
 
-The [results page](results.md) has the numbers.
+It’s early days. So far there are two simple computer models of a disc of stars. Each one gives the disc a kick, then compares the gravity estimated from each group with the true value, which is known because it’s a simulation.
+
+The models already show the catch at work. When the whole disc is pushed the same way and moves in its own gravity, one of the two estimation methods gives both groups the same wrong answer.
+
+Scripts now fetch a sample of real stars and count them, but no gravity has been estimated from them, so the project can’t say anything about the Milky Way itself. The [limitations page](limitations.md) explains what the models leave out.
 
 ## Where to look
 
@@ -37,5 +33,5 @@ The [results page](results.md) has the numbers.
 * **Data:** the [sample of real stars](sample.md)
 * **Results:** the [toy model results](results.md) and their [limitations](limitations.md)
 * **Code:** [getting started](getting-started.md) and the [code reference](reference/index.md)
-* **Project records:** the [plan](plan.md), which is the source of truth, and the decisions
+* **Project records:** the [plan](plan.md), which is the source of truth, and the [specifications](specs/index.md)
 * **Planned work:** [GitHub issues](https://github.com/Joe-Heffer/dualgrav/issues)

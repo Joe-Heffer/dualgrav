@@ -50,9 +50,11 @@ nav:
       - Code reference: reference/index.md
   - Project records:
       - Plan: plan.md
-      - "Decision 1: repository structure": decisions/0001-repository-structure.md
-      - "Decision 2: development slice": decisions/0002-development-slice.md
-      - "Decision 3: first-pass sample": decisions/0003-first-pass-sample.md
+      - Specifications:
+          - Overview: specs/index.md
+          - Repository: specs/repository.md
+          - Development slice: specs/development-slice.md
+          - First-pass sample: specs/first-pass-sample.md
 
 hooks:
   - docs_hooks/figures.py

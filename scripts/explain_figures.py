@@ -1,9 +1,9 @@
 """Draw figures that explain the method, and write their metadata.
 
 The figures show the development slice and the choice of two populations from
-decision 0002, the populations in the toy model, and a toy population after a
+docs/specs/, the populations in the toy model, and a toy population after a
 breathing kick with the error in a steady-state estimate. None reads survey data.
-Star counts are copied from decision 0003.
+Star counts are copied from docs/specs/first-pass-sample.md.
 
 Usage: uv run python scripts/explain_figures.py [--output-dir results]
 """
@@ -33,7 +33,7 @@ from dualgrav.provenance import run_metadata
 from dualgrav.simulation import Grid, simulate
 from dualgrav.units import KMS_TO_PC_PER_MYR
 
-# The development slice and first-pass sample, from decision 0002.
+# The development slice and first-pass sample, from docs/specs/.
 LONGITUDE_DEG = (60.0, 120.0)
 DISTANCE_KPC = (0.5, 2.0)
 ABS_HEIGHT_PC = (200.0, 1200.0)
@@ -45,7 +45,7 @@ PARALLAX_ERROR_LIMIT_PERCENT = 10
 RUWE_LIMIT = 1.4
 ALPHA_GAP_DEX = 0.05
 MINIMUM_STARS = {"high": 10_000, "low": 2_000}
-# Tier 2 results recorded in decision 0003. The data are not read here.
+# Tier 2 results from docs/specs/first-pass-sample.md. The data are not read here.
 STAR_COUNTS = {"low": 41_781, "gap": 4_945, "high": 5_114}
 LINE_MINIMA = (
     (-0.55, 0.191),

@@ -20,13 +20,13 @@ The first pass uses red clump stars from Gaia DR3, split into two populations by
 
 *The area sampled. No stars are plotted.*
 
-The analysis is built on Galactic longitude 60° to 120° only. The rest of the sky is kept for the final result, so that early looks cannot tune the answer. [Decision 0002](decisions/0002-development-slice.md) gives the limits and the reasons.
+The analysis is built on Galactic longitude 60° to 120° only. The rest of the sky is kept for the final result, so that early looks cannot tune the answer. The [development slice specification](specs/development-slice.md) gives the limits and the reasons.
 
 ## From all stars to two populations
 
 ![A chain of cuts from all Gaia stars to two populations, beside the fixed dividing line in chemistry and a bar chart showing about 81% low-α, 10% high-α and 10% in the gap](figures/explain_selection.png)
 
-*The counts are copied from [decision 0003](decisions/0003-first-pass-sample.md).*
+*The counts are copied from the [first-pass sample specification](specs/first-pass-sample.md).*
 
 Stars in the Milky Way fall into a high-α group and a low-α group. A star’s chemistry stays nearly fixed over its life, so it does not depend on how the star is moving now. Splitting by velocity or orbit would build in a difference between the groups.
 

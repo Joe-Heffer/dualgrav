@@ -21,13 +21,18 @@ This takes a few seconds. It writes:
 * `toy_reference.csv`: RMS errors by kick, height, time window, estimator and population
 * `toy_reference.png`: error against time for both populations
 
-## Toy model with self-gravity
+## Self-gravity
+
+To run the model where the disc moves in its own gravity:
 
 ```sh
 uv run python scripts/self_gravity_table.py
 ```
 
-This takes about a minute. It writes `self_gravity.csv`, with RMS errors on each side of the plane and averaged, by kick, estimator and time window. The rows with no kick show the numerical error.
+This takes about a minute and writes two files to `results/`:
+
+* `self_gravity.csv`: RMS errors on each side of the plane and averaged, by kick, estimator and time window. The rows with no kick show the numerical error
+* `self_gravity.json`: parameters, random seed, git commit and package versions
 
 ## Mock star samples
 
@@ -42,14 +47,15 @@ This takes about a minute. It draws a million stars for each population, in a st
 
 ## Sample of real stars
 
+
 ```sh
 uv run python scripts/fetch_development_slice.py
 uv run python scripts/select_first_pass_sample.py
 ```
 
-The first script streams up to about 2.5 GB and keeps about 260 MB in `data/`. It took about ten minutes. It fetches no velocities. The second writes `first_pass_counts.csv` to `results/`, and the selected stars to `data/`.
+The first script streams up to about 2.5 GB and keeps about 260 MB in `data/`. It took about ten minutes. It fetches no velocities. The second writes `first_pass_counts.csv` and `first_pass_counts.json` to `results/`, and the selected stars to `data/`. The choices and counts are in the [first-pass sample specification](specs/first-pass-sample.md).
 
-Download only the [development slice](decisions/0002-development-slice.md) until the analysis choices are fixed.
+Download only the [development slice](specs/development-slice.md) until the analysis choices are fixed.
 
 ## Diagrams for this site
 

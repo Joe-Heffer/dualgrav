@@ -8,7 +8,7 @@ The [documentation site](https://joe-heffer.github.io/dualgrav/) is built from t
 * Results: [toy model results](results.md) and [limitations](limitations.md)
 * Code: [getting started](getting-started.md) and [code reference](reference/index.md)
 * [Project plan](plan.md): the source of truth
-* [Decisions](decisions/): numbered records of choices made and still open
+* [Specifications](specs/index.md): how the project works now, edited in place
 * [Literature](literature/README.md): papers with links
 * `evaluations/`: detailed notes behind the plan. None has been supplied yet
 

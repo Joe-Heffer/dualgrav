@@ -1,6 +1,6 @@
 # Limitations
 
-Nothing here yet supports a claim about the Milky Way’s gravity.
+Nothing here yet supports a claim about the Milky Way’s gravity. Real stars have been [selected and counted](specs/first-pass-sample.md), but no gravity has been estimated from them.
 
 ## The toy models
 
