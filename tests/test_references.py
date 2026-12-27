@@ -38,15 +38,23 @@ def test_records_match_citations():
     assert not unused, "records that nothing cites"
 
 
-# "Surname et al. (2024)", "Surname and Other (2024)" or "A, B and C (2024)"
+# "Surname et al. (2024)", "Surname and Other (2024)", "A, B and C (2024)" or
+# "A, B (2024)". The name captured is the first author’s, with any "de" or "van".
+NAME = r"(?:(?:de|van|von|den|der) )*[A-Z][\w’'-]+"
 MENTION = re.compile(
-    r"(\b[A-Z][\w’'-]+)"
-    r"(?: et al\.|(?:, [A-Z][\w’'-]+)* and [A-Z][\w’'-]+)? \(((?:19|20)\d\d)"
+    rf"\b({NAME})"
+    rf"(?: et al\.|(?:, {NAME})*(?: and {NAME})?) \(((?:19|20)\d\d)"
 )
 
 # Named in the text with no arXiv identifier or DOI, so nothing checks them.
 # Do not add to this list without reading the source.
-UNCHECKED = {"ClearPotential (2025)", "Hunt (2021)", "Price-Whelan (2025)"}
+UNCHECKED = {
+    "ClearPotential (2025)",
+    "Hunt (2021)",
+    # PhD thesis, Brown University. The PDF linked in the text was opened.
+    "Leung (2020)",
+    "Price-Whelan (2025)",
+}
 
 # Collaboration papers that are cited by the name of a lead author.
 ALIASES = {("arXiv:1804.09380", "Katz")}
@@ -60,6 +68,17 @@ def matches(record: dict, name: str, year: str) -> bool:
     gap = int(year) - int(record["issued"]["date-parts"][0][0])
     named = name in family or (record["id"], name) in ALIASES
     return named and 0 <= gap <= 2
+
+
+def test_mention_captures_the_first_author():
+    for text, name in (
+        ("Bovy et al. (2013)", "Bovy"),
+        ("Li, Widrow (2021)", "Li"),
+        ("Widmark, de Salas and Monari (2021)", "Widmark"),
+        ("de Salas, Widmark (2020)", "de Salas"),
+        ("Buch, Leung, Fan (2018)", "Buch"),
+    ):
+        assert MENTION.search(text).group(1) == name, text
 
 
 def lines():
