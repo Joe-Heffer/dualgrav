@@ -2,7 +2,7 @@
 
 This page proves the results stated on the theory page under [What a second population adds](../project/theory.md#what-a-second-population-adds) and [When one snapshot fixes the acceleration](../project/theory.md#when-one-snapshot-fixes-the-acceleration), and lists every assumption.
 
-**Status:** written with AI help, and not yet checked by a person. Do not claim that the argument is new until the [literature checks](https://github.com/Joe-Heffer/dualgrav/issues/1) are done.
+**Status:** written with AI help, and not yet checked by a person. A [Lean proof](#the-lean-proof) covers most of it. Do not claim that the argument is new until the [literature checks](https://github.com/Joe-Heffer/dualgrav/issues/1) are done.
 
 ## Setting
 
@@ -140,6 +140,28 @@ In three dimensions, one point in position and velocity gives one equation for t
 * **Sudden kicks are covered** if every star at a position gets the same change of velocity, and that change has continuous first derivatives in $x$. The kick is then one more map in $\phi$
 * **It can fail** if populations start as functions of different quantities, or if stars are born or enter after the disturbance
 
+## The Lean proof
+
+`lean/Dualgrav/Uniqueness.lean` proves these statements for any set of populations. Positions and velocities can have any number of dimensions, except in Theorem 3.
+
+| Written claim | Lean |
+|---|---|
+| Theorem 1, part 1 | `at_most_one` |
+| Theorem 1, part 2 | `fits_iff` |
+| Theorem 1 with assumption 5 | `unique_iff` |
+| Steady state | `steady_passes` |
+| An unknown shared acceleration | `fails_of_shared_acceleration` |
+| A single population that passes makes the joint test pass | `joint_passes_of_single` |
+| Theorem 2 | `free_contours_fit` |
+| Corollary to Theorem 2 | `extra_populations_do_not_help` |
+| Theorem 3 | `pointwise_eq` and `pointwise_error` |
+| The lemma on when contours are shared, classes that are not linear, and the two examples | Not covered |
+
+* **Time limit.** One hour, set before work on the Lean proof began. It compiled within the limit
+* **No assumption was found to be missing.** The Lean proof of Theorem 1 does not use smoothness. Smoothness gives the equation its meaning, because Lean gives a slope the value zero where there is none
+* **What a class is.** $B$ and $G$ are any linear spaces of functions. Lean does not require their members to be continuous, or $b$ to be the gradient of a potential, except where a theorem says so
+* **Checking the statements.** Lean shows that each theorem follows from its assumptions. A person still has to compare the statements with this page
+
 ## What this does not show
 
 * **Unique does not mean well measured.** The results use perfect data. With noise, a class that passes can still allow a wide range of accelerations. That needs a separate test
@@ -147,7 +169,7 @@ In three dimensions, one point in position and velocity gives one equation for t
 * **It covers one snapshot in one region.** Nothing is shown about positions with no data. Where velocities are missing, $N$ must be found with the equations at the observed velocities only
 * **The one-dimensional case leaves out coupling** between vertical and other motion. In the Galaxy, that would act as an extra term
 
-`tests/test_symbolic.py` checks the two examples and the algebra of Theorems 2 and 3. It does not check the logic of the proofs. A Lean proof is [planned](https://github.com/Joe-Heffer/dualgrav/issues/34).
+`tests/test_symbolic.py` checks the two examples and the algebra of Theorems 2 and 3. It does not check the logic of the proofs. The [Lean proof](#the-lean-proof) does, for the results listed there.
 
 ## Proposed change to the theory page
 
