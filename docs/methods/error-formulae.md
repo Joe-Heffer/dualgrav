@@ -94,3 +94,23 @@ The time derivative at each snapshot comes from the two snapshots before it and 
 * The first two and last two snapshots are left out, because they lack neighbours
 
 The check is in `tests/test_error_formulae.py`.
+
+### Results
+
+**The formulae match the simulations for all three estimators,** in every case and time window. The table gives the largest RMS mismatch in km/s/Myr over both kicks, populations and heights.
+
+| Estimator | Fixed, 0 to 300 Myr | Fixed, 300 to 600 Myr | Self-gravity, 0 to 300 Myr |
+|---|---|---|---|
+| Least squares | 0.0003 | 0.0014 | 0.0010 |
+| `jeans_central` | 0.0003 | 0.0004 | 0.0010 |
+| `jeans_raw` | 0.0003 | 0.0004 | 0.0012 |
+
+The RMS errors themselves are up to 0.5 km/s/Myr. The largest mismatch, 0.0014, is for the hot population at 400 pc after a breathing kick, where the RMS error is only 0.014. Its cause was not isolated.
+
+*Run at commit `a11c824` with the settings above, and no random numbers. The tolerance was fixed in that commit, and nothing was changed after the first run.*
+
+### What this does not show
+
+* It tests the formulae in one dimension, for the kicks and populations listed. It does not show that the assumptions hold in the Galaxy
+* The formulae cannot correct an estimate from real stars, because one snapshot does not give the time derivatives
+* Self-gravity was not compared after 300 Myr, and the mixed kick was not tested
