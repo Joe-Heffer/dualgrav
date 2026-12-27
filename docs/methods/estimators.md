@@ -16,6 +16,8 @@ We work with two kinds of data. A smooth model gives the density of stars at eve
 | Jeans from stars | Averages either Jeans form over a window in height, which avoids taking a noisy gradient. Also gives a standard error for sampling noise | Lists of stars |
 | Pointwise | $-v\,\frac{\partial f/\partial z}{\partial f/\partial v}$, at each velocity | Checks of the theory |
 
+Estimates that use all heights at once were [tested](full-height-fit.md) and [did not reach the target precision](../results/full-height-fit.md). They are not used on real stars.
+
 In the formulae:
 
 * $a$ is the vertical acceleration

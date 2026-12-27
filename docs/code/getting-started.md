@@ -96,6 +96,20 @@ This writes `first_pass_mock.csv` and `first_pass_mock.json`.
 
 Download only the [development slice](../methods/sample.md#the-development-slice) until the analysis choices are fixed.
 
+## Full-height fit
+
+```sh
+uv run python scripts/full_height_table.py
+```
+
+This needs no data and takes about eight minutes on three cores. It tests [estimates that use all heights at once](../methods/full-height-fit.md), and writes these files, whose names start with `full_height`:
+
+* `_steady.csv`: bias and expected errors in a steady state, without noise
+* `_mock.csv`: bias and scatter in random mocks
+* `_signal.csv`: the population difference after a kick
+* `_counts.csv`: stars expected outside the development slice
+* `_marks.csv`: the pass marks
+
 ## Diagrams for this site
 
 ```sh

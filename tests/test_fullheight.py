@@ -1,5 +1,8 @@
 """Checks of the estimators that use a wide range of heights."""
 
+import sys
+from pathlib import Path
+
 import numpy as np
 import pytest
 
@@ -9,6 +12,10 @@ from dualgrav.mock import draw_isothermal
 from dualgrav.populations import isothermal
 from dualgrav.potentials import DiscHaloPotential
 from dualgrav.units import KMS_TO_PC_PER_MYR
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+
+from full_height_table import in_range_shares, outside_slice, smooth_steady
 
 POTENTIAL = DiscHaloPotential()
 DISC = DiscHaloPotential(halo_density=0.0)
@@ -96,3 +103,20 @@ def test_error_bars_match_the_scatter_and_the_best_possible():
     z, v, f = smooth(sigma)
     fit = fit_isothermal(z, v, [POTENTIAL], RANGE, f * n / f.sum())
     assert fit.covariance[0, 0] == pytest.approx((1 / variance + 2) / n, rel=1e-2)
+
+
+def test_stars_outside_the_slice():
+    # The slice is a sixth of the circle, so a uniform disc has five times as many
+    # outside. A density that rises towards the centre adds stars there.
+    ratios = outside_slice()
+    assert ratios["uniform"] == pytest.approx(5)
+    assert 5 < ratios["3.5 kpc"] < ratios["2 kpc"]
+
+
+def test_mock_mixture_has_the_shares_of_the_smooth_model():
+    shares = {16.0: 0.9, 26.0: 0.1}
+    in_range = in_range_shares(shares, at_plane=True)
+    assert sum(in_range.values()) == pytest.approx(1)
+    np.testing.assert_allclose(
+        smooth_steady(in_range, at_plane=False), smooth_steady(shares, at_plane=True)
+    )
