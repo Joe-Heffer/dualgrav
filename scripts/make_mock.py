@@ -2,7 +2,7 @@
 
 Cold and hot populations are drawn from the toy model in a steady state, and
 after a uniform or breathing kick. The script saves the stars at one time, then
-compares the Jeans estimate from them with the noise-free one.
+compares the two Jeans estimates from them with the noise-free ones.
 
 Usage: uv run python scripts/make_mock.py [--n-stars N] [--seed S]
            [--time MYR] [--output-dir results]
@@ -20,7 +20,12 @@ from pathlib import Path
 import numpy as np
 
 from dualgrav.disturbances import breathing_kick, no_kick, uniform_kick
-from dualgrav.estimators import jeans, jeans_from_stars, window_average
+from dualgrav.estimators import (
+    jeans_central,
+    jeans_from_stars,
+    jeans_raw,
+    window_average,
+)
 from dualgrav.mock import Stars, make_mock
 from dualgrav.populations import COLD_SIGMA_KMS, HOT_SIGMA_KMS
 from dualgrav.potentials import DiscHaloPotential
@@ -40,12 +45,19 @@ KICKS = {
 }
 POPULATIONS = {"cold": COLD_SIGMA_KMS, "hot": HOT_SIGMA_KMS}
 POTENTIAL = DiscHaloPotential()
+# Each noise-free estimator, and whether it subtracts the mean velocity.
+JEANS = {"jeans_central": (jeans_central, True), "jeans_raw": (jeans_raw, False)}
+
+
+def in_kms(acceleration: float) -> str:
+    """Format an acceleration in pc/Myr² as km/s/Myr."""
+    return f"{acceleration / KMS_TO_PC_PER_MYR:.4f}"
 
 
 def run_case(
     case: tuple[str, str], seed: np.random.SeedSequence, n_stars: int, time: float
 ) -> tuple[Stars, list[dict[str, object]]]:
-    """Make one mock, and return its stars and one table row per height."""
+    """Make one mock, and return its stars and a table row per height and estimator."""
     kick_name, population = case
     kick, sigma = KICKS[kick_name], POPULATIONS[population]
     grid = Grid(t_max=time, t_output=time)
@@ -57,35 +69,33 @@ def run_case(
         n_heights = round(2 * HALF_WIDTH / HEIGHT_STEP) + 1
         z = np.linspace(height - HALF_WIDTH, height + HALF_WIDTH, n_heights)
         snapshots = simulate(sigma, kick, POTENTIAL, z, grid)
-        smooth = jeans(snapshots.f, snapshots.velocities, snapshots.dz)
-        noise_free, truth = (
-            window_average(values, snapshots, height, HALF_WIDTH)[-1]
-            / KMS_TO_PC_PER_MYR
-            for values in (smooth, POTENTIAL.acceleration(z))
-        )
-        estimate, error = (
-            value / KMS_TO_PC_PER_MYR
-            for value in jeans_from_stars(stars.z, stars.v, height, HALF_WIDTH)
-        )
-        rows.append(
-            {
-                "kick": kick_name,
-                "population": population,
-                "sigma_kms": sigma,
-                "estimator": "jeans",
-                "height_pc": height,
-                "stars_in_window": int(
-                    np.count_nonzero(np.abs(stars.z - height) < HALF_WIDTH)
-                ),
-                "true_acceleration_kms_per_myr": f"{truth:.4f}",
-                "noise_free_estimate_kms_per_myr": f"{noise_free:.4f}",
-                "mock_estimate_kms_per_myr": f"{estimate:.4f}",
-                "mock_standard_error_kms_per_myr": f"{error:.4f}",
-                "mock_minus_noise_free_in_standard_errors": (
-                    f"{(estimate - noise_free) / error:.2f}"
-                ),
-            }
-        )
+        truth = window_average(
+            POTENTIAL.acceleration(z), snapshots, height, HALF_WIDTH
+        )[-1]
+        for name, (estimator, subtract_mean) in JEANS.items():
+            smooth = estimator(snapshots.f, snapshots.velocities, snapshots.dz)
+            noise_free = window_average(smooth, snapshots, height, HALF_WIDTH)[-1]
+            estimate, error = jeans_from_stars(
+                stars.z, stars.v, height, HALF_WIDTH, subtract_mean=subtract_mean
+            )
+            deviation = (estimate - noise_free) / error
+            rows.append(
+                {
+                    "kick": kick_name,
+                    "population": population,
+                    "sigma_kms": sigma,
+                    "estimator": name,
+                    "height_pc": height,
+                    "stars_in_window": int(
+                        np.count_nonzero(np.abs(stars.z - height) < HALF_WIDTH)
+                    ),
+                    "true_acceleration_kms_per_myr": in_kms(truth),
+                    "noise_free_estimate_kms_per_myr": in_kms(noise_free),
+                    "mock_estimate_kms_per_myr": in_kms(estimate),
+                    "mock_standard_error_kms_per_myr": in_kms(error),
+                    "mock_minus_noise_free_in_standard_errors": f"{deviation:.2f}",
+                }
+            )
     return stars, rows
 
 
@@ -121,7 +131,7 @@ def main() -> None:
             "cases": cases,
             "kick_amplitude_kms": KICK_AMPLITUDE_KMS,
             "breathing_scale_height_pc": BREATHING_SCALE_HEIGHT,
-            "estimator": "jeans",
+            "estimators": list(JEANS),
         },
         seed=args.seed,
     )

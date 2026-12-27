@@ -1,7 +1,7 @@
 """Run the toy model and write its table of errors, a figure and metadata.
 
 Cold and hot populations receive a uniform or breathing kick in a fixed
-potential. The script measures the error in two steady-state estimates of the
+potential. The script measures the error in three steady-state estimates of the
 acceleration.
 
 Usage: uv run python scripts/toy_reference_table.py [--output-dir results]
@@ -37,7 +37,11 @@ KICKS = {
     "breathing": breathing_kick(KICK_AMPLITUDE_KMS, BREATHING_SCALE_HEIGHT),
 }
 POPULATIONS = {"cold": COLD_SIGMA_KMS, "hot": HOT_SIGMA_KMS}
-ESTIMATOR_LABELS = {"least_squares": "Least squares", "jeans": "Jeans"}
+ESTIMATOR_LABELS = {
+    "least_squares": "Least squares",
+    "jeans_central": "Jeans, mean subtracted",
+    "jeans_raw": "Jeans, ⟨v²⟩",
+}
 COLOURS = {"cold": "#257de0", "hot": "#f47230"}
 
 Errors = dict[tuple[str, str, str], NDArray[np.float64]]
@@ -85,7 +89,7 @@ def plot_errors(path: Path, errors: Errors, times: NDArray, i_height: int) -> No
     """Plot error against time, with a panel for each estimator and kick."""
     ink, muted = "#191919", "#666666"
     fig, axes = plt.subplots(
-        len(ESTIMATORS), len(KICKS), figsize=(9, 6), sharex=True, sharey=True
+        len(ESTIMATORS), len(KICKS), figsize=(9, 8.5), sharex=True, sharey=True
     )
     for row, estimator in zip(axes, ESTIMATORS, strict=True):
         for ax, kick in zip(row, KICKS, strict=True):
@@ -125,13 +129,13 @@ def plot_errors(path: Path, errors: Errors, times: NDArray, i_height: int) -> No
         handles,
         labels,
         loc="upper left",
-        bbox_to_anchor=(0.01, 0.955),
+        bbox_to_anchor=(0.01, 0.97),
         ncols=2,
         frameon=False,
         fontsize=10,
         labelcolor=muted,
     )
-    fig.tight_layout(rect=(0, 0, 1, 0.94))
+    fig.tight_layout(rect=(0, 0, 1, 0.955))
     fig.savefig(path, dpi=200)
     plt.close(fig)
 

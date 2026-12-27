@@ -62,22 +62,42 @@ def least_squares(
     return -numerator / (weight * df_dv**2).sum(axis=-1)
 
 
-def jeans(
+def jeans_central(
     f: NDArray[np.float64], velocities: NDArray[np.float64], dz: float
 ) -> NDArray[np.float64]:
-    """Apply the vertical Jeans equation, a = (1/ν) ∂(ν⟨v²⟩)/∂z.
+    """Apply the vertical Jeans equation, a = (1/ν) ∂(νσ²)/∂z.
 
-    Here ν is the number density of stars. ⟨v²⟩ is the mean squared velocity,
-    without subtracting the mean velocity first. Subtracting it would change the
-    error for a population in motion.
+    Here ν is the number density of stars and σ² = ⟨v²⟩ - u² is the variance of
+    velocity about the mean u at each height. This is the main Jeans estimator. A
+    constant added to every velocity, such as an error in the Sun's vertical
+    velocity, has no effect. The error is -∂u/∂t - u ∂u/∂z.
     """
     # The velocity step cancels, so plain sums stand in for integrals.
+    number = f.sum(axis=-1)
+    flow = (f * velocities).sum(axis=-1)
+    pressure = (f * velocities**2).sum(axis=-1) - flow**2 / number
+    return (pressure[..., 2] - pressure[..., 0]) / (2 * dz) / number[..., 1]
+
+
+def jeans_raw(
+    f: NDArray[np.float64], velocities: NDArray[np.float64], dz: float
+) -> NDArray[np.float64]:
+    """Apply the vertical Jeans equation as a = (1/ν) ∂(ν⟨v²⟩)/∂z.
+
+    ⟨v²⟩ is the mean squared velocity, without subtracting the mean velocity u.
+    It is reported beside ``jeans_central``. The error is -∂u/∂t - u ∂(ln ν)/∂t.
+    When the whole disc moves, the last term is larger for cold stars.
+    """
     pressure = (f * velocities**2).sum(axis=-1)
     number = f[..., 1, :].sum(axis=-1)
     return (pressure[..., 2] - pressure[..., 0]) / (2 * dz) / number
 
 
-ESTIMATORS = {"least_squares": least_squares, "jeans": jeans}
+ESTIMATORS = {
+    "least_squares": least_squares,
+    "jeans_central": jeans_central,
+    "jeans_raw": jeans_raw,
+}
 """Estimators that give one acceleration per height, by name."""
 
 
@@ -108,7 +128,12 @@ def _window(
 
 
 def jeans_from_stars(
-    z: NDArray[np.float64], v: NDArray[np.float64], height: float, half_width: float
+    z: NDArray[np.float64],
+    v: NDArray[np.float64],
+    height: float,
+    half_width: float,
+    *,
+    subtract_mean: bool = True,
 ) -> tuple[float, float]:
     """Apply the vertical Jeans equation to a list of stars.
 
@@ -116,16 +141,21 @@ def jeans_from_stars(
     still. Multiplying the Jeans equation by a smooth window K(z) and integrating
     by parts moves the gradient on to K, which is known exactly:
 
-        a = ∫ K ∂(ν⟨v²⟩)/∂z dz / ∫ K ν dz = -Σ v² K'(z) / Σ K(z)
+        a = ∫ K ∂(νσ²)/∂z dz / ∫ K ν dz = -Σ (v - u)² K'(z) / Σ K(z)
 
-    The result is the average of the ``jeans`` estimate over the window, weighted
-    by K and the number of stars.
+    The mean velocity u(z) is a straight line fitted to the stars in the window.
+    A line follows a flow that changes with height, such as breathing.
+
+    The result is the average of the ``jeans_central`` estimate over the window,
+    weighted by K and the number of stars. With ``subtract_mean=False``, u is zero
+    and the result is the same average of ``jeans_raw``.
 
     Args:
         z: Heights in pc.
         v: Vertical velocities in pc/Myr.
         height: Centre of the window in pc.
         half_width: Distance in pc from the centre to the edge of the window.
+        subtract_mean: Whether to subtract the fitted mean velocity.
 
     Returns:
         The acceleration and its standard error, in pc/Myr². The error covers
@@ -134,12 +164,21 @@ def jeans_from_stars(
     """
     z, v = np.asarray(z, dtype=float), np.asarray(v, dtype=float)
     inside = np.abs(z - height) < half_width
-    if np.count_nonzero(inside) < 2:
-        raise ValueError(f"fewer than two stars within {half_width} pc of {height} pc")
-    kernel, slope = _window(z[inside], height, half_width)
-    pull = -(v[inside] ** 2) * slope
+    # A line through two stars leaves no scatter to measure.
+    if np.count_nonzero(inside) < 3:
+        raise ValueError(
+            f"fewer than three stars within {half_width} pc of {height} pc"
+        )
+    z, v = z[inside], v[inside]
+    if subtract_mean:
+        design = np.column_stack([np.ones_like(z), (z - height) / half_width])
+        v = v - design @ np.linalg.lstsq(design, v, rcond=None)[0]
+    kernel, slope = _window(z, height, half_width)
+    pull = -(v**2) * slope
     estimate = pull.sum() / kernel.sum()
     # First-order error of a ratio of sums. Stars outside the window add zero.
+    # Fitting u adds nothing at this order if u is a line, because the residuals
+    # are then unrelated to height.
     error = np.sqrt(np.sum((pull - estimate * kernel) ** 2)) / kernel.sum()
     return float(estimate), float(error)
 
@@ -149,9 +188,9 @@ def window_average(
 ) -> NDArray[np.float64]:
     """Average over the same window as ``jeans_from_stars``, without noise.
 
-    Average the ``jeans`` estimate to get the value that ``jeans_from_stars``
-    approaches for many stars. Average the true acceleration to get the value that
-    it should have found.
+    Average ``jeans_central`` or ``jeans_raw`` to get the value that
+    ``jeans_from_stars`` approaches for many stars. Average the true acceleration
+    to get the value that it should have found.
 
     Args:
         values: Values by (time, height), or by height alone.

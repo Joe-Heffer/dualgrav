@@ -4,7 +4,12 @@ import numpy as np
 import pytest
 
 from dualgrav.disturbances import breathing_kick, no_kick, uniform_kick
-from dualgrav.estimators import jeans, jeans_from_stars, window_average
+from dualgrav.estimators import (
+    jeans_central,
+    jeans_from_stars,
+    jeans_raw,
+    window_average,
+)
 from dualgrav.mock import draw_isothermal, make_mock
 from dualgrav.populations import COLD_SIGMA_KMS, HOT_SIGMA_KMS
 from dualgrav.potentials import DiscHaloPotential
@@ -57,12 +62,15 @@ def test_time_must_be_a_multiple_of_the_step():
         make_mock(10, 12.0, no_kick, POTENTIAL, 0.3, np.random.default_rng(1))
 
 
-def test_standard_error_matches_scatter_between_mocks():
+@pytest.mark.parametrize("subtract_mean", [True, False])
+def test_standard_error_matches_scatter_between_mocks(subtract_mean):
     """The quoted error is the scatter found by repeating the draw."""
     rng, n_repeats = np.random.default_rng(1), 400
     results = np.array(
         [
-            jeans_from_stars(stars.z, stars.v, 400.0, HALF_WIDTH)
+            jeans_from_stars(
+                stars.z, stars.v, 400.0, HALF_WIDTH, subtract_mean=subtract_mean
+            )
             for stars in (
                 draw_isothermal(20_000, HOT_SIGMA_KMS, POTENTIAL, rng)
                 for _ in range(n_repeats)
@@ -74,8 +82,23 @@ def test_standard_error_matches_scatter_between_mocks():
 
 
 def test_star_estimate_needs_stars():
-    with pytest.raises(ValueError, match="fewer than two stars"):
+    with pytest.raises(ValueError, match="fewer than three stars"):
         jeans_from_stars(np.zeros(5), np.ones(5), 400.0, HALF_WIDTH)
+
+
+def test_subtracting_the_mean_removes_a_linear_flow():
+    """A bulk motion or a flow proportional to height leaves the estimate alone."""
+    stars = draw_isothermal(20_000, 12.0, POTENTIAL, np.random.default_rng(1))
+    flow = 5.0 + 0.01 * stars.z
+    still, moving = (
+        jeans_from_stars(stars.z, v, 400.0, HALF_WIDTH)
+        for v in (stars.v, stars.v + flow)
+    )
+    assert moving == pytest.approx(still, rel=1e-9)
+    raw = jeans_from_stars(
+        stars.z, stars.v + flow, 400.0, HALF_WIDTH, subtract_mean=False
+    )
+    assert abs(raw[0] - still[0]) > 0.1
 
 
 @pytest.mark.parametrize(
@@ -88,14 +111,15 @@ def test_window_average_rejects_unsuitable_heights(heights, message):
         window_average(np.ones(3), snapshots, 400.0, HALF_WIDTH)
 
 
+@pytest.mark.parametrize("estimator", [jeans_central, jeans_raw])
 @pytest.mark.parametrize("sigma", SIGMAS)
 @pytest.mark.parametrize(
     "kick",
     [no_kick, uniform_kick(), breathing_kick()],
     ids=["steady", "uniform", "breathing"],
 )
-def test_large_mock_agrees_with_noise_free_model(kick, sigma):
-    """The mock matches the noise-free Jeans estimate, including its error.
+def test_large_mock_agrees_with_noise_free_model(kick, sigma, estimator):
+    """The mock matches each noise-free Jeans estimate, including its error.
 
     The limit is four standard errors, fixed before the first run.
     """
@@ -104,7 +128,7 @@ def test_large_mock_agrees_with_noise_free_model(kick, sigma):
     heights = np.linspace(height - HALF_WIDTH, height + HALF_WIDTH, 41)
     snapshots = simulate(sigma, kick, POTENTIAL, heights, grid)
     noise_free = window_average(
-        jeans(snapshots.f, snapshots.velocities, snapshots.dz),
+        estimator(snapshots.f, snapshots.velocities, snapshots.dz),
         snapshots,
         height,
         HALF_WIDTH,
@@ -114,7 +138,13 @@ def test_large_mock_agrees_with_noise_free_model(kick, sigma):
     )[-1]
 
     stars = make_mock(500_000, sigma, kick, POTENTIAL, time, np.random.default_rng(1))
-    estimate, error = jeans_from_stars(stars.z, stars.v, height, HALF_WIDTH)
+    estimate, error = jeans_from_stars(
+        stars.z,
+        stars.v,
+        height,
+        HALF_WIDTH,
+        subtract_mean=estimator is jeans_central,
+    )
     assert abs(estimate - noise_free) < 4 * error
     if kick is no_kick:
         assert noise_free == pytest.approx(truth, abs=0.001)

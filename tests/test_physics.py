@@ -5,7 +5,13 @@ import pytest
 
 from dualgrav.disturbances import breathing_kick, no_kick, uniform_kick
 from dualgrav.dynamics import leapfrog
-from dualgrav.estimators import ESTIMATORS, acceleration_error, pointwise
+from dualgrav.estimators import (
+    ESTIMATORS,
+    acceleration_error,
+    jeans_central,
+    jeans_raw,
+    pointwise,
+)
 from dualgrav.populations import COLD_SIGMA_KMS, HOT_SIGMA_KMS, isothermal
 from dualgrav.potentials import DiscHaloPotential
 from dualgrav.simulation import Grid, simulate
@@ -141,3 +147,23 @@ def test_cold_and_hot_pointwise_estimates_agree(kick):
     # The shared answer is still wrong, so agreement does not mean accuracy.
     truth = POTENTIAL.acceleration(400.0) / KMS_TO_PC_PER_MYR
     assert np.sqrt(np.mean((cold - truth) ** 2)) > 0.1
+
+
+def test_jeans_estimates_of_a_flowing_gaussian():
+    """Both forms match the exact result for a flow that changes with height.
+
+    The density is exp(-z²/2s²) with constant dispersion σ and mean velocity
+    u = u0 + g z. Then (1/ν) ∂(νσ²)/∂z = -σ² z/s². Using ⟨v²⟩ adds
+    (1/ν) ∂(νu²)/∂z = 2ug - u² z/s².
+    """
+    sigma, scale, height, dz = 12.0, 300.0, 400.0, 0.5
+    u0, gradient = 5.0, 0.01
+    velocities = np.linspace(-150, 150, 1501)
+    z = height + dz * np.array([[-1.0], [0.0], [1.0]])
+    flow = u0 + gradient * z
+    f = np.exp(-(z**2) / (2 * scale**2) - (velocities - flow) ** 2 / (2 * sigma**2))
+    u = u0 + gradient * height
+    central = -(sigma**2) * height / scale**2
+    raw = central + 2 * u * gradient - u**2 * height / scale**2
+    assert jeans_central(f, velocities, dz) == pytest.approx(central, rel=1e-5)
+    assert jeans_raw(f, velocities, dz) == pytest.approx(raw, rel=1e-5)
