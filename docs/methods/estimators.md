@@ -93,4 +93,4 @@ The tests compare the code with known answers. For example:
 * In a steady state, an estimator should return the true acceleration.
 * A uniform kick with self-gravity has an exact solution, which the code should reproduce.
 
-The tests also compare the errors for model 1 with reference values that were calculated separately.
+The tests also compare the errors for model 1 with reference values that were calculated separately. [Claims and checks](claims.md) lists what is checked and what is not.

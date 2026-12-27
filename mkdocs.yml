@@ -47,6 +47,7 @@ nav:
       - The sample of real stars: methods/sample.md
       - First-pass estimate: methods/first-pass-jeans.md
       - Numerical convergence: methods/convergence.md
+      - Claims and checks: methods/claims.md
   - Results:
       - Toy models: results/toy-models.md
       - Early checks: results/early-checks.md
