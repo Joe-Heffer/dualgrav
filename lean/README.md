@@ -21,6 +21,9 @@ Warnings are treated as errors (`warningAsError = true`). CI also runs `axiom-au
 | Theorem | Written claim | Assumptions |
 |---|---|---|
 | `Dualgrav.WeightedAverage.beats_both_only_if_opposite_signs` (`Dualgrav/WeightedAverage.lean`) | The shared-potential fit [beats both populations only if their errors have opposite signs](../docs/methods/claims.md#study-design) | $e_1, e_2, w \in \mathbb{R}$, with $0 < w < 1$, and the weighted average $w e_1 + (1 - w) e_2$ is strictly smaller in absolute value than both $e_1$ and $e_2$. Does not itself prove that the shared-potential fit is a weighted average |
+| `Dualgrav.SharedFit.minimises_iff`, with `share_nonneg` and `sum_share` (`Dualgrav/SharedFit.lean`) | The shared-potential fit [is a weighted average](../docs/methods/claims.md#the-shared-potential-fit) of the single-population answers | Finite sets of populations and velocities at one position and time, a squared loss with weights that are not negative, and at least one population that fixes the acceleration |
+| `Dualgrav.SharedFit.sharedLoss_eq_of_strength_eq_zero` and `share_eq_zero` | What happens [where $\partial f_k/\partial v$ is zero](../docs/methods/claims.md#the-shared-potential-fit) | As above, but no population, or not this one, fixes the acceleration |
+| `Dualgrav.SharedFit.beats_all_only_if_opposite_signs` | The shared fit [beats every population only if two errors have opposite signs](../docs/methods/claims.md#the-shared-potential-fit) | As for `minimises_iff`, and the shared error is strictly smaller in absolute value than that of every population that fixes the acceleration |
 
 ## What this does not show
 
