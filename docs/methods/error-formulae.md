@@ -67,6 +67,31 @@ This holds for any weight in place of $1/f$, if the same weight is used in both 
 
 If the velocity distribution is Gaussian at each height, this becomes $-\partial u/\partial t$. In $\partial f/\partial t$, only the part from the changing mean is odd about $u$, as $\partial f/\partial v$ is. After a kick the distribution is often far from Gaussian, and [the short form then fails](#the-short-form-for-least-squares).
 
+## The Lean proof
+
+`lean/Dualgrav/ErrorFormulae.lean` proves the formulae from the Boltzmann equation, for the continuous equations.
+
+| Written claim | Lean |
+|---|---|
+| Continuity and momentum equations | `continuity` and `momentum` |
+| Error of `jeans_raw` | `jeansRaw_error` |
+| Error of `jeans_central` | `jeansCentral_error` |
+| Error of `least_squares` | `leastSquares_error`. `weightedFit_error` covers any weight, and a sum or an integral over velocity |
+| The short form for a Gaussian | Not covered |
+
+**The assumptions are stated differently.** Assumption 4 above does not say when a derivative can be moved inside an integral. For the Jeans formulae, Lean assumes that:
+
+* $f$ has continuous first derivatives
+* Near each height and time, $f$, $\partial f/\partial z$ and $\partial f/\partial t$, each multiplied by $1 + v^2$, stay below one function of velocity that has a finite integral
+* There are stars at that height
+
+The least-squares formula needs none of these. It needs the fit to fix the acceleration, and the integral at the top of the formula to be finite.
+
+* **The assumptions can be met.** `swinging_regular` and `swinging_error` show that a Gaussian disc swinging through the plane satisfies them, with an error that is not zero
+* **Time limit.** Two hours, set before work on the Lean proof began. It compiled within the limit
+* **What it leaves out.** It says nothing about the finite differences and velocity sums in `estimators.py`. [The check](#the-check) below tests those
+* **Checking the statements.** This was written with AI help. A person still has to compare the statements with this page
+
 ## The check
 
 The error is found in two ways, and the two are compared at each time:
