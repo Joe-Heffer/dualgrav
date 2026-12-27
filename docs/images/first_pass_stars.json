@@ -1,0 +1,103 @@
+{
+  "created_utc": "2026-12-27T14:20:21+00:00",
+  "git_commit": "04e104c36edb54e9f384ea23ccdd832d4e4d8bb4",
+  "git_uncommitted_changes": false,
+  "random_seed": null,
+  "parameters": {
+    "stars_file": "first_pass_tier2.npz",
+    "dividing_line": {
+      "intercept": 0.099,
+      "slope": -0.182,
+      "metallicity_range": [
+        -0.55,
+        0.05
+      ]
+    },
+    "alpha_gap_dex": 0.05,
+    "star_counts": {
+      "low": 41781,
+      "gap": 4945,
+      "high": 5114
+    },
+    "abundance_range_dex": [
+      [
+        -1.0,
+        0.5
+      ],
+      [
+        -0.1,
+        0.35
+      ]
+    ],
+    "abundance_bin_width_dex": [
+      0.02,
+      0.006
+    ],
+    "stars_outside_abundance_axes": 36,
+    "abs_height_pc": [
+      200.0,
+      1200.0
+    ],
+    "height_step_pc": 100,
+    "height_counts_away_from_plane": {
+      "low": {
+        "south": [
+          6360,
+          4244,
+          2882,
+          1702,
+          1014,
+          590,
+          403,
+          290,
+          177,
+          124
+        ],
+        "north": [
+          9702,
+          5237,
+          3065,
+          2055,
+          1489,
+          973,
+          620,
+          401,
+          279,
+          174
+        ]
+      },
+      "high": {
+        "south": [
+          340,
+          336,
+          312,
+          286,
+          272,
+          250,
+          178,
+          155,
+          133,
+          123
+        ],
+        "north": [
+          313,
+          323,
+          293,
+          354,
+          310,
+          267,
+          260,
+          214,
+          216,
+          179
+        ]
+      }
+    }
+  },
+  "versions": {
+    "python": "3.12.3",
+    "dualgrav": "0.1.0",
+    "numpy": "2.5.5",
+    "matplotlib": "3.11.2"
+  }
+}

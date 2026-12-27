@@ -93,7 +93,7 @@ Download only the [development slice](specs/development-slice.md) until the anal
 uv run python scripts/explain_figures.py
 ```
 
-This draws the diagrams of the method. If the [selected stars](#sample-of-real-stars) are in `data/`, it also draws `explain_abundance.png`, which shows both populations of real stars in [α/M] against [M/H]. The other diagrams read no survey data, and the site leaves this one out. The site build runs it, together with the fixed potential script, so most of the pictures here stay up to date with the code.
+This draws the diagrams of the method. If the [selected stars](#sample-of-real-stars) are in `data/`, it also draws `first_pass_abundance.png` and `first_pass_heights.png`, which show the real stars. The site build has no survey data, so it uses the copies in `docs/images/`. If the sample changes, replace those copies and `first_pass_stars.json`. The other diagrams read no survey data. The site build runs it, together with the fixed potential script, so most of the pictures here stay up to date with the code.
 
 ## Checks
 
