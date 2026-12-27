@@ -53,7 +53,7 @@ To extend the fixed-potential check to 1.5 Gyr and measure phase mixing:
 uv run python scripts/late_convergence.py
 ```
 
-This writes `late_convergence.csv`, `late_convergence_summary.csv`, `late_convergence_order.csv`, `late_errors.csv`, `late_mixing.csv` and `late_convergence.json` to `results/`.
+This takes about 4 minutes on two cores. It writes `late_convergence.csv`, `late_convergence_summary.csv`, `late_convergence_order.csv`, `late_errors.csv`, `late_mixing.csv` and `late_convergence.json` to `results/`.
 
 ## Continuing force
 

@@ -5,7 +5,8 @@ Repeats the convergence protocol of docs/methods/convergence.md out to
 blocked by issue #59. The limit of 0.002 km/s/Myr is unchanged.
 
 Also measures orbital frequency spreads, phase-spiral turns and envelope decay
-times for the cold and hot populations on the finest converged run.
+times for the cold and hot populations, at the coarsest settings that pass for
+every estimator.
 
 Usage: uv run python scripts/late_convergence.py [--output-dir results]
 """

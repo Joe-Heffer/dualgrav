@@ -107,6 +107,8 @@ The default ranges are too short for a population of 50 km/s. It needs a table t
 
 The same protocol and [unchanged limit](#the-limit) of **0.002 km/s/Myr** were run to 1,500 Myr in the fixed potential, using windows of 0 to 100, 100 to 300, 300 to 600, 600 to 900, 900 to 1,200 and 1,200 to 1,500 Myr. Self-gravity from 600 to 1,500 Myr remains blocked by [#59](https://github.com/Joe-Heffer/dualgrav/issues/59).
 
+Two things differ from the protocol above. The height and velocity steps have an extra level, 8 times finer than the default. The Jeans estimators are also judged on their own, as well as with least squares. The record does not say whether these were chosen before any late result had been seen. The verdict for all estimators together follows the original rule.
+
 Each setting was varied up to 4 times finer for `dt` (0.0625 Myr) and 8 times finer for `dz` (0.25 pc) and velocity step (0.025 pc/Myr, `n_v` = 19,201). Largest change against the finest level, in km/s/Myr:
 
 | Setting | Refinement | All estimators | Jeans only | Worst case (all estimators) |
@@ -138,7 +140,8 @@ Both proposals were checked directly against a run twice as fine on every settin
 | Jeans only | 0.5 | 2.0 | 0.4 | 1,201 | 0.0012 (Jeans), **0.0612** (all) | 3.5 s | 101 MB | 43 MB |
 
 * The defaults in `src/dualgrav/simulation.py` are unchanged
-* Memory drops roughly in half when the cold and hot populations are reduced one at a time, as `scripts/late_convergence.py` does
+* The memory figures are for reducing the cold and hot populations one at a time, as `scripts/late_convergence.py` does. Holding both at once needs more
+* Wall times include the cost of tracing memory and depend on the machine. A second run took about a third as long, with the same memory
 
 ### What this does not show
 
@@ -146,4 +149,4 @@ Both proposals were checked directly against a run twice as fine on every settin
 * **Fixed kick and heights.** Stronger kicks, colder stars or different heights wind more tightly and may need finer steps than those above
 * **`v_max` was not varied.** Only `dt`, `dz` and the velocity step were tested
 
-*Run with `scripts/late_convergence.py --workers 2` from base commit `9c1e035` (script uncommitted at run time), with no random numbers.*
+*Run with `scripts/late_convergence.py --workers 2` from base commit `9c1e035` (script uncommitted at run time), with no random numbers. A second run, at commit `63d6acd`, gave the same changes and orders.*
