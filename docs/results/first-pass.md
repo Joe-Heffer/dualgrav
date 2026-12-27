@@ -60,6 +60,59 @@ There are more stars north of the plane than south, by 1.35 for low-α stars and
 * **A wrong mid-plane does not explain it.** The best offset is 32 pc for low-α stars and 102 pc for high-α stars. In Tier 1 they are 0 and 142 pc. One offset would have to fit them all.
 * **Low-α stars north of the plane have a mean velocity towards it,** of 1.0 ± 0.1 km/s at 200 to 400 pc and 2.3 ± 0.3 km/s at 400 to 600 pc. In the south the mean is within 0.3 km/s of zero at the same distances. The estimator subtracts the mean velocity.
 
+## Effects left out
+
+The estimates leave out tilt, and the different mean radii of the populations. The [method](../methods/first-pass-jeans.md#effects-left-out) explains both. This is their size in the same Tier 2 stars. **No estimate above has been changed.**
+
+### Tilt
+
+The table gives the pull that tilt adds, in km/s/Myr and as a share of the toy model’s pull. A positive value means that the estimate without it is too small. The errors cover sampling noise and the scale lengths.
+
+| Height (pc) | Low-α tilt | Share | High-α tilt | Share | Low-α minus high-α |
+|---|---|---|---|---|---|
+| −800 | 0.046 ± 0.016 | 2.5 ± 0.9% | 0.173 ± 0.058 | 9.5 ± 3.2% | −0.128 ± 0.060 |
+| −400 | 0.014 ± 0.005 | 0.9 ± 0.3% | 0.105 ± 0.045 | 7.0 ± 3.0% | −0.092 ± 0.045 |
+| +400 | 0.012 ± 0.004 | 0.8 ± 0.3% | −0.024 ± 0.050 | −1.6 ± 3.3% | 0.036 ± 0.050 |
+| +800 | 0.050 ± 0.015 | 2.8 ± 0.8% | −0.007 ± 0.050 | −0.4 ± 2.7% | 0.057 ± 0.052 |
+
+It comes from these measurements. The last two columns give the cross term expected if the velocity ellipsoid pointed at the Galactic centre, with the measured dispersions.
+
+| Height (pc) | Low-α radial dispersion (km/s) | High-α radial dispersion (km/s) | Low-α cross term (km²/s²) | High-α cross term (km²/s²) | Low-α expected | High-α expected |
+|---|---|---|---|---|---|---|
+| −800 | 41.9 ± 0.7 | 57.2 ± 1.5 | −92 ± 26 | −294 ± 91 | −115 | −179 |
+| −400 | 37.1 ± 0.2 | 60.0 ± 1.4 | −28 ± 7 | −179 ± 73 | −46 | −104 |
+| +400 | 37.2 ± 0.2 | 65.7 ± 1.5 | 23 ± 6 | −42 ± 85 | 44 | 141 |
+| +800 | 42.4 ± 0.6 | 59.7 ± 1.5 | 101 ± 21 | −12 ± 85 | 121 | 216 |
+
+* **For low-α stars the effect is 1 to 3%,** measured at about three standard errors in each window.
+* **For high-α stars it is not well measured.** The error is about 3% of the pull, as large as the differences that the study looks for.
+* **North of the plane, high-α stars show no tilt.** Their cross term is 2.1 and 2.7 standard errors below the expected value. Missing stars, stars in the wrong population or a disturbance could each do this. It has not been examined. With the expected cross term, the tilt would be about 6% at +400 pc and 7% at +800 pc.
+* **At ±400 pc the low-α cross term is about half to 60% of the expected value.**
+* **Tilt does not explain the odd window at +400 pc.** The gap there is 1.91.
+
+### Different mean radii
+
+Low-α stars in the sample are further from the Galactic centre than high-α stars, where the pull is weaker. The last two columns give the difference that this alone would cause.
+
+| Height (pc) | Low-α mean radius (pc) | High-α mean radius (pc) | Low-α minus high-α (pc) | Difference in pull | Share |
+|---|---|---|---|---|---|
+| −800 | 8,326 | 8,217 | 109 ± 19 | −0.075 ± 0.019 | −4.1 ± 1.0% |
+| −400 | 8,286 | 8,197 | 88 ± 13 | −0.049 ± 0.012 | −3.3 ± 0.8% |
+| +400 | 8,349 | 8,098 | 251 ± 11 | −0.136 ± 0.026 | −9.2 ± 1.7% |
+| +800 | 8,355 | 8,148 | 208 ± 16 | −0.140 ± 0.028 | −7.7 ± 1.5% |
+
+* **This is larger than the 1% guessed before it was measured,** and larger than the differences of a few per cent that the study looks for.
+* **It is far below the present noise,** which is 0.61 to 0.79.
+* **It has the opposite sign to the gap at +400 pc,** so it does not explain it.
+* **It depends on which stars are missing.** The radii are those of the stars in the sample. Dust that hides high-α stars in some directions would change them, and the offset is largest north of the plane, where the [audit](count-audit.md) found that dust matters most.
+
+### Limits
+
+* **The scale lengths are assumed.** They come from other samples, and red clump stars split by AspGap may differ. The slice cannot test them until missing stars are modelled.
+* **The disc is taken to be steady and the same all the way round.** A disturbance can change the cross term.
+* **Tier 1 gives the same picture.** Its tilt is 1.0 to 2.5% for low-α stars and −2.4 to 6.4% for high-α stars, with errors of 3 to 4% for high-α stars. The difference in radius is 120 to 226 pc, or 4.5 to 8.3% of the pull. These are not independent stars.
+* **The way the mean flow is subtracted hardly matters.** With a trend in height alone, no tilt value changes by more than 0.002 in Tier 2.
+
 ## Does the code work?
 
 Mock stars with a known acceleration went through the same code, 400 times. Each mock had as many stars in each window as the real sample. The [method](../methods/first-pass-jeans.md) sets out the pass marks, which were fixed first.
@@ -85,7 +138,7 @@ Each estimate came within its own standard error of the truth in 65 to 75% of mo
 3. **Stars in the wrong population.** The share is [not measured](https://github.com/Joe-Heffer/dualgrav/issues/18), and may change with height.
 4. **Impurity in the red clump sample,** especially in Tier 2.
 5. **The error bars.** They cover sampling noise only.
-6. **One dimension.** Tilt, which couples radial and vertical motion, is left out ([Büdenbender et al. (2015)](https://arxiv.org/abs/1407.4808)). So are changes across the 1.5 kpc width of the sample.
+6. **One dimension.** Tilt, which couples radial and vertical motion, is left out ([Büdenbender et al. (2015)](https://arxiv.org/abs/1407.4808)). So are changes across the 1.5 kpc width of the sample. Both are [well below the noise here](#effects-left-out), but as large as the differences sought.
 7. **Disequilibrium.** The method assumes a steady state, but the disc is disturbed ([Antoja et al. (2018)](https://arxiv.org/abs/1804.10196)). A disturbance of the size the study design expects is far below the noise here.
 8. **Distances.** Each distance is the inverse of a parallax, with no allowance for the bias this causes ([Luri et al. (2018)](https://arxiv.org/abs/1804.09376)). The mock suggests that it is small.
 
@@ -98,6 +151,8 @@ The small number of high-α stars comes second. It sets the size of the error ba
 ## How it was made
 
 *Every number in the results table, the mock table and the checks was regenerated from a fresh download on 27 December 2026, at commit `5b937b8`. Real stars: `scripts/first_pass_jeans.py --real`. Mock: the same script without `--real`, with random seed 1. [Getting started](../code/getting-started.md#sample-of-real-stars) has the commands.*
+
+*The sizes of the [effects left out](#effects-left-out) are from `scripts/tilt_table.py`, run on 27 December 2026 at commit `8e7376f` on a fresh download that gave the same star counts and estimates.*
 
 *The checks of extreme stars, missing stars, AspGap and direction were one-off calculations that are not in the package. The audit of dust, north and south is in `scripts/audit_counts.py`.*
 

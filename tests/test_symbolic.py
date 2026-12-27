@@ -65,6 +65,15 @@ def test_jeans_central_error():
     assert not is_zero(error - (-u_t - u * nu_t / nu))  # the raw form's error
 
 
+def test_tilt_term_for_exponential_profiles():
+    """The radial part of the vertical Jeans equation, for a steady and even disc."""
+    radius, h_density, h_cross = sp.symbols("R h_nu h_C", positive=True)
+    density, cross = sp.exp(-radius / h_density), sp.exp(-radius / h_cross)
+    term = sp.diff(radius * density * cross, radius) / (radius * density)
+    assert is_zero(term - cross * (1 / radius - 1 / h_density - 1 / h_cross))
+    assert not is_zero(term - cross * (-1 / h_density - 1 / h_cross))  # flat geometry
+
+
 def test_jeans_raw_error():
     nu_t, u_t = flow_derivatives()
     error = sp.diff(nu * (variance + u**2), z) / nu - a

@@ -21,6 +21,7 @@ uv run python scripts/self_gravity_table.py
 uv run python scripts/convergence_table.py
 uv run python scripts/make_mock.py
 uv run python scripts/first_pass_jeans.py
+uv run python scripts/tilt_table.py
 uv run python scripts/full_height_table.py
 uv run python scripts/audit_counts.py
 uv run python scripts/explain_figures.py
@@ -41,11 +42,12 @@ uv run --group docs mkdocs build --strict
 * `src/dualgrav/simulation.py`: combines the above into snapshots of f(z, v, t)
 * `src/dualgrav/selfgravity.py`: disc that moves in its own gravity, and its snapshots
 * `src/dualgrav/mock.py`: random star samples from the same model, and Gaia-like measurements of them
-* `src/dualgrav/kinematics.py`: vertical velocities from Gaia measurements
+* `src/dualgrav/kinematics.py`: vertical and radial velocities from Gaia measurements
 * `src/dualgrav/sample.py`: cuts and chemical split for the red clump sample
 * `src/dualgrav/counts.py`: smooth models of star counts against height, and weighted estimates
 * `src/dualgrav/estimators.py`: steady-state acceleration estimates
 * `src/dualgrav/fullheight.py`: estimates that use a wide range of heights at once
+* `src/dualgrav/tilt.py`: size of the tilt term and of the difference in mean radius
 * `src/dualgrav/metrics.py`: RMS errors in time windows
 * `src/dualgrav/provenance.py`: run metadata
 * `scripts/`: runs that write to `results/`

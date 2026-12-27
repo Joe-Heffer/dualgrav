@@ -47,6 +47,38 @@ The true value is the average acceleration over the window, with the same weight
 
 For this estimator, the fractional error is about $3\,\sigma^2 / (w\,\lvert a\rvert\sqrt{N})$, with $w$ = 200 pc. That is $\sqrt{3}$ times the [formula used to plan the sample](sample.md#reasons-for-the-cuts). The planning formula covers only the density slope, with the best possible use of the stars and a known dispersion.
 
+## Effects left out
+
+Two effects are left out of the estimates. `scripts/tilt_table.py` gives their size in each window, using `src/dualgrav/tilt.py`. **This does not change the estimates.**
+
+### Tilt
+
+Away from the plane, stars moving outwards also tend to move away from the plane. In a steady disc that is the same all the way round, the acceleration is the Jeans estimate plus
+
+$$
+C\left(\frac{1}{R} - \frac{1}{h_\nu} - \frac{1}{h_C}\right)
+$$
+
+Here $C$ is the covariance of radial and vertical velocity, or cross term. $R$ is the distance from the Galactic centre. The number of stars and $C$ are taken to fall exponentially with radius, on lengths $h_\nu$ and $h_C$.
+
+| Choice | Value |
+|---|---|
+| Cross term | Measured from the same stars, with the same weights in height as the estimate |
+| Mean velocities | A linear trend in height, radius and azimuth is subtracted from each. A trend in height alone is a check |
+| Measurement errors | Their variance and covariance are subtracted. One wrong parallax changes both velocities of a star, so errors alone can look like tilt |
+| Length for the number of stars, $h_\nu$ | 2.6 ± 0.5 kpc for low-α stars and 2.0 ± 0.2 for high-α stars, the thin and thick disc values of [Bland-Hawthorn and Gerhard (2016)](https://doi.org/10.1146/annurev-astro-081915-023441) |
+| Length for the cross term, $h_C$ | 4.53 ± 1.61 kpc and 5.03 ± 1.36 kpc, from [Cheng et al. (2024)](../literature/cheng-et-al-2024.md) |
+| Sun | 8.2 kpc from the centre, moving at 11.1 km/s inwards and 242.24 km/s along rotation |
+| Error | One standard error. Sampling noise and the errors in both lengths, added in quadrature |
+
+The lengths are not measured here, because the slice covers a narrow range of radius and missing stars are not modelled.
+
+### Different mean radii
+
+Gravity is stronger nearer the Galactic centre. If the two populations have different mean radii, they measure it in different places. The pull is taken to fall exponentially with radius on a length of 2.6 ± 0.5 kpc, that of the thin disc. Dark matter falls more slowly than this, so the effect may be slightly overstated. The mean radii use the same weights in height as the estimate.
+
+Both effects are compared with the pull of the toy potential, because the first-pass estimates are too noisy to divide by.
+
 ## What had been seen
 
 These choices were fixed on 27 December 2026, before any velocity of a real star was downloaded. The star counts and a trial of the mock with four repeats had been seen. The pass marks were in the code before that trial.
@@ -56,3 +88,5 @@ These choices were fixed on 27 December 2026, before any velocity of a real star
 The density part and the counts by height were added to the output after the [first real result](../results/first-pass.md) had been seen. They are exploratory. No choice, cut or estimate above has changed.
 
 When the draft was reviewed, four more one-off checks were made on the +400 pc window: the fastest stars, the loss of stars needed to explain the result, stars without AspGap chemistry, and three ranges of longitude. The longitude ranges were also tried in the other windows. These checks are exploratory too, and changed no choice, cut or estimate.
+
+The section on [effects left out](#effects-left-out) was also added after the result. Its choices were fixed before any radial velocity from the Galactic centre, cross term or mean radius had been calculated. The first-pass estimates, the vertical dispersions and a rough estimate of the tilt term with assumed dispersions had been seen.
