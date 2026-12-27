@@ -23,7 +23,7 @@ This project asks how much of the disagreement comes from the disturbance, and h
 * **Background:** [the problem](background.md), the [theory](theory.md), a [glossary](glossary.md) and the [literature](literature/README.md)
 * **Methods:** the [toy models](models.md), and the [estimators and error measures](estimators.md)
 * **Data:** the [sample of real stars](sample.md)
-* **Results:** the [toy model results](results.md) and their [limitations](limitations.md)
+* **Results:** the [toy model results](results.md), a [first pass on real stars](first-pass.md) and the [limitations](limitations.md)
 * **Code:** [getting started](getting-started.md) and the [code reference](reference/index.md)
 * **Project records:** the [plan](plan.md), which is the source of truth, and the [specifications](specs/index.md)
 * **Planned work:** [GitHub issues](https://github.com/Joe-Heffer/dualgrav/issues)

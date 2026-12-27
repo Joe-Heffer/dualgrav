@@ -37,7 +37,7 @@ The height windows are 200 pc either side of 400 and 800 pc.
 
 **Exception to the slice rule.** The first two are all-sky files with no service found that filters them by longitude. The project owner agreed that they may be streamed. Only rows with longitude 60° to 120° are kept, and the rest are dropped in memory without being written or counted. For AspGap, all star identifiers are streamed, then the chemistry is read in blocks around the wanted rows. The Gaia query is filtered by the archive. A few single identifiers were also read while checking the order of the files.
 
-**No velocities.** No radial velocity or proper motion is requested. The Gaia query only requires that a radial velocity exists. They can be fetched for the analysis step, after the line is fixed.
+**No velocities.** The sample was selected without any radial velocity or proper motion. The Gaia query only required that a radial velocity exists. They are fetched separately for the [Jeans estimate](first-pass-jeans.md), because the line is now fixed.
 
 ## Placing the dividing line
 
@@ -97,7 +97,7 @@ Tier 2 stars in each height window, with the minimum sample sizes:
 
 **There are too few high-α stars** in every window, by a factor of 8 to 12. Low-α stars pass in every window. The cuts stay as they are.
 
-With the [formula for star numbers](#reasons), the expected random error in acceleration is 20 to 23% for high-α stars, instead of the planned 7 to 8%. It is 1.5 to 3.6% for low-α stars. These figures leave out errors in the dispersion and all systematic errors.
+With the [formula for star numbers](#reasons), the expected random error in acceleration is 20 to 23% for high-α stars, instead of the planned 7 to 8%. It is 1.5 to 3.6% for low-α stars. These figures leave out errors in the dispersion and all systematic errors. The estimator in use has [larger errors](first-pass-jeans.md#expected-precision).
 
 In Tier 1, high-α stars number 564 to 806 in each window. Low-α stars pass at ±400 pc (4,417 to 5,020) and fail at ±800 pc (1,118 to 1,516).
 

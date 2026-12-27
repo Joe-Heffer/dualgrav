@@ -51,6 +51,7 @@ nav:
       - The sample of real stars: sample.md
   - Results:
       - Toy model results: results.md
+      - "First pass: real stars": first-pass.md
       - Limitations: limitations.md
   - Code:
       - Getting started: getting-started.md
@@ -81,6 +82,7 @@ nav:
           - Use of AI: specs/ai-use.md
           - Convergence: specs/convergence.md
           - Jeans estimator: specs/jeans-estimator.md
+          - First-pass Jeans estimate: specs/first-pass-jeans.md
 
 hooks:
   - docs_hooks/figures.py

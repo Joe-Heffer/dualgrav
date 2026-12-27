@@ -3,7 +3,8 @@
 Stars are drawn at random from the toy model, kicked and moved along their
 orbits. Unlike ``simulation``, which gives the smooth density, this gives a
 finite list of stars with sampling noise, as a survey would. There are no
-measurement errors or selection effects.
+selection effects. ``observe`` turns the stars into Gaia measurements, with
+measurement errors, so that they can go through the same code as real stars.
 """
 
 from dataclasses import dataclass
@@ -13,7 +14,9 @@ from numpy.typing import NDArray
 
 from dualgrav.disturbances import Kick
 from dualgrav.dynamics import leapfrog
+from dualgrav.kinematics import MAS_PER_YEAR_TO_KMS, SUN_VERTICAL_VELOCITY_KMS
 from dualgrav.potentials import Potential
+from dualgrav.sample import LONGITUDE_RANGE, PLANAR_DISTANCE_RANGE_PC, SUN_HEIGHT_PC
 from dualgrav.units import KMS_TO_PC_PER_MYR
 
 
@@ -87,3 +90,105 @@ def make_mock(
         raise ValueError(f"time must be a multiple of {dt} Myr, not {time}")
     start = draw_isothermal(n_stars, sigma_kms, potential, rng)
     return Stars(*leapfrog(start.z, start.v + kick(start.z), potential, dt, n_steps))
+
+
+@dataclass(frozen=True)
+class MeasurementErrors:
+    """Standard deviations of the Gaussian errors added to mock measurements.
+
+    Attributes:
+        parallax: In mas.
+        proper_motion: In mas/yr, for each of the two directions.
+        radial_velocity: In km/s.
+    """
+
+    parallax: float = 0.0
+    proper_motion: float = 0.0
+    radial_velocity: float = 0.0
+
+
+# Axes of Galactic coordinates in Gaia's coordinates: rows point towards the
+# Galactic centre, along rotation, and to the north Galactic pole.
+_CENTRE_RA, _CENTRE_DEC = np.radians([266.40499, -28.93617])
+_POLE_RA, _POLE_DEC = np.radians([192.85948, 27.12825])
+_TO_CENTRE, _TO_POLE = (
+    np.array([np.cos(dec) * np.cos(ra), np.cos(dec) * np.sin(ra), np.sin(dec)])
+    for ra, dec in ((_CENTRE_RA, _CENTRE_DEC), (_POLE_RA, _POLE_DEC))
+)
+_GALACTIC_AXES = np.array([_TO_CENTRE, np.cross(_TO_POLE, _TO_CENTRE), _TO_POLE])
+
+SUN_RADIUS_PC = 8200.0
+ROTATION_KMS = 230.0
+SUN_HORIZONTAL_KMS = (11.1, 12.24)
+"""Rounded Galactic values. They only set the horizontal motions of mock stars,
+which should have no effect on vertical results unless distances are wrong."""
+
+
+def observe(
+    stars: Stars,
+    horizontal_sigma_kms: float,
+    errors: MeasurementErrors,
+    rng: np.random.Generator,
+    planar_range_pc: tuple[float, float] = PLANAR_DISTANCE_RANGE_PC,
+) -> dict[str, NDArray[np.float64]]:
+    """Place stars in the development slice and measure them as Gaia would.
+
+    Stars are spread evenly over the area of the slice between two distances
+    along the plane, whatever their height. They circle the Galaxy at one speed,
+    with random horizontal motions added.
+
+    Args:
+        stars: Heights and vertical velocities.
+        horizontal_sigma_kms: Spread of each horizontal velocity in km/s.
+        errors: Measurement errors to add.
+        rng: Source of random numbers.
+        planar_range_pc: Smallest and largest distance along the plane. Use a
+            wider range than the sample, so that errors move stars both in and out.
+
+    Returns:
+        Gaia-like columns, in Gaia units. ``parallax`` needs no zero point.
+    """
+    n = stars.z.size
+    longitude = np.radians(rng.uniform(*LONGITUDE_RANGE, n))
+    distance = np.sqrt(rng.uniform(*np.square(planar_range_pc), n))
+    x, y = distance * np.cos(longitude), distance * np.sin(longitude)
+    position = np.column_stack([x, y, stars.z - SUN_HEIGHT_PC])
+    # Circular motion about the Galactic centre, seen from the moving Sun.
+    radius = np.hypot(SUN_RADIUS_PC - x, y)
+    motion = np.column_stack(
+        [
+            ROTATION_KMS * y / radius - SUN_HORIZONTAL_KMS[0],
+            ROTATION_KMS * ((SUN_RADIUS_PC - x) / radius - 1) - SUN_HORIZONTAL_KMS[1],
+            stars.v / KMS_TO_PC_PER_MYR - SUN_VERTICAL_VELOCITY_KMS,
+        ]
+    )
+    motion[:, :2] += rng.normal(0.0, horizontal_sigma_kms, (n, 2))
+
+    position, motion = position @ _GALACTIC_AXES, motion @ _GALACTIC_AXES
+    range_pc = np.linalg.norm(position, axis=1)
+    away = position / range_pc[:, None]
+    ra, dec = np.arctan2(away[:, 1], away[:, 0]), np.arcsin(away[:, 2])
+    along_ra = np.column_stack([-np.sin(ra), np.cos(ra), np.zeros(n)])
+    along_dec = np.cross(away, along_ra)
+    parallax = 1000 / range_pc
+
+    def noisy(values: NDArray[np.float64], sigma: float) -> NDArray[np.float64]:
+        return values + rng.normal(0.0, sigma, n)
+
+    def across(direction: NDArray[np.float64]) -> NDArray[np.float64]:
+        return (motion * direction).sum(axis=1) * parallax / MAS_PER_YEAR_TO_KMS
+
+    return {
+        "ra": np.degrees(ra) % 360,
+        "dec": np.degrees(dec),
+        "l": np.degrees(longitude),
+        "b": np.degrees(np.arcsin((stars.z - SUN_HEIGHT_PC) / range_pc)),
+        "parallax": noisy(parallax, errors.parallax),
+        "pmra": noisy(across(along_ra), errors.proper_motion),
+        "pmdec": noisy(across(along_dec), errors.proper_motion),
+        "radial_velocity": noisy((motion * away).sum(axis=1), errors.radial_velocity),
+        "parallax_error": np.full(n, errors.parallax),
+        "pmra_error": np.full(n, errors.proper_motion),
+        "pmdec_error": np.full(n, errors.proper_motion),
+        "radial_velocity_error": np.full(n, errors.radial_velocity),
+    }

@@ -17,6 +17,7 @@ Compare populations using the same estimator, because the error depends on both.
 import numpy as np
 from numpy.typing import NDArray
 
+from dualgrav.potentials import Potential
 from dualgrav.simulation import Snapshots
 from dualgrav.units import KMS_TO_PC_PER_MYR
 
@@ -134,6 +135,7 @@ def jeans_from_stars(
     half_width: float,
     *,
     subtract_mean: bool = True,
+    noise_variance: NDArray[np.float64] | None = None,
 ) -> tuple[float, float]:
     """Apply the vertical Jeans equation to a list of stars.
 
@@ -156,6 +158,9 @@ def jeans_from_stars(
         height: Centre of the window in pc.
         half_width: Distance in pc from the centre to the edge of the window.
         subtract_mean: Whether to subtract the fitted mean velocity.
+        noise_variance: Variance of the measurement error in each velocity, in
+            (pc/Myr)². It is subtracted, because errors add to ⟨v²⟩. Without it,
+            the velocities are taken to be exact.
 
     Returns:
         The acceleration and its standard error, in pc/Myr². The error covers
@@ -173,8 +178,11 @@ def jeans_from_stars(
     if subtract_mean:
         design = np.column_stack([np.ones_like(z), (z - height) / half_width])
         v = v - design @ np.linalg.lstsq(design, v, rcond=None)[0]
+    squares = v**2
+    if noise_variance is not None:
+        squares = squares - np.asarray(noise_variance, dtype=float)[inside]
     kernel, slope = _window(z, height, half_width)
-    pull = -(v**2) * slope
+    pull = -squares * slope
     estimate = pull.sum() / kernel.sum()
     # First-order error of a ratio of sums. Stars outside the window add zero.
     # Fitting u adds nothing at this order if u is a line, because the residuals
@@ -210,3 +218,23 @@ def window_average(
     kernel, _ = _window(heights, height, half_width)
     weight = kernel * snapshots.f[..., 1, :].sum(axis=-1)
     return (weight * values).sum(axis=-1) / weight.sum(axis=-1)
+
+
+def isothermal_window_truth(
+    potential: Potential, sigma: float, height: float, half_width: float
+) -> float:
+    """Average true acceleration that ``jeans_from_stars`` should find.
+
+    This is for an isothermal population in a steady state, whose number density
+    is proportional to exp(-Φ/σ²).
+
+    Args:
+        potential: Potential that the stars are in equilibrium with.
+        sigma: Velocity dispersion in pc/Myr.
+        height: Centre of the window in pc.
+        half_width: Distance in pc from the centre to the edge of the window.
+    """
+    z = np.linspace(height - half_width, height + half_width, 2001)
+    phi = potential.potential(z)
+    weight = _window(z, height, half_width)[0] * np.exp(-(phi - phi.min()) / sigma**2)
+    return float((weight * potential.acceleration(z)).sum() / weight.sum())

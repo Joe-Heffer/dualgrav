@@ -2,7 +2,7 @@
 
 The first pass uses red clump stars from Gaia DR3, split into two populations by chemistry. Red clump stars are giants with a narrow range of true brightness.
 
-!!! warning "The stars are selected, but no gravity has been estimated"
+!!! warning "The sample is not corrected for missing stars"
 
     The dividing line was fixed before any velocity was fetched. The counts below are not corrected for stars missed by the catalogues, or for dust.
 
@@ -35,7 +35,7 @@ Stars in the Milky Way fall into a high-α group and a low-α group. A star’s 
 * Stars within a gap of 0.05 dex, centred on the line, are left out.
 * Of 51,840 Tier 2 stars, 41,781 are low-α, 5,114 are high-α and 4,945 are in the gap.
 
-High-α stars mostly have the larger velocity dispersion. The [plan](plan/data.md) quotes about 37 km/s for them and 19 km/s for low-α stars. The dispersions of this sample have not been measured.
+High-α stars mostly have the larger velocity dispersion. The [plan](plan/data.md) quotes about 37 km/s for them and 19 km/s for low-α stars. In this sample they are 38 and 18.5 km/s at ±400 pc.
 
 ## There are too few high-α stars
 
@@ -48,7 +48,7 @@ The minimums are for each 400 pc height window on each side of the plane.
 | +400 | 1,283 | 20,059 |
 | +800 | 1,051 | 3,483 |
 
-High-α stars fall short by a factor of 8 to 12. The cuts stay as they are. The expected random error in acceleration is 20 to 23% for high-α stars, against 1.5 to 3.6% for low-α stars. These figures leave out errors in the dispersion and all systematic errors.
+High-α stars fall short by a factor of 8 to 12. The cuts stay as they are. The random errors in the [first estimates](first-pass.md) are 0.6 to 0.8 km/s/Myr for high-α stars, against 0.05 to 0.23 for low-α stars.
 
 ## Weak points
 

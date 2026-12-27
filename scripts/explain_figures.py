@@ -2,8 +2,9 @@
 
 The figures show the development slice and the choice of two populations from
 docs/specs/, the populations in the toy model, and a toy population after a
-breathing kick with the error in a steady-state estimate. None reads survey data.
-Star counts are copied from docs/specs/first-pass-sample.md.
+breathing kick with the error in a steady-state estimate. The last figure shows the
+first-pass estimates from real stars. None reads survey data. Star counts are copied
+from docs/specs/first-pass-sample.md, and estimates from docs/first-pass.md.
 
 Usage: uv run python scripts/explain_figures.py [--output-dir results]
 """
@@ -54,6 +55,28 @@ LINE_MINIMA = (
     (-0.25, 0.153),
     (0.05, 0.085),
 )
+# Tier 2 `jeans_central` results from docs/first-pass.md: the pull towards the
+# plane and its standard error in km/s/Myr, at each height in pc.
+FIRST_PASS_PULL = {
+    "low": {
+        -800: (1.68, 0.23),
+        -400: (1.39, 0.06),
+        400: (1.46, 0.05),
+        800: (1.61, 0.15),
+    },
+    "high": {
+        -800: (2.99, 0.76),
+        -400: (1.14, 0.60),
+        400: (-0.46, 0.62),
+        800: (1.45, 0.74),
+    },
+}
+FIRST_PASS_DIFFERENCE = {
+    -800: (-1.31, 0.79),
+    -400: (0.26, 0.61),
+    400: (1.91, 0.62),
+    800: (0.16, 0.75),
+}
 
 KICK_AMPLITUDE_KMS = 5.0
 BREATHING_SCALE_HEIGHT = 500.0
@@ -423,6 +446,50 @@ def plot_toy(path: Path, potential: DiscHaloPotential, grid: Grid) -> None:
     plt.close(fig)
 
 
+def plot_first_pass(path: Path) -> None:
+    """Draw the first-pass estimates from real stars, and their difference."""
+    fig, (pulls, difference) = plt.subplots(
+        1, 2, figsize=(11, 4.8), sharey=True, layout="constrained"
+    )
+    ticks = np.arange(len(FIRST_PASS_DIFFERENCE))
+    bars = {"fmt": "o", "markersize": 7, "linewidth": 2, "capsize": 0}
+    for group, colour, shift in (("low", "cold", -0.1), ("high", "hot", 0.1)):
+        values, errors = zip(*FIRST_PASS_PULL[group].values(), strict=True)
+        pulls.errorbar(
+            ticks + shift,
+            values,
+            errors,
+            color=COLOURS[colour],
+            label=f"{group.capitalize()}-α stars",
+            **bars,
+        )
+    values, errors = zip(*FIRST_PASS_DIFFERENCE.values(), strict=True)
+    difference.errorbar(ticks, values, errors, color=INK, **bars)
+    heights = [f"{height:+d}".replace("-", "−") for height in FIRST_PASS_DIFFERENCE]
+    for ax in (pulls, difference):
+        ax.axhline(0, color=MUTED, linewidth=1, zorder=0)
+        ax.grid(axis="y", color=GRIDLINE, linewidth=0.6)
+        ax.set_axisbelow(True)
+        ax.set_xticks(ticks, heights)
+        ax.set(xlim=(-0.5, ticks[-1] + 0.5), xlabel="Height (pc)")
+    pulls.legend(frameon=False, loc="upper right")
+    pulls.set(
+        ylabel="Pull towards the plane (km/s/Myr)",
+        title="Estimate from each population",
+    )
+    difference.set(title="Low-α minus high-α")
+    fig.suptitle(
+        "Real stars, first pass: not a measurement of gravity, because missing stars "
+        "are not modelled\nJeans estimator with the mean velocity subtracted. "
+        "Bars are one standard error, for sampling noise only.",
+        x=0.01,
+        ha="left",
+        fontsize=11,
+    )
+    fig.savefig(path, dpi=200)
+    plt.close(fig)
+
+
 def main() -> None:
     """Draw the figures and write their metadata."""
     parser = argparse.ArgumentParser(description="Draw figures of the method.")
@@ -451,6 +518,10 @@ def main() -> None:
                 "tier2_star_counts": STAR_COUNTS,
                 "line_minima": LINE_MINIMA,
             },
+            "first_pass": {
+                "pull": FIRST_PASS_PULL,
+                "difference": FIRST_PASS_DIFFERENCE,
+            },
             "toy": {
                 "potential": {"type": type(potential).__name__, **asdict(potential)},
                 "grid": asdict(grid),
@@ -465,13 +536,21 @@ def main() -> None:
         },
         seed=None,
     )
-    slice_figure, selection_figure, populations_figure, toy_figure, record = (
+    (
+        slice_figure,
+        selection_figure,
+        populations_figure,
+        toy_figure,
+        first_pass,
+        record,
+    ) = (
         output_dir / f"explain_{name}"
         for name in (
             "slice.png",
             "selection.png",
             "populations.png",
             "toy.png",
+            "first_pass.png",
             "figures.json",
         )
     )
@@ -480,12 +559,14 @@ def main() -> None:
         plot_selection(selection_figure)
         plot_toy_populations(populations_figure, potential)
         plot_toy(toy_figure, potential, grid)
+        plot_first_pass(first_pass)
     record.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
     for path in (
         slice_figure,
         selection_figure,
         populations_figure,
         toy_figure,
+        first_pass,
         record,
     ):
         print(f"Wrote {path}")
