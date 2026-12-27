@@ -17,6 +17,8 @@ uv run python scripts/toy_reference_table.py
 uv run python scripts/self_gravity_table.py
 uv run python scripts/make_mock.py
 uv run python scripts/explain_figures.py
+uv run python scripts/update_references.py
+uv run python scripts/verify_references.py
 uv run --group docs mkdocs build --strict
 ```
 

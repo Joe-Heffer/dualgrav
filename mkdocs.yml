@@ -68,6 +68,7 @@ nav:
           - Repository: specs/repository.md
           - Development slice: specs/development-slice.md
           - First-pass sample: specs/first-pass-sample.md
+          - References: specs/references.md
 
 hooks:
   - docs_hooks/figures.py
