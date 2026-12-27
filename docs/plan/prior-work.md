@@ -8,7 +8,8 @@ The idea of comparing populations is not new. This page covers what others have 
 
 ## Comparing populations
 
-* **Banik, Widrow and Dodelson (2017)** proposed the test. They simulated a self-gravitating disc in one dimension with a breathing mode, and fitted each tracer population separately.
+* **Bovy and Rix (2013)** and **Zhang et al. (2013)** had already used several populations to measure gravity. Bovy and Rix treated 43 abundance-selected populations as separate tracers. Zhang et al. fitted three abundance groups with one shared potential.
+* **Banik, Widrow and Dodelson (2017)** proposed using disagreement between populations to reveal disequilibrium. They simulated a self-gravitating disc in one dimension with a breathing mode, and fitted each tracer population separately.
     * At one snapshot, three populations gave forces that agreed to about 5%, while all three were about 20% from the truth.
     * Across eight populations, the inferred force typically varied by about 5%, and by more than 10% in one snapshot.
     * They re-examined 43 abundance-selected populations from Bovy and Rix (2013). The results were consistent with no trend, with uncertainties of 10 to 20%.
