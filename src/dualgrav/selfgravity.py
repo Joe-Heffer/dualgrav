@@ -332,7 +332,7 @@ def follow_populations(
 
     equilibrium = disc.equilibrium(history.table)
     v_all -= kick(z_all)
-    times = np.arange(n_outputs + 1) * grid.t_output
+    times = np.arange(n_outputs + 1, dtype=float) * grid.t_output
     snapshots = {
         sigma: Snapshots(
             isothermal(z_all, v_all, sigma, equilibrium),

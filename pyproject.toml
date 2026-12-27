@@ -17,6 +17,7 @@ Issues = "https://github.com/Joe-Heffer/dualgrav/issues"
 
 [dependency-groups]
 dev = [
+    "mypy>=2.5.0",
     "pytest>=8",
     "ruff>=0.12",
     "sympy>=1.13",
@@ -45,6 +46,13 @@ convention = "google"
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["D103"]
+
+# Checks src/ only. It finds interface mistakes, not wrong units or physics.
+[tool.mypy]
+files = ["src"]
+check_untyped_defs = true
+warn_unused_ignores = true
+warn_redundant_casts = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -92,10 +92,13 @@ def parallax_zero_point(
 
     def evaluate(terms: tuple[tuple[int, int], ...], table: np.ndarray) -> np.ndarray:
         return sum(
-            np.interp(g_mag, _ZERO_POINT_G, column)
-            * colour_terms[j]
-            * latitude_terms[k]
-            for (j, k), column in zip(terms, table.T, strict=True)
+            (
+                np.interp(g_mag, _ZERO_POINT_G, column)
+                * colour_terms[j]
+                * latitude_terms[k]
+                for (j, k), column in zip(terms, table.T, strict=True)
+            ),
+            start=np.zeros(()),
         )
 
     result = np.where(
