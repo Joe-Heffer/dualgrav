@@ -78,11 +78,20 @@ markdown_extensions:
   - toc:
       permalink: true
   - pymdownx.superfences
+  - pymdownx.arithmatex:
+      generic: true
   - pymdownx.tasklist:
       custom_checkbox: true
 
+# MathJax draws the equations. The privacy plugin downloads it when the site is
+# built, so readers load it from the site and not from a CDN.
+extra_javascript:
+  - javascripts/mathjax.js
+  - https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js
+
 plugins:
   - search
+  - privacy
   - mkdocstrings:
       handlers:
         python:

@@ -7,13 +7,13 @@ Each estimator takes a snapshot and returns the acceleration that would hold it 
 | Name | Method | Used on |
 |---|---|---|
 | Least squares | Finds the acceleration at each height that best satisfies the steady-state Boltzmann equation. Squared residuals are weighted by 1/f, which suits star counts | Smooth models |
-| Jeans | a = (1/ν) ∂(ν⟨v²⟩)/∂z | Smooth models |
+| Jeans | $a = \frac{1}{\nu}\frac{\partial(\nu\langle v^2\rangle)}{\partial z}$ | Smooth models |
 | Jeans from stars | The same equation averaged over a window in height, so that no noisy gradient is needed. Also gives a standard error for sampling noise | Lists of stars |
-| Pointwise | −v (∂f/∂z)/(∂f/∂v) at each velocity | Checks of the theory |
+| Pointwise | $-v\,\frac{\partial f/\partial z}{\partial f/\partial v}$ at each velocity | Checks of the theory |
 
 !!! note "An open choice"
 
-    The Jeans estimators use ⟨v²⟩ without subtracting the mean velocity. When the whole disc moves, this adds an error of about (u/σ)² times the acceleration, which is larger for cold stars. It creates a difference between populations. Whether to subtract the mean [has not been decided](https://github.com/Joe-Heffer/dualgrav/issues/25).
+    The Jeans estimators use $\langle v^2\rangle$ without subtracting the mean velocity. When the whole disc moves, this adds an error of about $(u/\sigma)^2$ times the acceleration, which is larger for cold stars. It creates a difference between populations. Whether to subtract the mean [has not been decided](https://github.com/Joe-Heffer/dualgrav/issues/25).
 
 ## Measuring the error
 

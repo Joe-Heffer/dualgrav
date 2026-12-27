@@ -26,7 +26,7 @@ Check the effect of leaving out stars younger than about 1.3 Gyr. Some may have 
 
 ### Matching the stars
 
-Compare stars of similar type, such as red clump stars, within the same brightness, colour and distance limits. This reduces differences in selection. It does not remove the σ² effect, because the same selection error still has a larger effect on the hotter population.
+Compare stars of similar type, such as red clump stars, within the same brightness, colour and distance limits. This reduces differences in selection. It does not remove the $\sigma^2$ effect, because the same selection error still has a larger effect on the hotter population.
 
 Use an absolute magnitude range that is complete over the whole volume. Otherwise the mix of ages and types changes with distance, which changes the velocity distribution. Correct each population’s dispersion for velocity errors.
 
@@ -36,7 +36,7 @@ For DR4, start with stars of 3,500 to 6,500 K brighter than G_RVS = 13, correcte
 
 ## Precision needed
 
-The working target is about 0.9% in each population’s acceleration, for a 3σ detection at one location. It is uncertain in both directions, and applies only to breathing modes.
+The working target is about 0.9% in each population’s acceleration, for a $3\sigma$ detection at one location. It is uncertain in both directions, and applies only to breathing modes.
 
 * **Where it comes from.** The phase spiral suggests a disturbance 300 to 900 Myr ago, averaging about 500 ([arXiv:2212.11987](https://arxiv.org/abs/2212.11987)). The matching row of the [toy model](toy-results.md#uniform-kick-with-particles), 300 to 600 Myr, gives 0.9%. The 100 to 300 Myr row gives 3%
 * **Self-gravity.** The 0.9% figure uses a uniform kick in a fixed potential. With self-gravity, that difference disappears. A breathing kick with self-gravity gives a difference of 0.046 km/s/Myr at 300 to 600 Myr, which needs about 0.8%
