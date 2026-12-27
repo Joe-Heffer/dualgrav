@@ -8,45 +8,46 @@ This page lists the claims that the project’s conclusions rest on, and what ch
 |---|---|
 | Symbolic | Computer algebra finds that the formula follows from the stated assumptions, for the continuous equations |
 | Lean | A formal proof in `lean/` compiles without `sorry` and uses only standard Lean and Mathlib axioms. A person still has to check that the statement matches the claim |
+| Arithmetic | A figure quoted in the docs follows from its formula and the stated inputs, to the precision quoted. It does not check the formula |
 | Numerical | The code agrees with the claim in the cases that were run, within a tolerance |
 | Generated inputs | The code obeys an exact rule for the inputs that Hypothesis chose, within a tolerance set from rounding arguments. It says nothing about other inputs |
 | Written proof | An argument from stated assumptions. It is only as good as the people who have checked it |
 | Open | Nothing in the repository checks it yet |
 
-The symbolic checks are in `tests/test_symbolic.py`. Each one also tests a false version of its claim, which must fail. This guards against a check that would pass whatever it was given.
+The symbolic and arithmetic checks are in `tests/test_symbolic.py`. Each one also tests a false version of its claim, which must fail. This guards against a check that would pass whatever it was given.
 
 ## Theory
 
 | Claim | Assumptions | Symbolic | Numerical |
 |---|---|---|---|
-| The Boltzmann equation gives the continuity and momentum equations | One dimension. $f$ is smooth, and $f$, $vf$ vanish at high velocity. [Lean proof](error-formulae.md#the-lean-proof), which states the decay differently | Yes | |
-| Error of `jeans_central` is $-\partial u/\partial t - u\,\partial u/\partial z$ | As above, with a Lean proof | Yes | [`test_error_formulae.py`](error-formulae.md#results) |
-| Error of `jeans_raw` is $-\partial u/\partial t - u\,\partial\ln\nu/\partial t$ | As above, with a Lean proof | Yes | [`test_error_formulae.py`](error-formulae.md#results) |
-| Error of `least_squares` is the [general formula](error-formulae.md#least-squares), for any velocity distribution | One dimension, and $f$ is smooth. [Lean proof](error-formulae.md#the-lean-proof) for any weight | Derived by hand | [`test_error_formulae.py`](error-formulae.md#results) |
-| Error of `least_squares` is $-\partial u/\partial t$ | Velocities are exactly Gaussian at that height and time, with weight $1/f$. The density and dispersion may change | Yes | Holds after a uniform kick with self-gravity. **Fails after a breathing kick**, in [`test_error_formulae.py`](error-formulae.md#the-short-form-for-least-squares) |
-| A uniformly kicked disc moves as a rigid body | One dimension, a uniform halo that stays still, and a disc that starts in equilibrium. [Written proof](rigid-motion.md#the-disc-moves-as-a-rigid-body) with the full list, not yet checked by a person. Lean proof in `lean/Dualgrav/RigidMotion.lean` that this is a solution, but not that it is the only one | Yes | `test_selfgravity.py` |
+| The Boltzmann equation gives the continuity and momentum equations | One dimension. The acceleration $a(z, t)$ does not depend on $v$. $f$ is smooth, and $f$, $vf$ vanish at high velocity. Derivatives in $z$ and $t$ can be moved outside the integral over velocity. [Lean proof](error-formulae.md#the-lean-proof), which states the decay differently and proves that last step | Yes, for the integrand only | |
+| Error of `jeans_central` is $-\partial u/\partial t - u\,\partial u/\partial z$ | As above, and there are stars at that height ($\nu > 0$). Lean proof in the same file | Yes | [`test_error_formulae.py`](error-formulae.md#results) |
+| Error of `jeans_raw` is $-\partial u/\partial t - u\,\partial\ln\nu/\partial t$ | As above, with $\nu > 0$. Lean proof in the same file | Yes | [`test_error_formulae.py`](error-formulae.md#results) |
+| Error of `least_squares` is the [general formula](error-formulae.md#least-squares), for any velocity distribution | $f$ is smooth and follows the one-dimensional Boltzmann equation, with $a$ the same at every velocity. The weights $w$ are not negative, both sums are finite, and $\sum w\,(\partial f/\partial v)^2 > 0$. [Lean proof](error-formulae.md#the-lean-proof) for any weight, as a sum or an integral | Yes, for a sum over three velocities with any positive weights | [`test_error_formulae.py`](error-formulae.md#results) |
+| Error of `least_squares` is $-\partial u/\partial t$ | As for the general formula. Velocities are also exactly Gaussian at that height and time. The fit is an integral over all velocities, with weight exactly $1/f$ and no limit where $f$ is small. $\partial f/\partial t$ can be anything with a finite mean velocity, so $f$ need not stay Gaussian | Yes | Holds after a uniform kick with self-gravity. **Fails after a breathing kick**, in [`test_error_formulae.py`](error-formulae.md#the-short-form-for-least-squares) |
+| A uniformly kicked disc moves as a rigid body | One dimension, a uniform halo that stays still, and a disc that starts in equilibrium and gets the same kick $V_0$ everywhere, so $Z = 0$ and $\dot Z = V_0$ at the start. The disc’s pulls far above and far below it are equal and opposite. [Written proof](rigid-motion.md#the-disc-moves-as-a-rigid-body) with the full list, not yet checked by a person. Lean proof in `lean/Dualgrav/RigidMotion.lean` that this is a solution. Only the [written proof](rigid-motion.md#no-other-solution-has-the-same-start) covers whether it is the only one | Yes, that it is a solution with this start, and that the disc’s pull moves with it | `test_selfgravity.py` |
 | Every population then has the same `least_squares` and `jeans_central` error | As above, with each population even in velocity before the kick. [Written proof](rigid-motion.md#the-error-of-each-estimator), not yet checked by a person, and a Lean proof in the same file | Yes | `test_selfgravity.py` |
-| The `jeans_raw` error then differs between populations | Their density gradients differ and the disc is moving. Written and Lean proofs as above | Yes | `test_selfgravity.py` |
+| The `jeans_raw` error then differs between populations | As above. Their density gradients differ and the disc is moving. Written and Lean proofs as above | Yes, for two populations | `test_selfgravity.py` |
 | Rigid motion needs a halo of uniform density over the heights of the disc | As for rigid motion, but with any halo that stays still. [Written proof](rigid-motion.md#if-the-halo-is-not-uniform), not yet checked by a person. The Lean proof covers the condition on the halo’s pull, but not the last step to its density | A cubic term only | |
-| Pointwise estimates agree between populations | Each is a function of the same distorted quantity $Q$. This holds if both start as functions of the same energy. [Written proof](uniqueness.md#populations-that-share-contours), not yet checked by a person. [Lean proof](uniqueness.md#the-lean-proof), but not that contours stay shared as the disc moves | Yes | `test_physics.py` in the fixed potential, and [`test_selfgravity.py`](estimators.md#pointwise-agreement) with self-gravity, up to 300 Myr |
-| A free $\partial Q/\partial t$ absorbs any change in acceleration | As above, with written and Lean proofs for any number of populations | Yes, for two populations | |
-| If $\partial Q/\partial t$ is limited to a linear class, extra populations do not change the joint test | As above, and one population has $F'(Q) \neq 0$ everywhere. [Written proof](uniqueness.md#populations-that-share-contours), not yet checked by a person, and a [Lean proof](uniqueness.md#the-lean-proof) | | |
-| Isothermal populations that start to accelerate together look like a steady state in another potential | All have the same acceleration, and no mean velocity yet | Yes | |
+| Pointwise estimates agree between populations | Each is a function of the same distorted quantity $Q$, and $\partial f_k/\partial v \neq 0$ for each at that point. This holds if both start as functions of the same energy. [Written proof](uniqueness.md#populations-that-share-contours), not yet checked by a person. [Lean proof](uniqueness.md#the-lean-proof), but not that contours stay shared as the disc moves | Yes | `test_physics.py` in the fixed potential, and [`test_selfgravity.py`](estimators.md#pointwise-agreement) with self-gravity, up to 300 Myr |
+| A free $\partial Q/\partial t$ absorbs any change in acceleration | Each population is a function of the same $Q$. $\partial f_k/\partial v$ may be zero. Written and Lean proofs for any number of populations | Yes, for two populations | |
+| If $\partial Q/\partial t$ is limited to a linear class, extra populations do not change the joint test | As above, and one population has $F'(Q) \neq 0$ everywhere. [Written proof](uniqueness.md#populations-that-share-contours), not yet checked by a person, and a [Lean proof](uniqueness.md#the-lean-proof) | Yes, for two populations | |
+| Isothermal populations that start to accelerate together look like a steady state in another potential | Each starts steady in the same potential. All then get the same extra acceleration, uniform in height in the check, and have no mean velocity yet | Yes, at the first moment only | |
 | The joint test decides whether the acceleration is unique | Linear classes, perfect data, and at least one acceleration that fits. [Written proof](uniqueness.md#the-joint-test) with the full list, not yet checked by a person, and a [Lean proof](uniqueness.md#the-lean-proof) | Two examples only | |
-| Leaving out tilt changes the Jeans estimate by $-C(1/R - 1/h_\nu - 1/h_C)$ | Steady state, the same all the way round the disc. The number of stars and the cross term $C$ fall exponentially with radius | Yes | `test_tilt.py` |
-| Unmodelled selection adds $\sigma^2\,\partial\ln(S_\text{true}/S_\text{model})/\partial z$ | Selection depends on height and not on velocity. Exact for `jeans_central` | Yes | |
+| Leaving out tilt changes the Jeans estimate by $-C(1/R - 1/h_\nu - 1/h_C)$ | Steady state, the same all the way round the disc. No mean radial or vertical velocity, so that $C = \langle v_R v_z\rangle$. $f$ vanishes at high velocity, and there are stars at that position. The number of stars and the cross term $C$ fall exponentially with radius | Yes, from the Boltzmann equation in cylindrical coordinates, for the integrand only | `test_tilt.py` |
+| Unmodelled selection adds $\sigma^2\,\partial\ln(S_\text{true}/S_\text{model})/\partial z$ | Selection depends on height and not on velocity. $S_\text{true}$, $S_\text{model}$ and $\nu$ are positive and can be differentiated in $z$. Exact for `jeans_central` | Yes | |
 
-For least squares, “exactly Gaussian” matters. If the velocities are skewed and the skewness is changing, there can be an error even when the mean velocity is steady. The symbolic checks include an example. After a kick the velocities are often far from Gaussian, so use the [general formula](error-formulae.md#least-squares).
+For least squares, “exactly Gaussian” matters. If the velocities are skewed and the skewness is changing, there can be an error even when the mean velocity is steady. The symbolic checks include an example, with a density that is positive at every velocity. After a kick the velocities are often far from Gaussian, so use the [general formula](error-formulae.md#least-squares).
 
 ## Study design
 
 | Claim | Check |
 |---|---|
-| The shared-potential fit is a weighted average of the single-population answers | Symbolic, for two populations, two points and a squared loss. Lean proof in `lean/Dualgrav/SharedFit.lean`, for any number of populations and velocities, under the [assumptions below](#the-shared-potential-fit) |
+| The shared-potential fit is a weighted average of the single-population answers | Symbolic, for two populations at one height, each at two velocities, and a squared loss with any positive weights. Lean proof in `lean/Dualgrav/SharedFit.lean`, for any number of populations and velocities, under the [assumptions below](#the-shared-potential-fit) |
 | It beats every population only if two of their errors have opposite signs | Symbolic, for two populations at one point. Lean proof in `lean/Dualgrav/SharedFit.lean`, for any number of populations. `lean/Dualgrav/WeightedAverage.lean` has the case of two errors and $0 < w < 1$ |
-| The cold population gets 90% or 81% of the weight | Symbolic |
-| $1.30\,a_\text{cold} - 0.30\,a_\text{hot}$ removes shared selection | Symbolic |
-| A 10% per kpc selection gradient adds 0.015 (cold) and 0.064 (hot) | Arithmetic, in `test_symbolic.py` |
+| The cold population gets 90% or 81% of the weight | Symbolic integral over a Gaussian, then arithmetic for 12 and 25 km/s |
+| $1.30\,a_\text{cold} - 0.30\,a_\text{hot}$ removes shared selection | Arithmetic, from the selection formula above |
+| A 10% per kpc selection gradient adds 0.015 (cold) and 0.064 (hot) | Arithmetic, from the same formula |
 
 ### The shared-potential fit
 
@@ -68,7 +69,7 @@ The proof does not cover an RMS error over several times, an integral over veloc
 
 | Claim | Check |
 |---|---|
-| The disc and halo potential follows from its density | Symbolic, and compared with `potentials.py` |
+| The disc and halo potential follows from its density | Symbolic. The acceleration and the potential are both compared with `potentials.py` |
 | The estimators do not depend on the scale of $f$, and reverse sign when $z$ and $v$ do | Generated inputs, in `test_properties.py` |
 | `leapfrog` retraces its path when run backwards | Generated inputs, in `test_properties.py`, for up to 100 Myr |
 | `jeans_from_stars` does not depend on the order of the stars | Generated inputs, in `test_properties.py` |
@@ -89,5 +90,5 @@ The proof does not cover an RMS error over several times, an integral over veloc
 
 * Add a row when a conclusion comes to rest on a new claim
 * State the assumptions, including any that the check needs and the text does not mention
-* Give every symbolic check a false version that must fail
+* Give every symbolic or arithmetic check a false version that must fail
 * If a check fails, find the cause. Do not weaken the claim or the check to make it pass

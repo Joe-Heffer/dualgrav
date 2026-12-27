@@ -219,7 +219,7 @@ This says which steps fail. It does not say how large the population difference 
 
 ## What else checks this
 
-* **Computer algebra.** `tests/test_symbolic.py` checks the algebra of Theorems 1, 3 and 4, and that a cubic term in the halo’s pull breaks the motion
+* **Computer algebra.** `tests/test_symbolic.py` checks the algebra of Theorems 1, 3 and 4, that the disc’s pull moves with it, and that a cubic term in the halo’s pull breaks the motion
 * **Simulation.** `tests/test_selfgravity.py` compares the simulated disc with Theorem 1, and all three errors with Theorems 3 and 4
 
 ## What this does not show

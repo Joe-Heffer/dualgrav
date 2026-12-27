@@ -169,7 +169,7 @@ In three dimensions, one point in position and velocity gives one equation for t
 * **It covers one snapshot in one region.** Nothing is shown about positions with no data. Where velocities are missing, $N$ must be found with the equations at the observed velocities only
 * **The one-dimensional case leaves out coupling** between vertical and other motion. In the Galaxy, that would act as an extra term
 
-`tests/test_symbolic.py` checks the two examples and the algebra of Theorems 2 and 3. It does not check the logic of the proofs. The [Lean proof](#the-lean-proof) does, for the results listed there.
+`tests/test_symbolic.py` checks the two examples and the algebra of Theorems 2 and 3 and the corollary to Theorem 2. It does not check the logic of the proofs. The [Lean proof](#the-lean-proof) does, for the results listed there.
 
 ## Proposed change to the theory page
 
