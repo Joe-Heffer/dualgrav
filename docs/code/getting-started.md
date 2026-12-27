@@ -123,6 +123,7 @@ This draws the diagrams of the method. If the [selected stars](#sample-of-real-s
 ```sh
 uv run ruff check .
 uv run ruff format --check .
+uv run mypy
 uv run pytest
 ```
 

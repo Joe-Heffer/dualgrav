@@ -150,7 +150,8 @@ def observe(
     """
     n = stars.z.size
     longitude = np.radians(rng.uniform(*LONGITUDE_RANGE, n))
-    distance = np.sqrt(rng.uniform(*np.square(planar_range_pc), n))
+    nearest, farthest = planar_range_pc
+    distance = np.sqrt(rng.uniform(nearest**2, farthest**2, n))
     x, y = distance * np.cos(longitude), distance * np.sin(longitude)
     position = np.column_stack([x, y, stars.z - SUN_HEIGHT_PC])
     # Circular motion about the Galactic centre, seen from the moving Sun.
