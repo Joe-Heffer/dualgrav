@@ -37,7 +37,7 @@ H1 could make a paper alone, whichever way the answer falls. H3 is the most ambi
 
 ## Status
 
-* **First pass:** in progress. The development slice is defined, and its stars have been selected and split by chemistry. There are [too few high-α stars](decisions/0003-first-pass-sample.md#star-counts) in every height window
+* **First pass:** in progress. The development slice is defined, and its stars have been selected and split by chemistry. There are [too few high-α stars](specs/first-pass-sample.md#star-counts) in every height window
 * **Stage 0, novelty:** provisionally met. NASA ADS has not been searched
 * **Stage 1, shared error:** the 1D work can start. The decision thresholds are provisional, and must be fixed before the runs
 

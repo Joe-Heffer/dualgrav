@@ -1,37 +1,47 @@
-"""MkDocs hook: draw the explanatory figures and add them to the site.
+"""MkDocs hook: draw the figures and add them to the site.
 
 Generated results are not committed, so the site build draws them itself.
-They are drawn once per process. Restart `mkdocs serve` after changing the script.
+They are drawn once per process. Restart `mkdocs serve` after changing a script.
 """
 
 import subprocess
 import sys
 import tempfile
+from itertools import chain
 from pathlib import Path
 
 from mkdocs.structure.files import File
 
-SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "explain_figures.py"
-NAMES = (
-    "explain_slice.png",
-    "explain_selection.png",
-    "explain_populations.png",
-    "explain_toy.png",
-    "explain_figures.json",
-)
+SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
+OUTPUTS = {
+    "explain_figures.py": (
+        "explain_slice.png",
+        "explain_selection.png",
+        "explain_populations.png",
+        "explain_toy.png",
+        "explain_figures.json",
+    ),
+    "toy_reference_table.py": (
+        "toy_reference.csv",
+        "toy_reference.png",
+        "toy_reference.json",
+    ),
+}
 _output = None
 
 
 def on_files(files, config):
-    """Run the figure script and add what it writes under `figures/`."""
+    """Run the figure scripts and add what they write under `figures/`."""
     global _output
     if _output is None:
         output = tempfile.TemporaryDirectory()
-        subprocess.run(
-            [sys.executable, str(SCRIPT), "--output-dir", output.name], check=True
-        )
+        for script in OUTPUTS:
+            subprocess.run(
+                [sys.executable, str(SCRIPTS / script), "--output-dir", output.name],
+                check=True,
+            )
         _output = output
-    for name in NAMES:
+    for name in chain.from_iterable(OUTPUTS.values()):
         files.append(
             File.generated(
                 config, f"figures/{name}", abs_src_path=str(Path(_output.name, name))

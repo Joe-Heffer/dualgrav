@@ -1,8 +1,8 @@
-"""Apply the cuts of decision 0002, and count high-α and low-α stars.
+"""Apply the first-pass sample cuts, and count high-α and low-α stars.
 
 Run scripts/fetch_development_slice.py first. With --fit-line, the script fits
 the line between the populations and stops. Otherwise it uses the line fixed in
-docs/decisions/0003-first-pass-sample.md. No velocities are read.
+docs/specs/first-pass-sample.md. No velocities are read.
 
 Usage: uv run python scripts/select_first_pass_sample.py [--fit-line]
            [--data-dir data] [--output-dir results]
@@ -20,7 +20,7 @@ from dualgrav import sample
 from dualgrav.provenance import run_metadata
 from dualgrav.sample import DividingLine
 
-# Fixed before any velocity was fetched. See decision 0003.
+# Fixed before any velocity was fetched. See docs/specs/first-pass-sample.md.
 LINE = DividingLine(0.099, -0.182, (-0.55, 0.05))
 METALLICITY_EDGES = np.linspace(-1.0, 0.4, 15)
 SMOOTHINGS_DEX = (0.0075, 0.01, 0.015)

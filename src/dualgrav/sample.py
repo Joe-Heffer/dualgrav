@@ -1,6 +1,6 @@
 """Positions, cuts and the chemical split for the first-pass red clump sample.
 
-The choices are in decision records 0002 and 0003. Nothing here uses velocities.
+The choices are in docs/specs/first-pass-sample.md. Nothing here uses velocities.
 """
 
 from dataclasses import dataclass
@@ -133,7 +133,7 @@ def cut_masks(
     parallax_error: np.ndarray,
     ruwe: np.ndarray,
 ) -> dict[str, np.ndarray]:
-    """Which stars pass each cut of decision 0002, by name."""
+    """Which stars pass each first-pass sample cut, by name."""
     return {
         "longitude": (l_deg >= LONGITUDE_RANGE[0]) & (l_deg < LONGITUDE_RANGE[1]),
         "distance": (planar_distance > PLANAR_DISTANCE_RANGE_PC[0])

@@ -1,10 +1,36 @@
 # Literature
 
-PDFs are other people’s work and must not be committed. Git ignores them.
+A short list of the papers that matter most here. The full reading list is under [Related work](../plan/related-work.md) in the plan.
 
-The plan says that the project holds copies of these two papers:
+!!! warning "Check before quoting"
 
-* [arXiv:1608.03338](https://arxiv.org/abs/1608.03338): Banik, Widrow and Dodelson (2017). Proposes comparing populations as a test for disequilibrium
-* [arXiv:2511.15865v2](https://arxiv.org/abs/2511.15865v2): Donlon, Widrow and Chakrabarti (2026). Mean density from pulsar accelerations. The published version is [doi:10.1103/3g5b-cq14](https://doi.org/10.1103/3g5b-cq14)
+    Many of the literature figures in the plan came from automated extraction. Check them against the papers before quoting them.
 
-The full reading list, with links, is under [Related work](../plan/related-work.md) in the plan. Many of its figures came from automated extraction. Check them against the papers before quoting them.
+## Comparing populations
+
+* [Banik, Widrow and Dodelson (2017)](https://arxiv.org/abs/1608.03338): proposes comparing populations as a test for disequilibrium
+* [Sivertsson et al. (2018)](https://arxiv.org/abs/1708.07836): results from α-young and α-old stars, with and without tilt
+* [Cheng et al. (2024)](https://arxiv.org/abs/2309.17405): different results from the thin and thick discs
+* [Li and Widrow (2021)](https://arxiv.org/abs/2101.07080): stars split by the size of their radial motion
+
+## Bias from disequilibrium
+
+* [Haines et al. (2019)](https://arxiv.org/abs/1903.00607): bias on each side of the plane in a simulated disturbed disc
+* [Sivertsson et al. (2022)](https://arxiv.org/abs/2201.01822): steady-state methods tested on a wobbling disc
+* [An et al. (2021)](https://arxiv.org/abs/2106.05981): when a distribution fixes the potential
+
+## Breathing and the phase spiral
+
+* [Ghosh et al. (2022)](https://arxiv.org/abs/2009.02343): breathing motions by age
+* [Widmark et al. (2021)](https://arxiv.org/abs/2102.08955): inferring gravity from the shape of the spiral
+* [Asano and Antoja (2026)](https://arxiv.org/abs/2510.11801): how self-gravity delays the winding
+
+## Maps and direct measurements
+
+* [Deep Potential on Gaia DR3](https://arxiv.org/abs/2507.03742): an acceleration map made with normalising flows
+* [ClearPotential](https://arxiv.org/abs/2512.09989): a map made with red clump stars
+* [Donlon, Widrow and Chakrabarti (2026)](https://arxiv.org/abs/2511.15865v2): mean density from pulsar accelerations. The published version is [doi:10.1103/3g5b-cq14](https://doi.org/10.1103/3g5b-cq14)
+
+## Copies of papers
+
+PDFs are other people’s work and must not be committed. Git ignores them. The plan says that the project holds copies of Banik et al. (2017) and Donlon, Widrow and Chakrabarti (2026).

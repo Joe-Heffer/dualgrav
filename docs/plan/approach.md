@@ -16,7 +16,7 @@ The first pass does not model selection properly and supports no claim about gra
 
 The slice is a small part of the Gaia data used to build and debug the analysis. Use only this slice until the analysis choices are fixed, and leave it out of the final result, so that early looks cannot tune the answer.
 
-It is Galactic longitude 60° to 120°. The cuts are in [decision 0002](../decisions/0002-development-slice.md), and the sample is in [decision 0003](../decisions/0003-first-pass-sample.md).
+It is Galactic longitude 60° to 120°. The cuts are in the [development slice specification](../specs/development-slice.md), and the sample is in the [first-pass sample specification](../specs/first-pass-sample.md).
 
 ## Layers
 

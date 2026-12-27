@@ -37,7 +37,7 @@ uv run --group docs mkdocs build --strict
 * `scripts/`: runs that write to `results/`
 * `docs_hooks/`: draws the figures when the site is built
 * `archive/`: original scripts. Never change them
-* `docs/decisions/`: decision records
+* `docs/specs/`: how the project works now, one page per topic. Edit a page in place when a choice changes, in the same pull request as the code. Do not add numbered decision records
 * `mkdocs.yml`: the documentation site, built from `docs/`. Add new pages to its `nav`
 
 ## Units
@@ -51,7 +51,8 @@ uv run --group docs mkdocs build --strict
 ## Research rules
 
 * Decision thresholds are fixed before runs. Never adjust one after seeing a result
-* Use only the development slice of real data until the analysis choices are fixed. The slice is Galactic longitude 60° to 120°, defined in `docs/decisions/0002-development-slice.md`. Do not download survey data outside it
+* If a method or a cut changes after any data or result has been seen, say so in the specification, with what had been seen
+* Use only the development slice of real data until the analysis choices are fixed. The slice is Galactic longitude 60° to 120°, defined in `docs/specs/development-slice.md`. Do not download survey data outside it
 * Keep training and held-out simulation runs separate
 * Compare populations using the same estimator, and report the estimator with every result
 * Do not report the correlation between the population difference and the cold population’s error as evidence. It is high by construction
