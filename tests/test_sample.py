@@ -3,8 +3,8 @@
 import numpy as np
 import pytest
 
+from dualgrav.kinematics import SUN_HEIGHT_PC, SUN_RADIUS_PC
 from dualgrav.sample import (
-    SUN_HEIGHT_PC,
     DividingLine,
     cut_masks,
     density_minimum,
@@ -39,11 +39,18 @@ def test_zero_point_is_missing_outside_its_range():
 
 def test_position_in_simple_directions():
     distance, height = galactic_position(
-        np.array([1.0, 2.0, 1.0]), np.array([0.0, 90.0, -30.0])
+        1000 / np.array([SUN_RADIUS_PC, SUN_RADIUS_PC, 1000.0, 500.0]),
+        np.array([0.0, 180.0, 90.0, 0.0]),
+        np.array([0.0, 0.0, 0.0, 90.0]),
     )
-    assert distance == pytest.approx([1000, 0, 1000 * np.sqrt(3) / 2], abs=1e-9)
+    # The Sun, the centre and the point below the Sun make a right-angled triangle.
+    # The centre is in the plane, and the point as far behind the Sun is twice as high.
+    sine = SUN_HEIGHT_PC / SUN_RADIUS_PC
+    cosine = np.sqrt(1 - sine**2)
+    along = SUN_RADIUS_PC * cosine
+    assert distance == pytest.approx([along, along, 1000, 500 * sine], abs=1e-9)
     assert height == pytest.approx(
-        [SUN_HEIGHT_PC, 500 + SUN_HEIGHT_PC, -500 + SUN_HEIGHT_PC]
+        [0, 2 * SUN_HEIGHT_PC, SUN_HEIGHT_PC, 500 * cosine + SUN_HEIGHT_PC], abs=1e-9
     )
 
 

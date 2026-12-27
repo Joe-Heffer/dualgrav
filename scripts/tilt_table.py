@@ -59,7 +59,7 @@ FLOWS = {"height_radius_azimuth": True, "height": False}
 
 def tilt_rows(stars: dict[str, NDArray], tier: str) -> list[dict[str, object]]:
     """Return one row for each window and form of the mean flow."""
-    _, z = galactic_position(stars["parallax"], stars["b"])
+    _, z = galactic_position(stars["parallax"], stars["l"], stars["b"])
     arguments = [stars[name] for name in VELOCITY_ARGUMENTS]
     motion = galactocentric_motion(
         stars["ra"],

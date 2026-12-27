@@ -8,10 +8,11 @@ from itertools import pairwise
 
 import numpy as np
 
+from dualgrav.kinematics import PLANE_TILT, SUN_HEIGHT_PC
+
 LONGITUDE_RANGE = (60.0, 120.0)
 PLANAR_DISTANCE_RANGE_PC = (500.0, 2000.0)
 HEIGHT_RANGE_PC = (200.0, 1200.0)
-SUN_HEIGHT_PC = 20.8
 MAX_G_RVS = 13.0
 MAX_PARALLAX_ERROR_FRACTION = 0.1
 MAX_RUWE = 1.4
@@ -114,17 +115,29 @@ def parallax_zero_point(
 
 
 def galactic_position(
-    parallax: np.ndarray, b_deg: np.ndarray
+    parallax: np.ndarray, l_deg: np.ndarray, b_deg: np.ndarray
 ) -> tuple[np.ndarray, np.ndarray]:
     """Distance from the Sun along the plane, and height above the plane, in pc.
 
+    The plane passes through the Galactic centre and below the Sun, so it is tilted
+    from Galactic latitude zero. See ``kinematics.PLANE_TILT``.
+
     Args:
         parallax: Corrected parallax in mas. The distance is its inverse.
+        l_deg: Galactic longitude in degrees.
         b_deg: Galactic latitude in degrees.
     """
     distance = 1000 / parallax
-    latitude = np.radians(b_deg)
-    return distance * np.cos(latitude), distance * np.sin(latitude) + SUN_HEIGHT_PC
+    longitude, latitude = np.radians(l_deg), np.radians(b_deg)
+    galactic = distance * np.stack(
+        [
+            np.cos(latitude) * np.cos(longitude),
+            np.cos(latitude) * np.sin(longitude),
+            np.sin(latitude),
+        ]
+    )
+    x, y, z = PLANE_TILT @ galactic
+    return np.hypot(x, y), z + SUN_HEIGHT_PC
 
 
 def cut_masks(

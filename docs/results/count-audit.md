@@ -6,6 +6,10 @@ This audit looks for the reason that high-α counts at +400 pc do not fall with 
 
     All of this was done after the first-pass result had been seen. It changes no cut, no dividing line and no first-pass estimate. The reweighted estimates below show the size of an effect. They are not corrected results.
 
+!!! note "Made before a correction to the coordinates"
+
+    These numbers leave out the 0.15° [tilt of the plane](first-pass.md#tilt-of-the-plane). With it, no reweighted estimate for the whole slice changes by more than 0.21 standard errors, and no mid-plane offset by more than 2 pc. The findings are the same.
+
 ## Findings
 
 * **Dust is the likely main cause of the flat counts in Tier 2.** Few high-α stars are found behind dust, and the dust north of the plane is thickest near the bottom of the +400 pc window

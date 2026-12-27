@@ -141,7 +141,7 @@ def load_parent(data_dir: Path) -> Table:
         parent["ecl_lat"],
         parent["astrometric_params_solved"],
     )
-    distance, height = sample.galactic_position(corrected, parent["b"])
+    distance, height = sample.galactic_position(corrected, parent["l"], parent["b"])
     cuts = sample.cut_masks(
         parent["l"],
         distance,

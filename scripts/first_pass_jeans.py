@@ -90,7 +90,7 @@ def estimate_window(
     Returns:
         The acceleration and its standard error, in km/s/Myr.
     """
-    _, z = galactic_position(stars["parallax"], stars["b"])
+    _, z = galactic_position(stars["parallax"], stars["l"], stars["b"])
     v = vertical_velocity(
         stars["ra"],
         stars["dec"],
@@ -159,7 +159,7 @@ def mock_estimates(seed: np.random.SeedSequence) -> NDArray[np.float64]:
                 rng,
                 MOCK_PLANAR_RANGE_PC,
             )
-            distance, z = galactic_position(seen["parallax"], seen["b"])
+            distance, z = galactic_position(seen["parallax"], seen["l"], seen["b"])
             low, high = PLANAR_DISTANCE_RANGE_PC
             in_area = (distance > low) & (distance < high)
             for k, height in enumerate(WINDOW_CENTRES_PC):
@@ -232,12 +232,13 @@ def load_tier(data_dir: Path, tier: str) -> dict[str, NDArray]:
     moving = velocities[velocity_rows]
     stars = {name: moving[name] for name in moving.dtype.names}
     stars |= {
+        "l": selected["l_deg"][rows],
         "b": selected["b_deg"][rows],
         "parallax": selected["parallax_corrected_mas"][rows],
         "parallax_error": selected["parallax_error_mas"][rows],
     }
     stars |= {name: selected[name][rows] for name in POPULATIONS}
-    _, height = galactic_position(stars["parallax"], stars["b"])
+    _, height = galactic_position(stars["parallax"], stars["l"], stars["b"])
     if not np.allclose(height, selected["height_pc"][rows]):
         raise ValueError("Heights do not match the selected sample")
     for name in (*VELOCITY_ARGUMENTS, "radial_velocity", *ERROR_ARGUMENTS):
@@ -270,7 +271,7 @@ def exploratory_columns(
 
 def real_rows(stars: dict[str, NDArray], tier: str) -> list[dict[str, object]]:
     """Estimate every window for both populations, and the difference."""
-    _, z = galactic_position(stars["parallax"], stars["b"])
+    _, z = galactic_position(stars["parallax"], stars["l"], stars["b"])
     v = vertical_velocity(
         stars["ra"],
         stars["dec"],
@@ -304,6 +305,7 @@ def real_rows(stars: dict[str, NDArray], tier: str) -> list[dict[str, object]]:
                     chosen = {
                         key: stars[key][member]
                         for key in (
+                            "l",
                             "b",
                             *VELOCITY_ARGUMENTS,
                             "radial_velocity",

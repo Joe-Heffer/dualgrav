@@ -4,7 +4,6 @@ import numpy as np
 import pytest
 
 from dualgrav.kinematics import (
-    SUN_VERTICAL_VELOCITY_KMS,
     vertical_velocity,
     vertical_velocity_variance,
 )
@@ -16,7 +15,7 @@ MOTION = ("ra", "dec", "parallax", "pmra", "pmdec")
 
 
 def test_vertical_velocity_matches_astropy():
-    # W relative to the Sun, from SkyCoord.galactic.velocity in astropy.
+    # From Galactocentric in astropy. See ASTROPY in test_tilt.py for the settings.
     result = vertical_velocity(
         np.array([320.0, 40.0, 350.0]),
         np.array([45.0, 60.0, 5.0]),
@@ -25,7 +24,7 @@ def test_vertical_velocity_matches_astropy():
         np.array([-4.0, 2.0, 7.0]),
         np.array([-20.0, 35.0, -60.0]),
     )
-    expected = np.array([-22.25753, -1.47633, 47.47819]) + SUN_VERTICAL_VELOCITY_KMS
+    expected = [-15.014906, 5.770404, 54.853099]
     assert result == pytest.approx(expected, abs=2e-3)
 
 
@@ -37,7 +36,7 @@ def test_perfect_measurements_return_the_same_stars():
     velocity = vertical_velocity(
         *(seen[name] for name in MOTION), seen["radial_velocity"]
     )
-    distance, height = galactic_position(seen["parallax"], seen["b"])
+    distance, height = galactic_position(seen["parallax"], seen["l"], seen["b"])
     assert height == pytest.approx(stars.z, abs=1e-6)
     assert velocity * KMS_TO_PC_PER_MYR == pytest.approx(stars.v, abs=1e-3)
     assert distance.min() > 500

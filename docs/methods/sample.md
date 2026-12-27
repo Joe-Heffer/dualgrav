@@ -42,7 +42,7 @@ These were set before any data were downloaded.
 |---|---|
 | Sky region | The development slice, l = 60° to 120°, on both sides of the plane |
 | Distance | 0.5 to 2 kpc from the Sun, measured along the plane. Use parallax corrected for the Gaia zero point |
-| Height | 200 to 1,200 pc from the plane on each side, taking the Sun to be 20.8 pc above it |
+| Height | 200 to 1,200 pc from the plane on each side, taking the Sun to be 20.8 pc above it. See [the plane](#the-plane) |
 | Star type | Primary red clump stars from Tier 2 of Yu and Chen ([arXiv:2608.28522](https://arxiv.org/abs/2608.28522)). Repeat with Tier 1 as a check |
 | Brightness and quality | G_RVS below 13, parallax error below 10%, RUWE below 1.4, and a valid Gaia DR3 radial velocity |
 | Chemistry | [α/M] and [M/H] from AspGap ([arXiv:2309.14294](https://arxiv.org/abs/2309.14294)). Use stars shared with APOGEE to measure how many fall in the wrong population |
@@ -53,6 +53,12 @@ These were set before any data were downloaded.
 The height windows are 200 pc either side of 400 and 800 pc.
 
 **If there are too few stars,** report the larger errors. Do not move the cuts.
+
+### The plane
+
+The plane passes through the Galactic centre, 8.2 kpc from the Sun, and 20.8 pc below the Sun. It is therefore tilted by arcsin(20.8 / 8,200) = 0.15° from Galactic latitude zero. Heights, distances along the plane and velocities all use axes parallel and normal to it. This matches `Galactocentric` in astropy.
+
+**This was corrected after the results had been seen.** The first version added 20.8 pc to each height but left out the rotation. The error in height is up to 5 pc over the whole sky, and about 2.5 pc in the slice. The cuts and the dividing line have not changed. Refitting the line with the corrected heights gives the same line. The counts on this page were made before the correction, which changes no count in a height window by more than 7 stars in Tier 2 and 19 in Tier 1. The [first pass](../results/first-pass.md#tilt-of-the-plane) gives its effect on the estimates.
 
 ### Reasons for the cuts
 

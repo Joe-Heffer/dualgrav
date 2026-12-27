@@ -17,6 +17,7 @@ from pathlib import Path
 import numpy as np
 
 from dualgrav import sample
+from dualgrav.kinematics import SUN_HEIGHT_PC, SUN_RADIUS_PC
 from dualgrav.provenance import run_metadata
 from dualgrav.sample import DividingLine
 
@@ -60,7 +61,7 @@ def select(
         stars["astrometric_params_solved"],
     )
     counts["without_zero_point"] = int(np.isnan(parallax).sum())
-    planar_distance, height = sample.galactic_position(parallax, stars["b"])
+    planar_distance, height = sample.galactic_position(parallax, stars["l"], stars["b"])
     keep = np.ones(stars.size, bool)
     for name, mask in sample.cut_masks(
         stars["l"],
@@ -174,7 +175,8 @@ def main() -> None:
             "longitude_range_deg": sample.LONGITUDE_RANGE,
             "planar_distance_range_pc": sample.PLANAR_DISTANCE_RANGE_PC,
             "height_range_pc": sample.HEIGHT_RANGE_PC,
-            "sun_height_pc": sample.SUN_HEIGHT_PC,
+            "sun_height_pc": SUN_HEIGHT_PC,
+            "sun_radius_pc": SUN_RADIUS_PC,
             "max_g_rvs": sample.MAX_G_RVS,
             "max_parallax_error_fraction": sample.MAX_PARALLAX_ERROR_FRACTION,
             "max_ruwe": sample.MAX_RUWE,
