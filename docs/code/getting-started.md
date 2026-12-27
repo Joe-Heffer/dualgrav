@@ -47,6 +47,21 @@ This takes about 12 minutes on four cores. It repeats both models with coarser a
 * `convergence_order.csv`: how fast the error falls as the time step is halved
 * `convergence.json`: parameters, random seed, git commit and package versions
 
+## Continuing force
+
+```sh
+uv run python scripts/forcing_table.py --check
+uv run python scripts/forcing_search.py
+```
+
+The first command takes about 16 minutes on four cores, or a few minutes without `--check`, which repeats every case with finer settings. The [method](../methods/toy-models.md#continuing-force) lists the choices. It writes:
+
+* `forcing.csv`: errors by model, period, phase, estimator, height and time window
+* `forcing_early_table.csv`: the planned comparison with the early table
+* `forcing.json`: parameters, git commit and package versions
+
+The second command takes under a minute. It writes `forcing_search.csv` and `forcing_search.json`, the search for the cause of the mismatch.
+
 ## Mock star samples
 
 ```sh

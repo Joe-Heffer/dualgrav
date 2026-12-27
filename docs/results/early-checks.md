@@ -90,6 +90,8 @@ A slow, repeating vertical force was added to the toy model to imitate stars dri
 
 This force reverses sign across the plane, so averaging the two sides would not reduce these errors.
 
+The package now has [its own version of this check](toy-models.md#continuing-force). It reproduces the figures at 150 and 300 Myr if the force starts gradually. It does not reproduce the hot errors at 100 Myr, so the second point above is not confirmed at that period.
+
 This check has no self-gravity, horizontal motion or noise. Numerical convergence was checked only at 300 Myr.
 
 ## Realistic breathing strengths and dispersions

@@ -23,7 +23,8 @@ from dataclasses import dataclass
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
-from dualgrav.disturbances import Kick
+from dualgrav.disturbances import Forcing, Kick
+from dualgrav.dynamics import trace_back_changing
 from dualgrav.populations import COLD_SIGMA_KMS, HOT_SIGMA_KMS, isothermal
 from dualgrav.simulation import Grid, Snapshots
 from dualgrav.units import KMS_TO_PC_PER_MYR, G
@@ -192,18 +193,23 @@ class GravityHistory:
         disc: Disc acceleration in pc/Myr², with axes (step, height).
         dt: Time step in Myr. The first entry is just after the kick.
         halo_density: Dark matter density in M⊙/pc³.
+        forcing: Outside force that acted on the disc, if any.
     """
 
     table: Table
     disc: NDArray[np.float64]
     dt: float
     halo_density: float
+    forcing: Forcing | None = None
 
     def acceleration(self, z: ArrayLike, step: int) -> NDArray[np.float64]:
         """Return the total acceleration in pc/Myr² at heights z in pc."""
         z = np.asarray(z, dtype=float)
         disc = self.table.interpolate(self.disc[step], z)
-        return disc + halo_acceleration(z, self.halo_density)
+        total = disc + halo_acceleration(z, self.halo_density)
+        if self.forcing is not None:
+            total += self.forcing(z, step * self.dt)
+        return total
 
 
 def _particles(
@@ -244,6 +250,7 @@ def evolve(
     n_steps: int,
     table: Table | None = None,
     n_particles: int = 400_000,
+    forcing: Forcing | None = None,
 ) -> GravityHistory:
     """Kick the disc at t = 0 and record how its gravity changes.
 
@@ -254,6 +261,8 @@ def evolve(
         n_steps: Number of steps.
         table: Heights at which to store the gravity.
         n_particles: Approximate number of particles per population.
+        forcing: Extra acceleration from outside the disc, from t = 0 onwards. The
+            disc's own gravity responds to it.
     """
     table = table or Table()
     equilibrium = disc.equilibrium(table)
@@ -276,9 +285,11 @@ def evolve(
         lower = gravity[index]
         acceleration = lower + fraction * (gravity[index + 1] - lower)
         acceleration += halo_acceleration(z, disc.halo_density)
+        if forcing is not None:
+            acceleration += forcing(z, step * dt)
         # Velocities are half a step ahead of heights after the first step.
         v += acceleration * (dt / 2 if step == 0 else dt)
-    return GravityHistory(table, history, dt, disc.halo_density)
+    return GravityHistory(table, history, dt, disc.halo_density, forcing)
 
 
 @dataclass(frozen=True)
@@ -288,7 +299,7 @@ class SelfGravitatingRun:
     Attributes:
         snapshots: Phase-space density of each population, by dispersion in km/s.
         true_acceleration: Total acceleration in pc/Myr² at that moment, with axes
-            (time, height). It changes as the disc moves.
+            (time, height). It changes as the disc moves, and includes any forcing.
     """
 
     snapshots: dict[float, Snapshots]
@@ -307,7 +318,8 @@ def follow_populations(
     Args:
         disc: The disc before the kick. Must be the one that made the history.
         kick: The kick that made the history.
-        history: The disc's gravity from ``evolve``, covering ``grid.t_max``.
+        history: The disc's gravity from ``evolve``, covering ``grid.t_max``. It
+            includes any forcing.
         heights: Heights in pc at which to record the density.
         grid: Numerical settings. Its time step must be that of the history.
     """
@@ -322,13 +334,10 @@ def follow_populations(
     z_all = np.broadcast_to((z_centre[:, None] + offsets)[..., None], shape).copy()
     v_all = np.broadcast_to(grid.velocities, shape).copy()
     # One output time at a time, so that the arrays fit in the processor's cache.
-    for output, (z, v) in enumerate(zip(z_all, v_all, strict=True)):
-        acceleration = history.acceleration(z, output * every)
-        for step in range(output * every, 0, -1):
-            v -= acceleration * grid.dt / 2
-            z -= v * grid.dt
-            acceleration = history.acceleration(z, step - 1)
-            v -= acceleration * grid.dt / 2
+    for output in range(n_outputs + 1):
+        z_all[output], v_all[output] = trace_back_changing(
+            z_all[output], v_all[output], history.acceleration, grid.dt, output * every
+        )
 
     equilibrium = disc.equilibrium(history.table)
     v_all -= kick(z_all)
@@ -354,6 +363,7 @@ def simulate_self_gravitating(
     grid: Grid | None = None,
     table: Table | None = None,
     n_particles: int = 400_000,
+    forcing: Forcing | None = None,
 ) -> SelfGravitatingRun:
     """Kick a self-gravitating disc at t = 0 and follow its populations.
 
@@ -365,8 +375,9 @@ def simulate_self_gravitating(
         grid: Numerical settings. The default is ``SELF_GRAVITY_GRID``.
         table: Heights at which to store the disc's gravity.
         n_particles: Approximate number of particles per population.
+        forcing: Extra acceleration from outside the disc, from t = 0 onwards.
     """
     grid = grid or SELF_GRAVITY_GRID
     n_steps = round(grid.t_max / grid.t_output) * round(grid.t_output / grid.dt)
-    history = evolve(disc, kick, grid.dt, n_steps, table, n_particles)
+    history = evolve(disc, kick, grid.dt, n_steps, table, n_particles, forcing)
     return follow_populations(disc, kick, history, heights, grid)
