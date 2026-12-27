@@ -53,11 +53,14 @@ UNCHECKED = {
     "Hunt (2021)",
     # PhD thesis, Brown University. The PDF linked in the text was opened.
     "Leung (2020)",
+    # Published 1932, ADS only. The summary was written from the ADS scan.
+    "Oort (1932)",
     "Price-Whelan (2025)",
 }
 
-# Collaboration papers that are cited by the name of a lead author.
-ALIASES = {("arXiv:1804.09380", "Katz")}
+# Names that the text writes differently from the record: a collaboration paper cited
+# by its lead author, and an umlaut that arXiv spells out.
+ALIASES = {("arXiv:1804.09380", "Katz"), ("arXiv:0912.3693", "Schönrich")}
 
 
 def matches(record: dict, name: str, year: str) -> bool:

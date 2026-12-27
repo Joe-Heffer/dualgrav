@@ -1,5 +1,35 @@
 [
   {
+    "id": "arXiv:0912.3693",
+    "title": "Local Kinematics and the Local Standard of Rest",
+    "author": [
+      {
+        "family": "Schoenrich",
+        "given": "R."
+      },
+      {
+        "family": "Binney",
+        "given": "J."
+      },
+      {
+        "family": "Dehnen",
+        "given": "W."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2009
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:0912.3693",
+    "URL": "https://arxiv.org/abs/0912.3693",
+    "DOI": "10.1111/j.1365-2966.2010.16253.x"
+  },
+  {
     "id": "arXiv:1108.2404",
     "title": "A Method for Measuring (Slopes of) the Mass Profiles of Dwarf Spheroidal Galaxies",
     "author": [
