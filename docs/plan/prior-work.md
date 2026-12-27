@@ -15,7 +15,13 @@ The idea of comparing populations is not new. This page covers what others have 
     * They re-examined 43 abundance-selected populations from Bovy and Rix (2013). The results were consistent with no trend, with uncertainties of 10 to 20%.
     * They suggest that agreement between tracers would show the answer is robust. Their own 5% and 20% figures suggest this needs testing.
 * **Sivertsson et al. (2018)** found inconsistent dark matter densities from α-young and α-old stars when tilt of the velocity ellipsoid was included: 0.46 and 0.73 GeV/cm³. Without tilt, the values were 0.48 and 0.46. They estimate that the rotation curve term is small near the plane. They discuss disequilibrium, distance errors and contamination without testing them.
-* **Cheng et al. (2024)** found different surface densities from chemically selected thin and thick disc stars. Changing the density law, the dispersion fit and the tilt did not explain it, and including tilt reversed the direction of the dark matter discrepancy. They found no significant change with Galactic longitude. They discuss disequilibrium only qualitatively.
+* **Schutz et al. (2018)** made the earliest deliberate use of the test on real data found so far. They cite Banik et al. and fit A, F and early G stars separately.
+    * The dark matter densities were 0.038 (+0.012/−0.015), 0.019 (+0.012/−0.011) and 0.004 (+0.010/−0.004) M⊙/pc³.
+    * They call this broad agreement, because the three are consistent within about 1 to 2$\sigma$.
+    * The central values differ by almost a factor of ten. With errors this large and no calibration, passing the check says little about the true error.
+* **Cheng et al. (2024)** found different surface densities from chemically selected thin and thick disc stars. Changing the density law and the dispersion fit did not explain it. They found no significant change with Galactic longitude. They discuss disequilibrium only qualitatively.
+    * Their main equation already includes the coupling between radial and vertical motion (tilt). They then tried an integral form of the equations, also with tilt. This reversed which disc gave a dark matter density near the usual value. The reversal came with the change of method, so it does not show the effect of tilt.
+    * The integral form gave dark matter densities of 0.0158 ± 0.0011 (thin) and 0.0013 ± 0.0009 M⊙/pc³ (thick). Taken as independent Gaussian errors, these differ by about $10\sigma$. Do not quote that as the significance of the disagreement. The quoted errors are far smaller than the change between methods, so they do not cover the choice of method.
 * **Donlon, Widrow and Chakrabarti (2026)** call disequilibrium an “entirely plausible” explanation for the Cheng result.
 
 ### A cold and hot comparison in density
@@ -28,9 +34,21 @@ The accelerations are much closer. Calculated from their central values, the two
 
 ## Bias in disturbed galaxies
 
+* **Chequers et al. (2018)** simulated a 3D disc with separate thin and thick components, with and without dark matter subhaloes. Bending waves were much weaker in the thick disc. They say that a different response to breathing waves could bias estimates of vertical force, citing Banik et al., but do not calculate the bias.
+* **Widmark et al. (2021, sub-regions)** fitted 120 Gaia samples from 40 areas near the Sun, assuming a steady state. Almost all gave a potential that is too steep within about 60 pc of the plane. The authors favour a time-varying structure that affects all samples in the same way, possibly a breathing mode. This suggests shared error in real data. The samples are regions and height ranges, not stellar populations, and the true answer is unknown. Some areas also differ from each other by more than the statistical errors.
 * **Sivertsson et al. (2022)** tested steady-state methods on two simulated galaxies. They mention comparing tracer populations as a way to estimate the time-dependent term, but do not try it.
 * **Haines et al. (2019)** compared the two sides of the plane in a simulated disturbed disc. At average density the sides disagree, but their average is close to the truth. In underdense regions both sides agree and are too high, by up to a factor of 1.5. They give no table of the remaining error, and do not compare populations.
 * **Donlon, Chakrabarti and D’Onghia (2026)** found that steady-state modelling overestimates dark matter in a simulated disturbed disc, by a median of about 51% in underdense regions. They do not compare tracer populations.
+
+## Fitting a disequilibrium term
+
+**Kipper et al. (2021)** fitted the acceleration field and a non-stationary term together, using 525,264 Gaia DR2 stars within about 0.5 kpc of the Sun. This is a partial precedent for item 4 [below](#what-this-project-would-add).
+
+* The term lets the number of stars along each orbit change with time. Its strength depends on angular momentum, through a fixed form with three parameters. The potential is static.
+* They report that the disturbance is carried mainly by stars with high angular momentum. In every fit in their Table 2, the strength of the term is within about 1.5 times its quoted error of zero.
+* Allowing for the term changed the radial acceleration by about 2%.
+* Table 2 also lists a vertical acceleration and its gradient. The paper does not discuss them, turn them into a density or compare them with a steady-state fit.
+* They tested the method on a simulated galaxy. They treat all stars as one sample, and do not compare accelerations between populations.
 
 ## Tests on one population
 
@@ -77,6 +95,10 @@ An early automated search with Elicit missed the Banik, Sivertsson and Cheng pap
 
 A later novelty search traced the papers citing Banik et al., Sivertsson et al. (2018), Cheng et al., Horta et al. (2024) and Price-Whelan et al. (2025), 216 in all. It did not use NASA ADS, about 100 papers were checked by title and keyword only, and none was read in full.
 
+A third search, in December 2026, looked for later work on the Banik test. It found 48 papers citing Banik et al. in INSPIRE, Semantic Scholar and OpenAlex, and saw the citing sentence for 42. It found no repeat of the test in a 3D disc, and no measurement of how disagreement relates to true error. It did not use NASA ADS. Most of the reading was done by AI agents, and most papers were read only in part. The [report](../evaluations/population-disagreement/report.md) and [list of citing papers](../evaluations/population-disagreement/citing-papers.md) are in this repository.
+
+OpenAlex lists eight papers citing Kipper et al. (2021). Going by titles, and abstracts for six, none compares accelerations between populations. INSPIRE has no record of the paper, and Semantic Scholar refused the request, so this trace is incomplete.
+
 ## What this project would add
 
 No paper found so far completes any of these. Several are partly done, so the claims are limited to what remains. This is provisional until the citation lists are checked in NASA ADS.
@@ -84,7 +106,7 @@ No paper found so far completes any of these. Several are partly done, so the cl
 1. **Error captured.** Measure how much of the true error the population difference captures in 3D simulations, over many snapshots, with false-alarm rates, selection and measurement errors. Banik et al. measured one 1D case, so the existence of shared error is not a new finding
 2. **Flow maps.** Apply the test to 3D acceleration maps made with normalising flows. Buckley et al. (2022), from the ClearPotential group, suggested comparing tracer subpopulations but did not do it
 3. **Budget of causes.** Assign a share of each published disagreement to disequilibrium, tilt, selection, the rotation curve and method error, and test the method on mocks. Showing that tilt or the density law does not explain a disagreement is already done
-4. **Shared potential.** Fit one shared potential with a constrained disequilibrium term for each population
+4. **Shared potential.** Fit one shared potential with a constrained disequilibrium term for each population, and test it on vertical acceleration. Kipper et al. fitted a static potential with one non-stationary term to a single sample, so a joint fit with such a term is not new
 5. **Phase spiral.** Test whether the difference between a phase-spiral fit and a steady-state fit at the same place measures the error that all populations share
 6. **One population against two.** Calibrate a one-population velocity test against known acceleration error, and measure what a second population adds. The one-population test itself is not new
 7. **Two-sided averaging.** Measure the error that remains after averaging the two sides, by type of disturbance and local density. Haines et al. showed the effect without measuring the remainder

@@ -69,6 +69,9 @@ nav:
           - Risks: plan/risks.md
           - Related work: plan/related-work.md
           - Supporting files: plan/supporting-files.md
+      - Evaluations:
+          - Population disagreement: evaluations/population-disagreement/report.md
+          - Papers citing Banik et al.: evaluations/population-disagreement/citing-papers.md
       - Specifications:
           - Overview: specs/index.md
           - Repository: specs/repository.md
