@@ -2,7 +2,8 @@
 
 The figures show the development slice and the choice of two populations from
 decision 0002, the populations in the toy model, and a toy population after a
-breathing kick with the error in a steady-state estimate. None reads survey data. Star counts are copied from decision 0003.
+breathing kick with the error in a steady-state estimate. None reads survey data.
+Star counts are copied from decision 0003.
 
 Usage: uv run python scripts/explain_figures.py [--output-dir results]
 """
