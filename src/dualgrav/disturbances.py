@@ -42,3 +42,18 @@ def breathing_kick(amplitude_kms: float = 5.0, scale_height: float = 500.0) -> K
         return amplitude_kms * KMS_TO_PC_PER_MYR * np.tanh(z / scale_height)
 
     return kick
+
+
+def mixed_kick(amplitude_kms: float = 5.0, scale_height: float = 500.0) -> Kick:
+    """Combine half of a uniform kick with half of a breathing kick.
+
+    The two halves add above the plane and oppose each other below it, so the two
+    sides are disturbed by different amounts.
+    """
+    uniform = uniform_kick(amplitude_kms / 2)
+    breathing = breathing_kick(amplitude_kms / 2, scale_height)
+
+    def kick(z: NDArray[np.float64]) -> NDArray[np.float64]:
+        return uniform(z) + breathing(z)
+
+    return kick

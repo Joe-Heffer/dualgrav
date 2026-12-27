@@ -6,9 +6,11 @@ Most methods for measuring the Galaxy’s gravity assume that its stars are in a
 
 ## Status
 
-**Nothing here yet supports a claim about gravity.** The repository contains a tested 1D toy model and no real data.
+**Nothing here yet supports a claim about gravity.** The repository contains two tested 1D toy models and no real data.
 
-The model follows a cold (12 km/s) and a hot (25 km/s) population in a fixed potential after a sudden kick. It measures the error in two steady-state estimates of vertical acceleration: a least-squares fit and the Jeans equation.
+The first model follows a cold (12 km/s) and a hot (25 km/s) population in a fixed potential after a sudden kick. It measures the error in two steady-state estimates of vertical acceleration: a least-squares fit and the Jeans equation.
+
+In the second model, the two populations supply the disc’s gravity, so the mid-plane moves with the stars. Only the dark matter halo is fixed.
 
 ## Install and run
 
@@ -27,6 +29,17 @@ This takes a few seconds and writes three files to `results/`:
 * `toy_reference.png`: error against time for both populations
 * `toy_reference.json`: parameters, random seed, git commit and package versions
 
+For the model with self-gravity, run:
+
+```sh
+uv run python scripts/self_gravity_table.py
+```
+
+This takes about a minute and writes two files to `results/`:
+
+* `self_gravity.csv`: RMS errors on each side of the plane and averaged, by kick, estimator and time window. The rows with no kick show the numerical error
+* `self_gravity.json`: parameters, random seed, git commit and package versions
+
 To run the checks:
 
 ```sh
@@ -37,9 +50,11 @@ uv run pytest
 
 ## What the results do not show
 
-* **The model leaves out self-gravity.** The plan reports that with self-gravity, both populations have the same error after a uniform kick, so their difference disappears.
-* **It has one dimension.** It leaves out coupling between vertical and horizontal motion.
-* **It has no selection effects, measurement errors or sampling noise.**
+* **The fixed potential exaggerates the difference after a uniform kick.** With self-gravity and the least-squares estimator, both populations have the same error, so their difference disappears. With the Jeans estimator used here, a difference remains, because the disc’s own motion adds to ⟨v²⟩.
+* **One published figure is not reproduced.** For the mixed kick, the plan gives a cold–hot difference of 0.074 km/s/Myr. This model gives 0.087 north of the plane and 0.070 south. The cause is unknown.
+* **The halo does not respond.** Its density is uniform and it stays still.
+* **The models have one dimension.** They leave out coupling between vertical and horizontal motion.
+* **They have no selection effects, measurement errors or sampling noise.**
 * **The kicks are idealised.** Their size and shape are not fitted to the Milky Way.
 * **A small difference between populations does not mean a small error.** They can agree and both be wrong.
 
