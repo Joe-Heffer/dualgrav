@@ -20,7 +20,11 @@ The plan draws on scripts and notes from an earlier folder. Only two of the scri
 
 ## Notes
 
-None of these is in the repository.
+The report on population disagreement is in the repository:
+
+* [`report.md`](../evaluations/population-disagreement/report.md) and [`citing-papers.md`](../evaluations/population-disagreement/citing-papers.md) support [Comparing populations](prior-work.md#comparing-populations) and [Limits of the searches](prior-work.md#limits-of-the-searches)
+
+None of these is in the repository:
 
 | File | Supports |
 |---|---|

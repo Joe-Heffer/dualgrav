@@ -5,6 +5,7 @@ These pages describe how the project works now. The [project plan](../plan.md) r
 * [Repository](repository.md): structure, tools and what stays out of git
 * [Development slice](development-slice.md): the part of the sky that may be used, and what is held back
 * [First-pass sample](first-pass-sample.md): the cuts, the data sources, the dividing line and the star counts
+* [Use of AI](ai-use.md): the tools, who is responsible and what has been checked
 * [Numerical convergence](convergence.md): the largest acceptable change with resolution, and how it is measured
 * [Jeans estimator](jeans-estimator.md): the two forms, which one decides, and why
 

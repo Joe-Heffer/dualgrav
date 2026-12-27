@@ -20,7 +20,7 @@ Take two groups of stars in the same place: a “cold” group with slow vertica
 
 There is a catch. Both groups can be wrong by the same amount, and then they agree on the wrong answer.
 
-This project asks how much of the disagreement comes from the disturbance, and how much of the error the comparison misses. [Banik, Widrow and Dodelson (2017)](https://arxiv.org/abs/1608.03338) proposed using disagreement between populations to reveal disequilibrium, building on the multiple-population method of Bovy and Rix (2013). Their one-dimensional example also showed that populations can agree closely while all being wrong. The aim here is to find out how far the test can be trusted.
+This project asks how much of the disagreement comes from the disturbance, and how much of the error the comparison misses. [Banik, Widrow and Dodelson (2017)](https://doi.org/10.1093/mnras/stw2603) proposed using disagreement between populations to reveal disequilibrium, building on the multiple-population method of Bovy and Rix (2013). Their one-dimensional example also showed that populations can agree closely while all being wrong. The aim here is to find out how far the test can be trusted.
 
 ## Try it
 
@@ -42,6 +42,10 @@ This takes a few seconds. It saves a chart, `toy_reference.png`, in the `results
 * [Guide to the documents](docs/README.md)
 * [Planned work](https://github.com/Joe-Heffer/dualgrav/issues)
 * [Instructions for coding agents](AGENTS.md)
+
+## Use of AI
+
+AI tools, mainly Anthropic’s Claude, help with this project, including its code and documentation. I am responsible for everything in this repository. AI assistance is not independent review, and the results have not been peer reviewed. See [how AI is used](docs/specs/ai-use.md).
 
 ## Licence
 

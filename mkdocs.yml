@@ -40,7 +40,9 @@ nav:
       - The problem: background.md
       - Theory: theory.md
       - Glossary: glossary.md
-      - Literature: literature/README.md
+      - Literature:
+          - Overview: literature/README.md
+          - Banik et al. (2017): literature/banik-widrow-dodelson-2017.md
   - Methods:
       - Toy models: models.md
       - Estimators and error measures: estimators.md
@@ -67,11 +69,15 @@ nav:
           - Risks: plan/risks.md
           - Related work: plan/related-work.md
           - Supporting files: plan/supporting-files.md
+      - Evaluations:
+          - Population disagreement: evaluations/population-disagreement/report.md
+          - Papers citing Banik et al.: evaluations/population-disagreement/citing-papers.md
       - Specifications:
           - Overview: specs/index.md
           - Repository: specs/repository.md
           - Development slice: specs/development-slice.md
           - First-pass sample: specs/first-pass-sample.md
+          - Use of AI: specs/ai-use.md
           - Convergence: specs/convergence.md
           - Jeans estimator: specs/jeans-estimator.md
 
