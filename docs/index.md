@@ -18,14 +18,6 @@ This project asks how much of the disagreement comes from the disturbance, and h
 
 *Top: simulated stars wind into a spiral after a kick. Bottom: the error in the gravity estimate from each group as time passes. The [results page](results.md) has the details.*
 
-## Where it’s up to
-
-It’s early days. So far there are two simple computer models of a disc of stars. Each one gives the disc a kick, then compares the gravity estimated from each group with the true value, which is known because it’s a simulation.
-
-The models already show the catch at work. When the whole disc is pushed the same way and moves in its own gravity, one of the two estimation methods gives both groups the same wrong answer.
-
-Scripts now fetch a sample of real stars and count them, but no gravity has been estimated from them, so the project can’t say anything about the Milky Way itself. The [limitations page](limitations.md) explains what the models leave out.
-
 ## Where to look
 
 * **Background:** [the problem](background.md), the [theory](theory.md), a [glossary](glossary.md) and the [literature](literature/README.md)

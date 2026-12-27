@@ -1,6 +1,6 @@
 # Project plan
 
-Version 2.15, 27 December 2026. This page and the pages listed below are the source of truth for the project. Earlier versions are in the git history.
+Version 2.16, 27 December 2026. This page and the pages listed below are the source of truth for the project. Earlier versions are in the git history.
 
 ## Research question
 
@@ -34,14 +34,6 @@ The numbered models are defined under [Models to compare](plan/models.md#models-
 * **H6.** In 3D simulations, two populations predict the error better than a velocity test on one population with the same total number of stars.
 
 H1 could make a paper alone, whichever way the answer falls. H3 is the most ambitious.
-
-## Status
-
-* **First pass:** in progress. The development slice is defined, and its stars have been selected and split by chemistry. There are [too few high-α stars](specs/first-pass-sample.md#star-counts) in every height window
-* **Stage 0, novelty:** provisionally met. NASA ADS has not been searched
-* **Stage 1, shared error:** the 1D work can start. The decision thresholds are provisional, and must be fixed before the runs
-
-Tasks are tracked in [GitHub issues](https://github.com/Joe-Heffer/dualgrav/issues).
 
 ## What the project can and cannot show
 
