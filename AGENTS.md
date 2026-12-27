@@ -77,7 +77,7 @@ uv run --group docs mkdocs build --strict
 ## Never commit
 
 * Personal data, such as contact details, correspondence or notes about contacting people. Citations of published papers are fine
-* PDFs, survey data, generated results or `context/`
+* PDFs, survey data, generated results or `context/`. The one exception is `docs/images/`, for figures of real stars that the site build cannot draw. See `docs/specs/repository.md`
 
 ## Commits
 
