@@ -235,6 +235,28 @@ def load_tier(data_dir: Path, tier: str) -> dict[str, NDArray]:
     return stars
 
 
+def exploratory_columns(
+    z: NDArray[np.float64], v: NDArray[np.float64], height: float, name: str
+) -> dict[str, object]:
+    """Show what drives an estimate. Added after the first real result was seen.
+
+    The density part is the estimate if every star had the same dispersion, so
+    that only the fall in star numbers with height matters. The counts are in four
+    equal steps of height, starting nearest the plane.
+    """
+    slope, intercept = np.polyfit(z, v, 1)
+    spread = np.full(z.size, (v - slope * z - intercept).std() * KMS_TO_PC_PER_MYR)
+    density_part, _ = jeans_from_stars(
+        z, spread, height, WINDOW_HALF_WIDTH_PC, subtract_mean=False
+    )
+    offset = np.sign(height) * (z - height) / WINDOW_HALF_WIDTH_PC
+    counts = np.histogram(offset, np.linspace(-1, 1, 5))[0]
+    return {
+        f"{name}_density_part": f"{density_part / KMS_TO_PC_PER_MYR:.4f}",
+        f"{name}_counts_away_from_plane": " ".join(str(count) for count in counts),
+    }
+
+
 def real_rows(stars: dict[str, NDArray], tier: str) -> list[dict[str, object]]:
     """Estimate every window for both populations, and the difference."""
     _, z = galactic_position(stars["parallax"], stars["b"])
@@ -279,7 +301,7 @@ def real_rows(stars: dict[str, NDArray], tier: str) -> list[dict[str, object]]:
                         ),
                         f"{name}_estimate": f"{values[name][0]:.4f}",
                         f"{name}_standard_error": f"{values[name][1]:.4f}",
-                    }
+                    } | exploratory_columns(z[member], speeds, height, name)
                 low, high = values["low_alpha"], values["high_alpha"]
                 # The populations share no stars, so their errors are independent.
                 row["low_minus_high"] = f"{low[0] - high[0]:.4f}"

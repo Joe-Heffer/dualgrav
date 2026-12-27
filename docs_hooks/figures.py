@@ -19,6 +19,7 @@ OUTPUTS = {
         "explain_selection.png",
         "explain_populations.png",
         "explain_toy.png",
+        "explain_first_pass.png",
         "explain_figures.json",
     ),
     "toy_reference_table.py": (
