@@ -64,13 +64,13 @@ For the other half, take any $b$ in $N$. The acceleration $a^* + b$ is in $A$. I
 
 ### Why a fit must exist
 
-Without assumption 5, the test can pass when no acceleration fits. Take one population in one dimension, with $f = n(z)\,e^{-(v - u_0)^2/2}$, constant $u_0 \neq 0$ and $n' \neq 0$, and allow only zero rates. Then $b\,\partial f/\partial v = 0$ forces $b = 0$, so the test passes. A fit would need
+Without assumption 5, the test can pass when no acceleration fits. Take one population in one dimension, with $f = n(z)\,e^{-(v - u_0)^2/2}$, constant $u_0 \neq 0$, $n(z) > 0$ everywhere in $\Omega$, and $n' \neq 0$ at some height. Allow only zero rates. Then $b\,\partial f/\partial v = 0$ forces $b = 0$, so the test passes. At that height, a fit would need
 
 $$
 a = \frac{v}{v - u_0}\,\frac{n'}{n}
 $$
 
-which depends on $v$, so there is none. A pass therefore means “at most one”. Data that no allowed acceleration fits show that an assumption is wrong.
+at every $v \neq u_0$. This depends on $v$, so there is none. A pass therefore means “at most one”. Data that no allowed acceleration fits show that an assumption is wrong.
 
 ### If the classes are not linear
 
@@ -84,9 +84,14 @@ For any sets $A$ and $G$, if $a^*$ fits with rates $g^*$, then $a^* + b$ also fi
 
 **Free rates.** If $G$ is every set of continuous rates, every acceleration in $A$ fits. Choose $g_k = -v\cdot\nabla_x f_k - a\cdot\nabla_v f_k$. More populations do not help.
 
-**Steady state.** Let $G$ contain only zero. Suppose the positions where at least one population has stars are dense in $\Omega$, and each $f_k$ has a finite integral over velocity at each position. Then at most one acceleration fits.
+**Steady state.** Use assumptions 1 to 4, and let $G$ contain only zero. Suppose also that:
 
-*Proof.* Suppose $b\cdot\nabla_v f_k = 0$ for every $k$, and $b(x) \neq 0$ at some $x$. By continuity $b$ is non-zero nearby, so we can choose $x$ where some population has stars. At that $x$, $f_k$ is constant along every line in velocity parallel to $b(x)$. A non-negative function like that has an infinite integral unless it is zero everywhere, which contradicts there being stars. ∎
+* Each $f_k(x, v) \ge 0$, and its integral over velocity is finite at each position
+* The positions where at least one population has stars are dense in $\Omega$. Population $k$ **has stars** at $x$ if $\int f_k(x, v)\,d^dv > 0$. Because $f_k$ is continuous and not negative, this is the same as $f_k(x, v) > 0$ at some $v$
+
+Then at most one acceleration fits.
+
+*Proof.* Suppose $b\cdot\nabla_v f_k = 0$ for every $k$, and $b(x) \neq 0$ at some $x$. By continuity $b$ is non-zero nearby, so we can choose $x$ where some population $k$ has stars. At that $x$, $f_k$ is constant along every line in velocity parallel to $b(x)$. It is positive at some velocity, and so throughout a small ball around it, because it is continuous. It is then positive, with a fixed lower limit, along a tube of infinite length. Since $f_k \ge 0$ elsewhere, its integral is infinite, which contradicts the assumption that it is finite. So $N$ contains only zero, and Theorem 1 gives the result. ∎
 
 **An unknown shared acceleration.** If $G$ contains $(c\cdot\nabla_v f_1, \ldots, c\cdot\nabla_v f_K)$ for some non-zero $c$ in $B$, the test fails with $b = c$. This is true for any velocity distributions. The isothermal example on the theory page is one case.
 
@@ -108,9 +113,11 @@ $$
 
 For any $a$, the choice $h = -v\cdot\nabla_x Q - a\cdot\nabla_v Q$ is continuous and solves it for every $k$ at once. ∎
 
-**Corollary: extra populations do not help, even if $h$ is limited.** Suppose $h$ must lie in a linear space $H$ of continuous functions, and one population has $F_j'(Q) \neq 0$ at every point. Then $b$ is in $N$ if and only if $b\cdot\nabla_v Q$ is in $H$. This does not involve the other populations, so the test on population $j$ alone gives the same result as the joint test.
+**Corollary: extra populations do not help, even if $h$ is limited.** Use assumptions 1 to 4 and 6. Suppose $h$ must lie in a linear space $H$ of continuous functions, and one population has $F_j'(Q) \neq 0$ at every point. $G$ is every $(F_1'(Q)\,h, \ldots, F_K'(Q)\,h)$ with $h$ in $H$. It is a linear space because $H$ is, as assumption 4 requires. The rest of assumption 4, that $A$ is a fixed acceleration plus a linear space $B$, has to be assumed separately. Theorem 1 then applies.
 
-**Proof.** $b$ is in $N$ if some $h$ in $H$ has $F_k'(Q)\,(b\cdot\nabla_v Q - h) = 0$ for every $k$. For population $j$ this forces $h = b\cdot\nabla_v Q$, which then solves the equation for all the others. ∎
+For $b$ in $B$, $b$ is in $N$ if and only if $b\cdot\nabla_v Q$ is in $H$. This does not involve the other populations, so the test on population $j$ alone gives the same result as the joint test.
+
+**Proof.** A member $b$ of $B$ is in $N$ if and only if some $h$ in $H$ has $F_k'(Q)\,(b\cdot\nabla_v Q - h) = 0$ for every $k$. For population $j$ this forces $h = b\cdot\nabla_v Q$, which then solves the equation for all the others. ∎
 
 An isothermal population has $F = C\,e^{-Q/\sigma^2}$, whose derivative is never zero. In such a class, the limit on $h$ has to fix the acceleration. A second population can still reduce noise.
 
@@ -132,12 +139,23 @@ In three dimensions, one point in position and velocity gives one equation for t
 
 ### When contours are shared
 
-**Lemma.** Suppose that at a starting time $f_k = F_k(E)$ for every $k$, with the same $E(x, v)$. $E$ and each $F_k$ have continuous first derivatives. Afterwards every population moves in the same acceleration $a(x, t)$, with no births or losses. The acceleration is continuous in time and has continuous first derivatives in $x$, and orbits stay in the region and exist until the snapshot. Then assumption 6 holds at the snapshot, with the same $F_k$.
+The populations must have moved in the same way since the starting time. This is a condition on where the stars seen in the snapshot came from. Velocities have no upper limit, so if $\Omega$ has an edge, some of the fast stars now inside it were outside it earlier. The acceleration must therefore be defined on a larger region.
 
-**Proof.** Let $\phi$ carry each star from its starting point to its position and velocity at the snapshot. It is the same for every population, and it and its inverse have continuous first derivatives. The Boltzmann equation keeps $f_k$ constant along each orbit, so $f_k = F_k(E\circ\phi^{-1})$. Take $Q = E\circ\phi^{-1}$. ∎
+**Lemma.** Let the starting time be $t_0$ and the snapshot time be $t_1$. Let $D$ be an open region of $\mathbb{R}^d$ that contains $\Omega$, and let $U$ be an open set of positions and velocities in $\Omega \times \mathbb{R}^d$. Suppose that:
 
+* **Same motion.** Between $t_0$ and $t_1$, every population moves in the same acceleration $a(x, t)$, with no births or losses. On $D$, $a$ and its first derivatives in $x$ are continuous in $x$ and $t$
+* **Orbits can be traced back.** From every point of $U$ at $t_1$, the orbit traced backwards exists until $t_0$, and its position stays in $D$
+* **Same starting quantity.** At $t_0$, $f_k = F_k(E)$ for every $k$ on $D \times \mathbb{R}^d$, with the same $E(x, v)$. $E$ and each $F_k$ have continuous first derivatives
+* **Smooth solution.** Each $f_k(x, v, t)$ has continuous first derivatives and obeys the collisionless Boltzmann equation on $D \times \mathbb{R}^d$ from $t_0$ to $t_1$
+
+Then there is one $Q(x, v)$ on $U$, with continuous first derivatives, such that $f_k = F_k(Q)$ on $U$ at the snapshot for every $k$, with the same $F_k$. If $U = \Omega \times \mathbb{R}^d$, this is assumption 6.
+
+**Proof.** Let $\psi$ carry each point of $U$ back along its orbit to its position and velocity at $t_0$. By the second condition, $\psi$ is defined on all of $U$ and its values lie in $D \times \mathbb{R}^d$. It is the same for every population. It has continuous first derivatives, because $a$ has them in $x$. The Boltzmann equation keeps $f_k$ constant along each orbit, so $f_k = F_k(E\circ\psi)$ on $U$ at $t_1$. Take $Q = E\circ\psi$. ∎
+
+* **When all velocities are covered.** $U = \Omega \times \mathbb{R}^d$ is allowed if $D = \mathbb{R}^d$ and $a$ grows no faster than in proportion to distance, so that $|a(x, t)| \le \alpha + \beta|x|$ for fixed $\alpha$ and $\beta$. No orbit then reaches infinity in a finite time. A disc of finite surface density in a uniform halo meets this limit in one dimension
+* **When only some are covered.** If $U$ is smaller, contours are shared on $U$ only. Theorem 3 holds at each point of $U$. Theorem 2 and its corollary hold if the equations, the rates and $h$ are all restricted to $U$. Nothing is shown about the rest of the snapshot
 * **Self-gravity is covered.** The proof uses only that all populations feel the same $a(x, t)$, whatever produces it
-* **Sudden kicks are covered** if every star at a position gets the same change of velocity, and that change has continuous first derivatives in $x$. The kick is then one more map in $\phi$
+* **Sudden kicks are covered** if every star at a position gets the same change of velocity, and that change has continuous first derivatives in $x$ on $D$. The “smooth solution” condition then applies between kicks, and each kick carries $f_k$ with the stars. Undoing the kick is one more map in $\psi$
 * **It can fail** if populations start as functions of different quantities, or if stars are born or enter after the disturbance
 
 ## The Lean proof
@@ -158,7 +176,8 @@ In three dimensions, one point in position and velocity gives one equation for t
 | The lemma on when contours are shared, classes that are not linear, and the two examples | Not covered |
 
 * **Time limit.** One hour, set before work on the Lean proof began. It compiled within the limit
-* **No assumption was found to be missing.** The Lean proof of Theorem 1 does not use smoothness. Smoothness gives the equation its meaning, because Lean gives a slope the value zero where there is none
+* **Densities that are not negative.** `steady_passes` does not assume $f_k \ge 0$, because in Lean a finite integral means that $|f_k|$ has one. It takes “has stars” to mean that $f_k \neq 0$ at some velocity. For $f_k \ge 0$ this is the definition above
+* **Smoothness.** The Lean proof of Theorem 1 does not use smoothness. Smoothness gives the equation its meaning, because Lean gives a slope the value zero where there is none
 * **What a class is.** $B$ and $G$ are any linear spaces of functions. Lean does not require their members to be continuous, or $b$ to be the gradient of a potential, except where a theorem says so
 * **Checking the statements.** Lean shows that each theorem follows from its assumptions. A person still has to compare the statements with this page
 
