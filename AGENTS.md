@@ -46,6 +46,8 @@ uv run --group docs mkdocs build --strict
 * `docs/literature/`: summaries of key papers, one per file, indexed in `README.md`. Read the summary before relying on a paper
 * `archive/`: original scripts. Never change them
 * `docs/methods/` and `docs/code/`: how the project works now, one page per topic. Edit a page in place when a choice changes, in the same pull request as the code. Do not add numbered decision records
+* `docs/methods/claims.md`: each claim, its assumptions and what checks it. Update it when a claim or a check changes
+* `tests/test_symbolic.py`: computer algebra checks of the theory. Each needs a false version that must fail
 * `docs/results/`: what has been found
 * Each fact has one home in `docs/`. Link to it, and do not repeat it
 * `mkdocs.yml`: the documentation site, built from `docs/`. Add new pages to its `nav`
