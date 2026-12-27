@@ -6,6 +6,12 @@
 
 The first pass runs the whole method once, on a small sample, to find its weakest step. It estimates the vertical acceleration from low-α and high-α red clump stars in the [development slice](specs/development-slice.md), and compares the two.
 
+## The stars
+
+![Counts of real red clump stars in [α/M] against [M/H]. High-α stars lie above the dividing line, low-α stars below it, and stars in the gap between them are not used](images/first_pass_abundance.png)
+
+The stars are split by chemistry, not by motion. The two groups are distinct at low [M/H], and merge above about −0.2. Some stars near the line will be in the wrong population. The [sample page](sample.md) explains the cuts.
+
 ## Result
 
 ![Estimated pull towards the plane from low-α and high-α stars in four height windows, beside the difference between them](figures/explain_first_pass.png)
@@ -32,6 +38,10 @@ This was examined after the result was seen, so it is exploratory. It does not c
 
 The Jeans estimate depends mostly on how fast stars thin out with height. At +400 pc, high-α stars do not thin out. Counts in steps of 100 pc, moving away from the plane, are 313, 323, 293 and 354.
 
+![Star counts against height for low-α and high-α stars. Low-α counts fall steeply away from the plane on both sides. High-α counts stay level across the +400 pc window](images/first_pass_heights.png)
+
+*Tier 2 stars, in the same cuts as the estimates. [Parameters, counts and commit](images/first_pass_stars.json), for this figure and the one of chemistry.*
+
 * **The star counts cause it.** If every star is given the same dispersion, the pull is still −0.41.
 * **A few extreme stars do not.** Leaving out the 2% or 5% of stars furthest from the mean velocity gives −0.07 ± 0.52 and −0.36 ± 0.42. This lowers the dispersion, which moves the estimate towards zero, but it does not restore the pull.
 * **Missing stars could be enough, but the loss would have to be large.** If only high-α stars were lost, about 12% would have to be missing for each 100 pc nearer the plane, beyond any loss at the far edge, to match the low-α estimate. If both populations lost the same share, it would take 16 to 17%. Both estimates would then be about 2.1, so the low-α estimate would be too small as well.
@@ -52,7 +62,7 @@ Each estimate came within its own standard error of the truth in 65 to 75% of mo
 
 ## Checks
 
-* **Dispersions:** 18.5 km/s for low-α stars and 38 km/s for high-α stars at ±400 pc. The [plan](plan/data.md#velocity-dispersion) quotes about 19 and 37. Low-α stars reach 22 to 23 km/s at ±800 pc.
+* **Dispersions:** 18.5 km/s for low-α stars and 38 km/s for high-α stars at ±400 pc. [Sun et al. (2025)](https://arxiv.org/abs/2504.18014) give 19.2 for the thin disc and 37.0 for the thick disc. Low-α stars reach 22 to 23 km/s at ±800 pc.
 * **Velocity errors:** the RMS error in vertical velocity is 0.4 to 1.3 km/s. Leaving out its correction changes no estimate by more than 0.003.
 * **Purer sample (Tier 1):** the differences are −1.30 ± 1.04, 0.77 ± 0.79, 2.67 ± 0.77 and −0.02 ± 0.76. The odd window remains. Every Tier 1 star is also in Tier 2, so this is not an independent check.
 * **The tiers differ for low-α stars.** At ±400 pc, their dispersion is about 22 km/s in Tier 1 and 18.5 in Tier 2. The choice of catalogue changes the mix of stars.
@@ -64,9 +74,9 @@ Each estimate came within its own standard error of the truth in 65 to 75% of mo
 3. **Stars in the wrong population.** The share is [not measured](https://github.com/Joe-Heffer/dualgrav/issues/18), and may change with height.
 4. **Impurity in the red clump sample,** especially in Tier 2.
 5. **The error bars.** They cover sampling noise only.
-6. **One dimension.** Tilt, which couples radial and vertical motion, is left out. So are changes across the 1.5 kpc width of the sample.
-7. **Disequilibrium.** The method assumes a steady state. A disturbance of the size the plan expects is far below the noise here.
-8. **Distances.** Each distance is the inverse of a parallax, with no allowance for the bias this causes. The mock suggests that it is small.
+6. **One dimension.** Tilt, which couples radial and vertical motion, is left out ([Büdenbender et al. (2015)](https://arxiv.org/abs/1407.4808)). So are changes across the 1.5 kpc width of the sample.
+7. **Disequilibrium.** The method assumes a steady state, but the disc is disturbed ([Antoja et al. (2018)](https://arxiv.org/abs/1804.10196)). A disturbance of the size the plan expects is far below the noise here.
+8. **Distances.** Each distance is the inverse of a parallax, with no allowance for the bias this causes ([Luri et al. (2018)](https://arxiv.org/abs/1804.09376)). The mock suggests that it is small.
 
 ## The weakest step
 

@@ -4,7 +4,7 @@
 
 We can’t see dark matter, but we can see how stars move. Stars near the Sun bob up and down through the disc of the Milky Way, and their motion shows how strongly gravity pulls them back. From that, astronomers can estimate how much matter is there, including dark matter.
 
-Most of these estimates assume that the Galaxy has settled into a steady state. It hasn’t. Something has disturbed the disc, and its stars are still moving in response. That can throw the estimates off, and it is hard to tell by how much.
+Most of these estimates assume that the Galaxy has settled into a steady state ([de Salas and Widmark (2021)](https://arxiv.org/abs/2012.11477)). It hasn’t. Something has disturbed the disc, and its stars are still moving in response ([Antoja et al. (2018)](https://arxiv.org/abs/1804.10196)). That can throw the estimates off ([Haines et al. (2019)](https://arxiv.org/abs/1903.00607)), and it is hard to tell by how much.
 
 ## The idea
 
@@ -12,7 +12,7 @@ Take two groups of stars in the same place: a “cold” group with slow vertica
 
 There is a catch. Both groups can be wrong by the same amount, and then they agree on the wrong answer.
 
-This project asks how much of the disagreement comes from the disturbance, and how much of the error the comparison misses. [Banik, Widrow and Dodelson (2017)](https://doi.org/10.1093/mnras/stw2603) proposed using disagreement between populations to reveal disequilibrium, building on the multiple-population method of Bovy and Rix (2013). Their one-dimensional example also showed that populations can agree closely while all being wrong. The aim here is to find out how far the test can be trusted.
+This project asks how much of the disagreement comes from the disturbance, and how much of the error the comparison misses. [Banik, Widrow and Dodelson (2017)](https://doi.org/10.1093/mnras/stw2603) proposed using disagreement between populations to reveal disequilibrium, building on the multiple-population method of [Bovy and Rix (2013)](https://doi.org/10.1088/0004-637X/779/2/115). Their one-dimensional example also showed that populations can agree closely while all being wrong. The aim here is to find out how far the test can be trusted.
 
 ![Simulated cold stars winding up in height and velocity after a kick, above the error in the gravity estimate over time for the cold and hot groups](figures/explain_toy.png)
 
