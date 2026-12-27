@@ -4,22 +4,26 @@ This page covers motion perpendicular to the plane, in one dimension. It summari
 
 | Symbol | Meaning |
 |---|---|
-| z, v | Height and vertical velocity |
-| f(z, v, t) | Density of stars in height and velocity |
-| ν | Number density of stars at a height |
-| u | Mean vertical velocity |
-| σ | Velocity dispersion |
-| a | Vertical acceleration |
+| $z$, $v$ | Height and vertical velocity |
+| $f(z, v, t)$ | Density of stars in height and velocity |
+| $\nu$ | Number density of stars at a height |
+| $u$ | Mean vertical velocity |
+| $\sigma$ | Velocity dispersion |
+| $a$ | Vertical acceleration |
 
 ## The steady-state estimate
 
-Stars rarely collide, so f follows the collisionless Boltzmann equation:
+Stars rarely collide, so $f$ follows the collisionless Boltzmann equation:
 
-    ∂f/∂t + v ∂f/∂z + a ∂f/∂v = 0
+$$
+\frac{\partial f}{\partial t} + v\,\frac{\partial f}{\partial z} + a\,\frac{\partial f}{\partial v} = 0
+$$
 
-A snapshot gives the last two gradients, but not ∂f/∂t. Setting ∂f/∂t = 0 gives an estimate at each height and velocity:
+A snapshot gives the last two gradients, but not $\partial f/\partial t$. Setting $\partial f/\partial t = 0$ gives an estimate at each height and velocity:
 
-    a_estimated = −v (∂f/∂z) / (∂f/∂v)
+$$
+a_\text{estimated} = -v\,\frac{\partial f/\partial z}{\partial f/\partial v}
+$$
 
 In a steady state this is the same at every velocity. Any variation with velocity is a sign of disequilibrium, selection or method error.
 
@@ -29,11 +33,15 @@ Averaging over velocity gives one acceleration for each height. The error then d
 
 For a least-squares fit to a roughly Gaussian velocity distribution:
 
-    a_estimated = a_true − ∂u/∂t
+$$
+a_\text{estimated} = a_\text{true} - \frac{\partial u}{\partial t}
+$$
 
 For the Jeans equation in the form used here:
 
-    a_estimated = a_true − ∂u/∂t − u ∂(ln ν)/∂t
+$$
+a_\text{estimated} = a_\text{true} - \frac{\partial u}{\partial t} - u\,\frac{\partial \ln\nu}{\partial t}
+$$
 
 The error depends on both the method and the population. Populations must be compared using the same method.
 
@@ -45,7 +53,7 @@ In this case, a second population adds coverage and precision, but no new kind o
 
 ## Errors that both populations share
 
-If the whole disc is pushed one way inside a halo of uniform density, it moves as a rigid body. Every population has the same ∂u/∂t. With least squares, the errors are equal and the difference is zero.
+If the whole disc is pushed one way inside a halo of uniform density, it moves as a rigid body. Every population has the same $\partial u/\partial t$. With least squares, the errors are equal and the difference is zero.
 
 True gravity reverses sign across the plane, and this error does not. Averaging the two sides therefore removes it. A breathing error reverses sign like gravity, so averaging does not help.
 
@@ -57,6 +65,8 @@ If the rate of change of each population is unknown, any acceleration fits a sin
 
 If a survey misses stars in a way that varies with height, and the model does not allow for it, it creates a false acceleration:
 
-    false acceleration ≈ σ² ∂/∂z ln(S_true / S_model)
+$$
+\text{false acceleration} \approx \sigma^2\,\frac{\partial}{\partial z}\ln\frac{S_\text{true}}{S_\text{model}}
+$$
 
-Here S is the fraction of stars observed. The same mistake affects a hot population more than a cold one, so it can look like disequilibrium.
+Here $S$ is the fraction of stars observed. The same mistake affects a hot population more than a cold one, so it can look like disequilibrium.

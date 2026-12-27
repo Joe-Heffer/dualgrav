@@ -39,7 +39,7 @@ H1 could make a paper alone, whichever way the answer falls. H3 is the most ambi
 
 It can show whether comparing populations is a reliable check on maps of the Galaxy’s gravity, and how much error the check misses. It cannot settle whether dark matter exists.
 
-A preprint from May 2026 ([arXiv:2605.10857](https://arxiv.org/abs/2605.10857)) reports that Milky Way data disfavour MOND at more than 13σ. Its vertical analysis uses the phase spiral and does not assume a steady state. Its rotation curve does assume one. This project’s results on vertical forces would not test that claim directly.
+A preprint from May 2026 ([arXiv:2605.10857](https://arxiv.org/abs/2605.10857)) reports that Milky Way data disfavour MOND at more than $13\sigma$. Its vertical analysis uses the phase spiral and does not assume a steady state. Its rotation curve does assume one. This project’s results on vertical forces would not test that claim directly.
 
 ## Pages in this plan
 
