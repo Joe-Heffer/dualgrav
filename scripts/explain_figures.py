@@ -3,10 +3,14 @@
 The figures show the development slice and the choice of two populations from
 docs/specs/, the populations in the toy model, and a toy population after a
 breathing kick with the error in a steady-state estimate. The last figure shows the
-first-pass estimates from real stars. None reads survey data. Star counts are copied
-from docs/specs/first-pass-sample.md, and estimates from docs/first-pass.md.
+first-pass estimates from real stars. None of these reads survey data. Star counts are
+copied from docs/specs/first-pass-sample.md, and estimates from docs/first-pass.md.
 
-Usage: uv run python scripts/explain_figures.py [--output-dir results]
+One more figure shows the chemistry of the real stars in both populations. It is drawn
+only if scripts/select_first_pass_sample.py has written the stars to the data folder.
+
+Usage: uv run python scripts/explain_figures.py [--data-dir data]
+           [--output-dir results]
 """
 
 import argparse
@@ -21,8 +25,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.axes import Axes
-from matplotlib.colors import LinearSegmentedColormap
-from matplotlib.patches import Circle, Rectangle, Wedge
+from matplotlib.colors import LinearSegmentedColormap, LogNorm
+from matplotlib.patches import Circle, Patch, Rectangle, Wedge
 from select_first_pass_sample import LINE
 
 from dualgrav.disturbances import breathing_kick
@@ -77,6 +81,9 @@ FIRST_PASS_DIFFERENCE = {
     400: (1.91, 0.62),
     800: (0.16, 0.75),
 }
+# Range and bin width in dex of the figure of real stars, for [M/H] and [α/M].
+ABUNDANCE_RANGE = ((-1.0, 0.5), (-0.1, 0.35))
+ABUNDANCE_BIN_DEX = (0.02, 0.006)
 
 KICK_AMPLITUDE_KMS = 5.0
 BREATHING_SCALE_HEIGHT = 500.0
@@ -321,6 +328,67 @@ def plot_selection(path: Path) -> None:
     plt.close(fig)
 
 
+def abundance_groups(stars: dict[str, np.ndarray]) -> dict[str, np.ndarray]:
+    """Masks for the low-α stars, the stars in the gap and the high-α stars."""
+    high, low = LINE.split(stars["m_h"], stars["alpha_m"])
+    return {"low": low, "gap": ~high & ~low, "high": high}
+
+
+def plot_abundance(path: Path, stars: dict[str, np.ndarray]) -> int:
+    """Draw the real stars in chemistry. Return how many lie outside the axes."""
+    metals, alpha = stars["m_h"], stars["alpha_m"]
+    edges = [
+        np.linspace(low, high, round((high - low) / width) + 1)
+        for (low, high), width in zip(ABUNDANCE_RANGE, ABUNDANCE_BIN_DEX, strict=True)
+    ]
+    names = {"low": "Low-α", "gap": "In the gap, not used", "high": "High-α"}
+    ramps = {
+        "low": (PALE_BLUE, COLOURS["cold"], "#0e3d7e"),
+        "gap": (GRIDLINE, "#999999", "#4d4d4d"),
+        "high": ("#fde0d0", COLOURS["hot"], "#8a3208"),
+    }
+    groups = abundance_groups(stars)
+    counts = {
+        group: np.histogram2d(metals[mask], alpha[mask], edges)[0]
+        for group, mask in groups.items()
+    }
+    # One scale for every group, so that equal depth of colour means equal counts.
+    norm = LogNorm(1, max(count.max() for count in counts.values()))
+    fig, ax = plt.subplots(figsize=(9, 5.8), layout="constrained")
+    handles = []
+    for group, count in counts.items():
+        ax.pcolormesh(
+            *edges,
+            np.ma.masked_equal(count, 0).T,
+            cmap=LinearSegmentedColormap.from_list(group, ramps[group]),
+            norm=norm,
+        )
+        label = f"{names[group]}: {np.count_nonzero(groups[group]):,} stars"
+        handles.append(Patch(color=ramps[group][1], label=label))
+    x = np.linspace(*ABUNDANCE_RANGE[0], 301)
+    handles += ax.plot(
+        x, LINE.alpha(x), color=INK, linestyle="--", linewidth=1, label="Dividing line"
+    )
+    ax.legend(handles=handles[::-1], frameon=False, loc="upper right")
+    ax.set(
+        xlim=ABUNDANCE_RANGE[0],
+        ylim=ABUNDANCE_RANGE[1],
+        xlabel="Metals, [M/H] (dex)",
+        ylabel="Alpha elements, [α/M] (dex)",
+    )
+    fig.suptitle(
+        f"Real stars: {metals.size:,} red clump stars (Tier {TIER}), split by "
+        f"chemistry\nDarker means more stars, on a logarithmic scale up to "
+        f"{norm.vmax:.0f} per cell. Not corrected for missing stars.",
+        x=0.01,
+        ha="left",
+        fontsize=11,
+    )
+    fig.savefig(path, dpi=200)
+    plt.close(fig)
+    return int(metals.size - sum(count.sum() for count in counts.values()))
+
+
 def plot_toy_populations(path: Path, potential: DiscHaloPotential) -> None:
     """Draw the two toy populations before any kick, with equal total numbers."""
     fig, (speeds, heights) = plt.subplots(1, 2, figsize=(11, 4.2), layout="constrained")
@@ -354,7 +422,7 @@ def plot_toy_populations(path: Path, potential: DiscHaloPotential) -> None:
     )
     speeds.legend(frameon=False, fontsize=9, loc="upper left")
     fig.suptitle(
-        "Toy model: two populations made separately, with equal numbers. No kick.",
+        "Simulated toy model: two populations made separately, equal numbers, no kick",
         x=0.01,
         ha="left",
         fontsize=11,
@@ -493,8 +561,10 @@ def plot_first_pass(path: Path) -> None:
 def main() -> None:
     """Draw the figures and write their metadata."""
     parser = argparse.ArgumentParser(description="Draw figures of the method.")
+    parser.add_argument("--data-dir", type=Path, default=Path("data"))
     parser.add_argument("--output-dir", type=Path, default=Path("results"))
-    output_dir = parser.parse_args().output_dir
+    args = parser.parse_args()
+    output_dir = args.output_dir
     output_dir.mkdir(parents=True, exist_ok=True)
 
     potential, grid = DiscHaloPotential(), Grid()
@@ -560,6 +630,25 @@ def main() -> None:
         plot_toy_populations(populations_figure, potential)
         plot_toy(toy_figure, potential, grid)
         plot_first_pass(first_pass)
+        stars_file = args.data_dir / f"first_pass_tier{TIER}.npz"
+        if stars_file.exists():
+            abundance = output_dir / "explain_abundance.png"
+            with np.load(stars_file) as archive:
+                stars = {name: archive[name] for name in ("m_h", "alpha_m")}
+            outside = plot_abundance(abundance, stars)
+            metadata["parameters"]["abundance"] = {
+                "stars_file": stars_file.name,
+                "star_counts": {
+                    group: int(np.count_nonzero(mask))
+                    for group, mask in abundance_groups(stars).items()
+                },
+                "range_dex": ABUNDANCE_RANGE,
+                "bin_width_dex": ABUNDANCE_BIN_DEX,
+                "stars_outside_axes": outside,
+            }
+            print(f"Wrote {abundance}")
+        else:
+            print(f"Skipped the figure of real stars: {stars_file} does not exist")
     record.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
     for path in (
         slice_figure,
