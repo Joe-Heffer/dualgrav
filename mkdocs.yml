@@ -42,6 +42,7 @@ nav:
       - Glossary: glossary.md
       - Literature:
           - Overview: literature/README.md
+          - Oort (1932): literature/oort-1932.md
           - Banik et al. (2017): literature/banik-widrow-dodelson-2017.md
   - Methods:
       - Toy models: models.md
