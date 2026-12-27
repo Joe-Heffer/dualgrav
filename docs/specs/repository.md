@@ -10,5 +10,6 @@ The project grows in layers inside one repository. Later work needs to vary the 
 * Describe current choices in `docs/specs/`, and edit them in place
 * Plan work in GitHub issues, with no roadmap file
 * Write maths in docs as `$…$` and `$$…$$`, which both the site and GitHub render. MathJax draws it on the site. The `privacy` plugin copies MathJax into the built site
+* Keep paper summaries in `docs/literature/`, one file per paper, so that they are in the repository and on the site. The folder is flat because a paper can bear on several topics
 * Keep original scripts unmodified in `archive/`
 * Keep PDFs, survey data, generated results and personal data out of git
