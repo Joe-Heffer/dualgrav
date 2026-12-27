@@ -8,11 +8,19 @@ $$
 a_\text{estimated} = a_\text{true} - \frac{\partial u}{\partial t}
 $$
 
-This holds for a roughly Gaussian velocity distribution. An estimate from the vertical Jeans equation has one more term, where $\nu$ is the number density:
+This holds for a roughly Gaussian velocity distribution. An estimate from the vertical Jeans equation has one more term, which depends on the form used. With the mean velocity subtracted, so that the equation uses the variance of velocity:
+
+$$
+a_\text{estimated} = a_\text{true} - \frac{\partial u}{\partial t} - u\,\frac{\partial u}{\partial z}
+$$
+
+Using $\langle v^2\rangle$ without subtracting the mean, where $\nu$ is the number density:
 
 $$
 a_\text{estimated} = a_\text{true} - \frac{\partial u}{\partial t} - u\,\frac{\partial \ln\nu}{\partial t}
 $$
+
+For a disc that moves as a rigid body, $\partial u/\partial z$ is zero. The first form then has the same error in every population, and the second does not.
 
 The error therefore depends on the method as well as the population. Compare populations using the same method.
 

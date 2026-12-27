@@ -69,6 +69,7 @@ nav:
           - Development slice: specs/development-slice.md
           - First-pass sample: specs/first-pass-sample.md
           - Convergence: specs/convergence.md
+          - Jeans estimator: specs/jeans-estimator.md
 
 hooks:
   - docs_hooks/figures.py

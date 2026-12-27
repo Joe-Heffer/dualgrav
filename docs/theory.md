@@ -37,7 +37,13 @@ $$
 a_\text{estimated} = a_\text{true} - \frac{\partial u}{\partial t}
 $$
 
-For the Jeans equation in the form used here:
+For the Jeans equation with the mean velocity subtracted, which is the main form used here:
+
+$$
+a_\text{estimated} = a_\text{true} - \frac{\partial u}{\partial t} - u\,\frac{\partial u}{\partial z}
+$$
+
+For the Jeans equation using $\langle v^2\rangle$, without subtracting the mean:
 
 $$
 a_\text{estimated} = a_\text{true} - \frac{\partial u}{\partial t} - u\,\frac{\partial \ln\nu}{\partial t}
@@ -53,7 +59,7 @@ In this case, a second population adds coverage and precision, but no new kind o
 
 ## Errors that both populations share
 
-If the whole disc is pushed one way inside a halo of uniform density, it moves as a rigid body. Every population has the same $\partial u/\partial t$. With least squares, the errors are equal and the difference is zero.
+If the whole disc is pushed one way inside a halo of uniform density, it moves as a rigid body. Every population has the same $\partial u/\partial t$. With least squares, or the Jeans equation with the mean subtracted, the errors are equal and the difference is zero.
 
 True gravity reverses sign across the plane, and this error does not. Averaging the two sides therefore removes it. A breathing error reverses sign like gravity, so averaging does not help.
 

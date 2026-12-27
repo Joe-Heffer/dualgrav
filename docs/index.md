@@ -16,7 +16,7 @@ This project asks how much of the disagreement comes from the disturbance, and h
 
 ![Simulated cold stars winding up in height and velocity after a kick, above the error in the gravity estimate over time for the cold and hot groups](figures/explain_toy.png)
 
-*Top: simulated stars wind into a spiral after a kick. Bottom: the error in the gravity estimate from each group as time passes. The [results page](results.md) has the details.*
+*Top: after a kick, a plot of the simulated stars’ height against vertical velocity winds into a spiral. This is a [phase spiral](glossary.md), not a spiral arm. Bottom: the error in the gravity estimate from each group as time passes. The [results page](results.md) has the details.*
 
 ## Where to look
 

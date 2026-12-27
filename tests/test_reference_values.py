@@ -16,7 +16,7 @@ from dualgrav.units import KMS_TO_PC_PER_MYR
 HEIGHTS = [400.0, 800.0]
 TOLERANCE = 0.002  # km/s/Myr
 COLUMNS = [("least_squares", "cold"), ("least_squares", "hot")]
-COLUMNS += [("jeans", "cold"), ("jeans", "hot")]
+COLUMNS += [("jeans_raw", "cold"), ("jeans_raw", "hot")]
 # RMS errors in km/s/Myr, in the order of COLUMNS.
 REFERENCE = {
     ("uniform", 400.0, (0, 100)): (0.236, 0.177, 0.293, 0.176),

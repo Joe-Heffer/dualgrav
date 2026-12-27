@@ -123,16 +123,17 @@ def test_uniform_kick_moves_disc_as_rigid_body(runs):
 @pytest.mark.parametrize("estimator", ESTIMATORS)
 @pytest.mark.parametrize("sigma", DISC.sigmas_kms)
 def test_uniform_kick_errors_match_exact_solution(runs, sigma, estimator):
-    """Least squares gives every population the same error, and Jeans does not.
+    """Only the Jeans estimate from ⟨v²⟩ gives the populations different errors.
 
-    The shared error is the pull that the halo exerts on the mid-plane. The Jeans
-    estimator uses ⟨v²⟩, which includes the square of the disc's velocity. That
-    adds an error of (u/σ)² times the acceleration, which is larger for cold stars.
+    The shared error is the pull that the halo exerts on the mid-plane. Least
+    squares and the Jeans estimate with the mean subtracted have no other error.
+    ⟨v²⟩ includes the square of the disc's velocity. That adds an error of (u/σ)²
+    times the acceleration, which is larger for cold stars.
     """
     run = runs["uniform"]
     midplane, velocity = rigid_motion(run.snapshots[sigma].times)
     expected = 4 * np.pi * G * DISC.halo_density * midplane
-    if estimator == "jeans":
+    if estimator == "jeans_raw":
         internal = DISC.equilibrium().acceleration(HEIGHTS - midplane)
         expected = expected + (velocity / (sigma * KMS_TO_PC_PER_MYR)) ** 2 * internal
     expected = np.broadcast_to(expected / KMS_TO_PC_PER_MYR, (len(midplane), 2))

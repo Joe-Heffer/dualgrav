@@ -16,7 +16,7 @@ The error is the estimate minus the true acceleration, as a function of time. A 
 
 The change is measured for the cold error, the hot error and the cold–hot difference, in every combination of:
 
-* least-squares and Jeans estimators
+* least squares and both forms of the [Jeans estimator](jeans-estimator.md)
 * uniform and breathing kicks of 5 km/s
 * 400 and 800 pc, on both sides of the plane for the self-gravitating disc
 * 0 to 100, 100 to 300 and 300 to 600 Myr
