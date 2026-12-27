@@ -2,23 +2,35 @@
 
 The project compares estimates of gravity from two groups of stars. The groups are not a 50/50 split of all stars. For real data they come from a small, cut-down sample, divided by chemistry. In the toy model they are made separately.
 
-!!! warning "The real-data selection has not been run"
+!!! warning "The stars are selected, but no gravity has been estimated"
 
-    No survey data have been downloaded. The position of the dividing line and the number of stars in each group are unknown. The work is in [issue 10](https://github.com/Joe-Heffer/dualgrav/issues/10).
+    The dividing line was fixed before any velocity was fetched. The counts below are not corrected for stars missed by the catalogues, or for dust.
 
 ## Real stars
 
-![A chain of cuts from all Gaia stars to a high-α and a low-α population, beside a sketch of the two regions in chemistry with a gap between them](figures/explain_selection.png)
+![A chain of cuts from all Gaia stars to two populations, beside the fixed dividing line in chemistry and a bar chart showing about 81% low-α, 10% high-α and 10% in the gap](figures/explain_selection.png)
 
-The first-pass cuts are set by the [development slice decision](decisions/0002-development-slice.md). Red clump stars are a kind of giant with a narrow range of true brightness.
+The cuts are set by the [development slice decision](decisions/0002-development-slice.md). The fetch, the line and the counts are in the [first-pass sample decision](decisions/0003-first-pass-sample.md). The figure copies its counts from that record and reads no survey data. Red clump stars are a kind of giant with a narrow range of true brightness.
 
 Alpha elements include magnesium, silicon and calcium. [α/M] measures their abundance relative to other metals, on a logarithmic scale in units called dex. Stars in the Milky Way fall into a high-α group and a low-α group. A star’s chemistry stays nearly fixed over its life, so it does not depend on how the star is moving now. Splitting by velocity or orbit would build in a difference between the groups.
 
-* The dividing line follows the minimum between the two groups in [α/M] against [M/H].
-* Stars within a gap of 0.05 dex, centred on the line, are left out. The two populations therefore do not add up to the whole sample.
-* The line is fixed and recorded before anyone looks at velocities or accelerations.
-* The group sizes are whatever the data give. The minimums are 10,000 high-α and 2,000 low-α stars in each height window (200 pc either side of 400 and 800 pc), on each side of the plane.
-* If there are too few stars, the errors are reported as larger. The cuts do not move.
+* The line is [α/M] = 0.099 − 0.182 [M/H] for [M/H] from −0.55 to +0.05, and level outside that range.
+* It was fitted to the minimum between the two groups, in bins of [M/H].
+* Stars within a gap of 0.05 dex, centred on the line, are left out.
+* Of 51,840 Tier 2 stars, 41,781 are low-α, 5,114 are high-α and 4,945 are in the gap.
+
+### There are too few high-α stars
+
+The minimums are for each 400 pc height window on each side of the plane.
+
+| Height (pc) | High-α (minimum 10,000) | Low-α (minimum 2,000) |
+|---|---|---|
+| −800 | 855 | 2,297 |
+| −400 | 1,274 | 15,188 |
+| +400 | 1,283 | 20,059 |
+| +800 | 1,051 | 3,483 |
+
+High-α stars fall short by a factor of 8 to 12. The cuts stay as they are. The expected random error in acceleration is 20 to 23% for high-α stars, against 1.5 to 3.6% for low-α stars. These figures leave out errors in the dispersion and all systematic errors.
 
 High-α stars mostly have the larger velocity dispersion. The [project plan](plan.md) quotes about 37 km/s for them and 19 km/s for low-α stars. The dispersions of this sample have not been measured.
 
@@ -34,4 +46,5 @@ These dispersions are reference values for simulations. They are not those of th
 
 * Chemistry does not remove selection effects. The same error in selection has a larger effect on the hotter population, and the first pass does not model selection.
 * AspGap will put some stars in the wrong group. How many has [still to be measured](https://github.com/Joe-Heffer/dualgrav/issues/18).
-* The sketch of the split shows the rule only. Its shape and scale are invented.
+* The two groups merge above about [M/H] = −0.2, where the line rests on one bin.
+* The smoothing used in the fit changes the line by up to 0.019 dex at [M/H] = 0.

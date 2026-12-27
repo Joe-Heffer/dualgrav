@@ -1,6 +1,6 @@
 # Figures
 
-`scripts/explain_figures.py` draws these figures each time the site is built. None uses survey data. The [parameters, git commit and package versions](figures/explain_figures.json) are recorded.
+`scripts/explain_figures.py` draws these figures each time the site is built. None reads survey data. The [parameters, git commit and package versions](figures/explain_figures.json) are recorded.
 
 ## The development slice
 

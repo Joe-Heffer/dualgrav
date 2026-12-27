@@ -2,7 +2,7 @@
 
 The figures show the development slice and the choice of two populations from
 decision 0002, the populations in the toy model, and a toy population after a
-breathing kick with the error in a steady-state estimate. None uses survey data.
+breathing kick with the error in a steady-state estimate. None reads survey data. Star counts are copied from decision 0003.
 
 Usage: uv run python scripts/explain_figures.py [--output-dir results]
 """
@@ -21,6 +21,7 @@ import numpy as np
 from matplotlib.axes import Axes
 from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.patches import Circle, Rectangle, Wedge
+from select_first_pass_sample import LINE
 
 from dualgrav.disturbances import breathing_kick
 from dualgrav.dynamics import trace_back
@@ -43,6 +44,15 @@ PARALLAX_ERROR_LIMIT_PERCENT = 10
 RUWE_LIMIT = 1.4
 ALPHA_GAP_DEX = 0.05
 MINIMUM_STARS = {"high": 10_000, "low": 2_000}
+# Tier 2 results recorded in decision 0003. The data are not read here.
+STAR_COUNTS = {"low": 41_781, "gap": 4_945, "high": 5_114}
+LINE_MINIMA = (
+    (-0.55, 0.191),
+    (-0.45, 0.187),
+    (-0.35, 0.161),
+    (-0.25, 0.153),
+    (0.05, 0.085),
+)
 
 KICK_AMPLITUDE_KMS = 5.0
 BREATHING_SCALE_HEIGHT = 500.0
@@ -226,49 +236,63 @@ def draw_selection_steps(ax: Axes) -> None:
     ax.axis("off")
 
 
-def draw_split_sketch(ax: Axes) -> None:
-    """Sketch the dividing line and gap in chemistry, with no data or scale.
-
-    The line's position and slope are not yet fixed, so the axes have no values.
-    """
-    x = np.array([0.0, 1.0])
-    line = 0.55 - 0.15 * x
-    half = 0.05
-    ax.fill_between(x, line + half, 1, color=COLOURS["hot"], alpha=0.85, linewidth=0)
-    ax.fill_between(x, 0, line - half, color=COLOURS["cold"], alpha=0.85, linewidth=0)
-    ax.plot(x, line, color=INK, linestyle="--", linewidth=1)
-    centred = {"ha": "center", "va": "center"}
-    ax.text(0.5, 0.8, "High-α population", color="white", weight="bold", **centred)
-    ax.text(0.5, 0.2, "Low-α population", color="white", weight="bold", **centred)
-    ax.text(
-        0.5,
-        0.475,
-        f"gap of {ALPHA_GAP_DEX} dex: stars left out",
-        rotation=-8,
-        rotation_mode="anchor",
-        transform_rotates_text=True,
-        fontsize=8,
-        bbox={"facecolor": "white", "edgecolor": "none", "pad": 1},
-        **centred,
+def draw_dividing_line(ax: Axes) -> None:
+    """Draw the fixed line and gap between the populations, with no stars."""
+    metals = np.linspace(-1.0, 0.4, 281)
+    line = LINE.alpha(metals)
+    half = ALPHA_GAP_DEX / 2
+    bottom, top = -0.05, 0.3
+    ax.fill_between(
+        metals, line + half, top, color=COLOURS["hot"], alpha=0.85, linewidth=0
     )
+    ax.fill_between(
+        metals, bottom, line - half, color=COLOURS["cold"], alpha=0.85, linewidth=0
+    )
+    ax.plot(metals, line, color=INK, linestyle="--", linewidth=1)
+    ax.plot(*zip(*LINE_MINIMA, strict=True), "o", color=INK, label="Fitted minima")
+    centred = {"ha": "center", "va": "center", "color": "white", "weight": "bold"}
+    ax.text(-0.3, 0.25, "High-α population", **centred)
+    ax.text(-0.3, 0.04, "Low-α population", **centred)
+    ax.legend(frameon=False, loc="upper right", labelcolor="white")
     ax.set(
-        xlim=(0, 1),
-        ylim=(0, 1),
-        xticks=[],
-        yticks=[],
-        xlabel="Metals, [M/H]  →",
-        ylabel="Alpha elements, [α/M]  →",
-        title="Sketch of the split (not data, gap not to scale)",
+        xlim=(metals[0], metals[-1]),
+        ylim=(bottom, top),
+        xlabel="Metals, [M/H] (dex)",
+        ylabel="Alpha elements, [α/M] (dex)",
+        title=f"The fixed line, with a gap of {ALPHA_GAP_DEX} dex",
+    )
+
+
+def draw_star_counts(ax: Axes) -> None:
+    """Draw how the Tier 2 sample divides between the two populations."""
+    total = sum(STAR_COUNTS.values())
+    colours = {"low": COLOURS["cold"], "gap": BASELINE, "high": COLOURS["hot"]}
+    names = {"low": "Low-α", "gap": "In the gap, not used", "high": "High-α"}
+    for row, (group, count) in enumerate(STAR_COUNTS.items()):
+        ax.barh(row, count, color=colours[group], height=0.6)
+        ax.text(
+            count + 500,
+            row,
+            f"{count:,} ({100 * count / total:.0f}%)",
+            va="center",
+            color=MUTED,
+        )
+    ax.set_yticks(range(len(STAR_COUNTS)), [names[group] for group in STAR_COUNTS])
+    ax.invert_yaxis()
+    ax.set(
+        xlim=(0, 55_000),
+        xlabel="Stars (Tier 2, all heights)",
+        title=f"The split of {total:,} stars is far from even",
     )
 
 
 def plot_selection(path: Path) -> None:
-    """Draw how the two populations of real stars will be chosen."""
-    fig, (steps, sketch) = plt.subplots(
-        1, 2, figsize=(11, 5.6), layout="constrained", width_ratios=(1.1, 1)
-    )
-    draw_selection_steps(steps)
-    draw_split_sketch(sketch)
+    """Draw how the two populations of real stars are chosen."""
+    fig = plt.figure(figsize=(11, 6.8), layout="constrained")
+    layout = fig.add_gridspec(2, 2, width_ratios=(1.1, 1), height_ratios=(2, 1))
+    draw_selection_steps(fig.add_subplot(layout[:, 0]))
+    draw_dividing_line(fig.add_subplot(layout[0, 1]))
+    draw_star_counts(fig.add_subplot(layout[1, 1]))
     fig.savefig(path, dpi=200)
     plt.close(fig)
 
@@ -421,6 +445,9 @@ def main() -> None:
                 "ruwe_limit": RUWE_LIMIT,
                 "alpha_gap_dex": ALPHA_GAP_DEX,
                 "minimum_stars": MINIMUM_STARS,
+                "dividing_line": asdict(LINE),
+                "tier2_star_counts": STAR_COUNTS,
+                "line_minima": LINE_MINIMA,
             },
             "toy": {
                 "potential": {"type": type(potential).__name__, **asdict(potential)},

@@ -6,7 +6,7 @@ Most methods for measuring the Galaxy’s gravity assume that its stars are in a
 
 ## Status
 
-**Nothing here yet supports a claim about gravity.** The repository contains two tested 1D toy models and no real data.
+**Nothing here yet supports a claim about gravity.** The repository contains two tested 1D toy models, and scripts that fetch and select a small sample of real stars. No gravity has been estimated from them.
 
 The first model follows a cold (12 km/s) and a hot (25 km/s) population in a fixed potential after a sudden kick. It measures the error in two steady-state estimates of vertical acceleration: a least-squares fit and the Jeans equation.
 
@@ -58,13 +58,21 @@ To draw figures that explain the method, run:
 uv run python scripts/explain_figures.py
 ```
 
-It uses no survey data, and writes:
+It reads no survey data, and writes:
 
 * `explain_slice.png`: the development slice, from above and from the side
-* `explain_selection.png`: how the two populations of real stars will be chosen
+* `explain_selection.png`: how the two populations of real stars are chosen, with the star counts
 * `explain_populations.png`: the two populations in the toy model
 * `explain_toy.png`: simulated stars after a breathing kick, and the error in each population over time
 * `explain_figures.json`: parameters, git commit and package versions
+To fetch the red clump stars in the development slice and count them, run:
+
+```sh
+uv run python scripts/fetch_development_slice.py
+uv run python scripts/select_first_pass_sample.py
+```
+
+The first script streams up to about 2.5 GB and keeps about 260 MB in `data/`. It took about ten minutes. It fetches no velocities. The second writes `first_pass_counts.csv` and `first_pass_counts.json` to `results/`, and the selected stars to `data/`. The choices and counts are in [decision 0003](docs/decisions/0003-first-pass-sample.md).
 
 To run the checks:
 

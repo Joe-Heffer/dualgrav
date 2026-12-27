@@ -8,7 +8,7 @@ Most methods for measuring the Galaxy’s gravity assume that its stars are in a
 
 !!! warning "Nothing here yet supports a claim about gravity"
 
-    The repository contains a tested 1D toy model and no real data.
+    The repository contains two tested 1D toy models, and scripts that fetch and select a small sample of real stars. No gravity has been estimated from them.
 
 The model follows a cold (12 km/s) and a hot (25 km/s) population in a fixed potential after a sudden kick. It measures the error in two steady-state estimates of vertical acceleration: a least-squares fit and the Jeans equation.
 
