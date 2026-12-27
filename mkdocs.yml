@@ -32,18 +32,29 @@ theme:
 
 nav:
   - Home: index.md
-  - Getting started: getting-started.md
-  - Figures: figures.md
-  - The two populations: populations.md
-  - Limitations: limitations.md
-  - Project plan: plan.md
-  - Specifications:
-      - Overview: specs/index.md
-      - Repository: specs/repository.md
-      - Development slice: specs/development-slice.md
-      - First-pass sample: specs/first-pass-sample.md
-  - Literature: literature/README.md
-  - Code reference: reference/index.md
+  - Background:
+      - The problem: background.md
+      - Theory: theory.md
+      - Glossary: glossary.md
+      - Literature: literature/README.md
+  - Methods:
+      - Toy models: models.md
+      - Estimators and error measures: estimators.md
+  - Data:
+      - The sample of real stars: sample.md
+  - Results:
+      - Toy model results: results.md
+      - Limitations: limitations.md
+  - Code:
+      - Getting started: getting-started.md
+      - Code reference: reference/index.md
+  - Project records:
+      - Plan: plan.md
+      - Specifications:
+          - Overview: specs/index.md
+          - Repository: specs/repository.md
+          - Development slice: specs/development-slice.md
+          - First-pass sample: specs/first-pass-sample.md
 
 hooks:
   - docs_hooks/figures.py

@@ -16,7 +16,7 @@ This project asks how much of the disagreement comes from the disturbance, and h
 
 ![Simulated cold stars winding up in height and velocity after a kick, above the error in the gravity estimate over time for the cold and hot groups](figures/explain_toy.png)
 
-*Top: simulated stars wind into a spiral after a kick. Bottom: the error in the gravity estimate from each group as time passes. The [figures page](figures.md) has the details.*
+*Top: simulated stars wind into a spiral after a kick. Bottom: the error in the gravity estimate from each group as time passes. The [results page](results.md) has the details.*
 
 ## Where it’s up to
 
@@ -26,13 +26,12 @@ The models already show the catch at work. When the whole disc is pushed the sam
 
 Scripts now fetch a sample of real stars and count them, but no gravity has been estimated from them, so the project can’t say anything about the Milky Way itself. The [limitations page](limitations.md) explains what the models leave out.
 
-## Find out more
+## Where to look
 
-* [Getting started](getting-started.md): run the models yourself
-* [Figures](figures.md): pictures of the method
-* [The two populations](populations.md): how they are chosen
-* [Limitations](limitations.md): what the results do not show
-* [Project plan](plan.md): the full scientific background and what comes next
-* [Specifications](specs/index.md): the current choices and the reasons for them
-* [Code reference](reference/index.md): the `dualgrav` Python package
-* [Planned work](https://github.com/Joe-Heffer/dualgrav/issues) on GitHub
+* **Background:** [the problem](background.md), the [theory](theory.md), a [glossary](glossary.md) and the [literature](literature/README.md)
+* **Methods:** the [toy models](models.md), and the [estimators and error measures](estimators.md)
+* **Data:** the [sample of real stars](sample.md)
+* **Results:** the [toy model results](results.md) and their [limitations](limitations.md)
+* **Code:** [getting started](getting-started.md) and the [code reference](reference/index.md)
+* **Project records:** the [plan](plan.md), which is the source of truth, and the [specifications](specs/index.md)
+* **Planned work:** [GitHub issues](https://github.com/Joe-Heffer/dualgrav/issues)
