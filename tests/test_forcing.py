@@ -12,7 +12,7 @@ from dualgrav.disturbances import breathing_kick, no_kick, spiral_forcing
 from dualgrav.dynamics import trace_back_changing
 from dualgrav.estimators import acceleration_error
 from dualgrav.potentials import DiscHaloPotential
-from dualgrav.selfgravity import SelfGravitatingDisc, simulate_self_gravitating
+from dualgrav.selfgravity import SelfGravitatingDisc, Table, simulate_self_gravitating
 from dualgrav.simulation import Grid, forcing_history, simulate
 from dualgrav.units import KMS_TO_PC_PER_MYR, G
 
@@ -81,8 +81,10 @@ def run_in_halo(model, forcing):
         extra = forcing_history(forcing, HEIGHTS, snapshots.times)
         return snapshots, HALO.acceleration(HEIGHTS) + extra
     disc = SelfGravitatingDisc((SIGMA,), (1e-9,), HALO.halo_density)
+    # The stretch grows until stars pass the end of the default table.
+    table = Table(12_000.0, 4801)
     run = simulate_self_gravitating(
-        disc, no_kick, HEIGHTS, GRID, n_particles=1000, forcing=forcing
+        disc, no_kick, HEIGHTS, GRID, table, n_particles=1000, forcing=forcing
     )
     return run.snapshots[SIGMA], run.true_acceleration
 
