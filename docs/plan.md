@@ -803,7 +803,7 @@ Full list in `claude/phase-spiral-references.bib`.
 First pass:
 
 * [ ] Set up the repository and move the toy model into a tested package
-* [ ] Define the development slice
+* [x] Define the development slice
 * [ ] Query the Gaia DR3 red clump sample and split it by chemistry
 * [ ] Run the Jeans estimate on the sample and on a toy mock
 * [ ] Produce the figure, data table and draft write-up, then review them
