@@ -4693,6 +4693,52 @@
     "DOI": "10.1093/mnras/stad1598"
   },
   {
+    "id": "arXiv:2308.01295",
+    "title": "A parsec-scale Galactic 3D dust map out to 1.25 kpc from the Sun",
+    "author": [
+      {
+        "family": "Edenhofer",
+        "given": "Gordian"
+      },
+      {
+        "family": "Zucker",
+        "given": "Catherine"
+      },
+      {
+        "family": "Frank",
+        "given": "Philipp"
+      },
+      {
+        "family": "Saydjari",
+        "given": "Andrew K."
+      },
+      {
+        "family": "Speagle",
+        "given": "Joshua S."
+      },
+      {
+        "family": "Finkbeiner",
+        "given": "Douglas"
+      },
+      {
+        "family": "Enßlin",
+        "given": "Torsten"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2023
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2308.01295",
+    "URL": "https://arxiv.org/abs/2308.01295",
+    "DOI": "10.1051/0004-6361/202347628"
+  },
+  {
     "id": "arXiv:2309.14294",
     "title": "AspGap: Augmented Stellar Parameters and Abundances for 23 million RGB stars from Gaia XP low-resolution spectra",
     "author": [
