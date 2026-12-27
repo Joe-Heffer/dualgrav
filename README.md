@@ -43,6 +43,10 @@ This takes a few seconds. It saves a chart, `toy_reference.png`, in the `results
 * [Planned work](https://github.com/Joe-Heffer/dualgrav/issues)
 * [Instructions for coding agents](AGENTS.md)
 
+## Use of AI
+
+AI tools, mainly Anthropic’s Claude, help with this project, including its code and documentation. I am responsible for everything in this repository. AI assistance is not independent review, and the results have not been peer reviewed. See [how AI is used](docs/specs/ai-use.md).
+
 ## Licence
 
 Not decided yet, so no licence has been granted.
