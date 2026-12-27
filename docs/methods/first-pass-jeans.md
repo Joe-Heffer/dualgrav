@@ -96,3 +96,7 @@ The density part and the counts by height were added to the output after the [fi
 When the draft was reviewed, four more one-off checks were made on the +400 pc window: the fastest stars, the loss of stars needed to explain the result, stars without AspGap chemistry, and three ranges of longitude. The longitude ranges were also tried in the other windows. These checks are exploratory too, and changed no choice, cut or estimate.
 
 The section on [effects left out](#effects-left-out) was also added after the result. Its choices were fixed before any radial velocity from the Galactic centre, cross term or mean radius had been calculated. The first-pass estimates, the vertical dispersions and a rough estimate of the tilt term with assumed dispersions had been seen.
+
+### Changed after the result
+
+The [correlations between Gaia’s errors](#correlated-errors) were added after the first-pass and tilt results had been seen. Before that, the errors were treated as independent. The noise in the radial velocity also came from finite differences with steps of one standard error, which overstated the effect of the parallax error. It now comes from exact derivatives. Both changes correct the error propagation, and no cut or other choice changed. The [first pass page](../results/first-pass.md#checks) gives their effect.
