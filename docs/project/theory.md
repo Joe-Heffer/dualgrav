@@ -37,6 +37,8 @@ $$
 a_\text{estimated} = a_\text{true} - \frac{\partial u}{\partial t}
 $$
 
+After a breathing kick the velocities can be far from Gaussian, and this formula can be wrong by as much as the error itself. The [general formula](../methods/error-formulae.md#least-squares) still holds.
+
 For the Jeans equation with the mean velocity subtracted, which is the main form used here:
 
 $$
