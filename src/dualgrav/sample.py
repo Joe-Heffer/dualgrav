@@ -175,7 +175,10 @@ class DividingLine:
 
 
 def density_minimum(
-    alpha: np.ndarray, smoothing: float = 0.01, min_depth: float = 0.1
+    alpha: np.ndarray,
+    smoothing: float = 0.01,
+    min_depth: float = 0.1,
+    min_peak: float = 0.05,
 ) -> float | None:
     """[α/M] of the minimum between the two main peaks, or None if it is unclear.
 
@@ -184,6 +187,8 @@ def density_minimum(
         smoothing: Standard deviation of the Gaussian smoothing, in dex.
         min_depth: How far the minimum must lie below the lower peak, as a
             fraction of that peak.
+        min_peak: Lowest peak to consider, as a fraction of the highest. This
+            stops a few stray stars from counting as a population.
     """
     step = 0.002
     edges = np.arange(-0.2, 0.5 + step / 2, step)
@@ -194,6 +199,7 @@ def density_minimum(
     density = np.convolve(counts, kernel / kernel.sum(), mode="same")
     inner = density[1:-1]
     peaks = 1 + np.flatnonzero((inner > density[:-2]) & (inner >= density[2:]))
+    peaks = peaks[density[peaks] >= min_peak * density.max()]
     best, best_drop = None, 0.0
     # The two populations are the pair of peaks with the deepest gap between them.
     for i, left in enumerate(peaks):

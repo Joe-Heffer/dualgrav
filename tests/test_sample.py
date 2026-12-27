@@ -92,6 +92,14 @@ def test_one_population_has_no_minimum():
     assert density_minimum(np.random.default_rng(1).normal(0.1, 0.03, 100_000)) is None
 
 
+def test_stray_stars_do_not_make_a_peak():
+    rng = np.random.default_rng(1)
+    groups = [rng.normal(0.03, 0.02, 10_000), np.full(20, -0.1)]
+    assert density_minimum(np.concatenate(groups)) is None
+    groups.append(rng.normal(0.2, 0.02, 2_000))
+    assert 0.08 < density_minimum(np.concatenate(groups)) < 0.16
+
+
 def test_fit_recovers_a_known_line():
     rng = np.random.default_rng(1)
     metallicity = rng.uniform(-0.8, 0.0, 400_000)

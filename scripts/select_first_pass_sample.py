@@ -21,7 +21,7 @@ from dualgrav.provenance import run_metadata
 from dualgrav.sample import DividingLine
 
 # Fixed before any velocity was fetched. See decision 0003.
-LINE: DividingLine | None = None
+LINE = DividingLine(0.099, -0.182, (-0.55, 0.05))
 METALLICITY_EDGES = np.linspace(-1.0, 0.4, 15)
 SMOOTHINGS_DEX = (0.0075, 0.01, 0.015)
 WINDOW_CENTRES_PC = (-800.0, -400.0, 400.0, 800.0)
@@ -143,9 +143,6 @@ def main() -> None:
         print(json.dumps(counts, indent=2))
         fit_line(stars)
         return
-    if LINE is None:
-        raise SystemExit("The dividing line has not been fixed")
-
     cut_counts, rows = {}, []
     for tier in ("tier2", "tier1"):
         stars, counts = select(tables[tier], tables["gaia"], tables["aspgap"])
