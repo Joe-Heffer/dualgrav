@@ -1,0 +1,120 @@
+"""Checks that mock stars follow the noise-free model."""
+
+import numpy as np
+import pytest
+
+from dualgrav.disturbances import breathing_kick, no_kick, uniform_kick
+from dualgrav.estimators import jeans, jeans_from_stars, window_average
+from dualgrav.mock import draw_isothermal, make_mock
+from dualgrav.populations import COLD_SIGMA_KMS, HOT_SIGMA_KMS
+from dualgrav.potentials import DiscHaloPotential
+from dualgrav.simulation import Grid, simulate
+from dualgrav.units import KMS_TO_PC_PER_MYR, G
+
+POTENTIAL = DiscHaloPotential()
+SIGMAS = [COLD_SIGMA_KMS, HOT_SIGMA_KMS]
+HALF_WIDTH = 100.0
+
+
+def test_heights_in_uniform_halo_are_normal():
+    """With no disc, the number density is a Gaussian of width σ/sqrt(4πGρ)."""
+    halo = DiscHaloPotential(surface_density=0.0, halo_density=0.1)
+    n = 200_000
+    stars = draw_isothermal(n, 20.0, halo, np.random.default_rng(1))
+    sigma = 20.0 * KMS_TO_PC_PER_MYR
+    for values, width in [
+        (stars.z, sigma / np.sqrt(4 * np.pi * G * 0.1)),
+        (stars.v, sigma),
+    ]:
+        assert abs(values.mean()) < 4 * width / np.sqrt(n)
+        assert abs(values.std() / width - 1) < 4 / np.sqrt(2 * n)
+        # A normal distribution has 68.27% of its values within one width.
+        within = np.mean(np.abs(values) < width)
+        assert abs(within - 0.6827) < 4 * np.sqrt(0.6827 * 0.3173 / n)
+    assert abs(np.corrcoef(stars.z, stars.v)[0, 1]) < 4 / np.sqrt(n)
+
+
+def test_unconfined_stars_are_rejected():
+    empty = DiscHaloPotential(surface_density=0.0, halo_density=0.0)
+    with pytest.raises(ValueError, match="does not confine"):
+        draw_isothermal(10, 20.0, empty, np.random.default_rng(1))
+
+
+def test_seed_repeats_the_mock():
+    first, again, other = (
+        make_mock(
+            100, 12.0, uniform_kick(), POTENTIAL, 5.0, np.random.default_rng(seed)
+        )
+        for seed in (1, 1, 2)
+    )
+    np.testing.assert_array_equal(first.z, again.z)
+    np.testing.assert_array_equal(first.v, again.v)
+    assert not np.array_equal(first.z, other.z)
+
+
+def test_time_must_be_a_multiple_of_the_step():
+    with pytest.raises(ValueError, match="multiple"):
+        make_mock(10, 12.0, no_kick, POTENTIAL, 0.3, np.random.default_rng(1))
+
+
+def test_standard_error_matches_scatter_between_mocks():
+    """The quoted error is the scatter found by repeating the draw."""
+    rng, n_repeats = np.random.default_rng(1), 400
+    results = np.array(
+        [
+            jeans_from_stars(stars.z, stars.v, 400.0, HALF_WIDTH)
+            for stars in (
+                draw_isothermal(20_000, HOT_SIGMA_KMS, POTENTIAL, rng)
+                for _ in range(n_repeats)
+            )
+        ]
+    )
+    scatter = results[:, 0].std(ddof=1)
+    assert abs(scatter / results[:, 1].mean() - 1) < 4 / np.sqrt(2 * n_repeats)
+
+
+def test_star_estimate_needs_stars():
+    with pytest.raises(ValueError, match="fewer than two stars"):
+        jeans_from_stars(np.zeros(5), np.ones(5), 400.0, HALF_WIDTH)
+
+
+@pytest.mark.parametrize(
+    ("heights", "message"),
+    [([350.0, 400.0, 450.0], "cover"), ([300.0, 400.0, 600.0], "evenly")],
+)
+def test_window_average_rejects_unsuitable_heights(heights, message):
+    snapshots = simulate(12.0, no_kick, POTENTIAL, heights, Grid(t_max=2.0))
+    with pytest.raises(ValueError, match=message):
+        window_average(np.ones(3), snapshots, 400.0, HALF_WIDTH)
+
+
+@pytest.mark.parametrize("sigma", SIGMAS)
+@pytest.mark.parametrize(
+    "kick",
+    [no_kick, uniform_kick(), breathing_kick()],
+    ids=["steady", "uniform", "breathing"],
+)
+def test_large_mock_agrees_with_noise_free_model(kick, sigma):
+    """The mock matches the noise-free Jeans estimate, including its error.
+
+    The limit is four standard errors, fixed before the first run.
+    """
+    height, time = 400.0, 50.0
+    grid = Grid(t_max=time, t_output=time)
+    heights = np.linspace(height - HALF_WIDTH, height + HALF_WIDTH, 41)
+    snapshots = simulate(sigma, kick, POTENTIAL, heights, grid)
+    noise_free = window_average(
+        jeans(snapshots.f, snapshots.velocities, snapshots.dz),
+        snapshots,
+        height,
+        HALF_WIDTH,
+    )[-1]
+    truth = window_average(
+        POTENTIAL.acceleration(heights), snapshots, height, HALF_WIDTH
+    )[-1]
+
+    stars = make_mock(500_000, sigma, kick, POTENTIAL, time, np.random.default_rng(1))
+    estimate, error = jeans_from_stars(stars.z, stars.v, height, HALF_WIDTH)
+    assert abs(estimate - noise_free) < 4 * error
+    if kick is no_kick:
+        assert noise_free == pytest.approx(truth, abs=0.001)

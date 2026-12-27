@@ -40,6 +40,18 @@ This takes about a minute and writes two files to `results/`:
 * `self_gravity.csv`: RMS errors on each side of the plane and averaged, by kick, estimator and time window. The rows with no kick show the numerical error
 * `self_gravity.json`: parameters, random seed, git commit and package versions
 
+To make mock star samples with a known acceleration, run:
+
+```sh
+uv run python scripts/make_mock.py
+```
+
+This takes about a minute. It draws a million stars for each population, in a steady state and 200 Myr after a uniform or breathing kick. It writes:
+
+* `mock.npz`: height in pc and vertical velocity in km/s of every star
+* `mock.csv`: Jeans estimates from the stars, with standard errors, next to the noise-free and true values
+* `mock.json`: parameters, random seed, git commit and package versions
+
 To run the checks:
 
 ```sh
@@ -54,7 +66,7 @@ uv run pytest
 * **One published figure is not reproduced.** For the mixed kick, the plan gives a cold–hot difference of 0.074 km/s/Myr. This model gives 0.087 north of the plane and 0.070 south. The cause is unknown.
 * **The halo does not respond.** Its density is uniform and it stays still.
 * **The models have one dimension.** They leave out coupling between vertical and horizontal motion.
-* **They have no selection effects, measurement errors or sampling noise.**
+* **They have no selection effects or measurement errors.** Only the mock samples have sampling noise. They use the fixed potential, without self-gravity.
 * **The kicks are idealised.** Their size and shape are not fitted to the Milky Way.
 * **A small difference between populations does not mean a small error.** They can agree and both be wrong.
 
