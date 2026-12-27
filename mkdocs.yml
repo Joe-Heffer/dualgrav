@@ -38,6 +38,7 @@ nav:
   - Decisions:
       - Repository structure: decisions/0001-repository-structure.md
       - Development slice: decisions/0002-development-slice.md
+      - First-pass sample: decisions/0003-first-pass-sample.md
   - Literature: literature/README.md
   - Code reference: reference/index.md
 

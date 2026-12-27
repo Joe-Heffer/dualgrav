@@ -8,15 +8,17 @@ Most methods for measuring the Galaxy’s gravity assume that its stars are in a
 
 !!! warning "Nothing here yet supports a claim about gravity"
 
-    The repository contains a tested 1D toy model and no real data.
+    The repository contains two tested 1D toy models, and scripts that fetch and select a small sample of real stars. No gravity has been estimated from them.
 
-The model follows a cold (12 km/s) and a hot (25 km/s) population in a fixed potential after a sudden kick. It measures the error in two steady-state estimates of vertical acceleration: a least-squares fit and the Jeans equation.
+The first model follows a cold (12 km/s) and a hot (25 km/s) population in a fixed potential after a sudden kick. It measures the error in two steady-state estimates of vertical acceleration: a least-squares fit and the Jeans equation.
+
+In the second model, the two populations supply the disc’s gravity. The [first-pass sample](decisions/0003-first-pass-sample.md) records the star counts.
 
 ## What the results do not show
 
-* **The model leaves out self-gravity.** The plan reports that with self-gravity, both populations have the same error after a uniform kick, so their difference disappears.
-* **It has one dimension.** It leaves out coupling between vertical and horizontal motion.
-* **It has no selection effects or measurement errors.** Only the mock samples have sampling noise.
+* **The fixed potential exaggerates the difference after a uniform kick.** With self-gravity and the least-squares estimator, both populations have the same error, so their difference disappears.
+* **The models have one dimension.** They leave out coupling between vertical and horizontal motion.
+* **They have no selection effects or measurement errors.** Only the mock samples have sampling noise.
 * **The kicks are idealised.** Their size and shape are not fitted to the Milky Way.
 * **A small difference between populations does not mean a small error.** They can agree and both be wrong.
 
