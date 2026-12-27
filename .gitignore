@@ -1,0 +1,19 @@
+# Reference material kept locally
+/context/
+
+# Other people's papers
+*.pdf
+
+# Data and generated results
+/data/*
+!/data/README.md
+/results/*
+!/results/README.md
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+/dist/
