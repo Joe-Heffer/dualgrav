@@ -7,6 +7,7 @@ This page lists the claims that the project’s conclusions rest on, and what ch
 | Check | What it shows |
 |---|---|
 | Symbolic | Computer algebra finds that the formula follows from the stated assumptions, for the continuous equations |
+| Lean | A formal proof in `lean/` compiles without `sorry` and uses only standard Lean and Mathlib axioms. A person still has to check that the statement matches the claim |
 | Numerical | The code agrees with the claim in the cases that were run, within a tolerance |
 | Written proof | An argument from stated assumptions. It is only as good as the people who have checked it |
 | Open | Nothing in the repository checks it yet |
@@ -39,7 +40,7 @@ For least squares, “exactly Gaussian” matters. If the velocities are skewed 
 | Claim | Check |
 |---|---|
 | The shared-potential fit is a weighted average of the single-population answers | Symbolic, for two populations, two points and a squared loss. General proof open, [#37](https://github.com/Joe-Heffer/dualgrav/issues/37) |
-| It beats both populations only if their errors have opposite signs | Symbolic, for two populations at one point |
+| It beats both populations only if their errors have opposite signs | Symbolic, for two populations at one point. Lean proof in `lean/Dualgrav/WeightedAverage.lean` (for a strict weighted average with $0 < w < 1$) |
 | The cold population gets 90% or 81% of the weight | Symbolic |
 | $1.30\,a_\text{cold} - 0.30\,a_\text{hot}$ removes shared selection | Symbolic |
 | A 10% per kpc selection gradient adds 0.015 (cold) and 0.064 (hot) | Arithmetic, in `test_symbolic.py` |
