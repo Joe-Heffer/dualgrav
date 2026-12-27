@@ -1,0 +1,122 @@
+"""Checks of the estimators that use a wide range of heights."""
+
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from dualgrav.estimators import _window, jeans_from_stars
+from dualgrav.fullheight import fit_isothermal, jeans_strength
+from dualgrav.mock import draw_isothermal
+from dualgrav.populations import isothermal
+from dualgrav.potentials import DiscHaloPotential
+from dualgrav.units import KMS_TO_PC_PER_MYR
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+
+from full_height_table import in_range_shares, outside_slice, smooth_steady
+
+POTENTIAL = DiscHaloPotential()
+DISC = DiscHaloPotential(halo_density=0.0)
+HALO = DiscHaloPotential(surface_density=0.0)
+RANGE = (200.0, 1200.0)
+SIGMAS = [19.0, 37.0]
+
+
+def smooth(*sigmas):
+    """Return a steady model on a grid, as heights, velocities and weights."""
+    side = np.arange(205.0, 1200.0, 10.0)
+    z, v = np.meshgrid(np.append(-side, side), np.linspace(-240, 240, 601))
+    f = sum(isothermal(z, v, sigma, POTENTIAL) for sigma in sigmas)
+    return z.ravel(), v.ravel(), f.ravel()
+
+
+@pytest.mark.parametrize("sigma", SIGMAS)
+def test_every_estimator_recovers_a_steady_potential(sigma):
+    z, v, f = smooth(sigma)
+    one = fit_isothermal(z, v, [POTENTIAL], RANGE, f)
+    two = fit_isothermal(z, v, [DISC, HALO], RANGE, f)
+    wide, _ = jeans_strength(z, v, POTENTIAL, 700, 500, weights=f)
+    assert one.strengths == pytest.approx([1], abs=1e-3)
+    assert two.strengths == pytest.approx([1, 1], abs=1e-2)
+    assert two.acceleration(400)[0] == pytest.approx(
+        float(POTENTIAL.acceleration(400)), rel=1e-3
+    )
+    assert wide == pytest.approx(1, abs=1e-3)
+
+
+def test_only_the_jeans_form_survives_a_mixture_of_dispersions():
+    # A sum of steady populations is steady, but it is not isothermal.
+    z, v, f = smooth(16.0, 40.0)
+    assert jeans_strength(z, v, POTENTIAL, 700, 500, weights=f)[0] == pytest.approx(
+        1, abs=1e-3
+    )
+    assert abs(fit_isothermal(z, v, [POTENTIAL], RANGE, f).strengths[0] - 1) > 0.02
+
+
+def test_constants_and_losses_that_should_not_matter():
+    z, v, f = smooth(19.0)
+    expected = fit_isothermal(z, v, [POTENTIAL], RANGE, f).strengths
+    moved = fit_isothermal(z, v + 7 + 0.01 * z, [POTENTIAL], RANGE, f).strengths
+    lost = np.where(z > 0, f, 0.6 * f)
+    np.testing.assert_allclose(moved, expected, rtol=1e-9)
+    np.testing.assert_allclose(
+        fit_isothermal(z, v, [POTENTIAL], RANGE, lost).strengths, expected, rtol=1e-9
+    )
+
+
+def test_one_window_matches_jeans_from_stars():
+    stars = draw_isothermal(20_000, 25.0, POTENTIAL, np.random.default_rng(1))
+    strength, error = jeans_strength(stars.z, stars.v, POTENTIAL, 400, 200, sides=[1])
+    kernel, _ = _window(stars.z, 400, 200)
+    truth = (kernel * POTENTIAL.acceleration(stars.z)).sum() / kernel.sum()
+    estimate, quoted = jeans_from_stars(stars.z, stars.v, 400, 200)
+    assert strength * truth == pytest.approx(estimate, rel=1e-9)
+    assert error * abs(truth) == pytest.approx(quoted, rel=0.02)
+
+
+def test_error_bars_match_the_scatter_and_the_best_possible():
+    sigma, n_repeats = 37.0, 400
+    rng = np.random.default_rng(2)
+    results = []
+    for _ in range(n_repeats):
+        stars = draw_isothermal(4000, sigma, POTENTIAL, rng)
+        fit = fit_isothermal(stars.z, stars.v, [POTENTIAL], RANGE)
+        wide = jeans_strength(stars.z, stars.v, POTENTIAL, 700, 500)
+        results.append([fit.strengths[0], fit.covariance[0, 0] ** 0.5, *wide])
+    results = np.array(results)
+    for estimate, error in (results[:, :2].T, results[:, 2:].T):
+        # The scatter of 400 repeats is itself known to about 3.5%.
+        assert estimate.std(ddof=1) == pytest.approx(error.mean(), rel=0.12)
+        assert abs(estimate.mean() - 1) < 4 * estimate.std() / np.sqrt(n_repeats)
+
+    # Error of the best unbiased estimate: 1/(N var(Φ/σ²)) from heights plus 2/N
+    # from velocities.
+    z = np.linspace(*RANGE, 4001)
+    phi = POTENTIAL.potential(z) / (sigma * KMS_TO_PC_PER_MYR) ** 2
+    density = np.exp(-phi)
+    variance = np.average(
+        (phi - np.average(phi, weights=density)) ** 2, weights=density
+    )
+    n = 1000
+    z, v, f = smooth(sigma)
+    fit = fit_isothermal(z, v, [POTENTIAL], RANGE, f * n / f.sum())
+    assert fit.covariance[0, 0] == pytest.approx((1 / variance + 2) / n, rel=1e-2)
+
+
+def test_stars_outside_the_slice():
+    # The slice is a sixth of the circle, so a uniform disc has five times as many
+    # outside. A density that rises towards the centre adds stars there.
+    ratios = outside_slice()
+    assert ratios["uniform"] == pytest.approx(5)
+    assert 5 < ratios["3.5 kpc"] < ratios["2 kpc"]
+
+
+def test_mock_mixture_has_the_shares_of_the_smooth_model():
+    shares = {16.0: 0.9, 26.0: 0.1}
+    in_range = in_range_shares(shares, at_plane=True)
+    assert sum(in_range.values()) == pytest.approx(1)
+    np.testing.assert_allclose(
+        smooth_steady(in_range, at_plane=False), smooth_steady(shares, at_plane=True)
+    )

@@ -26,6 +26,8 @@ These pages are built from the docstrings in `src/dualgrav/`. Heights are in pc 
 
 ::: dualgrav.estimators
 
+::: dualgrav.fullheight
+
 ::: dualgrav.metrics
 
 ::: dualgrav.provenance

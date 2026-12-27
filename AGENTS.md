@@ -21,6 +21,7 @@ uv run python scripts/self_gravity_table.py
 uv run python scripts/convergence_table.py
 uv run python scripts/make_mock.py
 uv run python scripts/first_pass_jeans.py
+uv run python scripts/full_height_table.py
 uv run python scripts/audit_counts.py
 uv run python scripts/explain_figures.py
 uv run python scripts/animation_data.py
@@ -44,6 +45,7 @@ uv run --group docs mkdocs build --strict
 * `src/dualgrav/sample.py`: cuts and chemical split for the red clump sample
 * `src/dualgrav/counts.py`: smooth models of star counts against height, and weighted estimates
 * `src/dualgrav/estimators.py`: steady-state acceleration estimates
+* `src/dualgrav/fullheight.py`: estimates that use a wide range of heights at once
 * `src/dualgrav/metrics.py`: RMS errors in time windows
 * `src/dualgrav/provenance.py`: run metadata
 * `scripts/`: runs that write to `results/`
