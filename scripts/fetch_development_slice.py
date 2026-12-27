@@ -8,10 +8,12 @@ never written. See docs/specs/first-pass-sample.md.
 By default, no radial velocity or proper motion is requested, because the line
 that divides the populations had to be fixed first. With --velocities, the script
 fetches only those, for the same Gaia stars. See docs/specs/first-pass-jeans.md.
+With --parent, it fetches giants near the red clump whatever their quality, to show
+where the sample loses stars. See docs/specs/count-audit.md.
 
 Each stage is skipped if its output exists, so a failed run can be repeated.
 
-Usage: uv run python scripts/fetch_development_slice.py [--velocities]
+Usage: uv run python scripts/fetch_development_slice.py [--velocities | --parent]
            [--data-dir data]
 """
 
@@ -105,6 +107,26 @@ FROM gaiadr3.gaia_source
 WHERE l >= {low} AND l < {high} AND ABS(b) > 5
   AND parallax BETWEEN 0.3 AND 2.1 AND parallax_over_error > 8
   AND ruwe < 1.4 AND grvs_mag < 13 AND radial_velocity IS NOT NULL"""
+
+# Giants with the colour and brightness of the red clump, without the quality cuts.
+# The magnitude G - 1.9 (BP - RP) hardly changes with dust. The limits hold about 95%
+# of Tier 1 stars. ABS is there because the archive may take the logarithm before it
+# applies the parallax limit. See docs/specs/count-audit.md.
+GAIA_PARENT_COLUMNS = GAIA_COLUMNS + ", radial_velocity_error, has_xp_continuous"
+GAIA_PARENT_QUERY = """\
+SELECT {columns}
+FROM gaiadr3.gaia_source
+WHERE l >= {low} AND l < {high} AND ABS(b) > 5
+  AND parallax BETWEEN 0.3 AND 2.1 AND parallax_over_error > 5
+  AND phot_g_mean_mag < 16 AND bp_rp > 1
+  AND phot_g_mean_mag - 1.9 * bp_rp + 5 * LOG10(ABS(parallax)) - 10
+    BETWEEN -2.15 AND -1.42"""
+
+
+def parse_number(text: str) -> float:
+    """Read one CSV value. Empty is NaN, and true and false are 1 and 0."""
+    words = {"": np.nan, "true": 1.0, "false": 0.0}
+    return words[text.lower()] if text.lower() in words else float(text)
 
 
 def retry[T](action: Callable[[], T]) -> T:
@@ -246,20 +268,19 @@ def run_gaia_query(query: str) -> str:
     return get(f"{job}/results/result")
 
 
-def fetch_gaia(columns: str) -> np.ndarray:
-    """Return Gaia DR3 columns for bright stars with a velocity in the slice."""
+def fetch_gaia(columns: str, query: str = GAIA_QUERY) -> np.ndarray:
+    """Return Gaia DR3 columns for the stars in the slice that match a query."""
 
     def fetch(low: int) -> tuple[list[str], list[tuple[float, ...]]]:
         limits = {"low": low, "high": low + GAIA_STEP_DEG}
-        count_query = GAIA_QUERY.format(columns="COUNT(*) AS n", **limits)
+        count_query = query.format(columns="COUNT(*) AS n", **limits)
         expected = int(run_gaia_query(count_query).split()[1])
         reader = csv.reader(
-            io.StringIO(run_gaia_query(GAIA_QUERY.format(columns=columns, **limits)))
+            io.StringIO(run_gaia_query(query.format(columns=columns, **limits)))
         )
         names = next(reader)
         rows = [
-            (int(row[0]), *(float(value or "nan") for value in row[1:]))
-            for row in reader
+            (int(row[0]), *(parse_number(value) for value in row[1:])) for row in reader
         ]
         if len(rows) != expected:
             raise RuntimeError(f"Gaia returned {len(rows)} rows of {expected}")
@@ -278,7 +299,9 @@ def fetch_gaia(columns: str) -> np.ndarray:
 def main() -> None:
     """Fetch each source in turn, and record what was fetched."""
     parser = argparse.ArgumentParser(description="Download the development slice.")
-    parser.add_argument("--velocities", action="store_true")
+    extra = parser.add_mutually_exclusive_group()
+    extra.add_argument("--velocities", action="store_true")
+    extra.add_argument("--parent", action="store_true")
     parser.add_argument("--data-dir", type=Path, default=Path("data"))
     args = parser.parse_args()
     args.data_dir.mkdir(parents=True, exist_ok=True)
@@ -309,6 +332,28 @@ def main() -> None:
                 "gaia_query": GAIA_QUERY,
                 "gaia_columns": GAIA_VELOCITY_COLUMNS,
                 "rows_kept": int(rows.size),
+            },
+        )
+        return
+    if args.parent:
+        rows = stage(
+            "parent", lambda: fetch_gaia(GAIA_PARENT_COLUMNS, GAIA_PARENT_QUERY)
+        )
+        chemistry = stage(
+            "parent_aspgap", lambda: fetch_aspgap(np.sort(rows["source_id"]))
+        )
+        write_record(
+            "slice_parent",
+            {
+                "longitude_range_deg": LONGITUDE_RANGE,
+                "aspgap_url": ASPGAP_URL,
+                "gaia_url": GAIA_URL,
+                "gaia_query": GAIA_PARENT_QUERY,
+                "gaia_columns": GAIA_PARENT_COLUMNS,
+                "rows_kept": {
+                    "parent": int(rows.size),
+                    "parent_aspgap": int(chemistry.size),
+                },
             },
         )
         return
