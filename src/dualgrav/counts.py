@@ -59,15 +59,16 @@ def fit_symmetric(
         counts: Stars in each bin.
         offset: Height of the mid-plane in pc.
         degree: Highest power of distance.
-        free_sides: Whether north has its own overall number of stars. This stands
-            for a loss of stars on one side that does not depend on height.
+        free_sides: Whether the side above the mid-plane has its own overall number
+            of stars. This stands for a loss of stars on one side that does not
+            depend on height.
     """
     low, high, counts = (np.asarray(x, dtype=float) for x in (low, high, counts))
     middle = (low + high) / 2
     distance = np.abs(middle - offset) / 1000
     columns = [distance**power for power in range(degree + 1)]
     if free_sides:
-        columns.append((middle > 0).astype(float))
+        columns.append((middle > offset).astype(float))
     design = np.column_stack(columns)
     width = np.log(high - low)
     # Newton's method, from a weighted straight fit to the logarithms.
