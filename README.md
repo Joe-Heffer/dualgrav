@@ -39,6 +39,18 @@ This takes about a minute. It draws a million stars for each population, in a st
 * `mock.csv`: Jeans estimates from the stars, with standard errors, next to the noise-free and true values
 * `mock.json`: parameters, random seed, git commit and package versions
 
+To draw figures that explain the method, run:
+
+```sh
+uv run python scripts/make_figures.py
+```
+
+This takes about half a minute. It writes:
+
+* `figure_development_slice.png`: diagram of the development slice, from above and from the side. No stars are plotted
+* `figure_toy_model.png`: simulated cold and hot populations after a breathing kick, with the error in the Jeans estimate from each over time
+* `figures.json`: parameters, random seed, git commit and package versions
+
 To run the checks:
 
 ```sh
