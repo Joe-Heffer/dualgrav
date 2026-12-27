@@ -13,6 +13,7 @@ Each summary says what the paper did and found, why it matters here, and what to
 * [Oort (1932)](oort-1932.md)
 * [Banik, Widrow and Dodelson (2017)](banik-widrow-dodelson-2017.md)
 * [Sivertsson et al. (2018)](sivertsson-et-al-2018.md)
+* [Widmark, de Salas and Monari (2021)](widmark-de-salas-monari-2021.md)
 
 ## Comparing populations
 
