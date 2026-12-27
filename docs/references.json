@@ -1,0 +1,2356 @@
+[
+  {
+    "id": "arXiv:1202.2819",
+    "title": "The vertical motions of mono-abundance sub-populations in the Milky Way disk",
+    "author": [
+      {
+        "family": "Bovy",
+        "given": "Jo"
+      },
+      {
+        "family": "Rix",
+        "given": "Hans-Walter"
+      },
+      {
+        "family": "Hogg",
+        "given": "David W."
+      },
+      {
+        "family": "Beers",
+        "given": "Timothy C."
+      },
+      {
+        "family": "Lee",
+        "given": "Young Sun"
+      },
+      {
+        "family": "Zhang",
+        "given": "Lan"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2012
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:1202.2819",
+    "URL": "https://arxiv.org/abs/1202.2819",
+    "DOI": "10.1088/0004-637X/755/2/115"
+  },
+  {
+    "id": "arXiv:1209.0256",
+    "title": "The Gravitational Potential Near the Sun From SEGUE K-dwarf Kinematics",
+    "author": [
+      {
+        "family": "Zhang",
+        "given": "Lan"
+      },
+      {
+        "family": "Rix",
+        "given": "Hans-Walter"
+      },
+      {
+        "family": "van de Ven",
+        "given": "Glenn"
+      },
+      {
+        "family": "Bovy",
+        "given": "Jo"
+      },
+      {
+        "family": "Liu",
+        "given": "Chao"
+      },
+      {
+        "family": "Zhao",
+        "given": "Gang"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2012
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:1209.0256",
+    "URL": "https://arxiv.org/abs/1209.0256",
+    "DOI": "10.1088/0004-637X/772/2/108"
+  },
+  {
+    "id": "arXiv:1407.4808",
+    "title": "The tilt of the velocity ellipsoid in the Milky Way disk",
+    "author": [
+      {
+        "family": "Büdenbender",
+        "given": "Alex"
+      },
+      {
+        "family": "van de Ven",
+        "given": "Glenn"
+      },
+      {
+        "family": "Watkins",
+        "given": "Laura L."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2014
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:1407.4808",
+    "URL": "https://arxiv.org/abs/1407.4808",
+    "DOI": "10.1093/mnras/stv1314"
+  },
+  {
+    "id": "arXiv:1608.03338",
+    "title": "Galactoseismology and the Local Density of Dark Matter",
+    "author": [
+      {
+        "family": "Banik",
+        "given": "Nilanjan"
+      },
+      {
+        "family": "Widrow",
+        "given": "Lawrence M."
+      },
+      {
+        "family": "Dodelson",
+        "given": "Scott"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2016
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:1608.03338",
+    "URL": "https://arxiv.org/abs/1608.03338",
+    "DOI": "10.1093/mnras/stw2603"
+  },
+  {
+    "id": "arXiv:1708.07836",
+    "title": "The Local Dark Matter Density from SDSS-SEGUE G-dwarfs",
+    "author": [
+      {
+        "family": "Sivertsson",
+        "given": "Sofia"
+      },
+      {
+        "family": "Silverwood",
+        "given": "Hamish"
+      },
+      {
+        "family": "Read",
+        "given": "Justin I."
+      },
+      {
+        "family": "Bertone",
+        "given": "Gianfranco"
+      },
+      {
+        "family": "Steger",
+        "given": "Pascal"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2017
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:1708.07836",
+    "URL": "https://arxiv.org/abs/1708.07836",
+    "DOI": "10.1093/mnras/sty977"
+  },
+  {
+    "id": "arXiv:1804.09380",
+    "title": "Gaia Data Release 2: Mapping the Milky Way disc kinematics",
+    "author": [
+      {
+        "literal": "Gaia Collaboration"
+      },
+      {
+        "family": "Katz",
+        "given": "D."
+      },
+      {
+        "family": "Antoja",
+        "given": "T."
+      },
+      {
+        "family": "Romero-Gómez",
+        "given": "M."
+      },
+      {
+        "family": "Drimmel",
+        "given": "R."
+      },
+      {
+        "family": "Reylé",
+        "given": "C."
+      },
+      {
+        "family": "Seabroke",
+        "given": "G. M."
+      },
+      {
+        "family": "Soubiran",
+        "given": "C."
+      },
+      {
+        "family": "Babusiaux",
+        "given": "C."
+      },
+      {
+        "family": "Di Matteo",
+        "given": "P."
+      },
+      {
+        "family": "Figueras",
+        "given": "F."
+      },
+      {
+        "family": "Poggio",
+        "given": "E."
+      },
+      {
+        "family": "Robin",
+        "given": "A. C."
+      },
+      {
+        "family": "Evans",
+        "given": "D. W."
+      },
+      {
+        "family": "co-authors",
+        "given": "440 DPAC"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2018
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:1804.09380",
+    "URL": "https://arxiv.org/abs/1804.09380",
+    "DOI": "10.1051/0004-6361/201832865"
+  },
+  {
+    "id": "arXiv:1808.05603",
+    "title": "Using Gaia DR2 to Constrain Local Dark Matter Density and Thin Dark Disk",
+    "author": [
+      {
+        "family": "Buch",
+        "given": "Jatan"
+      },
+      {
+        "family": "Leung",
+        "given": "John Shing Chau"
+      },
+      {
+        "family": "Fan",
+        "given": "JiJi"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2018
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:1808.05603",
+    "URL": "https://arxiv.org/abs/1808.05603",
+    "DOI": "10.1088/1475-7516/2019/04/026"
+  },
+  {
+    "id": "arXiv:1903.00607",
+    "title": "Implications of a time-varying Galactic potential for determinations of the dynamical surface density",
+    "author": [
+      {
+        "family": "Haines",
+        "given": "Tim"
+      },
+      {
+        "family": "D'Onghia",
+        "given": "Elena"
+      },
+      {
+        "family": "Famaey",
+        "given": "Benoit"
+      },
+      {
+        "family": "Laporte",
+        "given": "Chervin"
+      },
+      {
+        "family": "Hernquist",
+        "given": "Lars"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2019
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:1903.00607",
+    "URL": "https://arxiv.org/abs/1903.00607",
+    "DOI": "10.3847/2041-8213/ab25f3"
+  },
+  {
+    "id": "arXiv:2009.02343",
+    "title": "Age dissection of the vertical breathing motions in Gaia DR2: evidence for spiral driving",
+    "author": [
+      {
+        "family": "Ghosh",
+        "given": "Soumavo"
+      },
+      {
+        "family": "Debattista",
+        "given": "Victor P."
+      },
+      {
+        "family": "Khachaturyants",
+        "given": "Tigran"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2020
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2009.02343",
+    "URL": "https://arxiv.org/abs/2009.02343",
+    "DOI": "10.1093/mnras/stac137"
+  },
+  {
+    "id": "arXiv:2009.04495",
+    "title": "Kinematics and dynamics of Gaia red clump stars",
+    "author": [
+      {
+        "family": "Salomon",
+        "given": "Jean-Baptiste"
+      },
+      {
+        "family": "Bienaymé",
+        "given": "Olivier"
+      },
+      {
+        "family": "Reylé",
+        "given": "Céline"
+      },
+      {
+        "family": "Robin",
+        "given": "Annie C."
+      },
+      {
+        "family": "Famaey",
+        "given": "Benoit"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2020
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2009.04495",
+    "URL": "https://arxiv.org/abs/2009.04495",
+    "DOI": "10.1051/0004-6361/202038535"
+  },
+  {
+    "id": "arXiv:2010.04165",
+    "title": "Did Sgr cause the vertical waves in the solar neighbourhood?",
+    "author": [
+      {
+        "family": "Bennett",
+        "given": "Morgan"
+      },
+      {
+        "family": "Bovy",
+        "given": "Jo"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2020
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2010.04165",
+    "URL": "https://arxiv.org/abs/2010.04165",
+    "DOI": "10.1093/mnras/stab524"
+  },
+  {
+    "id": "arXiv:2011.02490",
+    "title": "Weighing the Galactic disk in sub-regions of the solar neighbourhood using Gaia DR2",
+    "author": [
+      {
+        "family": "Widmark",
+        "given": "Axel"
+      },
+      {
+        "family": "de Salas",
+        "given": "Pablo Fernández"
+      },
+      {
+        "family": "Monari",
+        "given": "Giacomo"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2020
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2011.02490",
+    "URL": "https://arxiv.org/abs/2011.02490",
+    "DOI": "10.1051/0004-6361/202039852"
+  },
+  {
+    "id": "arXiv:2012.01742",
+    "title": "Gaia Early Data Release 3: Parallax bias versus magnitude, colour, and position",
+    "author": [
+      {
+        "family": "Lindegren",
+        "given": "L."
+      },
+      {
+        "family": "Bastian",
+        "given": "U."
+      },
+      {
+        "family": "Biermann",
+        "given": "M."
+      },
+      {
+        "family": "Bombrun",
+        "given": "A."
+      },
+      {
+        "family": "de Torres",
+        "given": "A."
+      },
+      {
+        "family": "Gerlach",
+        "given": "E."
+      },
+      {
+        "family": "Geyer",
+        "given": "R."
+      },
+      {
+        "family": "Hernández",
+        "given": "J."
+      },
+      {
+        "family": "Hilger",
+        "given": "T."
+      },
+      {
+        "family": "Hobbs",
+        "given": "D."
+      },
+      {
+        "family": "Klioner",
+        "given": "S. A."
+      },
+      {
+        "family": "Lammers",
+        "given": "U."
+      },
+      {
+        "family": "McMillan",
+        "given": "P. J."
+      },
+      {
+        "family": "Ramos-Lerate",
+        "given": "M."
+      },
+      {
+        "family": "Steidelmüller",
+        "given": "H."
+      },
+      {
+        "family": "Stephenson",
+        "given": "C. A."
+      },
+      {
+        "family": "van Leeuwen",
+        "given": "F."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2020
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2012.01742",
+    "URL": "https://arxiv.org/abs/2012.01742",
+    "DOI": "10.1051/0004-6361/202039653"
+  },
+  {
+    "id": "arXiv:2101.07080",
+    "title": "The Stellar Distribution Function and Local Vertical Potential from Gaia DR2",
+    "author": [
+      {
+        "family": "Li",
+        "given": "Haochuan"
+      },
+      {
+        "family": "Widrow",
+        "given": "Lawrence M."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2021
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2101.07080",
+    "URL": "https://arxiv.org/abs/2101.07080",
+    "DOI": "10.1093/mnras/stab574"
+  },
+  {
+    "id": "arXiv:2102.08955",
+    "title": "Weighing the Galactic disk using phase-space spirals I. Tests on one-dimensional simulations",
+    "author": [
+      {
+        "family": "Widmark",
+        "given": "Axel"
+      },
+      {
+        "family": "Laporte",
+        "given": "Chervin F. P."
+      },
+      {
+        "family": "de Salas",
+        "given": "Pablo F."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2021
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2102.08955",
+    "URL": "https://arxiv.org/abs/2102.08955",
+    "DOI": "10.1051/0004-6361/202140650"
+  },
+  {
+    "id": "arXiv:2105.14030",
+    "title": "Weighing the Galactic disk using phase-space spirals II. Most stringent constraints to a thin dark disk using Gaia EDR3",
+    "author": [
+      {
+        "family": "Widmark",
+        "given": "Axel"
+      },
+      {
+        "family": "Laporte",
+        "given": "Chervin F. P."
+      },
+      {
+        "family": "de Salas",
+        "given": "Pablo F."
+      },
+      {
+        "family": "Monari",
+        "given": "Giacomo"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2021
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2105.14030",
+    "URL": "https://arxiv.org/abs/2105.14030",
+    "DOI": "10.1051/0004-6361/202141466"
+  },
+  {
+    "id": "arXiv:2106.04158",
+    "title": "Vertical structure of Galactic disk kinematics from LAMOST K giants",
+    "author": [
+      {
+        "family": "Ding",
+        "given": "Ping-Jie"
+      },
+      {
+        "family": "Xue",
+        "given": "Xiang-Xiang"
+      },
+      {
+        "family": "Yang",
+        "given": "Chengqun"
+      },
+      {
+        "family": "Zhao",
+        "given": "Gang"
+      },
+      {
+        "family": "Zhang",
+        "given": "Lan"
+      },
+      {
+        "family": "Zhu",
+        "given": "Zi"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2021
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2106.04158",
+    "URL": "https://arxiv.org/abs/2106.04158",
+    "DOI": "10.3847/1538-3881/ac0892"
+  },
+  {
+    "id": "arXiv:2106.05981",
+    "title": "Charting Galactic Accelerations: When and How to Extract a Unique Potential from the Distribution Function",
+    "author": [
+      {
+        "family": "An",
+        "given": "J."
+      },
+      {
+        "family": "Naik",
+        "given": "A."
+      },
+      {
+        "family": "Evans",
+        "given": "N. W."
+      },
+      {
+        "family": "Burrage",
+        "given": "C."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2021
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2106.05981",
+    "URL": "https://arxiv.org/abs/2106.05981",
+    "DOI": "10.1093/mnras/stab2049"
+  },
+  {
+    "id": "arXiv:2112.07657",
+    "title": "Charting galactic accelerations II: how to 'learn' accelerations in the solar neighbourhood",
+    "author": [
+      {
+        "family": "Naik",
+        "given": "Aneesh P."
+      },
+      {
+        "family": "An",
+        "given": "Jin"
+      },
+      {
+        "family": "Burrage",
+        "given": "Clare"
+      },
+      {
+        "family": "Evans",
+        "given": "N. Wyn"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2021
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2112.07657",
+    "URL": "https://arxiv.org/abs/2112.07657",
+    "DOI": "10.1093/mnras/stac153"
+  },
+  {
+    "id": "arXiv:2201.01822",
+    "title": "Estimating the local dark matter density in a non-axisymmetric wobbling disc",
+    "author": [
+      {
+        "family": "Sivertsson",
+        "given": "S."
+      },
+      {
+        "family": "Read",
+        "given": "J. I."
+      },
+      {
+        "family": "Silverwood",
+        "given": "H."
+      },
+      {
+        "family": "de Salas",
+        "given": "P. F."
+      },
+      {
+        "family": "Malhan",
+        "given": "K."
+      },
+      {
+        "family": "Widmark",
+        "given": "A."
+      },
+      {
+        "family": "Laporte",
+        "given": "C. F. P."
+      },
+      {
+        "family": "Garbari",
+        "given": "S."
+      },
+      {
+        "family": "Freese",
+        "given": "K."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2022
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2201.01822",
+    "URL": "https://arxiv.org/abs/2201.01822",
+    "DOI": "10.1093/mnras/stac094"
+  },
+  {
+    "id": "arXiv:2201.04637",
+    "title": "Weighing the Galactic disk using phase-space spirals IV. Tests on a three-dimensional galaxy simulation",
+    "author": [
+      {
+        "family": "Widmark",
+        "given": "Axel"
+      },
+      {
+        "family": "Hunt",
+        "given": "Jason A. S."
+      },
+      {
+        "family": "Laporte",
+        "given": "Chervin F. P."
+      },
+      {
+        "family": "Monari",
+        "given": "Giacomo"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2022
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2201.04637",
+    "URL": "https://arxiv.org/abs/2201.04637",
+    "DOI": "10.1051/0004-6361/202243173"
+  },
+  {
+    "id": "arXiv:2205.01129",
+    "title": "Measuring Galactic Dark Matter through Unsupervised Machine Learning",
+    "author": [
+      {
+        "family": "Buckley",
+        "given": "Matthew R"
+      },
+      {
+        "family": "Lim",
+        "given": "Sung Hak"
+      },
+      {
+        "family": "Putney",
+        "given": "Eric"
+      },
+      {
+        "family": "Shih",
+        "given": "David"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2022
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2205.01129",
+    "URL": "https://arxiv.org/abs/2205.01129",
+    "DOI": "10.1093/mnras/stad843"
+  },
+  {
+    "id": "arXiv:2205.02244",
+    "title": "Deep Potential: Recovering the gravitational potential from a snapshot of phase space",
+    "author": [
+      {
+        "family": "Green",
+        "given": "Gregory M."
+      },
+      {
+        "family": "Ting",
+        "given": "Yuan-Sen"
+      },
+      {
+        "family": "Kamdar",
+        "given": "Harshil"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2022
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2205.02244",
+    "URL": "https://arxiv.org/abs/2205.02244",
+    "DOI": "10.3847/1538-4357/aca3a7"
+  },
+  {
+    "id": "arXiv:2206.05902",
+    "title": "Gaia Data Release 3 Properties and validation of the radial velocities",
+    "author": [
+      {
+        "family": "Katz",
+        "given": "D."
+      },
+      {
+        "family": "Sartoretti",
+        "given": "P."
+      },
+      {
+        "family": "Guerrier",
+        "given": "A."
+      },
+      {
+        "family": "Panuzzo",
+        "given": "P."
+      },
+      {
+        "family": "Seabroke",
+        "given": "G. M."
+      },
+      {
+        "family": "Thévenin",
+        "given": "F."
+      },
+      {
+        "family": "Cropper",
+        "given": "M."
+      },
+      {
+        "family": "Benson",
+        "given": "K."
+      },
+      {
+        "family": "Blomme",
+        "given": "R."
+      },
+      {
+        "family": "Haigron",
+        "given": "R."
+      },
+      {
+        "family": "Marchal",
+        "given": "O."
+      },
+      {
+        "family": "Smith",
+        "given": "M."
+      },
+      {
+        "family": "Baker",
+        "given": "S."
+      },
+      {
+        "family": "Chemin",
+        "given": "L."
+      },
+      {
+        "family": "Damerdji",
+        "given": "Y."
+      },
+      {
+        "family": "David",
+        "given": "M."
+      },
+      {
+        "family": "Dolding",
+        "given": "C."
+      },
+      {
+        "family": "Frémat",
+        "given": "Y."
+      },
+      {
+        "family": "Gosset",
+        "given": "E."
+      },
+      {
+        "family": "Janßen",
+        "given": "K."
+      },
+      {
+        "family": "Jasniewicz",
+        "given": "G."
+      },
+      {
+        "family": "Lobel",
+        "given": "A."
+      },
+      {
+        "family": "Plum",
+        "given": "G."
+      },
+      {
+        "family": "Samaras",
+        "given": "N."
+      },
+      {
+        "family": "Snaith",
+        "given": "O."
+      },
+      {
+        "family": "Soubiran",
+        "given": "C."
+      },
+      {
+        "family": "Vanel",
+        "given": "O."
+      },
+      {
+        "family": "Zwitter",
+        "given": "T."
+      },
+      {
+        "family": "Antoja",
+        "given": "T."
+      },
+      {
+        "family": "Arenou",
+        "given": "F."
+      },
+      {
+        "family": "Babusiaux",
+        "given": "C."
+      },
+      {
+        "family": "Brouillet",
+        "given": "N."
+      },
+      {
+        "family": "Caffau",
+        "given": "E."
+      },
+      {
+        "family": "Di Matteo",
+        "given": "P."
+      },
+      {
+        "family": "Fabre",
+        "given": "C."
+      },
+      {
+        "family": "Fabricius",
+        "given": "C."
+      },
+      {
+        "family": "Frakgoudi",
+        "given": "F."
+      },
+      {
+        "family": "Haywood",
+        "given": "M."
+      },
+      {
+        "family": "Huckle",
+        "given": "H. E."
+      },
+      {
+        "family": "Hottier",
+        "given": "C."
+      },
+      {
+        "family": "Lasne",
+        "given": "Y."
+      },
+      {
+        "family": "Leclerc",
+        "given": "N."
+      },
+      {
+        "family": "Mastrobuono-Battisti",
+        "given": "A."
+      },
+      {
+        "family": "Royer",
+        "given": "F."
+      },
+      {
+        "family": "Teyssier",
+        "given": "D."
+      },
+      {
+        "family": "Zorec",
+        "given": "J."
+      },
+      {
+        "family": "Crifo",
+        "given": "F."
+      },
+      {
+        "family": "Piccolo",
+        "given": "A. Jean-Antoine"
+      },
+      {
+        "family": "Turon",
+        "given": "C."
+      },
+      {
+        "family": "Viala",
+        "given": "Y."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2022
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2206.05902",
+    "URL": "https://arxiv.org/abs/2206.05902",
+    "DOI": "10.1051/0004-6361/202244220"
+  },
+  {
+    "id": "arXiv:2207.03516",
+    "title": "Residuals of an Equilibrium Model for the Galaxy Reveal a State of Disequilibrium in the Solar Neighborhood",
+    "author": [
+      {
+        "family": "Li",
+        "given": "Haochuan"
+      },
+      {
+        "family": "Widrow",
+        "given": "Lawrence"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2022
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2207.03516",
+    "URL": "https://arxiv.org/abs/2207.03516",
+    "DOI": "10.1093/mnras/stad244"
+  },
+  {
+    "id": "arXiv:2212.11987",
+    "title": "The phase spiral in Gaia DR3",
+    "author": [
+      {
+        "family": "Antoja",
+        "given": "T."
+      },
+      {
+        "family": "Ramos",
+        "given": "P."
+      },
+      {
+        "family": "García-Conde",
+        "given": "B."
+      },
+      {
+        "family": "Bernet",
+        "given": "M."
+      },
+      {
+        "family": "Laporte",
+        "given": "C. F. P."
+      },
+      {
+        "family": "Katz",
+        "given": "D."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2022
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2212.11987",
+    "URL": "https://arxiv.org/abs/2212.11987",
+    "DOI": "10.1051/0004-6361/202245518"
+  },
+  {
+    "id": "arXiv:2309.14294",
+    "title": "AspGap: Augmented Stellar Parameters and Abundances for 23 million RGB stars from Gaia XP low-resolution spectra",
+    "author": [
+      {
+        "family": "Li",
+        "given": "Jiadong"
+      },
+      {
+        "family": "Wong",
+        "given": "Kaze W. K."
+      },
+      {
+        "family": "Hogg",
+        "given": "David W."
+      },
+      {
+        "family": "Rix",
+        "given": "Hans-Walter"
+      },
+      {
+        "family": "Chandra",
+        "given": "Vedant"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2023
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2309.14294",
+    "URL": "https://arxiv.org/abs/2309.14294"
+  },
+  {
+    "id": "arXiv:2309.17405",
+    "title": "The Surface Mass Density of the Milky Way: Does the Traditional $K_Z$ Approach Work in the Context of New Surveys?",
+    "author": [
+      {
+        "family": "Cheng",
+        "given": "Xinlun"
+      },
+      {
+        "family": "Anguiano",
+        "given": "Borja"
+      },
+      {
+        "family": "Majewski",
+        "given": "Steven R."
+      },
+      {
+        "family": "Arras",
+        "given": "Phil"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2023
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2309.17405",
+    "URL": "https://arxiv.org/abs/2309.17405"
+  },
+  {
+    "id": "arXiv:2310.10225",
+    "title": "Measuring the Milky Way Vertical Potential with the Phase Snail in a Model Independent Way",
+    "author": [
+      {
+        "family": "Guo",
+        "given": "Rui"
+      },
+      {
+        "family": "Li",
+        "given": "Zhao-Yu"
+      },
+      {
+        "family": "Shen",
+        "given": "Juntai"
+      },
+      {
+        "family": "Mao",
+        "given": "Shude"
+      },
+      {
+        "family": "Liu",
+        "given": "Chao"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2023
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2310.10225",
+    "URL": "https://arxiv.org/abs/2310.10225"
+  },
+  {
+    "id": "arXiv:2312.07664",
+    "title": "Orbital Torus Imaging: Acceleration, density, and dark matter in the Galactic disk measured with element abundance gradients",
+    "author": [
+      {
+        "family": "Horta",
+        "given": "Danny"
+      },
+      {
+        "family": "Price-Whelan",
+        "given": "Adrian M."
+      },
+      {
+        "family": "Hogg",
+        "given": "David W."
+      },
+      {
+        "family": "Johnston",
+        "given": "Kathryn V."
+      },
+      {
+        "family": "Widrow",
+        "given": "Lawrence"
+      },
+      {
+        "family": "Dalcanton",
+        "given": "Julianne J."
+      },
+      {
+        "family": "Ness",
+        "given": "Melissa K."
+      },
+      {
+        "family": "Hunt",
+        "given": "Jason A. S."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2023
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2312.07664",
+    "URL": "https://arxiv.org/abs/2312.07664"
+  },
+  {
+    "id": "arXiv:2401.04571",
+    "title": "First spiral arm detection using dynamical mass measurements of the Milky Way disk",
+    "author": [
+      {
+        "family": "Widmark",
+        "given": "Axel"
+      },
+      {
+        "family": "Naik",
+        "given": "Aneesh P."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2024
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2401.04571",
+    "URL": "https://arxiv.org/abs/2401.04571",
+    "DOI": "10.1051/0004-6361/202449199"
+  },
+  {
+    "id": "arXiv:2401.15808",
+    "title": "Galactic Structure From Binary Pulsar Accelerations: Beyond Smooth Models",
+    "author": [
+      {
+        "family": "Donlon",
+        "given": "Thomas"
+      },
+      {
+        "family": "Chakrabarti",
+        "given": "Sukanya"
+      },
+      {
+        "family": "Widrow",
+        "given": "Lawrence M."
+      },
+      {
+        "family": "Lam",
+        "given": "Michael T."
+      },
+      {
+        "family": "Chang",
+        "given": "Philip"
+      },
+      {
+        "family": "Quillen",
+        "given": "Alice C."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2024
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2401.15808",
+    "URL": "https://arxiv.org/abs/2401.15808"
+  },
+  {
+    "id": "arXiv:2407.07149",
+    "title": "Iron Snails: non-equilibrium dynamics and spiral abundance patterns",
+    "author": [
+      {
+        "family": "Frankel",
+        "given": "Neige"
+      },
+      {
+        "family": "Hogg",
+        "given": "David W."
+      },
+      {
+        "family": "Tremaine",
+        "given": "Scott"
+      },
+      {
+        "family": "Price-Whelan",
+        "given": "Adrian"
+      },
+      {
+        "family": "Shen",
+        "given": "Jeff"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2024
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2407.07149",
+    "URL": "https://arxiv.org/abs/2407.07149"
+  },
+  {
+    "id": "arXiv:2504.18014",
+    "title": "The Kinematic Signature of the Warp and Waves in the Milky Way Disk",
+    "author": [
+      {
+        "family": "Sun",
+        "given": "Weixiang"
+      },
+      {
+        "family": "Shen",
+        "given": "Han"
+      },
+      {
+        "family": "Jiang",
+        "given": "Biwei"
+      },
+      {
+        "family": "Liu",
+        "given": "Xiaowei"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2025
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2504.18014",
+    "URL": "https://arxiv.org/abs/2504.18014"
+  },
+  {
+    "id": "arXiv:2505.05590",
+    "title": "OTI on FIRE: Testing the Efficacy of Orbital Torus Imaging to Recover the Galactic Potential",
+    "author": [
+      {
+        "family": "Oeur",
+        "given": "Micah"
+      },
+      {
+        "family": "Loebman",
+        "given": "Sarah R."
+      },
+      {
+        "family": "Price-Whelan",
+        "given": "Adrian M."
+      },
+      {
+        "family": "Arora",
+        "given": "Arpit"
+      },
+      {
+        "family": "Necib",
+        "given": "Lina"
+      },
+      {
+        "family": "Horta",
+        "given": "Danny"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2025
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2505.05590",
+    "URL": "https://arxiv.org/abs/2505.05590"
+  },
+  {
+    "id": "arXiv:2507.03742",
+    "title": "Deep Potential: Recovering the gravitational potential and local pattern speed in the solar neighborhood with GDR3 using normalizing flows",
+    "author": [
+      {
+        "family": "Kalda",
+        "given": "Taavet"
+      },
+      {
+        "family": "Green",
+        "given": "Gregory M."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2025
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2507.03742",
+    "URL": "https://arxiv.org/abs/2507.03742"
+  },
+  {
+    "id": "arXiv:2510.11801",
+    "title": "Delayed phase mixing in the self-gravitating Galactic disc",
+    "author": [
+      {
+        "family": "Asano",
+        "given": "T."
+      },
+      {
+        "family": "Antoja",
+        "given": "T."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2025
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2510.11801",
+    "URL": "https://arxiv.org/abs/2510.11801",
+    "DOI": "10.1051/0004-6361/202557672"
+  },
+  {
+    "id": "arXiv:2511.15865",
+    "title": "Mean Mass Density near the Sun from the Divergence Theorem and Pulsar Accelerations",
+    "author": [
+      {
+        "family": "Donlon",
+        "given": "Thomas"
+      },
+      {
+        "family": "Widrow",
+        "given": "Lawrence M."
+      },
+      {
+        "family": "Chakrabarti",
+        "given": "Sukanya"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2025
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2511.15865",
+    "URL": "https://arxiv.org/abs/2511.15865"
+  },
+  {
+    "id": "arXiv:2512.02115",
+    "title": "Determining the Milky Way gravitational potential without selection functions",
+    "author": [
+      {
+        "family": "Kalda",
+        "given": "Taavet"
+      },
+      {
+        "family": "Green",
+        "given": "Gregory"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2025
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2512.02115",
+    "URL": "https://arxiv.org/abs/2512.02115",
+    "DOI": "10.3847/2041-8213/ae626c"
+  },
+  {
+    "id": "arXiv:2512.09989",
+    "title": "ClearPotential: Revealing Local Dark Matter in Three Dimensions",
+    "author": [
+      {
+        "family": "Putney",
+        "given": "Eric"
+      },
+      {
+        "family": "Shih",
+        "given": "David"
+      },
+      {
+        "family": "Lim",
+        "given": "Sung Hak"
+      },
+      {
+        "family": "Buckley",
+        "given": "Matthew R."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2025
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2512.09989",
+    "URL": "https://arxiv.org/abs/2512.09989"
+  },
+  {
+    "id": "arXiv:2601.18876",
+    "title": "The Milky Way's circular velocity curve measured using element abundance gradients",
+    "author": [
+      {
+        "family": "Horta",
+        "given": "Danny"
+      },
+      {
+        "family": "Price-Whelan",
+        "given": "Adrian M."
+      },
+      {
+        "family": "Koposov",
+        "given": "Sergey E."
+      },
+      {
+        "family": "Hunt",
+        "given": "Jason A. S."
+      },
+      {
+        "family": "Hogg",
+        "given": "David W."
+      },
+      {
+        "family": "Filion",
+        "given": "Carrie"
+      },
+      {
+        "family": "Daniel",
+        "given": "Kathryn J."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2026
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2601.18876",
+    "URL": "https://arxiv.org/abs/2601.18876"
+  },
+  {
+    "id": "arXiv:2603.23588",
+    "title": "Phase spirals across galactic disks I: Exploring dynamical influences on winding",
+    "author": [
+      {
+        "family": "Tavangar",
+        "given": "Kiyan"
+      },
+      {
+        "family": "Johnston",
+        "given": "Kathryn V."
+      },
+      {
+        "family": "Hunt",
+        "given": "Jason A. S."
+      },
+      {
+        "family": "Widmark",
+        "given": "Axel"
+      },
+      {
+        "family": "Hamilton",
+        "given": "Chris"
+      },
+      {
+        "family": "Petersen",
+        "given": "Michael S."
+      },
+      {
+        "family": "Weinberg",
+        "given": "Martin D."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2026
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2603.23588",
+    "URL": "https://arxiv.org/abs/2603.23588"
+  },
+  {
+    "id": "arXiv:2605.10857",
+    "title": "Milky Way Dynamics Favor Dark Matter over Modified Gravity Models",
+    "author": [
+      {
+        "family": "Wang",
+        "given": "Zheng-long"
+      },
+      {
+        "family": "Tsai",
+        "given": "Yue-Lin Sming"
+      },
+      {
+        "family": "Zhang",
+        "given": "Lan"
+      },
+      {
+        "family": "Wu",
+        "given": "Yin"
+      },
+      {
+        "family": "Li",
+        "given": "Haining"
+      },
+      {
+        "family": "Xue",
+        "given": "Xiang-Xiang"
+      },
+      {
+        "family": "Zhao",
+        "given": "Hongsheng"
+      },
+      {
+        "family": "Fan",
+        "given": "Yi-Zhong"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2026
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2605.10857",
+    "URL": "https://arxiv.org/abs/2605.10857"
+  },
+  {
+    "id": "arXiv:2606.31042",
+    "title": "An Acceleration is Worth a Hundred Thousand Phase Space Measurements",
+    "author": [
+      {
+        "family": "Donlon",
+        "given": "Thomas"
+      },
+      {
+        "family": "Chakrabarti",
+        "given": "Sukanya"
+      },
+      {
+        "family": "D'Onghia",
+        "given": "Elena"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2026
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2606.31042",
+    "URL": "https://arxiv.org/abs/2606.31042"
+  },
+  {
+    "id": "arXiv:2608.27373",
+    "title": "Non-isothermal vertical distribution functions for the Milky Way",
+    "author": [
+      {
+        "family": "Djurić",
+        "given": "Maria"
+      },
+      {
+        "family": "Schönrich",
+        "given": "Ralph"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2026
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2608.27373",
+    "URL": "https://arxiv.org/abs/2608.27373",
+    "DOI": "10.1093/mnras/stag1628"
+  },
+  {
+    "id": "arXiv:2608.28522",
+    "title": "An All-Sky Catalog of 6.5 Million Primary Red Clump Stars from Gaia DR3 XP Spectra",
+    "author": [
+      {
+        "family": "Yu",
+        "given": "Zheng"
+      },
+      {
+        "family": "Chen",
+        "given": "Bingqiu"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2026
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2608.28522",
+    "URL": "https://arxiv.org/abs/2608.28522"
+  },
+  {
+    "id": "arXiv:2609.09011",
+    "title": "Closed-Form of the Local Galactic Potential and Stellar Distribution Function from Gaia DR3",
+    "author": [
+      {
+        "family": "Das",
+        "given": "Indranil"
+      },
+      {
+        "family": "Kamoski",
+        "given": "Adam"
+      },
+      {
+        "family": "Demiri",
+        "given": "Dora"
+      },
+      {
+        "family": "Isola",
+        "given": "Brianna"
+      },
+      {
+        "family": "Karimi",
+        "given": "Hanieh"
+      },
+      {
+        "family": "Zagorulia",
+        "given": "Dmitrii S."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2026
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2609.09011",
+    "URL": "https://arxiv.org/abs/2609.09011"
+  },
+  {
+    "id": "arXiv:2610.38235",
+    "title": "Age-Resolved Vertical Motions in the Milky Way Warp: A Localized Enhancement in Intermediate-Age Populations",
+    "author": [
+      {
+        "family": "Zhou",
+        "given": "Xiaoyue"
+      },
+      {
+        "family": "Chen",
+        "given": "Xiaodian"
+      },
+      {
+        "family": "Wang",
+        "given": "Haifeng"
+      },
+      {
+        "family": "Wang",
+        "given": "Shu"
+      },
+      {
+        "family": "He",
+        "given": "Zhihong"
+      },
+      {
+        "family": "Deng",
+        "given": "Licai"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2026
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2610.38235",
+    "URL": "https://arxiv.org/abs/2610.38235"
+  },
+  {
+    "id": "arXiv:2612.05093",
+    "title": "Gaia Data Release 4. Derivation and publication of the RVS data products",
+    "author": [
+      {
+        "family": "Sartoretti",
+        "given": "P."
+      },
+      {
+        "family": "Blomme",
+        "given": "R."
+      },
+      {
+        "family": "Guerrier",
+        "given": "A."
+      },
+      {
+        "family": "Katz",
+        "given": "D."
+      },
+      {
+        "family": "Panuzzo",
+        "given": "P."
+      },
+      {
+        "family": "Seabroke",
+        "given": "G. M."
+      },
+      {
+        "family": "Benson",
+        "given": "K."
+      },
+      {
+        "family": "Frémat",
+        "given": "Y."
+      },
+      {
+        "family": "Lobel",
+        "given": "A."
+      },
+      {
+        "family": "Haigron",
+        "given": "R."
+      },
+      {
+        "family": "Marchal",
+        "given": "O."
+      },
+      {
+        "family": "Smith",
+        "given": "M."
+      },
+      {
+        "family": "Baker",
+        "given": "S."
+      },
+      {
+        "family": "Barbier",
+        "given": "A."
+      },
+      {
+        "family": "Casamiquela",
+        "given": "L."
+      },
+      {
+        "family": "Chosson",
+        "given": "D."
+      },
+      {
+        "family": "Cropper",
+        "given": "M."
+      },
+      {
+        "family": "Damerdji",
+        "given": "Y."
+      },
+      {
+        "family": "Dolding",
+        "given": "C."
+      },
+      {
+        "family": "Gosset",
+        "given": "E."
+      },
+      {
+        "family": "Hottier",
+        "given": "C."
+      },
+      {
+        "family": "Mazeh",
+        "given": "T."
+      },
+      {
+        "family": "Royer",
+        "given": "F."
+      },
+      {
+        "family": "Snaith",
+        "given": "O."
+      },
+      {
+        "family": "Soubiran",
+        "given": "C."
+      },
+      {
+        "family": "Vanel",
+        "given": "O."
+      },
+      {
+        "family": "Weingrill",
+        "given": "K."
+      },
+      {
+        "family": "Babusiaux",
+        "given": "C."
+      },
+      {
+        "family": "Bashi",
+        "given": "D."
+      },
+      {
+        "family": "Brouillet",
+        "given": "N."
+      },
+      {
+        "family": "Caffau",
+        "given": "E."
+      },
+      {
+        "family": "Chemin",
+        "given": "L."
+      },
+      {
+        "family": "David",
+        "given": "M."
+      },
+      {
+        "family": "Faigler",
+        "given": "S."
+      },
+      {
+        "family": "Leclerc",
+        "given": "N."
+      },
+      {
+        "family": "Mészáros",
+        "given": "Sz."
+      },
+      {
+        "family": "Portell",
+        "given": "J."
+      },
+      {
+        "family": "Thévenin",
+        "given": "F."
+      },
+      {
+        "family": "Crifo",
+        "given": "F."
+      },
+      {
+        "family": "Guy",
+        "given": "L."
+      },
+      {
+        "family": "Jasniewicz",
+        "given": "G."
+      },
+      {
+        "family": "Haywood",
+        "given": "M."
+      },
+      {
+        "family": "Huckle",
+        "given": "H. E."
+      },
+      {
+        "family": "Plum",
+        "given": "G."
+      },
+      {
+        "family": "Samaras",
+        "given": "N."
+      },
+      {
+        "family": "Turon",
+        "given": "C."
+      },
+      {
+        "family": "Viala",
+        "given": "Y."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2026
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2612.05093",
+    "URL": "https://arxiv.org/abs/2612.05093"
+  },
+  {
+    "id": "arXiv:2612.25759",
+    "title": "Hypervelocity Stars in Gaia DR4: A Closer Look at RVS Spectra, Epoch Astrometry, and Galactic Center Origin",
+    "author": [
+      {
+        "family": "Fu",
+        "given": "Haozhu"
+      },
+      {
+        "family": "Huang",
+        "given": "Yang"
+      },
+      {
+        "family": "Zhang",
+        "given": "Huawei"
+      },
+      {
+        "family": "Deng",
+        "given": "Shunhong"
+      },
+      {
+        "family": "Li",
+        "given": "Xiangyu"
+      },
+      {
+        "family": "Feng",
+        "given": "Qikang"
+      },
+      {
+        "family": "Sun",
+        "given": "Yongkang"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2026
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2612.25759",
+    "URL": "https://arxiv.org/abs/2612.25759"
+  },
+  {
+    "id": "arXiv:2612.26826",
+    "title": "A joint dynamical solution for the Galactic potential, bar pattern speed and solar parameters from Gaia DR4",
+    "author": [
+      {
+        "family": "Khoperskov",
+        "given": "Sergey"
+      },
+      {
+        "family": "Kordopatis",
+        "given": "Georges"
+      },
+      {
+        "family": "van de Ven",
+        "given": "Glenn"
+      },
+      {
+        "family": "Steinmetz",
+        "given": "Matthias"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2026
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2612.26826",
+    "URL": "https://arxiv.org/abs/2612.26826"
+  },
+  {
+    "id": "arXiv:2612.28792",
+    "title": "Tracing the Origin of the Gaia Snail with Stellar Populations of Different Ages",
+    "author": [
+      {
+        "family": "Tian",
+        "given": "Guiting"
+      },
+      {
+        "family": "Huang",
+        "given": "Yang"
+      },
+      {
+        "family": "Feng",
+        "given": "Qikang"
+      },
+      {
+        "family": "Lin",
+        "given": "Junxian"
+      },
+      {
+        "family": "Wang",
+        "given": "Chun"
+      },
+      {
+        "family": "Sun",
+        "given": "Weijia"
+      },
+      {
+        "family": "Li",
+        "given": "Zhaoyu"
+      },
+      {
+        "family": "Zeng",
+        "given": "Ding-fang"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2026
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2612.28792",
+    "URL": "https://arxiv.org/abs/2612.28792"
+  },
+  {
+    "id": "doi:10.1051/0004-6361/202660089",
+    "title": "Measuring the Milky Way potential with the phase snail shape curves",
+    "author": [
+      {
+        "given": "Rui",
+        "family": "Guo"
+      },
+      {
+        "given": "Zhao-Yu",
+        "family": "Li"
+      },
+      {
+        "given": "Juntai",
+        "family": "Shen"
+      },
+      {
+        "given": "Jie",
+        "family": "Wang"
+      },
+      {
+        "given": "Shude",
+        "family": "Mao"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2026,
+          11
+        ]
+      ]
+    },
+    "type": "article-journal",
+    "DOI": "10.1051/0004-6361/202660089",
+    "URL": "https://doi.org/10.1051/0004-6361/202660089",
+    "container-title": "Astronomy &amp; Astrophysics",
+    "volume": "715",
+    "page": "A463"
+  },
+  {
+    "id": "doi:10.1103/3g5b-cq14",
+    "title": "Mean mass density near the Sun from the divergence theorem and pulsar accelerations",
+    "author": [
+      {
+        "given": "Thomas",
+        "family": "Donlon"
+      },
+      {
+        "given": "Lawrence M.",
+        "family": "Widrow"
+      },
+      {
+        "given": "Sukanya",
+        "family": "Chakrabarti"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2026,
+          3,
+          19
+        ]
+      ]
+    },
+    "type": "article-journal",
+    "DOI": "10.1103/3g5b-cq14",
+    "URL": "https://doi.org/10.1103/3g5b-cq14",
+    "container-title": "Physical Review D",
+    "volume": "113",
+    "issue": "6"
+  }
+]
