@@ -1,6 +1,10 @@
 # Stages and decisions
 
-Each stage ends with a rule for continuing. Thresholds are fixed before the runs they judge, and are not changed after seeing a result. The models are defined under [Models to compare](models.md#models-to-compare).
+The project lives in one repository and grows in layers. Papers are written from it when a layer answers a question.
+
+## The stages
+
+Each stage ends with a rule for continuing. Thresholds are fixed before the runs they judge, and are not changed after seeing a result. The models are defined under [Models to compare](comparisons.md#models-to-compare).
 
 | Stage | Question | If the rule is not met |
 |---|---|---|
@@ -20,9 +24,9 @@ Each stage ends with a rule for continuing. Thresholds are fixed before the runs
 * Trace the papers that cite Kipper et al. (2021) (OpenAlex done, NASA ADS and Semantic Scholar not done)
 * Read [arXiv:2612.28792](https://arxiv.org/abs/2612.28792) on the spiral in stars of different ages (done). It infers no potential
 
-**Continue if** items 1 and 3 under [What this project would add](prior-work.md#what-this-project-would-add) are still open.
+**Continue if** items 1 and 3 under [What this project would add](../project/question.md#what-this-project-would-add) are still open.
 
-**Status on 27 December 2026: provisionally met.** Both are open in the narrower form given there. A [third search](prior-work.md#limits-of-the-searches) found nothing that closes either. Stage 1 can start on the 1D work. Finish the ADS check before starting the 3D runs.
+**Status on 27 December 2026: provisionally met.** Both are open in the narrower form given there. A [third search](../project/prior-work.md#limits-of-the-searches) found nothing that closes either. Stage 1 can start on the 1D work. Finish the ADS check before starting the 3D runs.
 
 ## Stage 1: shared error
 
@@ -124,4 +128,54 @@ Do this before any 3D work.
 * Calculate the range of accelerations allowed by a limit on $\partial f_k/\partial t$. Take the limit from simulations matched to observed breathing, and fix it before using the real data
 * Recalculate local dark matter density with the added uncertainty, as a range and a best value. Let the slope of the rotation curve vary: a change from −1.7 to −4.6 km/s/kpc shifts the density by about 0.003 M⊙/pc³
 
-Papers are planned after Stage 1 or 2, and after Stage 5. See [Publication](approach.md#publication).
+Papers are planned after Stage 1 or 2, and after Stage 5. See [Publication](#publication).
+
+## First pass
+
+Start with a thin version of the whole chain, review the draft output, and then improve the weakest step. The first pass [has been run](../results/first-pass.md).
+
+The first pass does not model selection properly and supports no claim about gravity. The [Stage 1 decision rules](#stage-1-decision) still govern any move to normalising flows.
+
+## Layers
+
+1. Forward model: 1D discs, fixed and self-gravitating, with kicks and forcing
+2. Estimators: Jeans and pointwise methods
+3. Errors and selection: noise, tilt and incompleteness
+4. Experiments: the Stage 1 comparisons
+5. Extensions: 3D simulations, flows and the full Gaia data
+
+A data layer runs alongside these from the start. Each layer has tests, and later work depends only on tested parts.
+
+## Outputs
+
+* Code and a simulation suite, from the first pass
+* A documented star sample with population labels and selection functions
+* Maps of where populations disagree, once the method has passed its tests
+* New observations, such as spectra to check velocities or abundances. Choose targets after Stage 2 shows which error matters most. Check existing survey archives first
+
+## Publication
+
+* A paper after Stage 1 or 2, and a second after Stage 5. Include the uniqueness argument in the first as a short theory section
+* Release the code, simulated data and trained models
+* Preprint, then a journal such as MNRAS or Physical Review D
+
+## Risks
+
+The numbered models are defined under [Models to compare](comparisons.md#models-to-compare), and the null tests under [Null tests](false-signals.md#null-tests).
+
+| Risk | Response |
+|---|---|
+| Populations share most of the error | Tested first, in Stage 1, with a phase-spiral fit as a further check. A negative result is publishable |
+| Phase-spiral fits work only where the spiral is clean | Set the selection rule before fitting, and report the fraction of regions rejected |
+| Training scatter hides the effect | Jeans estimates first. Scatter measured in Stage 3 before the main result |
+| Flow bias differs between populations | 2D flow test at the start of Stage 3 |
+| Tilt or selection looks like disequilibrium | Stage 2, null test 2, matched samples and limits on the selection gradient |
+| Velocity errors or a changing mix of stars look like a population difference | Correct for errors, use a complete absolute magnitude range, and measure each effect in null test 2 |
+| No gain over the best single population | Models 3 and 9 are required baselines |
+| The disequilibrium term absorbs a false acceleration | Joint test and false-acceleration check before Stage 4. If no constraint passes, report a range only |
+| Averaging the two sides hides a true asymmetry in gravity | Report each side as well as the average, and compare with pulsar accelerations |
+| The best population in simulations is not the best in the Galaxy | Fix the choice before using real data. Report the 25 km/s reference and the spread between dispersions |
+| A second population adds nothing to a velocity test on one | Model 8 is a required baseline, and Stage 1 compares contour shapes in 3D. If there is no gain, switch to the single-population test |
+| Real breathing is too weak, or real populations too alike, to give a detectable difference | Test 1 to 8 km/s/kpc and realistic dispersions in Stage 1, use greater heights, and combine locations |
+| Another group publishes first. The ClearPotential group has already suggested comparing subpopulations | Release a preprint after Stage 1 or 2 |
+| The novelty search missed a paper | Check the citation lists in NASA ADS, and repeat the search before submitting |

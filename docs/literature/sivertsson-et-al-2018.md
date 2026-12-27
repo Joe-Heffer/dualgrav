@@ -52,15 +52,15 @@ Median dark matter density, with the 68% credible region. These are from Table 2
 
 The points below are this project’s reading, not claims of the paper.
 
-* **It is a published disagreement with no settled cause.** [Stage 2](../plan/stages.md#stage-2-published-disagreements) plans to reproduce it and to divide it between causes
-* **Agreement without tilt is weak evidence.** The two medians are 0.48 and 0.46, but the α-old model fits badly and rests on the edge of the baryon prior. The simpler fit disagrees strongly. The plan says that the disagreement appears only with tilt. That holds for the full fits. A reproduction should report goodness of fit and prior limits as well as the densities
+* **It is a published disagreement with no settled cause.** [Stage 2](../study/stages.md#stage-2-published-disagreements) plans to reproduce it and to divide it between causes
+* **Agreement without tilt is weak evidence.** The two medians are 0.48 and 0.46, but the α-old model fits badly and rests on the edge of the baryon prior. The simpler fit disagrees strongly. [Stage 2](../study/stages.md#stage-2-published-disagreements) says that the disagreement appears only with tilt. That holds for the full fits. A reproduction should report goodness of fit and prior limits as well as the densities
 * **The priors may set part of the answer.** Both k and the baryon surface density are limited by priors, and the α-old fit presses against them. A reproduction should vary both
 * **The equilibration argument is not tested.** [Banik et al.](banik-widrow-dodelson-2017.md) find that colder tracers damp faster, but also that the sign of each population’s error changes with time. Faster settling does not show that the α-young result is right at any one moment
 * **The toy models cannot test the tilt explanation.** They are one-dimensional. A budget of causes needs mocks with radial motion
-* **The estimator differs.** The paper integrates the Jeans equation with a parametric mass model. The project’s [estimators](../estimators.md) work locally. Error sizes need not carry over
+* **The estimator differs.** The paper integrates the Jeans equation with a parametric mass model. The project’s [estimators](../methods/estimators.md) work locally. Error sizes need not carry over
 * **The sides are folded.** The data cannot show a difference between north and south, which the authors name as one way that disequilibrium enters
 * **The heights differ.** The fits start near 500 pc. Differences measured nearer the plane in the toy models do not apply to this case directly
-* **Data rule.** Reproducing the fit needs Büdenbender’s binned values, which are not limited to the [development slice](../specs/development-slice.md). Decide whether the slice rule covers published binned values before collecting them
+* **Data rule.** Reproducing the fit needs Büdenbender’s binned values, which are not limited to the [development slice](../methods/sample.md#the-development-slice). Decide whether the slice rule covers published binned values before collecting them
 * **Sign of σ_Rz.** The authors say that the published values have the wrong sign, and they reverse it. A reproduction needs the same change
 
 ## Check before quoting

@@ -56,10 +56,10 @@ The authors estimate that the tilt term and the rotation curve term each change 
 The points below are this project’s reading, not claims of the paper.
 
 * **Agreement can coexist with a large error.** In the least dense sectors, two nearly independent sets of stars give similar answers that are both wrong. The project asks the same question about two populations. The paper compares sides of the plane and does not split the stars into populations
-* **Disagreement can coexist with a small error in the average.** This bears on [model 9](../plan/models.md), the average of the two sides. The paper does not tabulate the error that remains. From Figure 4, the average in the sectors of average density is off by up to about 15% at some heights
-* **Local density is a variable to report.** [Stage plans](../plan/stages.md) include reporting 3D results separately for underdense, average and overdense regions, because of this paper
-* **Errors depend on height.** A single factor for each sector hides this. The project’s [error measures](../estimators.md) use height windows
-* **The estimator is close to the project’s.** Both use Jeans estimates. This paper adds tilt and rotation curve terms and fits a sech² density. See [the estimators page](../estimators.md)
+* **Disagreement can coexist with a small error in the average.** This bears on [model 9](../study/comparisons.md), the average of the two sides. The paper does not tabulate the error that remains. From Figure 4, the average in the sectors of average density is off by up to about 15% at some heights
+* **Local density is a variable to report.** [Stage plans](../study/stages.md) include reporting 3D results separately for underdense, average and overdense regions, because of this paper
+* **Errors depend on height.** A single factor for each sector hides this. The project’s [error measures](../methods/estimators.md) use height windows
+* **The estimator is close to the project’s.** Both use Jeans estimates. This paper adds tilt and rotation curve terms and fits a sech² density. See [the estimators page](../methods/estimators.md)
 * **The coupling explanation is not tested.** The paper offers it as an interpretation. It does not separate coupling from a density profile or velocities that change with time
 * **The disc is not the Milky Way near the Sun.** The authors say the results should not be compared quantitatively with Gaia data
 * **No sampling or measurement tests.** There are no selection effects, measurement errors or false-alarm rates, and one disturbed snapshot

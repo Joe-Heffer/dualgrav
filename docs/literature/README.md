@@ -1,10 +1,10 @@
 # Literature
 
-A short list of the papers that matter most here. The full reading list is under [Related work](../plan/related-work.md) in the plan.
+A short list of the papers that matter most here. The wider reading is under [prior work](../project/prior-work.md).
 
 !!! warning "Check before quoting"
 
-    Many of the literature figures in the plan came from automated extraction. Check them against the papers before quoting them.
+    Many of the literature figures in these pages came from automated extraction. Check them against the papers before quoting them.
 
 ## Summaries
 
@@ -76,4 +76,4 @@ Each summary says what the paper did and found, why it matters here, and what to
 
 ## Copies of papers
 
-PDFs are other people’s work and must not be committed. Git ignores them. The plan says that the project holds copies of Banik et al. (2017) and Donlon, Widrow and Chakrabarti (2026).
+PDFs are other people’s work and must not be committed. Git ignores them. The project holds copies of Banik et al. (2017) and Donlon, Widrow and Chakrabarti (2026).

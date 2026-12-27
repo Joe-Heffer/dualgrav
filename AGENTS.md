@@ -4,7 +4,7 @@
 
 When stellar populations disagree about the Milky Way’s gravity, how much of the disagreement is caused by disequilibrium, and how much of the true error does it miss?
 
-The plan is the source of truth. It is `docs/plan.md` and the pages in `docs/plan/`. Propose changes to it, and do not edit it without being asked. Planned work is in GitHub issues. Do not add a roadmap file.
+The research is defined by `docs/project/question.md`, `docs/project/theory.md` and the pages in `docs/study/`. Propose changes to them, and do not edit them without being asked. Planned work is in GitHub issues. Do not add a roadmap file.
 
 ## Commands
 
@@ -45,7 +45,9 @@ uv run --group docs mkdocs build --strict
 * `docs_hooks/`: draws the figures when the site is built
 * `docs/literature/`: summaries of key papers, one per file, indexed in `README.md`. Read the summary before relying on a paper
 * `archive/`: original scripts. Never change them
-* `docs/specs/`: how the project works now, one page per topic. Edit a page in place when a choice changes, in the same pull request as the code. Do not add numbered decision records
+* `docs/methods/` and `docs/code/`: how the project works now, one page per topic. Edit a page in place when a choice changes, in the same pull request as the code. Do not add numbered decision records
+* `docs/results/`: what has been found
+* Each fact has one home in `docs/`. Link to it, and do not repeat it
 * `mkdocs.yml`: the documentation site, built from `docs/`. Add new pages to its `nav`
 
 ## Units
@@ -59,8 +61,8 @@ uv run --group docs mkdocs build --strict
 ## Research rules
 
 * Decision thresholds are fixed before runs. Never adjust one after seeing a result
-* If a method or a cut changes after any data or result has been seen, say so in the specification, with what had been seen
-* Use only the development slice of real data until the analysis choices are fixed. The slice is Galactic longitude 60° to 120°, defined in `docs/specs/development-slice.md`. Do not download survey data outside it
+* If a method or a cut changes after any data or result has been seen, say so on the page that describes it, with what had been seen
+* Use only the development slice of real data until the analysis choices are fixed. The slice is Galactic longitude 60° to 120°, defined in `docs/methods/sample.md`. Do not download survey data outside it
 * Keep training and held-out simulation runs separate
 * Compare populations using the same estimator, and report the estimator with every result
 * Do not report the correlation between the population difference and the cold population’s error as evidence. It is high by construction
@@ -79,11 +81,11 @@ uv run --group docs mkdocs build --strict
 ## Never commit
 
 * Personal data, such as contact details, correspondence or notes about contacting people. Citations of published papers are fine
-* PDFs, survey data, generated results or `context/`. The one exception is `docs/images/`, for figures of real stars that the site build cannot draw. See `docs/specs/repository.md`
+* PDFs, survey data, generated results or `context/`. The one exception is `docs/images/`, for figures of real stars that the site build cannot draw. See `docs/code/contributing.md`
 
 ## Commits
 
-* A commit made with AI help names the tool in a `Co-Authored-By` line. See `docs/specs/ai-use.md`
+* A commit made with AI help names the tool in a `Co-Authored-By` line. See `docs/code/ai-use.md`
 
 ## Writing style
 

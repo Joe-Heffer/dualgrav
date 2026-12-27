@@ -3,11 +3,11 @@
 The red clump and AspGap catalogues are all-sky files that cannot be filtered
 before transfer. This script streams them and keeps only rows with Galactic
 longitude 60° to 120°. Rows outside the slice are dropped in memory and are
-never written. See docs/specs/first-pass-sample.md.
+never written. See docs/methods/sample.md.
 
 By default, no radial velocity or proper motion is requested, because the line
 that divides the populations had to be fixed first. With --velocities, the script
-fetches only those, for the same Gaia stars. See docs/specs/first-pass-jeans.md.
+fetches only those, for the same Gaia stars. See docs/methods/first-pass-jeans.md.
 
 Each stage is skipped if its output exists, so a failed run can be repeated.
 

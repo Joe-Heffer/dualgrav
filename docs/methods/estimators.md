@@ -1,0 +1,96 @@
+# Estimators and error measures
+
+We measure the Milky Way’s vertical gravity from where stars are and how fast they move. Observations give this at one moment only. An **estimator** is a formula that turns such a snapshot into an acceleration. It assumes a steady state, and finds the gravity that would hold the stars as they are.
+
+The Galaxy has been disturbed, so this assumption can give the wrong answer. The [theory page](../project/theory.md) explains why. This page lists our estimators, how we measure their errors, how we compare them and how we check the code.
+
+## Estimators
+
+We work with two kinds of data. A smooth model gives the density of stars at every height and velocity. A list gives the height and velocity of each star.
+
+| Estimator | What it does | Used on |
+|---|---|---|
+| Least squares | Finds the acceleration at each height that best fits the steady-state Boltzmann equation. Squared residuals are weighted by $1/f$, where $f$ is the density of stars in height and velocity. This suits star counts | Smooth models |
+| Jeans, mean subtracted (`jeans_central`) | $a = \frac{1}{\nu}\frac{\partial(\nu\sigma^2)}{\partial z}$ | Smooth models. The main Jeans form |
+| Jeans, mean not subtracted (`jeans_raw`) | $a = \frac{1}{\nu}\frac{\partial(\nu\langle v^2\rangle)}{\partial z}$ | Smooth models |
+| Jeans from stars | Averages either Jeans form over a window in height, which avoids taking a noisy gradient. Also gives a standard error for sampling noise | Lists of stars |
+| Pointwise | $-v\,\frac{\partial f/\partial z}{\partial f/\partial v}$, at each velocity | Checks of the theory |
+
+In the formulae:
+
+* $a$ is the vertical acceleration
+* $z$ is height and $v$ is vertical velocity
+* $\nu$ is the number density of stars at a height
+* $u$ is their mean vertical velocity
+* $\sigma^2 = \langle v^2\rangle - u^2$ is the variance of velocity about that mean
+
+## The two Jeans forms
+
+The two forms differ when the stars have a mean velocity $u$. `jeans_central` is the main result and `jeans_raw` is reported beside it.
+
+* **Decisions use the main form.** Thresholds are judged on `jeans_central`. Do not switch to `jeans_raw` after seeing a result
+* **Compare like with like.** Use the same form for both populations
+
+[Read (2014)](https://arxiv.org/abs/1404.1938) and [de Salas and Widmark (2021)](https://arxiv.org/abs/2012.11477) review how the Jeans equation is used to measure local dark matter.
+
+### Errors after a disturbance
+
+Both follow from the 1D Jeans equations:
+
+* **`jeans_central`:** $-\frac{\partial u}{\partial t} - u\,\frac{\partial u}{\partial z}$
+* **`jeans_raw`:** $-\frac{\partial u}{\partial t} - u\,\frac{\partial \ln\nu}{\partial t}$
+
+When the disc moves as a rigid body, $\partial u/\partial z$ is zero. The first form then has the same error for every population. The second has an extra error of about $(u/\sigma)^2$ times the acceleration, which is larger for cold stars.
+
+### Reasons
+
+RMS cold–hot differences in km/s/Myr with self-gravity, at 400 pc and 100 to 300 Myr after a 5 km/s kick:
+
+| Kick | `jeans_central` (south, north) | `jeans_raw` (south, north) |
+|---|---|---|
+| Uniform | 0.001, 0.001 | 0.113, 0.120 |
+| Breathing | 0.155, 0.155 | 0.158, 0.158 |
+| Mixed | 0.068, 0.092 | 0.081, 0.104 |
+
+* **The main form responds mainly to breathing.** The project [uses the comparison](../project/question.md#what-the-test-is-for) to detect breathing. The response of `jeans_raw` to a uniform kick reflects the disc’s motion, and not a change in the shape of the distribution
+* **It does not depend on the Sun’s vertical velocity.** An error in that velocity adds a constant to every star, which cancels. With `jeans_raw`, an error of 1 km/s gives a steady disc a false difference of 0.007
+* **It agrees with least squares after a uniform kick with self-gravity,** so results from the two can be compared
+* **`jeans_raw` is kept** because the gap between the two forms shows how much of a difference comes from bulk motion
+
+### What it does not do
+
+* **A small difference does not mean a small error.** After the uniform kick, `jeans_central` has an error of 0.071 in both populations. Their difference misses it
+* **It is not always less sensitive to a uniform kick.** In the fixed potential, where the disc does not move as a rigid body, the difference is 0.262 with `jeans_central` and 0.219 with `jeans_raw`
+
+### Lists of stars
+
+`jeans_from_stars` fits $u$ as a straight line in height to the stars in the window, then subtracts it. A constant would leave part of a breathing flow behind. A line removes any flow that is constant or proportional to height. Curvature of $u$ within the window is not removed. The function needs at least three stars.
+
+### What had been seen
+
+The form was fixed on 27 December 2026, after seeing the simulated results above and the [star counts](sample.md#star-counts) of the first-pass sample. No velocities of real stars had been downloaded, and no gravity had been estimated from them. Earlier simulated results used only the $\langle v^2\rangle$ form, under the name `jeans`. Their values are unchanged.
+
+*Self-gravity values run at commit `0670dc5` with the default settings of `scripts/self_gravity_table.py`. The fixed-potential and 1 km/s values came from a one-off check that is not in the package.*
+
+## Measuring the error
+
+* **Error** is the estimated acceleration minus the true acceleration, in km/s/Myr.
+* **RMS error** is the root-mean-square error over a window of time after the kick. The windows are 0 to 100, 100 to 300 and 300 to 600 Myr. Errors swing between positive and negative, so a single moment can mislead.
+* **Population difference** is the cold population’s estimate minus the hot population’s estimate. Both feel the same gravity, so the true acceleration cancels. What remains is the difference between their errors. A small difference does not mean that either error is small.
+* **Two-sided average** combines the estimates from the two sides of the Galactic plane. The sign on the south side is reversed first.
+
+## Rules for comparing
+
+* **Use the same estimator** for both populations, and report which one it was.
+* **Do not use the correlation** between the population difference and the cold population’s error as evidence. The difference contains the cold error, so the correlation is high by construction.
+* **Fix decision thresholds before runs.** Do not change them after seeing a result.
+* **Keep training and held-out simulation runs separate.**
+
+## Checks
+
+The tests compare the code with known answers. For example:
+
+* In a steady state, an estimator should return the true acceleration.
+* A uniform kick with self-gravity has an exact solution, which the code should reproduce.
+
+The tests also compare the errors for model 1 with reference values that were calculated separately.

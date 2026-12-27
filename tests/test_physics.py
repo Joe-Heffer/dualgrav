@@ -129,7 +129,7 @@ def test_small_uniform_kick_gives_same_error_on_both_sides(sigma, estimator):
 def test_cold_and_hot_pointwise_estimates_agree(kick):
     """Populations that start as functions of energy share contours.
 
-    See "What a second population adds" in docs/plan/theory.md. Points count as well
+    See "What a second population adds" in docs/project/theory.md. Points count as well
     resolved where |∂f/∂v| exceeds 10% of its largest value in both populations.
     """
     grid = Grid(dz=0.5, n_v=4801, t_max=300.0, t_output=20.0)

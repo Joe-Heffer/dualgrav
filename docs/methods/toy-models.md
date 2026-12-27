@@ -4,7 +4,7 @@ The models follow stars moving up and down through a disc, in one dimension. The
 
 ## The populations
 
-![Velocity and height distributions of the cold and hot toy populations, showing that hot stars move faster and reach greater heights](figures/explain_populations.png)
+![Velocity and height distributions of the cold and hot toy populations, showing that hot stars move faster and reach greater heights](../figures/explain_populations.png)
 
 *The two populations before a kick, in the fixed potential, drawn with equal numbers.*
 
@@ -24,10 +24,10 @@ At t = 0, every star’s vertical velocity changes at once. The default size is 
 | Mixed | Half of each | The two sides are disturbed by different amounts |
 
 <div data-player="kicks" markdown>
-![Velocity and height distributions of the cold and hot toy populations](figures/explain_populations.png)
+![Velocity and height distributions of the cold and hot toy populations](../figures/explain_populations.png)
 </div>
 
-*Simulated cold stars (12 km/s) in the fixed potential, after a 5 km/s kick. A uniform kick is a bending disturbance, and moves the disc from side to side. A breathing kick makes it thicker and thinner. [Parameters and commit](figures/animation.json).*
+*Simulated cold stars (12 km/s) in the fixed potential, after a 5 km/s kick. A uniform kick is a bending disturbance, and moves the disc from side to side. A breathing kick makes it thicker and thinner. [Parameters and commit](../figures/animation.json).*
 
 A passing dwarf galaxy ([Widrow et al. (2014)](https://arxiv.org/abs/1404.4069)) or a spiral arm ([Ghosh et al. (2022)](https://arxiv.org/abs/2009.02343)) could disturb the disc in more complicated ways. The kicks are not fitted to the Milky Way.
 
@@ -57,6 +57,6 @@ A survey gives a finite list of stars. The mocks imitate this by drawing stars a
 
 ## Which to trust
 
-Model 2 is closer to a real disc. Self-gravity matters in 3D simulations too: [Asano and Antoja (2026)](https://arxiv.org/abs/2510.11801) found that it delays the winding of the phase spiral. Model 1 is faster and simpler, but it exaggerates how much the populations disagree after a uniform kick. See the [limitations](limitations.md).
+Model 2 is closer to a real disc. Self-gravity matters in 3D simulations too: [Asano and Antoja (2026)](https://arxiv.org/abs/2510.11801) found that it delays the winding of the phase spiral. Model 1 is faster and simpler, but it exaggerates how much the populations disagree after a uniform kick. See the [limitations](../results/limitations.md).
 
-The functions are in the [code reference](reference/index.md), and [getting started](getting-started.md) has the commands.
+The functions are in the [code reference](../code/reference.md), and [getting started](../code/getting-started.md) has the commands.

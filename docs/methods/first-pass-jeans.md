@@ -1,6 +1,6 @@
 # First-pass Jeans estimate
 
-This page fixes how the vertical acceleration is estimated from the [first-pass sample](first-pass-sample.md), and how the same code is checked on a mock. The estimator is `jeans_from_stars`, described in the [Jeans estimator specification](jeans-estimator.md).
+This page fixes how the vertical acceleration is estimated from the [first-pass sample](sample.md), and how the same code is checked on a mock. The estimator is `jeans_from_stars`, described in the [estimators page](estimators.md#the-two-jeans-forms).
 
 **It supports no claim about gravity.** Selection is not modelled.
 
@@ -26,7 +26,7 @@ There is no pass mark for real stars. The difference and its error are reported 
 
 The mock tests the whole chain, from Gaia measurements to acceleration. It uses the toy potential in a steady state, so the true acceleration is known.
 
-* The populations have dispersions of 19 and 37 km/s, the values in the [plan](../plan/data.md#velocity-dispersion)
+* The populations have dispersions of 19 and 37 km/s, the values under [choosing populations](../study/data.md#velocity-dispersion)
 * Stars are spread evenly over the area of the sample. They are turned into sky positions, parallaxes, proper motions and radial velocities
 * Each window holds the same number of stars as the real Tier 2 sample
 * It is run with perfect measurements, and with Gaussian errors of 0.02 mas in parallax, 0.02 mas/yr in proper motion and 1.5 km/s in radial velocity
@@ -45,7 +45,7 @@ The true value is the average acceleration over the window, with the same weight
 
 ## Expected precision
 
-For this estimator, the fractional error is about $3\,\sigma^2 / (w\,\lvert a\rvert\sqrt{N})$, with $w$ = 200 pc. That is $\sqrt{3}$ times the [formula used to plan the sample](first-pass-sample.md#reasons). The planning formula covers only the density slope, with the best possible use of the stars and a known dispersion.
+For this estimator, the fractional error is about $3\,\sigma^2 / (w\,\lvert a\rvert\sqrt{N})$, with $w$ = 200 pc. That is $\sqrt{3}$ times the [formula used to plan the sample](sample.md#reasons-for-the-cuts). The planning formula covers only the density slope, with the best possible use of the stars and a known dispersion.
 
 ## What had been seen
 
@@ -53,6 +53,6 @@ These choices were fixed on 27 December 2026, before any velocity of a real star
 
 ### Added after the result
 
-The density part and the counts by height were added to the output after the [first real result](../first-pass.md) had been seen. They are exploratory. No choice, cut or estimate above has changed.
+The density part and the counts by height were added to the output after the [first real result](../results/first-pass.md) had been seen. They are exploratory. No choice, cut or estimate above has changed.
 
 When the draft was reviewed, four more one-off checks were made on the +400 pc window: the fastest stars, the loss of stars needed to explain the result, stars without AspGap chemistry, and three ranges of longitude. The longitude ranges were also tried in the other windows. These checks are exploratory too, and changed no choice, cut or estimate.

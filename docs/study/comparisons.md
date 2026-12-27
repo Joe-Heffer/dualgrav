@@ -1,5 +1,7 @@
 # Models and measures
 
+The nine models that Stages 1 to 5 compare, and how they are scored. The estimators themselves are under [methods](../methods/estimators.md).
+
 ## Models to compare
 
 | Model | Description | Role |
@@ -14,7 +16,7 @@
 | 8 | A velocity test on one population, which measures how the steady-state estimate changes with velocity at fixed height | Baseline to beat for detecting and predicting error |
 | 9 | The best single population, averaged over the two sides of the plane | Baseline to beat for acceleration |
 
-Use Jeans estimates first. Move to the public [Deep Potential](https://arxiv.org/abs/2507.03742) code only after Stage 1. The main Jeans estimate subtracts the mean velocity. Report the form that uses $\langle v^2\rangle$ beside it. The [specification](../specs/jeans-estimator.md) gives the reasons.
+Use Jeans estimates first. Move to the public [Deep Potential](https://arxiv.org/abs/2507.03742) code only after Stage 1. The main Jeans estimate subtracts the mean velocity. Report the form that uses $\langle v^2\rangle$ beside it. The [estimators page](../methods/estimators.md#the-two-jeans-forms) gives the reasons.
 
 ### Models 3 and 9: the best single population
 
@@ -48,7 +50,7 @@ The disequilibrium term in model 5 must be constrained, or it could absorb any a
 * A disturbance with a fixed form and few parameters, such as a winding spiral in a static potential
 * Plausible responses learned from simulations. The answer then depends on the simulations, so repeat it with different training sets and report the change
 
-Every option must pass the joint test under [When one snapshot fixes the acceleration](theory.md#when-one-snapshot-fixes-the-acceleration). Name the class of disturbances before looking at held-out runs.
+Every option must pass the joint test under [When one snapshot fixes the acceleration](../project/theory.md#when-one-snapshot-fixes-the-acceleration). Name the class of disturbances before looking at held-out runs.
 
 ### Model 7: the phase-spiral fit
 
@@ -57,6 +59,8 @@ Model 7 assumes a static potential and uses the same stars, so it is only partly
 The spiral is not equally useful in every population. In Tian et al. (2026), about 20,000 stars were marginal for seeing it at ages of 3 to 5 Gyr, and 79,000 were too few at 8 to 13 Gyr. Very cold stars also wind slowly: in the toy potential, about 0.8 turns after 500 Myr at 12 km/s, against 1.5 at 18 km/s and 2.0 at 25 km/s. Test model 7 on stars of intermediate dispersion as well as on the cold and hot populations.
 
 ## Measures of success
+
+The [rules for comparing](../methods/estimators.md#rules-for-comparing) also apply.
 
 * **Error recovered.** The fractional reduction in RMS error, on held-out simulations, when the population difference is used to correct model 9. Zero means that the difference adds nothing. Report uniform, breathing and mixed disturbances separately
 * **Gain over one population.** The error recovered by the population difference, minus the error recovered by model 8 with the same number of stars

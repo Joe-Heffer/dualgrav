@@ -6,9 +6,9 @@ This page says how the project checks that the equations of both 1D models are s
 
 **The acceptable change is 0.002 km/s/Myr.** It was set before the first convergence run, and must not be loosened afterwards.
 
-* It is the numerical error already allowed by the tests of the self-gravitating disc. The plan quotes errors to 0.001 km/s/Myr, so a larger change would alter quoted figures by more than their last digit or two
+* It is the numerical error already allowed by the tests of the self-gravitating disc. The project quotes errors to 0.001 km/s/Myr, so a larger change would alter quoted figures by more than their last digit or two
 * It is absolute, because the errors are compared with each other and with the true acceleration, which is 1.3 to 1.5 km/s/Myr at 400 pc
-* What had been seen when it was set: the published error tables at the default settings, and the error with no kick, which was below 0.001 at 400 pc up to 300 Myr. No kicked run of this package had been repeated at another resolution. The plan mentions one convergence check of a different model, at 300 Myr, without giving its result
+* What had been seen when it was set: the published error tables at the default settings, and the error with no kick, which was below 0.001 at 400 pc up to 300 Myr. No kicked run of this package had been repeated at another resolution. The [early checks](../results/early-checks.md#continuing-disturbance-check) mention one convergence check of a different model, at 300 Myr, without giving its result
 
 ## What is measured
 
@@ -16,7 +16,7 @@ The error is the estimate minus the true acceleration, as a function of time. A 
 
 The change is measured for the cold error, the hot error and the cold–hot difference, in every combination of:
 
-* least squares and both forms of the [Jeans estimator](jeans-estimator.md)
+* least squares and both forms of the [Jeans estimator](estimators.md)
 * uniform and breathing kicks of 5 km/s
 * 400 and 800 pc, on both sides of the plane for the self-gravitating disc
 * 0 to 100, 100 to 300 and 300 to 600 Myr
@@ -59,7 +59,7 @@ Largest change between the default and the finest level, in km/s/Myr. For the la
 Bold values are over the limit.
 
 * **The fixed potential’s defaults pass** in every case up to 600 Myr
-* **The self-gravitating disc’s defaults fail.** Every failure is between 300 and 600 Myr. Up to 300 Myr they are below the limit in every case, which covers the table in [toy model results](../results.md#errors-with-self-gravity)
+* **The self-gravitating disc’s defaults fail.** Every failure is between 300 and 600 Myr. Up to 300 Myr they are below the limit in every case, which covers the table in [toy model results](../results/toy-models.md#errors-with-self-gravity)
 * **The cold–hot difference also fails,** by up to 0.0039 between 300 and 600 Myr
 * **The windowed RMS errors change less,** by up to 0.0019 from any one setting and 0.0010 in the combined run. The limit applies to the change at each time, so this does not alter the verdict
 
