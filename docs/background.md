@@ -40,4 +40,4 @@ The project asks two things:
 
 The follow-on question is how much the missed error affects measurements of local dark matter. The project cannot settle whether dark matter exists.
 
-The [theory page](theory.md) puts this into equations. The [plan](plan.md) sets out earlier work and what this project would add.
+The [theory page](theory.md) puts this into equations. The [plan](plan/prior-work.md) sets out earlier work and what this project would add.

@@ -67,6 +67,6 @@ This shows that the estimator recovers what the smooth model gives. After a kick
 ## Not done yet
 
 * No gravity has been estimated from real stars.
-* The population difference has not been tested as a predictor of the error on held-out runs. The [plan](plan.md) sets the thresholds for that test.
+* The population difference has not been tested as a predictor of the error on held-out runs. The [plan](plan/stages.md) sets the thresholds for that test.
 
-The plan also reports earlier checks, such as slow forcing, weaker breathing and velocity errors. This package does not yet reproduce them.
+The [plan](plan/toy-results.md) also reports earlier checks, such as slow forcing, weaker breathing and velocity errors. This package does not yet reproduce them.

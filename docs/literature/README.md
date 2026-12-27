@@ -1,6 +1,6 @@
 # Literature
 
-A short list of the papers that matter most here. The full reading list is under “Related work” in the [plan](../plan.md).
+A short list of the papers that matter most here. The full reading list is under [Related work](../plan/related-work.md) in the plan.
 
 !!! warning "Check before quoting"
 

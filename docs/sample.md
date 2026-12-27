@@ -35,7 +35,7 @@ Stars in the Milky Way fall into a high-α group and a low-α group. A star’s 
 * Stars within a gap of 0.05 dex, centred on the line, are left out.
 * Of 51,840 Tier 2 stars, 41,781 are low-α, 5,114 are high-α and 4,945 are in the gap.
 
-High-α stars mostly have the larger velocity dispersion. The [plan](plan.md) quotes about 37 km/s for them and 19 km/s for low-α stars. The dispersions of this sample have not been measured.
+High-α stars mostly have the larger velocity dispersion. The [plan](plan/data.md) quotes about 37 km/s for them and 19 km/s for low-α stars. The dispersions of this sample have not been measured.
 
 ## There are too few high-α stars
 

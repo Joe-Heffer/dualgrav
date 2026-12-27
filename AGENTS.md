@@ -4,7 +4,7 @@
 
 When stellar populations disagree about the Milky Way’s gravity, how much of the disagreement is caused by disequilibrium, and how much of the true error does it miss?
 
-`docs/plan.md` is the source of truth. Propose changes to it, and do not edit it without being asked. Planned work is in GitHub issues. Do not add a roadmap file.
+The plan is the source of truth. It is `docs/plan.md` and the pages in `docs/plan/`. Propose changes to it, and do not edit it without being asked. Planned work is in GitHub issues. Do not add a roadmap file.
 
 ## Commands
 

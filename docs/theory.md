@@ -1,6 +1,6 @@
 # Theory
 
-This page covers motion perpendicular to the plane, in one dimension. It summarises the theory section of the [plan](plan.md), which has the details and further cases.
+This page covers motion perpendicular to the plane, in one dimension. It summarises the theory section of the [plan](plan/theory.md), which has the details and further cases.
 
 | Symbol | Meaning |
 |---|---|
