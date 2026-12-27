@@ -1,4 +1,4 @@
-"""Noise-free evolution of a kicked population.
+"""Noise-free evolution of a disturbed population.
 
 Stars do not collide, so the phase-space density f(z, v, t) is constant along
 each orbit. The value at any point is found by tracing the orbit back to t = 0,
@@ -10,10 +10,10 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 import numpy as np
-from numpy.typing import NDArray
+from numpy.typing import ArrayLike, NDArray
 
-from dualgrav.disturbances import Kick
-from dualgrav.dynamics import trace_back
+from dualgrav.disturbances import Forcing, Kick
+from dualgrav.dynamics import trace_back, trace_back_changing
 from dualgrav.populations import isothermal
 from dualgrav.potentials import Potential
 
@@ -73,12 +73,25 @@ class Snapshots:
     dz: float
 
 
+def forcing_history(
+    forcing: Forcing, heights: ArrayLike, times: NDArray[np.float64]
+) -> NDArray[np.float64]:
+    """Return a forcing's acceleration in pc/Myr², with axes (time, height).
+
+    Add it to the potential's acceleration to get the total. Subtract it from a
+    total to get the smooth part, without the spiral.
+    """
+    z = np.asarray(heights, dtype=float)
+    return np.array([forcing(z, t) for t in times])
+
+
 def simulate(
     sigma_kms: float,
     kick: Kick,
     potential: Potential,
     heights: Sequence[float],
     grid: Grid | None = None,
+    forcing: Forcing | None = None,
 ) -> Snapshots:
     """Kick an isothermal population at t = 0 and follow it.
 
@@ -88,6 +101,8 @@ def simulate(
         potential: Fixed potential. Stars do not feel each other's gravity.
         heights: Heights in pc at which to record the density.
         grid: Numerical settings.
+        forcing: Extra acceleration from t = 0 onwards. Runs with one are much
+            slower, because every output time needs its own backwards run.
     """
     grid = grid or Grid()
     z_centre = np.asarray(heights, dtype=float)
@@ -96,9 +111,18 @@ def simulate(
         (z_centre[:, None] + offsets)[..., None], grid.velocities
     )
     n_outputs = round(grid.t_max / grid.t_output)
-    origins = trace_back(
-        z, v, potential, grid.dt, round(grid.t_output / grid.dt), n_outputs
-    )
+    every = round(grid.t_output / grid.dt)
+    if forcing is None:
+        origins = trace_back(z, v, potential, grid.dt, every, n_outputs)
+    else:
+
+        def acceleration(z: NDArray[np.float64], step: int) -> NDArray[np.float64]:
+            return potential.acceleration(z) + forcing(z, step * grid.dt)
+
+        origins = (
+            trace_back_changing(z, v, acceleration, grid.dt, output * every)
+            for output in range(n_outputs + 1)
+        )
     f = np.array(
         [isothermal(z0, v0 - kick(z0), sigma_kms, potential) for z0, v0 in origins]
     )

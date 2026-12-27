@@ -51,6 +51,37 @@ The two populations supply the disc’s gravity, with equal surface densities. W
 
 The particles are placed evenly and not at random, so the run needs no random seed.
 
+## Continuing force
+
+A kick acts once. Stars that drift through a series of spiral arms are pulled again and again. The models imitate this with an extra force that repeats, in place of a kick or as well as one:
+
+$$a_\text{spiral}(z, t) = -A \tanh(z / 250\ \text{pc})\,\sin(2\pi t / P + \phi)$$
+
+* **Shape:** the same as the pull of the disc in model 1. It reverses sign across the plane, so it drives breathing and not bending
+* **Strength:** $A$ is 10% of that disc’s pull far from the plane. This gives 0.135 km/s/Myr at 400 pc
+* **Period $P$:** 100, 150, 200, 300 and 600 Myr
+* **Phase $\phi$:** 0°, where the force starts from zero, and 90°, where it starts suddenly at full strength
+* **Start:** both populations are in a steady state at t = 0, with no kick. They feel the same force
+
+In model 2, the disc’s own gravity responds to the force. Gravity now depends on time in both models, so each output time needs its own backwards run.
+
+The error is measured against two versions of the truth:
+
+* **Total:** all the gravity at that moment, including the spiral’s part
+* **Smooth:** the total without the spiral’s part. A steady-state model may be meant to find this one. In model 2 it still includes the disc’s response to the spiral
+
+The model leaves out the horizontal pull of the arms, and its size and shape are not fitted to the Milky Way.
+
+### Comparison with the early table
+
+The [early check](../results/early-checks.md#continuing-disturbance-check) used a force like this, but its script is lost. These choices were written down before the first comparison run. Only the known-answer tests in `tests/test_forcing.py` had been run.
+
+* **Assumed, because the page does not say:** the $\tanh$ shape, $\phi$ = 0°, the least-squares estimator, and the window from 300 to 600 Myr. That window holds a whole number of cycles of 100, 150 and 300 Myr
+* **A match** is an RMS value within 0.002 km/s/Myr, or a correlation within 0.02. A difference given as “under 0.001” is entered as 0.001
+* **The RMS tolerance is weak at a period of 300 Myr,** where the errors themselves are only 0.003 to 0.007
+* **If figures do not match,** other windows, phases and estimators may be tried to find the cause. These are labelled as tried afterwards, and do not count as a match
+* **Numerical check:** every setting is made twice as fine together. The change must stay below the [limit](convergence.md#the-limit) of 0.002 km/s/Myr, by the method used there
+
 ## Mock star samples
 
 A survey gives a finite list of stars. The mocks imitate this by drawing stars at random from model 1, kicking them and moving them along their orbits. They have sampling noise, but no measurement errors or selection effects. They test the code that will be used on real stars.

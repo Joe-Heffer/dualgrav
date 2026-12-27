@@ -1,7 +1,8 @@
-"""Sudden velocity kicks that push a population out of its steady state.
+"""Kicks and continuing forces that push a population out of its steady state.
 
 A passing dwarf galaxy or a spiral arm can disturb the disc. A kick is the
-simplest version: every star's vertical velocity changes at t = 0.
+simplest version: every star's vertical velocity changes at t = 0. A forcing is an
+extra pull that keeps changing, as when stars drift through a series of arms.
 """
 
 from collections.abc import Callable
@@ -13,6 +14,9 @@ from dualgrav.units import KMS_TO_PC_PER_MYR
 
 Kick = Callable[[NDArray[np.float64]], NDArray[np.float64]]
 """A function from height in pc to velocity change in pc/Myr."""
+
+Forcing = Callable[[NDArray[np.float64], float], NDArray[np.float64]]
+"""A function from height in pc and time in Myr to acceleration in pc/Myr²."""
 
 
 def no_kick(z: NDArray[np.float64]) -> NDArray[np.float64]:
@@ -57,3 +61,36 @@ def mixed_kick(amplitude_kms: float = 5.0, scale_height: float = 500.0) -> Kick:
         return uniform(z) + breathing(z)
 
     return kick
+
+
+def spiral_forcing(
+    amplitude_kms_per_myr: float,
+    period: float,
+    scale_height: float = 250.0,
+    phase: float = 0.0,
+) -> Forcing:
+    """Pull stars towards the plane and away from it in turn, as spiral arms might.
+
+    A star that crosses an arm feels the extra mass there, and between arms it
+    feels less than the average. In one dimension this is a repeating force that
+    reverses sign across the plane. The acceleration is
+    -amplitude * tanh(z / scale_height) * sin(2π t / period + phase).
+
+    With the default height it has the same shape as the disc's own pull in
+    ``DiscHaloPotential``. The model leaves out the arms' horizontal pull.
+
+    Args:
+        amplitude_kms_per_myr: Largest acceleration far from the plane, in
+            km/s/Myr.
+        period: Time between arms in Myr.
+        scale_height: Height in pc over which the pull grows.
+        phase: Phase at t = 0 in radians. With 0, the force starts from zero and
+            first pulls towards the plane.
+    """
+    amplitude = amplitude_kms_per_myr * KMS_TO_PC_PER_MYR
+    frequency = 2 * np.pi / period
+
+    def forcing(z: NDArray[np.float64], t: float) -> NDArray[np.float64]:
+        return -amplitude * np.sin(frequency * t + phase) * np.tanh(z / scale_height)
+
+    return forcing
