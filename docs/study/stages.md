@@ -1,19 +1,19 @@
 # Stages and decisions
 
-The project lives in one repository and grows in layers. Papers are written from it when a layer answers a question.
+The [purpose](../project/question.md#purpose) is to calibrate the population comparison. Stages 0 and 1 do that, and are the core of the project. Stage 2 applies the result to published disagreements. Stages 3 to 5 are possible follow-ups, and the project can be complete without them.
 
 ## The stages
 
 Each stage ends with a rule for continuing. Thresholds are fixed before the runs they judge, and are not changed after seeing a result. The models are defined under [Models to compare](comparisons.md#models-to-compare).
 
-| Stage | Question | If the rule is not met |
-|---|---|---|
-| 0 | Is the work still new? | Not set |
-| 1 | How much error does the population difference capture? | Stop, and publish how much error the test can miss |
-| 2 | What causes the published disagreements? | No separate rule |
-| 3 | Do flows on Gaia DR3 show a difference above the null tests? | Publish an upper limit, if it is tight enough to be useful |
-| 4 | Can a joint fit beat the best single population? | Use the difference as a diagnostic only |
-| 5 | What does Gaia DR4 say about local dark matter? | Final stage |
+| Stage | Role | Question | If the rule is not met |
+|---|---|---|---|
+| 0 | Core | Is the work still new? | Not set |
+| 1 | Core | How much error does the population difference capture? | Stop, and publish how much error the test can miss |
+| 2 | Second | What causes the published disagreements? | No separate rule |
+| 3 | Follow-up | Do flows on Gaia DR3 show a difference above the null tests? | Publish an upper limit, if it is tight enough to be useful |
+| 4 | Follow-up | Can a joint fit beat the best single population? | Use the difference as a diagnostic only |
+| 5 | Follow-up | What does Gaia DR4 say about local dark matter? | Final stage |
 
 ## Stage 0: novelty
 
@@ -128,7 +128,7 @@ Do this before any 3D work.
 * Calculate the range of accelerations allowed by a limit on $\partial f_k/\partial t$. Take the limit from simulations matched to observed breathing, and fix it before using the real data
 * Recalculate local dark matter density with the added uncertainty, as a range and a best value. Let the slope of the rotation curve vary: a change from −1.7 to −4.6 km/s/kpc shifts the density by about 0.003 M⊙/pc³
 
-Papers are planned after Stage 1 or 2, and after Stage 5. See [Publication](#publication).
+See [Publication](#publication) for the papers.
 
 ## First pass
 
@@ -148,15 +148,17 @@ A data layer runs alongside these from the start. Each layer has tests, and late
 
 ## Outputs
 
-* Code and a simulation suite, from the first pass
+The [question page](../project/question.md#outputs) lists the outputs that complete the project. Later stages could add:
+
 * A documented star sample with population labels and selection functions
 * Maps of where populations disagree, once the method has passed its tests
 * New observations, such as spectra to check velocities or abundances. Choose targets after Stage 2 shows which error matters most. Check existing survey archives first
 
 ## Publication
 
-* A paper after Stage 1 or 2, and a second after Stage 5. Include the uniqueness argument in the first as a short theory section
-* Release the code, simulated data and trained models
+* The main paper comes after Stage 1. It can include Stage 2 if that is ready, but does not wait for it. Include the uniqueness argument as a short theory section
+* A second paper is possible after Stage 5
+* Release the code and simulated data with the main paper, and any trained models with later work
 * Preprint, then a journal such as MNRAS or Physical Review D
 
 ## Risks

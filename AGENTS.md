@@ -4,6 +4,8 @@
 
 When stellar populations disagree about the Milky Way’s gravity, how much of the disagreement is caused by disequilibrium, and how much of the true error does it miss?
 
+The purpose is to calibrate the comparison between populations in simulations, and publish how much error it catches and misses. Stages 0 and 1 are the core. Gaia maps, joint fits and dark matter estimates are possible follow-ups. Put work that the main paper needs first. See [Purpose](docs/project/question.md#purpose).
+
 The research is defined by `docs/project/question.md`, `docs/project/theory.md` and the pages in `docs/study/`. Propose changes to them, and do not edit them without being asked. Planned work is in GitHub issues. Do not add a roadmap file.
 
 ## Commands

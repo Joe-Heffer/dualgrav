@@ -2,9 +2,40 @@
 
 > When stellar populations disagree about the Milky Way’s gravity, how much of the disagreement is caused by disequilibrium, and how much of the true error does it miss?
 
-The follow-on question is how much the missed error affects measurements of local dark matter.
+This page, the [theory](theory.md) and the [study design](../study/stages.md) define the research. Version 3.1, 27 December 2026. It states the purpose and outputs, and separates the core from possible follow-ups. The hypotheses, methods, cuts and decision thresholds are unchanged since version 2.19 of the plan. Earlier versions are in the git history.
 
-This page, the [theory](theory.md) and the [study design](../study/stages.md) define the research. Version 3.0, 27 December 2026. It reorganises version 2.19 of the plan. The hypotheses, methods, cuts and decision thresholds are unchanged. Earlier versions are in the git history.
+## Purpose
+
+**The purpose is to find out how far agreement between stellar populations can be trusted as a check on measurements of the Milky Way’s gravity.**
+
+The comparison is already used as a check on real data, for example by [Schutz et al. (2018)](https://arxiv.org/abs/1711.03103). No study found so far has measured what that agreement is worth. This project measures it in simulations, where the true gravity is known.
+
+The research question has two parts:
+
+* **Calibration is the core.** How much of the true error does the comparison catch, and how much does it miss? Simulations can answer this
+* **Attribution comes second.** How much of a published disagreement is caused by disequilibrium? This needs real data and depends on the calibration
+
+The effect on measurements of local dark matter is a possible follow-up.
+
+### Outputs
+
+The project is complete when it has produced these three things:
+
+1. **A paper** on how much error the comparison catches and misses, and whether a second population does better than simpler checks on one
+2. **Calibration tables:** detection rates, false-alarm rates and the size of missed errors, by type and strength of disturbance
+3. **A citable release** of the code and simulated data
+
+The aim is a statement that other researchers can use: “If two populations agree to within X%, the acceleration could still be wrong by up to Y%, for disturbances of this kind.” X and Y are not known yet. One rule may not hold for every disturbance, and that would also be a result.
+
+A negative answer completes the project too. The outputs do not depend on a correction method that works, or on a new measurement from Gaia data.
+
+### Possible follow-ups
+
+These go ahead only if the [decision rules](../study/stages.md) allow it:
+
+* Maps of population differences from Gaia data, or an upper limit
+* A joint fit that allows for disequilibrium
+* A revised uncertainty on local dark matter
 
 ## Weighing the disc with stars
 
@@ -56,7 +87,7 @@ An error that both populations share cancels in the difference. Agreement is the
 
 ## What the test is for
 
-The main use of the test is to detect breathing modes, where the two sides of the plane move in opposite directions. When the whole disc moves together, averaging the two sides removes most of the error with one population, and the population difference can miss it completely. The [toy model results](../results/toy-models.md#averaging-the-two-sides-of-the-plane) show both cases.
+The main expected use of the test is to detect breathing modes, where the two sides of the plane move in opposite directions. When the whole disc moves together, averaging the two sides removes most of the error with one population, and the population difference can miss it completely. The [toy model results](../results/toy-models.md#averaging-the-two-sides-of-the-plane) show both cases.
 
 Using the difference to correct the acceleration is still tested, but looks unlikely to pass.
 
@@ -71,7 +102,7 @@ The numbered models are defined under [Models to compare](../study/comparisons.m
 * **H5.** In held-out simulations with a visible spiral, a phase-spiral fit detects error that the populations share and their difference misses.
 * **H6.** In 3D simulations, two populations predict the error better than a velocity test on one population with the same total number of stars.
 
-H1 could make a paper alone, whichever way the answer falls. H3 is the most ambitious.
+H1 and H6 are the core, and H5 supports them. H1 could make a paper alone, whichever way the answer falls. H2, H3 and H4 belong to the possible follow-ups, and H3 is the most ambitious.
 
 ## What the project can and cannot show
 
@@ -90,5 +121,7 @@ No paper found so far completes any of these. Several are partly done, so the cl
 5. **Phase spiral.** Test whether the difference between a phase-spiral fit and a steady-state fit at the same place measures the error that all populations share
 6. **One population against two.** Calibrate a one-population velocity test against known acceleration error, and measure what a second population adds. The one-population test itself is not new
 7. **Two-sided averaging.** Measure the error that remains after averaging the two sides, by type of disturbance and local density. Haines et al. showed the effect without measuring the remainder
+
+Items 1, 6 and 7 are the core, and item 5 supports them. Item 3 is the attribution part of the question. Items 2 and 4 are possible follow-ups.
 
 Item 1 is the strongest claim. Item 2 is the most exposed to another group publishing first.
