@@ -25,7 +25,7 @@ Each stage ends with a rule for continuing. Thresholds are fixed before the runs
 
 ## Stage 1: shared error
 
-Use Jeans estimates throughout for the population comparison.
+Use Jeans estimates throughout for the population comparison. Judge every threshold on the form that subtracts the mean velocity, and report the ⟨v²⟩ form beside it.
 
 ### Set up the 1D runs
 

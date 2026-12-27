@@ -4,7 +4,7 @@ Nothing here yet supports a claim about the Milky Way’s gravity. Real stars ha
 
 ## The toy models
 
-* **The fixed potential exaggerates the difference after a uniform kick.** With self-gravity and the least-squares estimator, both populations have the same error, so their difference disappears. With the Jeans estimator used here, a difference remains, because the disc’s own motion adds to ⟨v²⟩.
+* **The fixed potential exaggerates the difference after a uniform kick.** With self-gravity, both populations have the same error, so their difference disappears. This holds for least squares and for the main Jeans estimator. The second Jeans form still shows a difference, because the disc’s own motion adds to ⟨v²⟩.
 * **One figure in the plan is not reproduced.** For the mixed kick, the plan gives a cold–hot difference of 0.074 km/s/Myr. This model gives 0.087 north of the plane and 0.070 south. The cause is [unknown](https://github.com/Joe-Heffer/dualgrav/issues/24).
 * **The halo does not respond.** Its density is uniform and it stays still.
 * **The models have one dimension.** They leave out coupling between vertical and horizontal motion.

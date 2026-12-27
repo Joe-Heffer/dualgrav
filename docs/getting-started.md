@@ -43,7 +43,7 @@ uv run python scripts/make_mock.py
 This takes about a minute. It draws a million stars for each population, in a steady state and 200 Myr after a uniform or breathing kick. It writes:
 
 * `mock.npz`: height in pc and vertical velocity in km/s of every star
-* `mock.csv`: Jeans estimates from the stars, with standard errors, next to the noise-free and true values
+* `mock.csv`: both Jeans estimates from the stars, with standard errors, next to the noise-free and true values
 
 ## Sample of real stars
 

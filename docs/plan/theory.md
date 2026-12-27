@@ -6,9 +6,15 @@ For a population with mean velocity *u*, the steady-state estimate at a fixed po
 
     a_estimated = a_true − ∂u/∂t
 
-This holds for a roughly Gaussian velocity distribution. An estimate from the vertical Jeans equation has one more term, where ν is the number density:
+This holds for a roughly Gaussian velocity distribution. An estimate from the vertical Jeans equation has one more term, which depends on the form used. With the mean velocity subtracted, so that the equation uses the variance of velocity:
+
+    a_estimated = a_true − ∂u/∂t − u ∂u/∂z
+
+Using ⟨v²⟩ without subtracting the mean, where ν is the number density:
 
     a_estimated = a_true − ∂u/∂t − u ∂(ln ν)/∂t
+
+For a disc that moves as a rigid body, ∂u/∂z is zero. The first form then has the same error in every population, and the second does not.
 
 The error therefore depends on the method as well as the population. Compare populations using the same method.
 

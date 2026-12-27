@@ -31,7 +31,11 @@ For a least-squares fit to a roughly Gaussian velocity distribution:
 
     a_estimated = a_true − ∂u/∂t
 
-For the Jeans equation in the form used here:
+For the Jeans equation with the mean velocity subtracted, which is the main form used here:
+
+    a_estimated = a_true − ∂u/∂t − u ∂u/∂z
+
+For the Jeans equation using ⟨v²⟩, without subtracting the mean:
 
     a_estimated = a_true − ∂u/∂t − u ∂(ln ν)/∂t
 
@@ -45,7 +49,7 @@ In this case, a second population adds coverage and precision, but no new kind o
 
 ## Errors that both populations share
 
-If the whole disc is pushed one way inside a halo of uniform density, it moves as a rigid body. Every population has the same ∂u/∂t. With least squares, the errors are equal and the difference is zero.
+If the whole disc is pushed one way inside a halo of uniform density, it moves as a rigid body. Every population has the same ∂u/∂t. With least squares, or the Jeans equation with the mean subtracted, the errors are equal and the difference is zero.
 
 True gravity reverses sign across the plane, and this error does not. Averaging the two sides therefore removes it. A breathing error reverses sign like gravity, so averaging does not help.
 
