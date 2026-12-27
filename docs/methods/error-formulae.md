@@ -1,0 +1,96 @@
+# Error formulae
+
+This page derives the error of each [estimator](estimators.md) from the rate of change of the distribution, and says how the formulae are checked against the simulations.
+
+## Assumptions
+
+1. **Motion is one-dimensional.** Vertical motion does not depend on the other directions
+2. **Stars do not collide, appear or disappear.** The density $f(z, v, t)$ then follows the [collisionless Boltzmann equation](../project/theory.md#the-steady-state-estimate)
+3. **The acceleration $a(z, t)$ is the same at every velocity.** It may change with time, so the results hold with or without self-gravity
+4. **$f$ falls to zero at high velocity,** fast enough that $v f$, $v^2 f$ and $v^3 f$ do too
+5. **$f$ is smooth and is known exactly.** There is no sampling noise, measurement error or selection effect
+
+No assumption is made about the size of the disturbance, or about the shape of the velocity distribution. Error means the estimate minus the true acceleration.
+
+## Derivations
+
+### Moments
+
+Integrating the Boltzmann equation over velocity gives the continuity equation. Multiplying it by $v$ first gives the momentum equation. The terms in $\partial f/\partial v$ are integrated by parts, using assumption 4:
+
+$$
+\frac{\partial \nu}{\partial t} + \frac{\partial(\nu u)}{\partial z} = 0,
+\qquad
+\frac{\partial(\nu u)}{\partial t} + \frac{\partial(\nu\langle v^2\rangle)}{\partial z} = a\,\nu
+$$
+
+### Jeans, mean not subtracted
+
+The estimate is $\frac{1}{\nu}\frac{\partial(\nu\langle v^2\rangle)}{\partial z}$. The momentum equation gives
+
+$$
+\text{error} = -\frac{1}{\nu}\frac{\partial(\nu u)}{\partial t}
+= -\frac{\partial u}{\partial t} - u\,\frac{\partial \ln\nu}{\partial t}
+$$
+
+### Jeans, mean subtracted
+
+Since $\sigma^2 = \langle v^2\rangle - u^2$, this estimate is the previous one minus $\frac{1}{\nu}\frac{\partial(\nu u^2)}{\partial z}$. The continuity equation turns that term into
+
+$$
+\frac{1}{\nu}\frac{\partial(\nu u^2)}{\partial z}
+= \frac{u}{\nu}\frac{\partial(\nu u)}{\partial z} + u\,\frac{\partial u}{\partial z}
+= -u\,\frac{\partial \ln\nu}{\partial t} + u\,\frac{\partial u}{\partial z}
+$$
+
+Subtracting it cancels the term in $\partial \ln\nu/\partial t$:
+
+$$
+\text{error} = -\frac{\partial u}{\partial t} - u\,\frac{\partial u}{\partial z}
+$$
+
+### Least squares
+
+The fit chooses the $a_\text{est}$ that minimises $\sum \frac{1}{f}\left(v\,\frac{\partial f}{\partial z} + a_\text{est}\frac{\partial f}{\partial v}\right)^2$ over velocity, so
+
+$$
+a_\text{est} = -\,\frac{\sum v\,\frac{\partial f}{\partial z}\,\frac{\partial f}{\partial v}\big/f}{\sum \left(\frac{\partial f}{\partial v}\right)^2\big/f}
+$$
+
+The Boltzmann equation gives $v\,\frac{\partial f}{\partial z} = -\frac{\partial f}{\partial t} - a\,\frac{\partial f}{\partial v}$. The second term returns $a$, and the first is the error:
+
+$$
+\text{error} = \frac{\sum \frac{\partial f}{\partial t}\,\frac{\partial f}{\partial v}\big/f}{\sum \left(\frac{\partial f}{\partial v}\right)^2\big/f}
+$$
+
+This holds for any weight in place of $1/f$, if the same weight is used in both sums. It does not need assumption 4. The code limits the weight where $f$ is very small, and the check uses the same limit.
+
+If the velocity distribution is Gaussian at each height, this becomes $-\partial u/\partial t$. In $\partial f/\partial t$, only the part from the changing mean is odd about $u$, as $\partial f/\partial v$ is.
+
+## The check
+
+The error is found in two ways, and the two are compared at each time:
+
+* **Measured:** the estimate minus the true acceleration in the simulation. This uses one snapshot and the gravity
+* **Predicted:** the formula above. This uses the change between snapshots, and not the gravity
+
+The time derivative at each snapshot comes from the two snapshots before it and the two after it. Differences over five points have an error that falls as the fourth power of the time between snapshots.
+
+| | Fixed potential | Self-gravity |
+|---|---|---|
+| Kicks | uniform and breathing, 5 km/s | the same |
+| Populations | 12 and 25 km/s | the same |
+| Heights | 400 and 800 pc | the same |
+| Times | up to 600 Myr | up to 300 Myr, where the defaults [are converged](convergence.md#results) |
+| Time between snapshots | 1 Myr | 1 Myr |
+| Other settings | defaults | defaults |
+
+### The tolerance
+
+**The RMS mismatch must be below 0.002 km/s/Myr in every time window.** This was set before the first comparison was run. Do not loosen it.
+
+* It is the project’s [limit on numerical error](convergence.md#the-limit). The [convergence results](convergence.md#results) show changes of up to 0.0018 from a single setting in the runs used here
+* The time between snapshots should add much less. The fastest expected oscillation at 400 pc is about 0.24 radians per Myr, which is three times the frequency of a star’s orbit near the plane. Five-point differences 1 Myr apart then have a relative error of about 0.24⁴/30, or 0.01%
+* The first two and last two snapshots are left out, because they lack neighbours
+
+The check is in `tests/test_error_formulae.py`.

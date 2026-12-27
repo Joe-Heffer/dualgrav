@@ -44,6 +44,7 @@ nav:
   - Methods:
       - Toy models: methods/toy-models.md
       - Estimators and error measures: methods/estimators.md
+      - Error formulae: methods/error-formulae.md
       - The sample of real stars: methods/sample.md
       - First-pass estimate: methods/first-pass-jeans.md
       - Numerical convergence: methods/convergence.md

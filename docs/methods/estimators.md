@@ -35,7 +35,7 @@ The two forms differ when the stars have a mean velocity $u$. `jeans_central` is
 
 ### Errors after a disturbance
 
-Both follow from the 1D Jeans equations:
+Both follow from the 1D Jeans equations. The [error formulae](error-formulae.md) page has the derivations, and the one for least squares:
 
 * **`jeans_central`:** $-\frac{\partial u}{\partial t} - u\,\frac{\partial u}{\partial z}$
 * **`jeans_raw`:** $-\frac{\partial u}{\partial t} - u\,\frac{\partial \ln\nu}{\partial t}$
@@ -92,5 +92,6 @@ The tests compare the code with known answers. For example:
 
 * In a steady state, an estimator should return the true acceleration.
 * A uniform kick with self-gravity has an exact solution, which the code should reproduce.
+* The error of each estimator should match the [formula](error-formulae.md#the-check) for it, calculated from the change between snapshots.
 
 The tests also compare the errors for model 1 with reference values that were calculated separately.
