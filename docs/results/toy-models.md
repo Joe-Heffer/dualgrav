@@ -84,8 +84,8 @@ A [repeating force](../methods/toy-models.md#continuing-force) with 10% of the d
 * **Slow forcing gives small errors against the total acceleration.** The stars nearly keep up with the changing gravity
 * **Against the smooth acceleration, both populations are wrong by about 0.1 and agree.** The estimate includes the spiral’s own pull, and the population difference misses it
 * **How the force starts matters.** At a phase of 90° it starts suddenly, which acts like a kick. At 300 Myr and 800 pc, the cold error is then 0.071 and not 0.017
-* **Self-gravity gives errors of similar or larger size.** At 150 Myr and 800 pc, the cold error is 0.079 and the hot error 0.052. These late values are not converged. Finer settings change them by up to 0.0043, over the [limit](../methods/convergence.md#the-limit) of 0.002, as [after kicks](https://github.com/Joe-Heffer/dualgrav/issues/59)
-* **The other runs pass the numerical check.** The largest change is 0.0016 in the fixed potential up to 600 Myr, and 0.0014 with self-gravity up to 300 Myr
+* **Self-gravity gives errors of similar or larger size.** At 150 Myr and 800 pc, the cold error is 0.078 and the hot error 0.051
+* **All runs pass the numerical check** up to 600 Myr. The largest change is 0.0016 in the fixed potential and 0.0008 with self-gravity, against the [limit](../methods/convergence.md#the-limit) of 0.002. With an [earlier placement of particles](../methods/convergence.md#how-the-particles-are-placed), the self-gravity runs failed after 300 Myr
 
 ### Against the early table
 
@@ -98,7 +98,7 @@ A search for the cause came afterwards, so its matches are not independent evide
 * **The cause at 100 Myr is unknown.** So the early finding that the hot error is over twice the cold one at 800 pc is not confirmed
 * One more run, from 1,700 to 2,000 Myr with no ramp, gave hot errors above 1. Its resolution was not checked, so it shows nothing
 
-*Planned runs at commit `59f9154` with `scripts/forcing_table.py --check`. The best case is reproduced by `scripts/forcing_search.py`. The other cases in the search were run once, by hand, with a coarser time step. No random numbers.*
+*Planned runs at commit `59f9154` with `scripts/forcing_table.py --check`. The self-gravity values and all numerical checks were rerun at commit `2a261f4`. The best case is reproduced by `scripts/forcing_search.py`. The other cases in the search were run once, by hand, with a coarser time step. No random numbers.*
 
 ## Recovering gravity from mock stars
 
