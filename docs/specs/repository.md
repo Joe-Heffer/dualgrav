@@ -9,6 +9,7 @@ The project grows in layers inside one repository. Later work needs to vary the 
 * Keep agent instructions in `AGENTS.md`. `CLAUDE.md` only imports that file
 * Describe current choices in `docs/specs/`, and edit them in place
 * Plan work in GitHub issues, with no roadmap file
+* The site build draws figures and animation frames with the scripts, through `docs_hooks/figures.py`. Animations are drawn in the browser by `docs/javascripts/animations.js`, with no library. Each has a pause button, does not start on its own if the reader asks for reduced motion, and falls back to a still figure
 * Write maths in docs as `$…$` and `$$…$$`, which both the site and GitHub render. MathJax draws it on the site. The `privacy` plugin copies MathJax into the built site
 * Keep paper summaries in `docs/literature/`, one file per paper, so that they are in the repository and on the site. The folder is flat because a paper can bear on several topics
 * Keep original scripts unmodified in `archive/`

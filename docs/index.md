@@ -14,9 +14,11 @@ There is a catch. Both groups can be wrong by the same amount, and then they agr
 
 This project asks how much of the disagreement comes from the disturbance, and how much of the error the comparison misses. [Banik, Widrow and Dodelson (2017)](https://doi.org/10.1093/mnras/stw2603) proposed using disagreement between populations to reveal disequilibrium, building on the multiple-population method of [Bovy and Rix (2013)](https://doi.org/10.1088/0004-637X/779/2/115). Their one-dimensional example also showed that populations can agree closely while all being wrong. The aim here is to find out how far the test can be trusted.
 
+<div data-player="spiral" markdown>
 ![Simulated cold stars winding up in height and velocity after a kick, above the error in the gravity estimate over time for the cold and hot groups](figures/explain_toy.png)
+</div>
 
-*Top: after a kick, a plot of the simulated stars’ height against vertical velocity winds into a spiral. This is a [phase spiral](glossary.md), not a spiral arm. Bottom: the error in the gravity estimate from each group as time passes. The [results page](results.md) has the details.*
+*Simulated. After a kick, a plot of the stars’ height against vertical velocity winds into a spiral. This is a [phase spiral](glossary.md), not a spiral arm. The chart shows the error in the gravity estimate from each group. The [results page](results.md) has the details.*
 
 ## Where to look
 
