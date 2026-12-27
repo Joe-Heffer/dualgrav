@@ -17,7 +17,7 @@ Most of these estimates assume that the Galaxy has settled into a steady state (
 
 Here, a disturbance is anything that leaves the stars’ vertical motions out of balance with the gravity acting on them now. The disc may move up or down as a whole, which is called bending. Its two sides may move away from the plane and back, which is called breathing. A passing dwarf galaxy ([Widrow et al. (2014)](https://arxiv.org/abs/1404.4069)) or a spiral arm ([Ghosh et al. (2022)](https://arxiv.org/abs/2009.02343)) could cause motions like these.
 
-The models in this project stand in for a disturbance with a “kick”, a sudden change in the vertical velocity of every star. The kicks do not reproduce any particular event and are not fitted to the Milky Way. The [models page](docs/models.md) describes them.
+The models in this project stand in for a disturbance with a “kick”, a sudden change in the vertical velocity of every star. The kicks do not reproduce any particular event and are not fitted to the Milky Way. The [models page](docs/methods/toy-models.md) describes them.
 
 A poor choice of stars or a flaw in the method can also make estimates wrong. This project does not count these as disturbances.
 
@@ -40,20 +40,20 @@ uv sync
 uv run python scripts/toy_reference_table.py
 ```
 
-This takes a few seconds. It saves a chart, `toy_reference.png`, in the `results/` folder, along with the numbers behind it. The [getting started guide](docs/getting-started.md) covers the other models, the output files and the tests.
+This takes a few seconds. It saves a chart, `toy_reference.png`, in the `results/` folder, along with the numbers behind it. The [getting started guide](docs/code/getting-started.md) covers the other models, the output files and the tests.
 
 ## Find out more
 
 * [Documentation site](https://joe-heffer.github.io/dualgrav/), with figures and a code reference
-* [Project plan](docs/plan.md), with the full scientific background
-* [Guide to the documents](docs/README.md)
+* [The question](docs/project/question.md), with the scientific background
+* [Stages and decisions](docs/study/stages.md)
 * [Planned work](https://github.com/Joe-Heffer/dualgrav/issues)
 * [How to contribute](CONTRIBUTING.md)
 * [Instructions for coding agents](AGENTS.md)
 
 ## Use of AI
 
-AI tools, mainly Anthropic’s Claude, help with this project, including its code and documentation. I am responsible for everything in this repository. AI assistance is not independent review, and the results have not been peer reviewed. See [how AI is used](docs/specs/ai-use.md).
+AI tools, mainly Anthropic’s Claude, help with this project, including its code and documentation. I am responsible for everything in this repository. AI assistance is not independent review, and the results have not been peer reviewed. See [how AI is used](docs/code/ai-use.md).
 
 ## Licence
 

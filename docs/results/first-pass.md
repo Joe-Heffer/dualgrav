@@ -4,17 +4,17 @@
 
     The estimates below do not allow for missing stars, dust or stars in the wrong population. They test the chain from data to result.
 
-The first pass runs the whole method once, on a small sample, to find its weakest step. It estimates the vertical acceleration from low-α and high-α red clump stars in the [development slice](specs/development-slice.md), and compares the two.
+The first pass runs the whole method once, on a small sample, to find its weakest step. It estimates the vertical acceleration from low-α and high-α red clump stars in the [development slice](../methods/sample.md#the-development-slice), and compares the two.
 
 ## The stars
 
-![Counts of real red clump stars in [α/M] against [M/H]. High-α stars lie above the dividing line, low-α stars below it, and stars in the gap between them are not used](images/first_pass_abundance.png)
+![Counts of real red clump stars in [α/M] against [M/H]. High-α stars lie above the dividing line, low-α stars below it, and stars in the gap between them are not used](../images/first_pass_abundance.png)
 
-The stars are split by chemistry, not by motion. The two groups are distinct at low [M/H], and merge above about −0.2. Some stars near the line will be in the wrong population. The [sample page](sample.md) explains the cuts.
+The stars are split by chemistry, not by motion. The two groups are distinct at low [M/H], and merge above about −0.2. Some stars near the line will be in the wrong population. The [sample page](../methods/sample.md) explains the cuts.
 
 ## Result
 
-![Estimated pull towards the plane from low-α and high-α stars in four height windows, beside the difference between them](figures/explain_first_pass.png)
+![Estimated pull towards the plane from low-α and high-α stars in four height windows, beside the difference between them](../figures/explain_first_pass.png)
 
 The table gives the pull towards the plane in km/s/Myr, with one standard error. A negative value means that the estimate points away from the plane. The estimator is `jeans_central`, which subtracts the mean velocity.
 
@@ -28,7 +28,7 @@ The table gives the pull towards the plane in km/s/Myr, with one standard error.
 * **The two populations agree in three windows,** within 1.7 standard errors. The errors there are too large for this to say much.
 * **They disagree at +400 pc,** by 3.1 standard errors. With no true difference, noise alone would give a gap this large in at least one of four windows about 0.8% of the time.
 * **The high-α estimate at +400 pc has the wrong sign.** Gravity pulls towards the plane, so this value cannot be right. It is within one standard error of zero.
-* **The test is too weak for its purpose.** The [plan](plan/data.md#precision-needed) expects differences of a few per cent of the acceleration. The errors on the differences are 0.61 to 0.79, 40 to 50% of it.
+* **The test is too weak for its purpose.** The [study design](../study/data.md#precision-needed) expects differences of a few per cent of the acceleration. The errors on the differences are 0.61 to 0.79, 40 to 50% of it.
 
 The other form, `jeans_raw`, gives differences of −1.39, 0.25, 1.95 and 0.18, in the same order.
 
@@ -38,9 +38,9 @@ This was examined after the result was seen, so it is exploratory. It does not c
 
 The Jeans estimate depends mostly on how fast stars thin out with height. At +400 pc, high-α stars do not thin out. Counts in steps of 100 pc, moving away from the plane, are 313, 323, 293 and 354.
 
-![Star counts against height for low-α and high-α stars. Low-α counts fall steeply away from the plane on both sides. High-α counts stay level across the +400 pc window](images/first_pass_heights.png)
+![Star counts against height for low-α and high-α stars. Low-α counts fall steeply away from the plane on both sides. High-α counts stay level across the +400 pc window](../images/first_pass_heights.png)
 
-*Tier 2 stars, in the same cuts as the estimates. [Parameters, counts and commit](images/first_pass_stars.json), for this figure and the one of chemistry.*
+*Tier 2 stars, in the same cuts as the estimates. [Parameters, counts and commit](../images/first_pass_stars.json), for this figure and the one of chemistry.*
 
 * **The star counts cause it.** If every star is given the same dispersion, the pull is still −0.41.
 * **A few extreme stars do not.** Leaving out the 2% or 5% of stars furthest from the mean velocity gives −0.07 ± 0.52 and −0.36 ± 0.42. This lowers the dispersion, which moves the estimate towards zero, but it does not restore the pull.
@@ -51,7 +51,7 @@ The Jeans estimate depends mostly on how fast stars thin out with height. At +40
 
 ## Does the code work?
 
-Mock stars with a known acceleration went through the same code, 400 times. Each mock had as many stars in each window as the real sample. The [specification](specs/first-pass-jeans.md) sets out the pass marks, which were fixed first.
+Mock stars with a known acceleration went through the same code, 400 times. Each mock had as many stars in each window as the real sample. The [method](../methods/first-pass-jeans.md) sets out the pass marks, which were fixed first.
 
 | Mock | Largest average error, low-α | Largest average error, high-α | Pass marks met |
 |---|---|---|---|
@@ -75,7 +75,7 @@ Each estimate came within its own standard error of the truth in 65 to 75% of mo
 4. **Impurity in the red clump sample,** especially in Tier 2.
 5. **The error bars.** They cover sampling noise only.
 6. **One dimension.** Tilt, which couples radial and vertical motion, is left out ([Büdenbender et al. (2015)](https://arxiv.org/abs/1407.4808)). So are changes across the 1.5 kpc width of the sample.
-7. **Disequilibrium.** The method assumes a steady state, but the disc is disturbed ([Antoja et al. (2018)](https://arxiv.org/abs/1804.10196)). A disturbance of the size the plan expects is far below the noise here.
+7. **Disequilibrium.** The method assumes a steady state, but the disc is disturbed ([Antoja et al. (2018)](https://arxiv.org/abs/1804.10196)). A disturbance of the size the study design expects is far below the noise here.
 8. **Distances.** Each distance is the inverse of a parallax, with no allowance for the bias this causes ([Luri et al. (2018)](https://arxiv.org/abs/1804.09376)). The mock suggests that it is small.
 
 ## The weakest step
@@ -86,10 +86,10 @@ The small number of high-α stars comes second. It sets the size of the error ba
 
 ## How it was made
 
-*Every number in the results table, the mock table and the checks was regenerated from a fresh download on 27 December 2026, at commit `5b937b8`. Real stars: `scripts/first_pass_jeans.py --real`. Mock: the same script without `--real`, with random seed 1. [Getting started](getting-started.md#sample-of-real-stars) has the commands.*
+*Every number in the results table, the mock table and the checks was regenerated from a fresh download on 27 December 2026, at commit `5b937b8`. Real stars: `scripts/first_pass_jeans.py --real`. Mock: the same script without `--real`, with random seed 1. [Getting started](../code/getting-started.md#sample-of-real-stars) has the commands.*
 
 *The checks of extreme stars, missing stars, AspGap and direction were one-off calculations that are not in the package.*
 
 *The choices were committed before any velocity of a real star was downloaded. That commit, `f4bae28`, is kept in [pull request 58](https://github.com/Joe-Heffer/dualgrav/pull/58/commits) and not in the main history.*
 
-*An AI tool helped to write this draft and made these checks. That is [not independent review](specs/ai-use.md).*
+*An AI tool helped to write this draft and made these checks. That is [not independent review](../code/ai-use.md).*

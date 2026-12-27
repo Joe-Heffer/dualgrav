@@ -1,5 +1,7 @@
 # Data and populations
 
+The data the full study needs. The sample used so far is described under [methods](../methods/sample.md).
+
 ## Data
 
 * **Gaia DR3** for development, because published maps exist to compare with
@@ -38,7 +40,7 @@ For DR4, start with stars of 3,500 to 6,500 K brighter than G_RVS = 13, correcte
 
 The working target is about 0.9% in each population’s acceleration, for a $3\sigma$ detection at one location. It is uncertain in both directions, and applies only to breathing modes.
 
-* **Where it comes from.** The phase spiral suggests a disturbance 300 to 900 Myr ago, averaging about 500 ([arXiv:2212.11987](https://arxiv.org/abs/2212.11987)). The matching row of the [toy model](toy-results.md#uniform-kick-with-particles), 300 to 600 Myr, gives 0.9%. The 100 to 300 Myr row gives 3%
+* **Where it comes from.** The phase spiral suggests a disturbance 300 to 900 Myr ago, averaging about 500 ([arXiv:2212.11987](https://arxiv.org/abs/2212.11987)). The matching row of the [toy model](../results/early-checks.md#uniform-kick-with-particles), 300 to 600 Myr, gives 0.9%. The 100 to 300 Myr row gives 3%
 * **Self-gravity.** The 0.9% figure uses a uniform kick in a fixed potential. With self-gravity, that difference disappears. A breathing kick with self-gravity gives a difference of 0.046 km/s/Myr at 300 to 600 Myr, which needs about 0.8%
 * **Age of the disturbance.** In an N-body simulation, the disc moved coherently for at least 300 Myr before a clear spiral formed ([arXiv:2510.11801](https://arxiv.org/abs/2510.11801)). That could keep the steady-state errors large for longer. The same work revises the age of the disturbance to about 0.6 to 1.2 Gyr, which gives the errors more time to decay
 * **Weaker breathing.** These figures use a 5 km/s kick and the 12 and 25 km/s pair. With a 2 km/s kick and the chemical pair, the need at 300 to 600 Myr is about 0.1% at 400 pc and 0.4% at 800 pc. If breathing is this weak and old, a detection at one location is unlikely, and many locations must be combined

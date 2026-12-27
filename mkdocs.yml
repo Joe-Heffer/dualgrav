@@ -9,10 +9,6 @@ copyright: >-
   <a href="https://github.com/Joe-Heffer/dualgrav/blob/main/LICENSE">MIT</a>.
 edit_uri: edit/main/docs/
 
-# docs/README.md is the guide for readers on GitHub. The site has its own home page.
-exclude_docs: |
-  /README.md
-
 theme:
   name: material
   language: en
@@ -36,9 +32,32 @@ theme:
 
 nav:
   - Home: index.md
-  - Background:
-      - The problem: background.md
-      - Theory: theory.md
+  - The project:
+      - The question: project/question.md
+      - Theory: project/theory.md
+      - Prior work: project/prior-work.md
+  - Study design:
+      - Stages and decisions: study/stages.md
+      - Models and measures: study/comparisons.md
+      - False signals and null tests: study/false-signals.md
+      - Data and populations: study/data.md
+  - Methods:
+      - Toy models: methods/toy-models.md
+      - Estimators and error measures: methods/estimators.md
+      - The sample of real stars: methods/sample.md
+      - First-pass estimate: methods/first-pass-jeans.md
+      - Numerical convergence: methods/convergence.md
+  - Results:
+      - Toy models: results/toy-models.md
+      - Early checks: results/early-checks.md
+      - "First pass: real stars": results/first-pass.md
+      - Limitations: results/limitations.md
+  - Code:
+      - Getting started: code/getting-started.md
+      - Code reference: code/reference.md
+      - Repository and conventions: code/contributing.md
+      - Use of AI: code/ai-use.md
+  - Reference:
       - Glossary: glossary.md
       - Literature:
           - Overview: literature/README.md
@@ -48,46 +67,8 @@ nav:
           - Haines et al. (2019): literature/haines-et-al-2019.md
           - Widmark et al. (2021): literature/widmark-de-salas-monari-2021.md
           - Cheng et al. (2024): literature/cheng-et-al-2024.md
-  - Methods:
-      - Toy models: models.md
-      - Estimators and error measures: estimators.md
-  - Data:
-      - The sample of real stars: sample.md
-  - Results:
-      - Toy model results: results.md
-      - "First pass: real stars": first-pass.md
-      - Limitations: limitations.md
-  - Code:
-      - Getting started: getting-started.md
-      - Code reference: reference/index.md
-  - Project records:
-      - Plan:
-          - Overview: plan.md
-          - Working approach: plan/approach.md
-          - Prior work: plan/prior-work.md
-          - Theory: plan/theory.md
-          - Toy model results: plan/toy-results.md
-          - False signals: plan/false-signals.md
-          - Data and populations: plan/data.md
-          - Models and measures: plan/models.md
-          - Null and selection tests: plan/tests.md
-          - Stages and decisions: plan/stages.md
-          - Risks: plan/risks.md
-          - Related work: plan/related-work.md
-          - Supporting files: plan/supporting-files.md
-      - Evaluations:
-          - Population disagreement: evaluations/population-disagreement/report.md
-          - Papers citing Banik et al.: evaluations/population-disagreement/citing-papers.md
-      - Specifications:
-          - Overview: specs/index.md
-          - Repository: specs/repository.md
-          - Development slice: specs/development-slice.md
-          - First-pass sample: specs/first-pass-sample.md
-          - References: specs/references.md
-          - Use of AI: specs/ai-use.md
-          - Convergence: specs/convergence.md
-          - Jeans estimator: specs/jeans-estimator.md
-          - First-pass Jeans estimate: specs/first-pass-jeans.md
+      - "Evaluation: population disagreement": evaluations/population-disagreement/report.md
+      - "Evaluation: papers citing Banik": evaluations/population-disagreement/citing-papers.md
 
 hooks:
   - docs_hooks/figures.py

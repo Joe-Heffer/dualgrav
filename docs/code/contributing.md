@@ -1,0 +1,67 @@
+# Repository and conventions
+
+## Repository
+
+The project grows in layers inside one repository. Later work needs to vary the potential, the dispersion and the height, and must depend only on tested code.
+
+* Keep one installable package in `src/dualgrav/`, with a module for each part of the model. Add layers as new modules
+* Use `uv`, `ruff` and `pytest`, with `numpy` and `matplotlib` as the only runtime dependencies
+* Put the shared “kick and follow” step in `simulation.py`, because scripts and tests both need it
+* Put run metadata in `provenance.py`, because every result must record how it was made. Regenerate results from the commit that they record
+* Keep agent instructions in `AGENTS.md`. `CLAUDE.md` only imports that file
+* Describe current choices in `docs/`, and edit them in place
+* Plan work in GitHub issues, with no roadmap file
+* The site build draws figures and animation frames with the scripts, through `docs_hooks/figures.py`. Animations are drawn in the browser by `docs/javascripts/animations.js`, with no library. Each has a pause button, does not start on its own if the reader asks for reduced motion, and falls back to a still figure
+* Write maths in docs as `$…$` and `$$…$$`, which both the site and GitHub render. MathJax draws it on the site. The `privacy` plugin copies MathJax into the built site
+* Keep paper summaries in `docs/literature/`, one file per paper, so that they are in the repository and on the site. The folder is flat because a paper can bear on several topics
+* Give each fact one home in `docs/`, and link to it from elsewhere. `project/` holds the question and what is known, `study/` what will be done, `methods/` how the work is done now, `results/` what has been found and `code/` how to run it
+* Keep original scripts unmodified in `archive/`
+* Keep PDFs, survey data, generated results and personal data out of git. The one exception is `docs/images/`, which holds figures of real stars and their metadata. The site build cannot draw them without survey data. They hold binned counts, not catalogue rows
+
+## Changing the documents
+
+* Edit the page in place, in the same pull request as the code that it affects. Say why in the commit message
+* Keep one page per topic. Add a page only for a new topic, and add it to `mkdocs.yml`
+* Give the reason for each choice next to it
+* Past versions are in the git history. For example, `git log -p --follow docs/methods/sample.md`
+* The separate specification pages and numbered decision records that these replaced are also there. Use `git log -p -- docs/specs/ docs/decisions/`
+
+Some choices protect the result from being tuned. Being able to edit these pages does not relax the research rules:
+
+* Decision thresholds are fixed before runs, and are never adjusted after seeing a result
+* If a method or a cut changes after any data or result has been seen, say so on the page. State what had been seen and what changed. The git history alone is not enough, because a reader of the result may not look there
+
+## References
+
+[`docs/references.json`](../references.json) lists every paper cited by arXiv identifier or DOI, in [CSL-JSON](https://github.com/citation-style-language/schema). Zotero and Pandoc can read it.
+
+### Adding a citation
+
+Link to the paper in the text, as `https://arxiv.org/abs/...` or `https://doi.org/...`. Then run:
+
+```sh
+uv run python scripts/update_references.py
+```
+
+### What CI checks
+
+| Check | Fails when |
+|---|---|
+| Tests | A cited identifier has no record, or a record is not cited |
+| Tests | An author and year in the text fit no record |
+| Tests | A line links one arXiv paper but names a different first author or year |
+| `scripts/verify_references.py` | A record’s paper does not exist, or its title, authors or year differ from the source |
+
+The last check needs the network, so it has its own workflow, `.github/workflows/references.yml`. It runs when the records or the checking scripts change on a pull request or on `main`, once a week, and by hand. It can fail when a source is unavailable, or when a paper’s title or authors change. In the second case, delete the record and run the update script again.
+
+### What CI does not check
+
+* Whether a paper supports the sentence that cites it, including any figure quoted from it
+* A named source with no arXiv identifier or DOI, where it is listed in `UNCHECKED` in `tests/test_references.py`
+* A citation written in another form, such as a name without a year
+
+### What a record holds
+
+* `id` is the arXiv identifier or the DOI
+* For arXiv papers, `issued` is the year of the preprint. It can be earlier than the journal year used in the text
+* `DOI` on an arXiv record is the published version, where the authors had given it to arXiv when the record was made

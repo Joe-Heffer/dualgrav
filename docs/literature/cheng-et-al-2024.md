@@ -80,12 +80,12 @@ With the integral form, the thin disc is the one nearer the usual value of about
 This is the largest published disagreement between populations that the project has [recorded](../evaluations/population-disagreement/report.md). The points below are this project’s reading, not claims of the paper.
 
 * **The cause is open.** The disagreement cannot be read as a measure of disequilibrium. Density law, dispersion fit, form of the equations, tilt model and population mixing are all candidates
-* **The scale heights are assumed.** The density slope is not measured from the same stars. In the thick disc at 1 kpc, $\sigma_Z^2/h_Z$ is the largest term, so an error in $h_Z$ passes almost directly into $\Sigma$. In the thin disc, the gradient term is subtracted from it, so a 10% error in $h_Z$ changes $\Sigma$ by about 12% at $R$ = 8.5 kpc. The project’s [Jeans estimator](../specs/jeans-estimator.md) takes the density from the sample
+* **The scale heights are assumed.** The density slope is not measured from the same stars. In the thick disc at 1 kpc, $\sigma_Z^2/h_Z$ is the largest term, so an error in $h_Z$ passes almost directly into $\Sigma$. In the thin disc, the gradient term is subtracted from it, so a 10% error in $h_Z$ changes $\Sigma$ by about 12% at $R$ = 8.5 kpc. The project’s [Jeans estimator](../methods/estimators.md) takes the density from the sample
 * **Tilt is small but not negligible here.** From the fits at 8 < $R$ < 9 kpc, the tilt term is about 3% of the thin disc result and 8% of the thick disc result at 1 kpc
 * **Some causes are removed by construction.** Folding $+Z$ and $-Z$ together and setting the mean vertical velocity to zero means the analysis cannot show a north and south difference or a breathing flow
 * **No calibration.** There is no mock, so the difference expected from the method alone is unknown
-* **The populations differ from ours.** The split uses APOGEE [Mg/Fe]. The [first-pass sample](../specs/first-pass-sample.md) splits red clump stars by AspGap [α/M]
-* **Reproduction.** [Stage 2](../plan/stages.md#stage-2-published-disagreements) includes reproducing this result. It needs stars at all longitudes, so it cannot start while only the [development slice](../specs/development-slice.md) may be used
+* **The populations differ from ours.** The split uses APOGEE [Mg/Fe]. The [first-pass sample](../methods/sample.md) splits red clump stars by AspGap [α/M]
+* **Reproduction.** [Stage 2](../study/stages.md#stage-2-published-disagreements) includes reproducing this result. It needs stars at all longitudes, so it cannot start while only the [development slice](../methods/sample.md#the-development-slice) may be used
 
 ### What reproduction would need
 

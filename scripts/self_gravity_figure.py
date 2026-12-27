@@ -3,7 +3,7 @@
 The disc receives a uniform, breathing or mixed kick. The figure shows the error
 in the cold and hot populations, and the difference between them, 400 pc north of
 the plane. It stops at 300 Myr, because later times are not accurate enough (see
-docs/specs/convergence.md).
+docs/methods/convergence.md).
 
 Usage: uv run python scripts/self_gravity_figure.py [--output-dir results]
 """

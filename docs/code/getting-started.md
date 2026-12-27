@@ -43,7 +43,7 @@ uv run python scripts/convergence_table.py
 This takes about 12 minutes on four cores. It repeats both models with coarser and finer settings, and writes:
 
 * `convergence.csv`: the change in every error, by setting, kick, estimator, height and time window
-* `convergence_summary.csv`: the largest change for each setting, and whether it is below the [limit](specs/convergence.md)
+* `convergence_summary.csv`: the largest change for each setting, and whether it is below the [limit](../methods/convergence.md)
 * `convergence_order.csv`: how fast the error falls as the time step is halved
 * `convergence.json`: parameters, random seed, git commit and package versions
 
@@ -66,7 +66,7 @@ uv run python scripts/fetch_development_slice.py
 uv run python scripts/select_first_pass_sample.py
 ```
 
-The first script streams up to about 2.5 GB and keeps about 260 MB in `data/`. It took about ten minutes. It fetches no velocities unless asked. The second writes `first_pass_counts.csv` and `first_pass_counts.json` to `results/`, and the selected stars to `data/`. The choices and counts are in the [first-pass sample specification](specs/first-pass-sample.md).
+The first script streams up to about 2.5 GB and keeps about 260 MB in `data/`. It took about ten minutes. It fetches no velocities unless asked. The second writes `first_pass_counts.csv` and `first_pass_counts.json` to `results/`, and the selected stars to `data/`. The choices and counts are in the [sample page](../methods/sample.md).
 
 To estimate the acceleration from these stars:
 
@@ -75,7 +75,7 @@ uv run python scripts/fetch_development_slice.py --velocities
 uv run python scripts/first_pass_jeans.py --real
 ```
 
-The first command fetches the velocities. The second writes `first_pass_jeans.csv` and `first_pass_jeans.json` to `results/`. The [first pass page](first-pass.md) explains the result.
+The first command fetches the velocities. The second writes `first_pass_jeans.csv` and `first_pass_jeans.json` to `results/`. The [first pass page](../results/first-pass.md) explains the result.
 
 To check the same code on mock stars, which needs no data and takes about a minute and a half:
 
@@ -85,7 +85,7 @@ uv run python scripts/first_pass_jeans.py
 
 This writes `first_pass_mock.csv` and `first_pass_mock.json`.
 
-Download only the [development slice](specs/development-slice.md) until the analysis choices are fixed.
+Download only the [development slice](../methods/sample.md#the-development-slice) until the analysis choices are fixed.
 
 ## Diagrams for this site
 

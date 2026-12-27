@@ -1,13 +1,11 @@
-# Toy model results
+# Early checks
 
-These results come from 1D models of stars moving vertically through the disc. They guide the design of Stage 1 and are not measurements of the Milky Way. They have one dimension and no observational errors, except where selection, tilt or noise is added on purpose.
+These results come from scripts written before the package. **This package does not yet reproduce them**, and [most of the scripts are not in the repository](#scripts-and-notes-behind-these-results). Treat them as a guide to the design of [Stage 1](../study/stages.md), not as measurements of the Milky Way.
 
 * The cold population has a velocity dispersion of 12 km/s and the hot one 25 km/s, unless stated
 * Error means the estimate minus the true acceleration, in km/s/Myr
 * The noise-free check and the two-sided averaging use a least-squares fit. The estimator behind the [realistic breathing table](https://github.com/Joe-Heffer/dualgrav/issues/26) was not recorded
-* The potential is fixed, except under [Averaging the two sides of the plane](#averaging-the-two-sides-of-the-plane) and [Realistic breathing strengths and dispersions](#realistic-breathing-strengths-and-dispersions), which include self-gravity
-
-Most of the scripts behind these results are [not in the repository](supporting-files.md).
+* The potential is fixed, except under [averaging the two sides of the plane](toy-models.md#averaging-the-two-sides-of-the-plane) and [Realistic breathing strengths and dispersions](#realistic-breathing-strengths-and-dispersions), which include self-gravity
 
 ## Summary
 
@@ -58,39 +56,9 @@ The 5 km/s breathing kick starts at 10 km/s/kpc near the plane. This is above th
 
 ## Pointwise and abundance check
 
-A further noise-free check confirms the argument under [What a second population adds](theory.md#what-a-second-population-adds). Cold, hot and abundance-based estimates agree at each point to better than 0.001, while the typical pointwise error is 0.2 to 0.5.
+A further noise-free check confirms the argument under [What a second population adds](../project/theory.md#what-a-second-population-adds). Cold, hot and abundance-based estimates agree at each point to better than 0.001, while the typical pointwise error is 0.2 to 0.5.
 
 An abundance-based estimate does not remove the error. At 400 pc, 100 to 300 Myr after a uniform kick, its RMS error is 0.20, against 0.18 for the cold population and 0.07 for the hot one. This is a local fit weighted by star counts. OTI fits a smooth model to a whole region, so its error could differ.
-
-## Averaging the two sides of the plane
-
-True vertical gravity reverses sign across the plane. If the whole disc is kicked in one direction, the error is mostly the same on both sides, so averaging cancels most of it. A breathing error reverses sign like gravity, so averaging does nothing.
-
-This was tested with the noise-free method, in the fixed potential and in a self-gravitating 1D disc. That disc has equal surface densities of 12 and 25 km/s stars in a halo of uniform density. Its true acceleration at 400 pc starts at 1.31 km/s/Myr. Values are RMS errors at 400 pc, 100 to 300 Myr after a 5 km/s kick. “Mixed” is half uniform and half breathing.
-
-| Potential | Kick | Hot error, one side | Hot error, averaged | Cold–hot difference, one side |
-|---|---|---|---|---|
-| Fixed | Uniform | 0.075 | 0.032 | 0.157 |
-| Fixed | Breathing | 0.034 | 0.034 | 0.121 |
-| Self-gravitating | Uniform | 0.071 | 0.001 | 0.002 |
-| Self-gravitating | Breathing | 0.048 | 0.048 | 0.137 |
-| Self-gravitating | Mixed | 0.035 (north), 0.051 (south) | 0.025 | 0.074 |
-
-With no kick, the numerical error is about 0.002.
-
-The self-gravitating model in this repository reproduces its rows, except the mixed-kick difference of 0.074. It gives 0.087 north and 0.070 south. The [cause is unknown](https://github.com/Joe-Heffer/dualgrav/issues/24).
-
-* **With self-gravity, the population difference misses a uniform kick completely.** The disc bobs through the halo as a rigid body, so both populations have the same error. The large differences after uniform kicks in the earlier tables come from leaving out self-gravity.
-* **This error does not affect density.** It is the same at every height, so it drops out of the gradient of the acceleration.
-* **In the fixed potential, the error left after averaging grows roughly as the square of the kick.** Halving the kick cuts it from 0.032 to 0.009.
-* **The difference detects a breathing mode but barely corrects it.** The best single scaling reduces the hot error by 4% with self-gravity and 21% without. This was fitted to the same data, so it is optimistic.
-* **The loss still matters.** With an absolute-value loss, the averaged hot error is 0.068 for the fixed uniform kick and 0.162 for the self-gravitating breathing kick.
-
-Limits:
-
-* Exact cancellation needs a uniform halo and one dimension. Real bends vary across the disc, so some population difference could return
-* Averaging discards any true north–south difference in gravity. Donlon, Widrow and Chakrabarti (2026) report a possible one, with large uncertainties
-* Selection errors that are the same on both sides do not cancel. Incompleteness with distance is an example
 
 ## Which population is best
 
@@ -147,3 +115,44 @@ A 1D test compared a normal fit, where the density is known, with a conditional 
 
 * **It increases the disequilibrium error.** At 400 pc, 100 to 300 Myr after a breathing kick, the hot error rises from 0.034 to 0.230 and the cold error from 0.144 to 0.451. The penalty is small by 600 to 1,000 Myr.
 * **A successful fit is not evidence that it works.** A single-dispersion population gives no unique answer in a steady state. After a kick it does, because the disturbance supplies the non-Gaussian shape.
+
+## Scripts and notes behind these results
+
+The project draws on scripts and notes from an earlier folder. Only two of the scripts are in this repository so far. Results that rest on the others cannot yet be reproduced from their original code.
+
+### Scripts
+
+| Script | What it does | In the repository |
+|---|---|---|
+| `dual-species-toy-simulation.py` | The original particle simulation | [Yes](https://github.com/Joe-Heffer/dualgrav/blob/main/archive/dual-species-toy-simulation.py) |
+| `dual-species-diagnostic-checks.py` | The noise-free check, false-signal estimates and $\sigma^2$ fit | [Yes](https://github.com/Joe-Heffer/dualgrav/blob/main/archive/dual-species-diagnostic-checks.py) |
+| `phase-winding-check.py` | How far the spiral should wind at each velocity dispersion | No |
+| `abundance-contour-check.py` | Pointwise errors for each population, and an abundance-based estimate | No |
+| `baseline-population-check.py` | Error against velocity dispersion, with selection, tilt and noise added | No |
+| `driven-disturbance-check.py` | Errors under a continuing spiral-like force | No |
+| `north-south-averaging-checks.py` | Averaging the two sides of the plane, with and without self-gravity | No |
+| `conditional-method-check.py` | Fits with the density left free, and two populations with shared selection | No |
+| `li-widrow-force-check.py` | Accelerations from the published cold and hot fits | No |
+| `observed-breathing-check.py` | Errors and population differences for weak breathing and realistic dispersions | No |
+| `dr4-velocity-error-check.py` | False population differences from Gaia DR4 velocity errors | No |
+
+### Notes
+
+The report on population disagreement is in the repository:
+
+* [`report.md`](../evaluations/population-disagreement/report.md) and [`citing-papers.md`](../evaluations/population-disagreement/citing-papers.md) support [Comparing populations](../project/prior-work.md#comparing-populations) and [Limits of the searches](../project/prior-work.md#limits-of-the-searches)
+
+None of these is in the repository:
+
+| File | Supports |
+|---|---|
+| `baseline-population-evaluation.md` | [Which population is best](#which-population-is-best) |
+| `novelty-report-evaluation.md` | [Limits of the searches](../project/prior-work.md#limits-of-the-searches) |
+| `orbital-torus-imaging-evaluation.md` | [Orbital Torus Imaging](../project/prior-work.md#orbital-torus-imaging) |
+| `phase-spiral-methods-evaluation.md` | [Methods that use the phase spiral](../project/prior-work.md#methods-that-use-the-phase-spiral) |
+| `population-vertical-motion-evaluation.md` | [Vertical motion by population](../project/prior-work.md#vertical-motion-by-population) |
+| `selection-free-methods-evaluation.md` | [Methods that avoid the spatial selection function](../project/prior-work.md#methods-that-avoid-the-spatial-selection-function) |
+| `uniqueness-evaluation.md` | [When one snapshot fixes the acceleration](../project/theory.md#when-one-snapshot-fixes-the-acceleration) |
+| `phase-spiral-references.bib` | [Phase-spiral papers](../project/prior-work.md#phase-spiral-methods) |
+
+When a file is found, put scripts in `archive/`, notes in `docs/evaluations/` and `.bib` files in `docs/literature/`.

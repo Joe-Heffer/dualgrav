@@ -51,11 +51,11 @@ The points below are this project’s reading, not claims of the paper.
 * **An error that a comparison could miss.** 40 areas give much the same unexpected shape. Agreement between them would be no evidence that it is right. This is the second part of the project’s question
 * **These are not population comparisons.** The samples differ in place, height cut and, between regions, magnitude. Magnitude changes with distance from the Sun, so the two cannot be separated. The paper does not report the difference between populations in one volume
 * **The cause is not established.** The true potential is unknown. The breathing mode is an inference from what else fails to explain the result, and the paper does not simulate or fit one
-* **The quiet moment of a breathing mode.** Zero mean velocity can coincide with a large $\partial u/\partial t$, which biases [the estimators here](../estimators.md). The [theory page](../theory.md#the-size-of-the-error) gives the formulae
+* **The quiet moment of a breathing mode.** Zero mean velocity can coincide with a large $\partial u/\partial t$, which biases [the estimators here](../methods/estimators.md). The [theory page](../project/theory.md#the-size-of-the-error) gives the formulae
 * **The estimator differs.** The main result fits a distribution function with a parametric potential. The project mainly uses Jeans and least-squares estimators, so sizes of bias need not carry over. Appendix C is the closer comparison
 * **Smaller causes of disagreement.** Masked clusters, clumps such as the one in B8, and the fitted $Z_\odot$ all change results between areas. Population differences in real data need checks for these
-* **Heights.** The effect is within about 60 pc of the plane. The project’s [toy results](../results.md) are at 400 and 800 pc, so they do not test it
-* **Data rule.** The paper’s areas cover all longitudes. The analysis cannot be repeated on them now, because only the [development slice](../specs/development-slice.md) may be used
+* **Heights.** The effect is within about 60 pc of the plane. The project’s [toy results](../results/toy-models.md) are at 400 and 800 pc, so they do not test it
+* **Data rule.** The paper’s areas cover all longitudes. The analysis cannot be repeated on them now, because only the [development slice](../methods/sample.md#the-development-slice) may be used
 
 ## Check before quoting
 
