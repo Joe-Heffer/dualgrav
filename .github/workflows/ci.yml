@@ -1,9 +1,23 @@
 name: CI
 
+# Pushes to other branches are checked through their pull request, so that each
+# commit runs once. Only files that no check reads are ignored. Markdown is not
+# ignored, because a test checks its citations.
 on:
   push:
+    branches: [main]
+    paths-ignore: &unchecked
+      - .github/workflows/docs.yml
+      - .github/workflows/references.yml
+      - CITATION.cff
+      - LICENSE
+      - mkdocs.yml
+      - docs/images/**
+      - docs/javascripts/**
   pull_request:
     branches: [main]
+    paths-ignore: *unchecked
+  workflow_dispatch:
 
 permissions:
   contents: read
