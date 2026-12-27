@@ -103,6 +103,8 @@ This method was committed before any chemistry was looked at. One condition was 
 
 **Why the condition was added.** The first fit treated a few stray stars as a population. In some bins it put the minimum near [α/M] = −0.1, below both groups. The peaks removed hold under 2% of the height of the main peak. Any limit from 2% to 10% gives the same line. No velocities or population counts had been seen.
 
+**Change of code for the smoothing.** The smoothing and the search for peaks now use SciPy, and no longer our own code. This was changed after the line, the counts and the first accelerations had been seen. The rule for choosing the minimum is the same. On 20,000 random samples, the two gave the same minimum in all but two. In those two, of 58 and 141 stars, neighbouring bins tied for the lowest and the other one was chosen. Every bin here has at least 500 stars. The line below was made with the old code and has not been remade.
+
 ## The line
 
 [α/M] = 0.099 − 0.182 [M/H], for [M/H] from −0.55 to +0.05, and level outside that range.

@@ -47,6 +47,14 @@ This takes about 12 minutes on four cores. It repeats both models with coarser a
 * `convergence_order.csv`: how fast the error falls as the time step is halved
 * `convergence.json`: parameters, random seed, git commit and package versions
 
+To extend the fixed-potential check to 1.5 Gyr and measure phase mixing:
+
+```sh
+uv run python scripts/late_convergence.py
+```
+
+This takes about 4 minutes on two cores. It writes `late_convergence.csv`, `late_convergence_summary.csv`, `late_convergence_order.csv`, `late_errors.csv`, `late_mixing.csv` and `late_convergence.json` to `results/`.
+
 ## Continuing force
 
 ```sh

@@ -9,6 +9,7 @@ from dataclasses import dataclass
 
 import numpy as np
 from numpy.typing import NDArray
+from scipy.optimize import root
 
 from dualgrav.estimators import _window
 
@@ -71,21 +72,21 @@ def fit_symmetric(
         columns.append((middle > offset).astype(float))
     design = np.column_stack(columns)
     width = np.log(high - low)
-    # Newton's method, from a weighted straight fit to the logarithms.
-    log_mean = np.log(np.maximum(counts, 0.5))
-    for _ in range(100):
-        mean = np.exp(log_mean)
-        target = log_mean - width + (counts - mean) / mean
-        root = np.sqrt(mean)
-        coefficients = np.linalg.lstsq(design * root[:, None], target * root)[0]
-        updated = design @ coefficients + width
-        step = np.abs(updated - log_mean).max()
-        log_mean = updated
-        if step < 1e-10:
-            break
-    else:
+
+    # The likelihood is highest where its gradient is zero. There is only one such
+    # point. The search starts from a straight fit to the logarithms.
+    def gradient(coefficients: NDArray[np.float64]) -> NDArray[np.float64]:
+        return design.T @ (np.exp(design @ coefficients + width) - counts)
+
+    def curvature(coefficients: NDArray[np.float64]) -> NDArray[np.float64]:
+        return (design.T * np.exp(design @ coefficients + width)) @ design
+
+    start = np.linalg.lstsq(design, np.log(np.maximum(counts, 0.5)) - width)[0]
+    solution = root(gradient, start, jac=curvature, method="lm", tol=1e-12)
+    if not solution.success:
         raise RuntimeError("the fit to the counts did not converge")
-    expected = np.exp(log_mean)
+    coefficients = solution.x
+    expected = np.exp(design @ coefficients + width)
     return CountFit(offset, coefficients, expected, _deviance(counts, expected))
 
 

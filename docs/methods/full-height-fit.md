@@ -76,3 +76,5 @@ No data are downloaded. The slice count is scaled to the other 300° of longitud
 ## What had been seen
 
 The choices and marks above were fixed on 27 December 2026, before any of these estimators had been written or run. Already known were the first-pass result, the count audit, and the rough estimate in [issue 78](https://github.com/Joe-Heffer/dualgrav/issues/78) of a 5% high-α error from a fit. That estimate implies that mark 3 will probably fail. The dispersions of the mixtures were calculated while the shares were being chosen.
+
+**Change of code for the fits.** They now use a SciPy solver, and no longer our own. This was changed after the results had been seen. The likelihood is the same. The two were compared on every input of `scripts/full_height_table.py`, with 5 random mocks of each kind instead of 400. Accelerations and their errors differed by less than 4 parts in 10⁹. The published tables were made with the old code.

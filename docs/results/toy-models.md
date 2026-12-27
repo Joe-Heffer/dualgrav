@@ -141,6 +141,60 @@ Limits:
 * Averaging discards any true north–south difference in gravity. Donlon, Widrow and Chakrabarti (2026) report a possible one, with large uncertainties
 * Selection errors that are the same on both sides do not cancel. Incompleteness with distance is an example
 
+## Late times and phase mixing (fixed potential)
+
+The fixed potential was run to 1,500 Myr at the converged all-estimator settings (`dt` = 0.5 Myr, `dz` = 0.5 pc, `n_v` = 9,601; see [late-time convergence](../methods/convergence.md#late-times-600-to-1500-myr-fixed-potential)). RMS errors and cold–hot differences for the main Jeans estimator (`jeans_central`), in km/s/Myr:
+
+| Kick | Height (pc) | Time (Myr) | Cold error | Hot error | Cold–hot difference |
+|---|---|---|---|---|---|
+| Breathing | 400 | 600 to 900 | 0.023 | 0.003 | 0.020 |
+| Breathing | 400 | 900 to 1,200 | 0.013 | 0.002 | 0.012 |
+| Breathing | 400 | 1,200 to 1,500 | 0.009 | 0.001 | 0.008 |
+| Breathing | 800 | 600 to 900 | 0.104 | 0.012 | 0.094 |
+| Breathing | 800 | 900 to 1,200 | 0.059 | 0.007 | 0.053 |
+| Breathing | 800 | 1,200 to 1,500 | 0.039 | 0.005 | 0.035 |
+| Uniform | 400 | 600 to 900 | 0.051 | 0.005 | 0.046 |
+| Uniform | 400 | 900 to 1,200 | 0.029 | 0.003 | 0.026 |
+| Uniform | 400 | 1,200 to 1,500 | 0.019 | 0.002 | 0.017 |
+| Uniform | 800 | 600 to 900 | 0.215 | 0.015 | 0.207 |
+| Uniform | 800 | 900 to 1,200 | 0.128 | 0.008 | 0.122 |
+| Uniform | 800 | 1,200 to 1,500 | 0.073 | 0.006 | 0.069 |
+
+**Do not read the uniform-kick rows as late-time predictions.** This model omits self-gravity, which changes them in two ways:
+
+* The cold–hot difference is exaggerated. With self-gravity it [disappears](#averaging-the-two-sides-of-the-plane)
+* The error does not fade with self-gravity. In a uniform halo the disc [bobs as a rigid body](../methods/rigid-motion.md), with nothing to damp it. For a 5 km/s kick and this halo, the formula gives an RMS error of 0.077 over a full cycle, at every height. That is larger than every 400 pc value in the table
+
+### Frequency spread and envelope decay
+
+In `src/dualgrav/mixing.py`, the spread in vertical orbital frequency $\sigma_\Omega$ is a rough measure of how fast the phase spiral winds. Globally over the isothermal population, cold stars (12 km/s) have $\sigma_\Omega = 0.00532$ rad/Myr ($1/\sigma_\Omega = 188$ Myr) and hot stars (25 km/s) have $\sigma_\Omega = 0.01126$ rad/Myr ($1/\sigma_\Omega = 89$ Myr). Turns are $\sigma_\Omega t/2\pi$, the spread in phase after a time $t$. Locally, at fixed height:
+
+| Population | Height (pc) | $\sigma_\Omega$ (rad/Myr) | $1/\sigma_\Omega$ (Myr) | Turns at 600 Myr | Turns at 1,500 Myr |
+|---|---|---|---|---|---|
+| Cold (12 km/s) | 400 | 0.00242 | 413 | 0.23 | 0.58 |
+| Cold (12 km/s) | 800 | 0.00115 | 872 | 0.11 | 0.27 |
+| Hot (25 km/s) | 400 | 0.00636 | 157 | 0.61 | 1.52 |
+| Hot (25 km/s) | 800 | 0.00330 | 303 | 0.32 | 0.79 |
+
+Using a 50 Myr sliding RMS envelope of the `jeans_central` error, the last times it falls below 50%, 25% and 10% of its own peak are:
+
+| Kick | Height (pc) | Population | $t_{50}$ (Myr) | $t_{25}$ (Myr) | $t_{10}$ (Myr) | $2t_{50} - t_{25}$ (Myr) |
+|---|---|---|---|---|---|---|
+| Breathing | 400 | Cold | 199 | 336 | 623 | 62 |
+| Breathing | 400 | Hot | 99 | 133 | 203 | 64 |
+| Breathing | 800 | Cold | 391 | 628 | 1,105 | 154 |
+| Breathing | 800 | Hot | 161 | 237 | 414 | 85 |
+| Uniform | 400 | Cold | 425 | 622 | 1,065 | 228 |
+| Uniform | 400 | Hot | 144 | 237 | 264 | 50 |
+| Uniform | 800 | Cold | 842 | 1,127 | not reached | 556 |
+| Uniform | 800 | Hot | 282 | 411 | 591 | 153 |
+
+* **Hot stars decay sooner in this fixed potential.** Their local frequency spread is 2.6 to 2.9 times wider than the cold stars’ spread, and their error envelope drops below each threshold 2 to 4 times earlier. These are two populations in one potential, so this does not show that decay time scales with the spread
+* **The `2t50 - t25` measure is rough.** For a delayed pure exponential it recovers the delay, but real envelopes are smoothed over 50 Myr and are not pure exponentials. For `least_squares` after a breathing kick, it is −7 Myr (cold, 400 pc) and −38 Myr (hot, 800 pc)
+* **This does not test self-gravity.** Whether self-gravity delays the start of mixing differently for hot and cold stars remains open under [#93](https://github.com/Joe-Heffer/dualgrav/issues/93) and [#59](https://github.com/Joe-Heffer/dualgrav/issues/59)
+
+*Run with `scripts/late_convergence.py --workers 2` from base commit `9c1e035` (script uncommitted at run time), with no random numbers. A second run, at commit `63d6acd`, gave the same figures.*
+
 ## Not done yet
 
 * No estimate from real stars can be trusted yet. A [first pass](first-pass.md) has been run, without allowing for missing stars.
