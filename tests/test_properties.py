@@ -84,8 +84,21 @@ def test_leapfrog_retraces_its_path(z, v, dt, n_steps):
     Errors are measured as the length of (ω δz, δv), where ω² is the largest
     gradient of the acceleration. One step can stretch that length by at most
     exp(ω dt), because each half kick stretches it by at most exp(ω dt / 4) and
-    the drift by exp(ω dt / 2). The error added by each of the 2n steps is
-    therefore stretched by at most exp(ω n dt) by the time the run ends.
+    the drift by exp(ω dt / 2). The same holds for a step backwards.
+
+    Number the half kicks and drifts of the run forwards in order. Without
+    rounding, each is exactly undone by its partner in the run backwards. Let e_j
+    be the rounding error added by part j on the way out, g_j that added by its
+    partner, and L_j the most that either stretches an error. Compare the two
+    computed paths. If they are d_j apart after part j, then undoing it gives
+
+        d_(j-1) ≤ L_j (d_j + e_j) + g_j
+
+    The run backwards starts where the run forwards ends, so the first d is zero.
+    An error made in part j is therefore stretched by at most L_j ... L_1. The
+    later parts of the run forwards do not count, because their partners undo
+    them. Parts 1 to j lie within n steps, so none of the errors from the 2n steps
+    is stretched by more than exp(ω n dt).
     """
     potential = DiscHaloPotential()
     there = leapfrog(z, v, potential, dt, n_steps)
@@ -146,7 +159,7 @@ def test_order_of_the_stars_does_not_matter(subtract_mean, data):
     x = (z - height) / half_width
     inside = np.abs(x) < 1
     n, x = np.count_nonzero(inside), x[inside]
-    # No choice of signs or mean can make the estimate or its error larger.
+    # No choice of signs or mean can make the estimate larger.
     largest = (2 / half_width) * (v**2 + variance)[inside].sum() / (1 - x**2).sum()
     if subtract_mean:
         # A least-squares fit is good to a modest multiple of n times EPS times
@@ -155,7 +168,9 @@ def test_order_of_the_stars_does_not_matter(subtract_mean, data):
         condition = np.linalg.cond(np.column_stack([np.ones(n), x]))
         limit = 40 * n * EPS * condition * largest
         assert abs(again - first) <= limit
-        # The change in the estimate also enters its error.
+        # The error is the length of (pull - estimate * kernel) / kernel.sum(). A
+        # length is at most the sum of sizes, so the changes in the pulls and in
+        # the estimate each move it by at most the limit.
         assert abs(again_error - first_error) <= 2 * limit
     else:
         assert again == first
