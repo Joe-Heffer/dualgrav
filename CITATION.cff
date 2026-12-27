@@ -5,6 +5,7 @@ abstract: >-
   Tests of how well comparing stellar populations measures errors in Galactic
   gravity estimates.
 type: software
+license: MIT
 authors:
   - given-names: "Joe Salvador Thornhill"
     family-names: "Heffer"

@@ -34,6 +34,19 @@ This takes about a minute and writes two files to `results/`:
 * `self_gravity.csv`: RMS errors on each side of the plane and averaged, by kick, estimator and time window. The rows with no kick show the numerical error
 * `self_gravity.json`: parameters, random seed, git commit and package versions
 
+## Numerical convergence
+
+```sh
+uv run python scripts/convergence_table.py
+```
+
+This takes about 12 minutes on four cores. It repeats both models with coarser and finer settings, and writes:
+
+* `convergence.csv`: the change in every error, by setting, kick, estimator, height and time window
+* `convergence_summary.csv`: the largest change for each setting, and whether it is below the [limit](specs/convergence.md)
+* `convergence_order.csv`: how fast the error falls as the time step is halved
+* `convergence.json`: parameters, random seed, git commit and package versions
+
 ## Mock star samples
 
 ```sh
@@ -43,7 +56,7 @@ uv run python scripts/make_mock.py
 This takes about a minute. It draws a million stars for each population, in a steady state and 200 Myr after a uniform or breathing kick. It writes:
 
 * `mock.npz`: height in pc and vertical velocity in km/s of every star
-* `mock.csv`: Jeans estimates from the stars, with standard errors, next to the noise-free and true values
+* `mock.csv`: both Jeans estimates from the stars, with standard errors, next to the noise-free and true values
 
 ## Sample of real stars
 

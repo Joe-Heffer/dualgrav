@@ -49,4 +49,8 @@ AI tools, mainly Anthropic’s Claude, help with this project, including its cod
 
 ## Licence
 
-Not decided yet, so no licence has been granted.
+The code is released under the [MIT Licence](LICENSE).
+
+The documentation and figures, including the README, the pages in `docs/` and the figures drawn from the code, are released under the [Creative Commons Attribution 4.0 International Licence (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). Code samples within them are also available under the MIT Licence.
+
+Please credit Joe Salvador Thornhill Heffer, using the details in [CITATION.cff](CITATION.cff). Cited papers and survey data remain under their own terms.

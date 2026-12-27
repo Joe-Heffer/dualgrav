@@ -3,6 +3,10 @@ site_description: Tests of how well comparing stellar populations measures error
 site_url: https://joe-heffer.github.io/dualgrav/
 repo_url: https://github.com/Joe-Heffer/dualgrav
 repo_name: Joe-Heffer/dualgrav
+copyright: >-
+  © 2026 Joe Salvador Thornhill Heffer. Documentation and figures:
+  <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Code:
+  <a href="https://github.com/Joe-Heffer/dualgrav/blob/main/LICENSE">MIT</a>.
 edit_uri: edit/main/docs/
 
 # docs/README.md is the guide for readers on GitHub. The site has its own home page.
@@ -69,6 +73,8 @@ nav:
           - Development slice: specs/development-slice.md
           - First-pass sample: specs/first-pass-sample.md
           - Use of AI: specs/ai-use.md
+          - Convergence: specs/convergence.md
+          - Jeans estimator: specs/jeans-estimator.md
 
 hooks:
   - docs_hooks/figures.py

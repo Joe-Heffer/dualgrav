@@ -14,7 +14,7 @@
 | 8 | A velocity test on one population, which measures how the steady-state estimate changes with velocity at fixed height | Baseline to beat for detecting and predicting error |
 | 9 | The best single population, averaged over the two sides of the plane | Baseline to beat for acceleration |
 
-Use Jeans estimates first. Move to the public [Deep Potential](https://arxiv.org/abs/2507.03742) code only after Stage 1. Whether the Jeans estimate subtracts the mean velocity is [still to be decided](https://github.com/Joe-Heffer/dualgrav/issues/25).
+Use Jeans estimates first. Move to the public [Deep Potential](https://arxiv.org/abs/2507.03742) code only after Stage 1. The main Jeans estimate subtracts the mean velocity. Report the form that uses $\langle v^2\rangle$ beside it. The [specification](../specs/jeans-estimator.md) gives the reasons.
 
 ### Models 3 and 9: the best single population
 
