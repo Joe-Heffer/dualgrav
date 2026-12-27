@@ -1,0 +1,70 @@
+# Instructions for coding agents
+
+## Research question
+
+When stellar populations disagree about the Milky Way’s gravity, how much of the disagreement is caused by disequilibrium, and how much of the true error does it miss?
+
+`docs/plan.md` is the source of truth. Propose changes to it, and do not edit it without being asked. Planned work is in GitHub issues. Do not add a roadmap file.
+
+## Commands
+
+```sh
+uv sync
+uv run ruff check .
+uv run ruff format --check .
+uv run pytest
+uv run python scripts/toy_reference_table.py
+```
+
+## Layout
+
+* `src/dualgrav/units.py`: constants and conversions
+* `src/dualgrav/potentials.py`: fixed disc and halo
+* `src/dualgrav/disturbances.py`: uniform and breathing kicks
+* `src/dualgrav/dynamics.py`: leapfrog and backwards tracing
+* `src/dualgrav/populations.py`: isothermal starting distributions
+* `src/dualgrav/simulation.py`: combines the above into snapshots of f(z, v, t)
+* `src/dualgrav/estimators.py`: steady-state acceleration estimates
+* `src/dualgrav/metrics.py`: RMS errors in time windows
+* `src/dualgrav/provenance.py`: run metadata
+* `scripts/`: runs that write to `results/`
+* `archive/`: original scripts. Never change them
+* `docs/decisions/`: decision records
+
+## Units
+
+* Heights are in pc, times in Myr, and densities in M⊙/pc² or M⊙/pc³
+* Velocities are in pc/Myr inside the package. Names ending in `_kms` hold km/s
+* Accelerations are in pc/Myr² inside the package. Report them in km/s/Myr
+* 1 km/s = 1.0227 pc/Myr
+* Error means the estimate minus the true acceleration
+
+## Research rules
+
+* Decision thresholds are fixed before runs. Never adjust one after seeing a result
+* Use only the development slice of real data until the analysis choices are fixed. The slice is not yet defined, so do not download survey data
+* Keep training and held-out simulation runs separate
+* Compare populations using the same estimator, and report the estimator with every result
+* Do not report the correlation between the population difference and the cold population’s error as evidence. It is high by construction
+* Every result records its parameters, random seed and git commit. Use `provenance.run_metadata`
+* Many literature figures came from automated extraction. Check them against the papers before quoting them
+
+## Code rules
+
+* Every new physics function needs a test against a known answer or a limiting case
+* If a test fails, find the cause. Do not loosen a tolerance or change a reference value to make it pass
+* Prefer functions and small dataclasses to class hierarchies
+* Do not add empty modules or placeholders for later work
+* Runtime dependencies are `numpy` and `matplotlib`. Ask before adding another
+* Explain astronomy choices briefly in docstrings. The reader knows physics and may be new to Galactic dynamics
+
+## Never commit
+
+* Personal data, such as contact details, correspondence or notes about contacting people. Citations of published papers are fine
+* PDFs, survey data, generated results or `context/`
+
+## Writing style
+
+* Plain British English and short sentences
+* `*` for bullets
+* No overclaiming. State what a result does not show

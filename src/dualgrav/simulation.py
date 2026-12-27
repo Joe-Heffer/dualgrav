@@ -1,0 +1,106 @@
+"""Noise-free evolution of a kicked population.
+
+Stars do not collide, so the phase-space density f(z, v, t) is constant along
+each orbit. The value at any point is found by tracing the orbit back to t = 0,
+undoing the kick, and evaluating the starting distribution there. No particles
+are sampled, so there is no random noise.
+"""
+
+from collections.abc import Sequence
+from dataclasses import dataclass
+
+import numpy as np
+from numpy.typing import NDArray
+
+from dualgrav.disturbances import Kick
+from dualgrav.dynamics import trace_back
+from dualgrav.populations import isothermal
+from dualgrav.potentials import Potential
+
+
+@dataclass(frozen=True)
+class Grid:
+    """Numerical settings. The defaults reproduce the reference values.
+
+    Attributes:
+        v_max: Largest velocity in pc/Myr. The grid runs from -v_max to v_max.
+        n_v: Number of velocities.
+        dz: Height step in pc, used for gradients.
+        dt: Time step in Myr.
+        t_max: Last snapshot time in Myr.
+        t_output: Time between snapshots in Myr. Must be a multiple of dt.
+    """
+
+    v_max: float = 240.0
+    n_v: int = 2401
+    dz: float = 2.0
+    dt: float = 0.25
+    t_max: float = 600.0
+    t_output: float = 2.0
+
+    def __post_init__(self) -> None:
+        """Reject times that the time step cannot reach exactly."""
+        for name, ratio in (
+            ("t_output / dt", self.t_output / self.dt),
+            ("t_max / t_output", self.t_max / self.t_output),
+        ):
+            if ratio < 1 or not np.isclose(ratio, round(ratio)):
+                raise ValueError(f"{name} must be a whole number, not {ratio}")
+
+    @property
+    def velocities(self) -> NDArray[np.float64]:
+        """Velocity grid in pc/Myr."""
+        return np.linspace(-self.v_max, self.v_max, self.n_v)
+
+
+@dataclass(frozen=True)
+class Snapshots:
+    """Phase-space density around chosen heights at a series of times.
+
+    Attributes:
+        f: Density with axes (time, height, offset, velocity). The three offsets
+            are z - dz, z and z + dz.
+        times: Snapshot times in Myr. The first is t = 0, just after the kick.
+        heights: Heights in pc.
+        velocities: Velocities in pc/Myr.
+        dz: Height offset in pc.
+    """
+
+    f: NDArray[np.float64]
+    times: NDArray[np.float64]
+    heights: NDArray[np.float64]
+    velocities: NDArray[np.float64]
+    dz: float
+
+
+def simulate(
+    sigma_kms: float,
+    kick: Kick,
+    potential: Potential,
+    heights: Sequence[float],
+    grid: Grid | None = None,
+) -> Snapshots:
+    """Kick an isothermal population at t = 0 and follow it.
+
+    Args:
+        sigma_kms: Velocity dispersion before the kick, in km/s.
+        kick: Velocity change in pc/Myr as a function of height in pc.
+        potential: Fixed potential. Stars do not feel each other's gravity.
+        heights: Heights in pc at which to record the density.
+        grid: Numerical settings.
+    """
+    grid = grid or Grid()
+    z_centre = np.asarray(heights, dtype=float)
+    offsets = grid.dz * np.array([-1.0, 0.0, 1.0])
+    z, v = np.broadcast_arrays(
+        (z_centre[:, None] + offsets)[..., None], grid.velocities
+    )
+    n_outputs = round(grid.t_max / grid.t_output)
+    origins = trace_back(
+        z, v, potential, grid.dt, round(grid.t_output / grid.dt), n_outputs
+    )
+    f = np.array(
+        [isothermal(z0, v0 - kick(z0), sigma_kms, potential) for z0, v0 in origins]
+    )
+    times = np.arange(n_outputs + 1) * grid.t_output
+    return Snapshots(f, times, z_centre, grid.velocities, grid.dz)

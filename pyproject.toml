@@ -1,0 +1,44 @@
+[project]
+name = "dualgrav"
+version = "0.1.0"
+description = "Tests of how well comparing stellar populations measures errors in Galactic gravity estimates"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "matplotlib>=3.9",
+    "numpy>=2.0",
+]
+
+[project.urls]
+Repository = "https://github.com/Joe-Heffer/dualgrav"
+Issues = "https://github.com/Joe-Heffer/dualgrav/issues"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "ruff>=0.12",
+]
+
+[build-system]
+requires = ["uv_build>=0.11,<0.12"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 88
+extend-exclude = ["archive", "context"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "D", "NPY", "PT", "RUF"]
+# Physics notation in docstrings uses characters such as σ and ν.
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D103"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --strict-config"
+filterwarnings = ["error"]
