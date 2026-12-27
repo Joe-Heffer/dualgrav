@@ -2,31 +2,40 @@
 
 When stellar populations disagree about the Milky Way’s gravity, how much of the disagreement is caused by disequilibrium, and how much of the true error does it miss?
 
-Most methods for measuring the Galaxy’s gravity assume that its stars are in a steady state. The Galaxy has been disturbed, so the answers contain an error. Two populations at the same place feel the same gravity. A difference between their estimates must therefore come from disequilibrium, selection effects or the method. Any error they share stays hidden.
+Most methods for measuring the Galaxy’s gravity assume that its stars are in a steady state. The Galaxy has been disturbed, so the answers contain an error. Two populations of stars at the same place feel the same gravity, so they should give the same answer. If they disagree, something is wrong with at least one of the estimates. If they agree, they may still share an error.
+
+This project measures how far that comparison can be trusted, first in simulations where the true gravity is known. [Banik, Widrow and Dodelson (2017)](https://arxiv.org/abs/1608.03338) proposed the comparison.
 
 ## Status
 
 !!! warning "Nothing here yet supports a claim about gravity"
 
-    The repository contains two tested 1D toy models, and scripts that fetch and select a small sample of real stars. No gravity has been estimated from them.
+    There are two tested 1D toy models, and a selected sample of real stars. No gravity has been estimated from the real stars.
 
-The first model follows a cold (12 km/s) and a hot (25 km/s) population in a fixed potential after a sudden kick. It measures the error in two steady-state estimates of vertical acceleration: a least-squares fit and the Jeans equation.
+| Part | State |
+|---|---|
+| Toy model with fixed gravity | Working and tested |
+| Toy model where the disc moves in its own gravity | Working and tested. One figure in the plan is [not reproduced](limitations.md) |
+| Mock star samples | Working and tested |
+| Sample of real stars | Selected and split by chemistry. There are [too few high-α stars](sample.md#there-are-too-few-high-stars) |
+| Gravity from real stars | Not started |
 
-In the second model, the two populations supply the disc’s gravity. The [first-pass sample](decisions/0003-first-pass-sample.md) records the star counts.
+## Main results so far
 
-## What the results do not show
+These come from the toy models, and are not predictions for the Milky Way.
 
-* **The fixed potential exaggerates the difference after a uniform kick.** With self-gravity and the least-squares estimator, both populations have the same error, so their difference disappears.
-* **The models have one dimension.** They leave out coupling between vertical and horizontal motion.
-* **They have no selection effects or measurement errors.** Only the mock samples have sampling noise.
-* **The kicks are idealised.** Their size and shape are not fitted to the Milky Way.
-* **A small difference between populations does not mean a small error.** They can agree and both be wrong.
+* After a kick, both populations give a wrong acceleration. The cold population usually has the larger error, and the errors fade over hundreds of millions of years.
+* When the whole disc is pushed one way and moves in its own gravity, a least-squares fit gives both populations the same error. Comparing them reveals nothing.
+* When the two sides of the disc are pushed apart, the populations disagree.
 
-## Find out more
+The [results page](results.md) has the numbers.
 
-* [Getting started](getting-started.md): install and run the toy model
-* [Figures](figures.md): the development slice and the toy model
-* [The two populations](populations.md): how they are chosen
-* [Project plan](plan.md): the source of truth
-* [Code reference](reference/index.md): the `dualgrav` package
-* [Planned work](https://github.com/Joe-Heffer/dualgrav/issues)
+## Where to look
+
+* **Background:** [the problem](background.md), the [theory](theory.md), a [glossary](glossary.md) and the [literature](literature/README.md)
+* **Methods:** the [toy models](models.md), and the [estimators and error measures](estimators.md)
+* **Data:** the [sample of real stars](sample.md)
+* **Results:** the [toy model results](results.md) and their [limitations](limitations.md)
+* **Code:** [getting started](getting-started.md) and the [code reference](reference/index.md)
+* **Project records:** the [plan](plan.md), which is the source of truth, and the decisions
+* **Planned work:** [GitHub issues](https://github.com/Joe-Heffer/dualgrav/issues)

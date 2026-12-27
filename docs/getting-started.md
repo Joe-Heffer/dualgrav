@@ -6,18 +6,30 @@ Install [uv](https://docs.astral.sh/uv/), then run:
 git clone https://github.com/Joe-Heffer/dualgrav.git
 cd dualgrav
 uv sync
+```
+
+Every script writes to `results/` unless given `--output-dir`. Each also writes a `.json` file with its parameters, random seed, git commit and package versions.
+
+## Toy model with a fixed potential
+
+```sh
 uv run python scripts/toy_reference_table.py
 ```
 
-This takes a few seconds and writes three files to `results/`:
+This takes a few seconds. It writes:
 
 * `toy_reference.csv`: RMS errors by kick, height, time window, estimator and population
 * `toy_reference.png`: error against time for both populations
-* `toy_reference.json`: parameters, random seed, git commit and package versions
+
+## Toy model with self-gravity
+
+```sh
+uv run python scripts/self_gravity_table.py
+```
+
+This takes about a minute. It writes `self_gravity.csv`, with RMS errors on each side of the plane and averaged, by kick, estimator and time window. The rows with no kick show the numerical error.
 
 ## Mock star samples
-
-To make mock star samples with a known acceleration, run:
 
 ```sh
 uv run python scripts/make_mock.py
@@ -27,23 +39,25 @@ This takes about a minute. It draws a million stars for each population, in a st
 
 * `mock.npz`: height in pc and vertical velocity in km/s of every star
 * `mock.csv`: Jeans estimates from the stars, with standard errors, next to the noise-free and true values
-* `mock.json`: parameters, random seed, git commit and package versions
 
-## Figures that explain the method
+## Sample of real stars
 
-To draw figures that explain the method, run:
+```sh
+uv run python scripts/fetch_development_slice.py
+uv run python scripts/select_first_pass_sample.py
+```
+
+The first script streams up to about 2.5 GB and keeps about 260 MB in `data/`. It took about ten minutes. It fetches no velocities. The second writes `first_pass_counts.csv` to `results/`, and the selected stars to `data/`.
+
+Download only the [development slice](decisions/0002-development-slice.md) until the analysis choices are fixed.
+
+## Diagrams for this site
 
 ```sh
 uv run python scripts/explain_figures.py
 ```
 
-It uses no survey data, and writes:
-
-* `explain_slice.png`: the development slice, from above and from the side
-* `explain_toy.png`: simulated stars after a breathing kick, and the error in each population over time
-* `explain_figures.json`: parameters, git commit and package versions
-
-The [figures page](figures.md) shows both.
+This draws the diagrams of the method, and reads no survey data. The site build runs it, together with the fixed potential script, so most of the pictures here stay up to date with the code.
 
 ## Checks
 
@@ -53,10 +67,10 @@ uv run ruff format --check .
 uv run pytest
 ```
 
-## This site
-
-To preview the site at <http://127.0.0.1:8000/dualgrav/>, run:
+## Preview this site
 
 ```sh
 uv run --group docs mkdocs serve
 ```
+
+Then open <http://127.0.0.1:8000/dualgrav/>.

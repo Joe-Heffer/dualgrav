@@ -1,5 +1,12 @@
 # Documents
 
+The [documentation site](https://joe-heffer.github.io/dualgrav/) is built from this folder and is the easiest way to read it.
+
+* Background: [the problem](background.md), [theory](theory.md) and [glossary](glossary.md)
+* Methods: [toy models](models.md) and [estimators](estimators.md)
+* Data: [the sample of real stars](sample.md)
+* Results: [toy model results](results.md) and [limitations](limitations.md)
+* Code: [getting started](getting-started.md) and [code reference](reference/index.md)
 * [Project plan](plan.md): the source of truth
 * [Decisions](decisions/): numbered records of choices made and still open
 * [Literature](literature/README.md): papers with links

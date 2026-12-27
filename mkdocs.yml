@@ -32,16 +32,27 @@ theme:
 
 nav:
   - Home: index.md
-  - Getting started: getting-started.md
-  - Figures: figures.md
-  - The two populations: populations.md
-  - Project plan: plan.md
-  - Decisions:
-      - Repository structure: decisions/0001-repository-structure.md
-      - Development slice: decisions/0002-development-slice.md
-      - First-pass sample: decisions/0003-first-pass-sample.md
-  - Literature: literature/README.md
-  - Code reference: reference/index.md
+  - Background:
+      - The problem: background.md
+      - Theory: theory.md
+      - Glossary: glossary.md
+      - Literature: literature/README.md
+  - Methods:
+      - Toy models: models.md
+      - Estimators and error measures: estimators.md
+  - Data:
+      - The sample of real stars: sample.md
+  - Results:
+      - Toy model results: results.md
+      - Limitations: limitations.md
+  - Code:
+      - Getting started: getting-started.md
+      - Code reference: reference/index.md
+  - Project records:
+      - Plan: plan.md
+      - "Decision 1: repository structure": decisions/0001-repository-structure.md
+      - "Decision 2: development slice": decisions/0002-development-slice.md
+      - "Decision 3: first-pass sample": decisions/0003-first-pass-sample.md
 
 hooks:
   - docs_hooks/figures.py
