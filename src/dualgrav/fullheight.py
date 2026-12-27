@@ -15,6 +15,8 @@ from dataclasses import dataclass
 
 import numpy as np
 from numpy.typing import NDArray
+from scipy.optimize import root
+from scipy.special import softmax
 
 from dualgrav.estimators import _window
 from dualgrav.potentials import Potential
@@ -57,8 +59,7 @@ def _density_exponents(
 ) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
     """Find λ so that a density ∝ exp(-λ·φ) has the wanted mean of φ.
 
-    This is the maximum of the likelihood, which has a single peak. Newton's method
-    is used, with shorter steps if a full one makes the fit worse.
+    This is the maximum of the likelihood, which has a single peak.
 
     Args:
         target: Mean of each φ over the stars.
@@ -68,29 +69,18 @@ def _density_exponents(
         λ, and the covariance of φ in the fitted density.
     """
 
-    def loss(exponents: NDArray[np.float64]) -> float:
-        power = -exponents @ phi
-        top = power.max()
-        return float(exponents @ target + top + np.log(np.exp(power - top).mean()))
+    def excess(exponents: NDArray[np.float64]) -> NDArray[np.float64]:
+        return target - phi @ softmax(-exponents @ phi)
 
-    exponents = np.zeros(len(phi))
-    current = loss(exponents)
-    for _ in range(200):
-        power = -exponents @ phi
-        density = np.exp(power - power.max())
-        density /= density.sum()
+    def covariance(exponents: NDArray[np.float64]) -> NDArray[np.float64]:
+        density = softmax(-exponents @ phi)
         centred = phi - (phi @ density)[:, None]
-        covariance = (centred * density) @ centred.T
-        gradient = target - phi @ density
-        step = -np.linalg.solve(covariance, gradient)
-        # Half the squared Newton step is the loss still to be gained.
-        if -gradient @ step < 1e-18:
-            return exponents, covariance
-        size = 1.0
-        while (updated := loss(exponents + size * step)) > current and size > 1e-6:
-            size /= 2
-        exponents, current = exponents + size * step, updated
-    raise RuntimeError("the fit to the density did not converge")
+        return (centred * density) @ centred.T
+
+    solution = root(excess, np.zeros(len(phi)), jac=covariance, method="lm", tol=1e-12)
+    if not solution.success:
+        raise RuntimeError("the fit to the density did not converge")
+    return solution.x, covariance(solution.x)
 
 
 def fit_isothermal(
