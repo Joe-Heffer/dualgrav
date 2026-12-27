@@ -4,7 +4,7 @@ What these papers mean for the project is under [Prior work](prior-work.md). Man
 
 ## Comparing populations
 
-* [arXiv:1608.03338](https://arxiv.org/abs/1608.03338): Banik, Widrow and Dodelson (2017). Proposes the test. PDF in this project
+* [arXiv:1608.03338](https://arxiv.org/abs/1608.03338): Banik, Widrow and Dodelson (2017). Proposes using disagreement between populations to reveal disequilibrium. PDF in this project
 * [arXiv:1708.07836](https://arxiv.org/abs/1708.07836): Sivertsson et al. (2018). Inconsistent results from α-young and α-old stars when tilt is included
 * [arXiv:1407.4808](https://arxiv.org/abs/1407.4808): Büdenbender et al. (2015). Reported to find inconsistent densities from α-young and α-old stars without tilt. Not checked
 * [arXiv:2207.03516](https://arxiv.org/abs/2207.03516): Li and Widrow (2022). Reports a 10 to 30% force difference between the hot and cold halves of their 2021 sample
@@ -74,4 +74,4 @@ What these papers mean for the project is under [Prior work](prior-work.md). Man
 * [arXiv:2512.09989](https://arxiv.org/abs/2512.09989): ClearPotential, using red clump stars. Finds mild evidence of disequilibrium against pulsars
 * [arXiv:2401.15808](https://arxiv.org/abs/2401.15808): accelerations from binary pulsars
 * Donlon, Widrow and Chakrabarti (2026), Phys. Rev. D 113, 063033, published 19 March 2026, [doi:10.1103/3g5b-cq14](https://doi.org/10.1103/3g5b-cq14). Mean density from pulsar accelerations. This project holds the open arXiv version, [arXiv:2511.15865v2](https://arxiv.org/abs/2511.15865) (3 February 2026). The published text has not been checked against it
-* [arXiv:2612.26826](https://arxiv.org/abs/2612.26826): an early Galactic model fitted to Gaia DR4
+* [arXiv:2612.26826](https://arxiv.org/abs/2612.26826): Khoperskov et al. (2026), preprint of 16 December. One equilibrium model of a barred Galaxy fitted to Gaia DR4, giving the potential and a local dark matter density of 0.0117 ± 0.0008 M⊙/pc³. It treats stars of different magnitudes as one population with different errors, and does not compare stellar populations

@@ -1,6 +1,6 @@
 # Project plan
 
-Version 2.16, 27 December 2026. This page and the pages listed below are the source of truth for the project. Earlier versions are in the git history.
+Version 2.17, 27 December 2026. This page and the pages listed below are the source of truth for the project. Earlier versions are in the git history.
 
 ## Research question
 
