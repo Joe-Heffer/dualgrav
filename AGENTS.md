@@ -39,6 +39,7 @@ uv run --group docs mkdocs build --strict
 * `src/dualgrav/provenance.py`: run metadata
 * `scripts/`: runs that write to `results/`
 * `docs_hooks/`: draws the figures when the site is built
+* `docs/literature/`: summaries of key papers, one per file, indexed in `README.md`. Read the summary before relying on a paper
 * `archive/`: original scripts. Never change them
 * `docs/specs/`: how the project works now, one page per topic. Edit a page in place when a choice changes, in the same pull request as the code. Do not add numbered decision records
 * `mkdocs.yml`: the documentation site, built from `docs/`. Add new pages to its `nav`
