@@ -47,6 +47,7 @@ nav:
       - Error formulae: methods/error-formulae.md
       - The sample of real stars: methods/sample.md
       - First-pass estimate: methods/first-pass-jeans.md
+      - Dust and selection packages: methods/dust-and-selection.md
       - Full-height fit: methods/full-height-fit.md
       - Numerical convergence: methods/convergence.md
       - Uniqueness proofs: methods/uniqueness.md
