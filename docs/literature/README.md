@@ -8,7 +8,7 @@ A short list of the papers that matter most here. The full reading list is under
 
 ## Comparing populations
 
-* [Banik, Widrow and Dodelson (2017)](https://arxiv.org/abs/1608.03338): proposed using disagreement between populations to reveal disequilibrium
+* [Banik, Widrow and Dodelson (2017)](https://doi.org/10.1093/mnras/stw2603): proposed using disagreement between populations to reveal disequilibrium
 * Bovy and Rix (2013), ApJ 779, 115: an earlier use of several populations to measure gravity
 * [Zhang et al. (2013)](https://arxiv.org/abs/1209.0256): an earlier use of several populations, with one shared potential
 * [Sivertsson et al. (2018)](https://arxiv.org/abs/1708.07836): results from α-young and α-old stars, with and without tilt

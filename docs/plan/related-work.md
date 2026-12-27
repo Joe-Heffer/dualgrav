@@ -4,7 +4,7 @@ What these papers mean for the project is under [Prior work](prior-work.md). Man
 
 ## Comparing populations
 
-* [arXiv:1608.03338](https://arxiv.org/abs/1608.03338): Banik, Widrow and Dodelson (2017). Proposes using disagreement between populations to reveal disequilibrium. PDF in this project
+* [doi:10.1093/mnras/stw2603](https://doi.org/10.1093/mnras/stw2603): Banik, Widrow and Dodelson (2017). Proposes using disagreement between populations to reveal disequilibrium. PDF in this project
 * [arXiv:1708.07836](https://arxiv.org/abs/1708.07836): Sivertsson et al. (2018). Inconsistent results from α-young and α-old stars when tilt is included
 * [arXiv:1407.4808](https://arxiv.org/abs/1407.4808): Büdenbender et al. (2015). Reported to find inconsistent densities from α-young and α-old stars without tilt. Not checked
 * [arXiv:2207.03516](https://arxiv.org/abs/2207.03516): Li and Widrow (2022). Reports a 10 to 30% force difference between the hot and cold halves of their 2021 sample
