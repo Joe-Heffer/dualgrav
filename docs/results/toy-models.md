@@ -93,7 +93,7 @@ With no kick, the numerical error is about 0.002.
 
 The self-gravitating model in this repository reproduces the self-gravitating rows, except the mixed-kick difference of 0.074. It gives 0.087 north and 0.070 south. The [cause is unknown](https://github.com/Joe-Heffer/dualgrav/issues/24).
 
-* **With self-gravity, the population difference misses a uniform kick completely.** The disc bobs through the halo as a rigid body, so both populations have the same error. The large differences after uniform kicks in the earlier tables come from leaving out self-gravity.
+* **With self-gravity, the population difference misses a uniform kick completely.** The disc bobs through the halo as a rigid body, so both populations have the same error. There is a [proof](../methods/rigid-motion.md), not yet checked by a person. The large differences after uniform kicks in the earlier tables come from leaving out self-gravity.
 * **This error does not affect density.** It is the same at every height, so it drops out of the gradient of the acceleration.
 * **In the fixed potential, the error left after averaging grows roughly as the square of the kick.** Halving the kick cuts it from 0.032 to 0.009.
 * **The difference detects a breathing mode but barely corrects it.** The best single scaling reduces the hot error by 4% with self-gravity and 21% without. This was fitted to the same data, so it is optimistic.

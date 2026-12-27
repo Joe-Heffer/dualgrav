@@ -50,6 +50,7 @@ nav:
       - Full-height fit: methods/full-height-fit.md
       - Numerical convergence: methods/convergence.md
       - Uniqueness proofs: methods/uniqueness.md
+      - Rigid motion proof: methods/rigid-motion.md
       - Claims and checks: methods/claims.md
   - Results:
       - Toy models: results/toy-models.md
