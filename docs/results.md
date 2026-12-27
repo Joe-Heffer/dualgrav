@@ -16,11 +16,11 @@ Stars that travel further from the plane take longer to return, so the pattern w
 
 *[Full table](figures/toy_reference.csv), including 800 pc. [Parameters and commit](figures/toy_reference.json).*
 
-“Jeans” is the main form, with the mean velocity subtracted. “Jeans ⟨v²⟩” does not subtract it. The [specification](specs/jeans-estimator.md) explains both.
+“Jeans” is the main form, with the mean velocity subtracted. “Jeans $\langle v^2\rangle$” does not subtract it. The [specification](specs/jeans-estimator.md) explains both.
 
 RMS errors at 400 pc, where the true acceleration is 1.54 towards the plane:
 
-| Kick | Time (Myr) | Least squares, cold | Least squares, hot | Jeans, cold | Jeans, hot | Jeans ⟨v²⟩, cold | Jeans ⟨v²⟩, hot |
+| Kick | Time (Myr) | Least squares, cold | Least squares, hot | Jeans, cold | Jeans, hot | Jeans $\langle v^2\rangle$, cold | Jeans $\langle v^2\rangle$, hot |
 |---|---|---|---|---|---|---|---|
 | Uniform | 0 to 100 | 0.236 | 0.177 | 0.254 | 0.188 | 0.293 | 0.176 |
 | Uniform | 100 to 300 | 0.181 | 0.074 | 0.266 | 0.068 | 0.215 | 0.071 |
@@ -45,13 +45,13 @@ RMS values at 400 pc north of the plane, 100 to 300 Myr after the kick. The last
 | Jeans | Uniform | 0.071 | 0.071 | 0.001 | under 0.001 |
 | Jeans | Breathing | 0.171 | 0.053 | 0.155 | 0.053 |
 | Jeans | Mixed | 0.105 | 0.042 | 0.092 | 0.025 |
-| Jeans ⟨v²⟩ | Uniform | 0.188 | 0.088 | 0.120 | 0.034 |
-| Jeans ⟨v²⟩ | Breathing | 0.175 | 0.052 | 0.158 | 0.052 |
-| Jeans ⟨v²⟩ | Mixed | 0.121 | 0.043 | 0.104 | 0.028 |
+| Jeans $\langle v^2\rangle$ | Uniform | 0.188 | 0.088 | 0.120 | 0.034 |
+| Jeans $\langle v^2\rangle$ | Breathing | 0.175 | 0.052 | 0.158 | 0.052 |
+| Jeans $\langle v^2\rangle$ | Mixed | 0.121 | 0.043 | 0.104 | 0.028 |
 
 * **The comparison can miss an error completely.** After a uniform kick, least squares and the main Jeans form give both populations the same error of 0.071 and almost no difference.
 * **Averaging the two sides removes that error.** It does nothing for a breathing kick.
-* **The ⟨v²⟩ form behaves differently.** It shows a difference after a uniform kick, because the disc’s own motion adds to ⟨v²⟩. That term is an effect of the method.
+* **The $\langle v^2\rangle$ form behaves differently.** It shows a difference after a uniform kick, because the disc’s own motion adds to $\langle v^2\rangle$. That term is an effect of the method.
 * **The breathing kick gives a clear difference.** Its size is close to the cold error and well above the hot error, so it is not a direct measure of either.
 
 With no kick, every value is below 0.001, which is the numerical error.

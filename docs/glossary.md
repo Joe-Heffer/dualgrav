@@ -26,7 +26,7 @@
 * **Self-gravity:** the pull of the disc’s own stars on each other
 * **Steady state:** a pattern that does not change with time, even though each star moves
 * **Tilt:** coupling between radial and vertical motion, which one-dimensional models leave out
-* **Velocity dispersion (σ):** the spread of velocities in a population
+* **Velocity dispersion ($\sigma$):** the spread of velocities in a population
 
 ## Units
 
