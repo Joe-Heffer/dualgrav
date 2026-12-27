@@ -47,6 +47,14 @@ This takes about 12 minutes on four cores. It repeats both models with coarser a
 * `convergence_order.csv`: how fast the error falls as the time step is halved
 * `convergence.json`: parameters, random seed, git commit and package versions
 
+To extend the fixed-potential check to 1.5 Gyr and measure phase mixing:
+
+```sh
+uv run python scripts/late_convergence.py
+```
+
+This takes about 4 minutes on two cores. It writes `late_convergence.csv`, `late_convergence_summary.csv`, `late_convergence_order.csv`, `late_errors.csv`, `late_mixing.csv` and `late_convergence.json` to `results/`.
+
 ## Continuing force
 
 ```sh
@@ -81,7 +89,7 @@ uv run python scripts/fetch_development_slice.py
 uv run python scripts/select_first_pass_sample.py
 ```
 
-The first script streams up to about 2.5 GB and keeps about 260 MB in `data/`. It took about ten minutes. It fetches no velocities unless asked. The second writes `first_pass_counts.csv` and `first_pass_counts.json` to `results/`, and the selected stars to `data/`. The choices and counts are in the [sample page](../methods/sample.md).
+The first script streams up to about 2.5 GB and keeps about 260 MB in `data/`. It took about ten minutes. It fetches no velocities unless asked. Each file in `data/` has a `.request.json` beside it. A later run reuses the file if the request is unchanged, and stops if it has changed. Files saved before this have none, and are reused with a warning. The second writes `first_pass_counts.csv` and `first_pass_counts.json` to `results/`, and the selected stars to `data/`. The choices and counts are in the [sample page](../methods/sample.md).
 
 To estimate the acceleration from these stars:
 

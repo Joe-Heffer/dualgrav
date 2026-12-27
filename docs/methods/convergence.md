@@ -102,3 +102,51 @@ The default ranges are too short for a population of 50 km/s. It needs a table t
 *Run at commit `2a261f4` with `scripts/convergence_table.py`, and no random numbers.*
 
 **What changed after the limit was set:** the second Jeans form was added to the package and so to the test, before any convergence result had been seen. The tests in `tests/test_convergence.py` repeat the fixed-potential check, and the self-gravity check up to 100 Myr.
+
+## Late times, 600 to 1,500 Myr (fixed potential)
+
+The same protocol and [unchanged limit](#the-limit) of **0.002 km/s/Myr** were run to 1,500 Myr in the fixed potential, using windows of 0 to 100, 100 to 300, 300 to 600, 600 to 900, 900 to 1,200 and 1,200 to 1,500 Myr. Self-gravity from 600 to 1,500 Myr remains blocked by [#59](https://github.com/Joe-Heffer/dualgrav/issues/59).
+
+Two things differ from the protocol above. The height and velocity steps have an extra level, 8 times finer than the default. The Jeans estimators are also judged on their own, as well as with least squares. The record does not say whether these were chosen before any late result had been seen. The verdict for all estimators together follows the original rule.
+
+Each setting was varied up to 4 times finer for `dt` (0.0625 Myr) and 8 times finer for `dz` (0.25 pc) and velocity step (0.025 pc/Myr, `n_v` = 19,201). Largest change against the finest level, in km/s/Myr:
+
+| Setting | Refinement | All estimators | Jeans only | Worst case (all estimators) |
+|---|---|---|---|---|
+| `dt` (0.5 Myr) | 0.5× | 0.0010 | 0.0010 | uniform, `jeans_central`, cold, 800 pc, 300–600 Myr |
+| `dt` (0.25 Myr, default) | 1× | 0.0002 | 0.0002 | uniform, `jeans_central`, cold, 800 pc, 300–600 Myr |
+| `dz` (2.0 pc, default) | 1× | **0.0105** | 0.0015 | breathing, `least_squares`, cold, 400 pc, 1,200–1,500 Myr |
+| `dz` (1.0 pc) | 2× | **0.0025** | 0.0004 | breathing, `least_squares`, cold, 400 pc, 1,200–1,500 Myr |
+| `dz` (0.5 pc) | 4× | 0.0005 | 0.0001 | breathing, `least_squares`, cold, 400 pc, 1,200–1,500 Myr |
+| Velocity step (0.4 pc/Myr) | 0.5× | **0.0894** | 0.0001 | breathing, `least_squares`, hot, 400 pc, 1,200–1,500 Myr |
+| Velocity step (0.2 pc/Myr, default) | 1× | **0.0236** | under 0.0001 | breathing, `least_squares`, hot, 400 pc, 1,200–1,500 Myr |
+| Velocity step (0.1 pc/Myr) | 2× | **0.0057** | under 0.0001 | breathing, `least_squares`, hot, 400 pc, 1,200–1,500 Myr |
+| Velocity step (0.05 pc/Myr) | 4× | 0.0012 | under 0.0001 | breathing, `least_squares`, hot, 400 pc, 1,200–1,500 Myr |
+| All default vs 2× finer | 1× | **0.0135** | 0.0012 | breathing, `least_squares`, hot, 400 pc, 1,200–1,500 Myr |
+
+Bold values are over the limit.
+
+* **The default fixed-potential grid fails for `least_squares` after 600 Myr,** because the winding phase spiral introduces sharp ripples in $\partial f/\partial v$. It passes for both Jeans estimators (0.0012 km/s/Myr), because velocity moments integrate over those ripples smoothly
+* **Leapfrog stays second order out to 1,500 Myr.** Across all trios of `dt` from 2.0 to 0.0625 Myr, the observed order is 1.968 to 2.063 (median 1.997 to 2.000) over 0 to 1,500 Myr, and 1.848 to 2.049 (median 1.990 to 2.000) over 600 to 1,500 Myr
+
+### Proposed settings for 600 to 1,500 Myr (fixed potential)
+
+Both proposals were checked directly against a run twice as fine on every setting together. Run times and memory are for one kick and both populations to 1,500 Myr in a single process, with `t_output` = 2 Myr.
+
+| Grid | `dt` (Myr) | `dz` (pc) | Velocity step (pc/Myr) | `n_v` | Largest change vs 2× finer | Wall time | Peak traced memory | Single snapshot array |
+|---|---|---|---|---|---|---|---|---|
+| Default | 0.25 | 2.0 | 0.2 | 2,401 | **0.0135** (all), 0.0012 (Jeans) | 11.5 s | 202 MB | 87 MB |
+| All estimators | 0.5 | 0.5 | 0.05 | 9,601 | 0.0008 (all) | 23.5 s | 808 MB | 346 MB |
+| Jeans only | 0.5 | 2.0 | 0.4 | 1,201 | 0.0012 (Jeans), **0.0612** (all) | 3.5 s | 101 MB | 43 MB |
+
+* The defaults in `src/dualgrav/simulation.py` are unchanged
+* The memory figures are for reducing the cold and hot populations one at a time, as `scripts/late_convergence.py` does. Holding both at once needs more
+* Wall times include the cost of tracing memory and depend on the machine. A second run took about a third as long, with the same memory
+
+### What this does not show
+
+* **No self-gravity.** This covers the fixed potential only. Self-gravity to 1.5 Gyr depends on [#59](https://github.com/Joe-Heffer/dualgrav/issues/59)
+* **Fixed kick and heights.** Stronger kicks, colder stars or different heights wind more tightly and may need finer steps than those above
+* **`v_max` was not varied.** Only `dt`, `dz` and the velocity step were tested
+
+*Run with `scripts/late_convergence.py --workers 2` from base commit `9c1e035` (script uncommitted at run time), with no random numbers. A second run, at commit `63d6acd`, gave the same changes and orders.*

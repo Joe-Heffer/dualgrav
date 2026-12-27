@@ -11,7 +11,9 @@ fetches only those, for the same Gaia stars. See docs/methods/first-pass-jeans.m
 With --parent, it fetches giants near the red clump whatever their quality, to show
 where the sample loses stars. See docs/results/count-audit.md.
 
-Each stage is skipped if its output exists, so a failed run can be repeated.
+Each stage saves its output and a .request.json file that says what was asked for.
+A later run reuses the output if the request is the same, and stops if it is not.
+So a failed run can be repeated, and a changed query cannot reuse old rows.
 
 Usage: uv run python scripts/fetch_development_slice.py [--velocities | --parent]
            [--data-dir data]
@@ -19,6 +21,8 @@ Usage: uv run python scripts/fetch_development_slice.py [--velocities | --parent
 
 import argparse
 import csv
+import hashlib
+import http.client
 import io
 import json
 import time
@@ -134,7 +138,8 @@ def retry[T](action: Callable[[], T]) -> T:
     for attempt in range(ATTEMPTS):
         try:
             return action()
-        except OSError as error:
+        # A connection that closes early raises HTTPException, which is not OSError.
+        except (OSError, http.client.HTTPException) as error:
             if attempt == ATTEMPTS - 1:
                 raise
             print(f"Retrying after: {error}", flush=True)
@@ -296,6 +301,70 @@ def fetch_gaia(columns: str, query: str = GAIA_QUERY) -> np.ndarray:
     return np.array(rows, dtype)
 
 
+def red_clump_request(tier: str) -> dict[str, object]:
+    """Everything that decides which red clump rows are kept."""
+    return {
+        "url": RED_CLUMP_URL,
+        "file": RED_CLUMP_FILES[tier],
+        "dtype": RED_CLUMP_DTYPE.descr,
+        "longitude_range_deg": LONGITUDE_RANGE,
+    }
+
+
+def aspgap_request(wanted: np.ndarray) -> dict[str, object]:
+    """Everything that decides which AspGap rows are kept."""
+    ids = np.sort(wanted).astype("<i8").tobytes()
+    return {
+        "url": ASPGAP_URL,
+        "columns": ASPGAP_COLUMNS,
+        "wanted_sha256": hashlib.sha256(ids).hexdigest(),
+    }
+
+
+def gaia_request(columns: str, query: str = GAIA_QUERY) -> dict[str, object]:
+    """Everything that decides which Gaia rows and columns are returned."""
+    return {
+        "url": GAIA_URL,
+        "query": query,
+        "columns": columns,
+        "longitude_range_deg": LONGITUDE_RANGE,
+    }
+
+
+def cached(
+    path: Path, request: dict[str, object], fetch: Callable[[], np.ndarray]
+) -> tuple[np.ndarray, dict[str, object] | None]:
+    """Load a saved table, or fetch and save it.
+
+    Returns the rows and the record of the run that fetched them. The record is
+    None for a file saved before requests were recorded.
+    """
+    sidecar = path.with_suffix(".request.json")
+    # Through JSON, so that tuples compare equal to the lists read back.
+    request = json.loads(json.dumps(request))
+    record = None
+    if path.exists():
+        if sidecar.exists():
+            record = json.loads(sidecar.read_text(encoding="utf-8"))
+            if record["parameters"] != request:
+                raise SystemExit(
+                    f"{path} was fetched with a different request. "
+                    "Delete it to fetch it again."
+                )
+        else:
+            print(f"Warning: {path} has no record of its request, so is unchecked")
+    else:
+        partial = path.with_suffix(".partial.npy")
+        np.save(partial, fetch())
+        record = run_metadata(request, seed=None)
+        # The record goes first, so that a saved table never lacks one.
+        sidecar.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+        partial.rename(path)
+    rows = np.load(path)
+    print(f"{path}: {rows.size} rows", flush=True)
+    return rows, record
+
+
 def main() -> None:
     """Fetch each source in turn, and record what was fetched."""
     parser = argparse.ArgumentParser(description="Download the development slice.")
@@ -306,24 +375,27 @@ def main() -> None:
     args = parser.parse_args()
     args.data_dir.mkdir(parents=True, exist_ok=True)
 
-    def stage(name: str, fetch: Callable[[], np.ndarray]) -> np.ndarray:
+    fetches: dict[str, dict[str, object] | None] = {}
+
+    def stage(
+        name: str, request: dict[str, object], fetch: Callable[[], np.ndarray]
+    ) -> np.ndarray:
         path = args.data_dir / f"slice_{name}.npy"
-        if not path.exists():
-            partial = path.with_suffix(".partial.npy")
-            np.save(partial, fetch())
-            partial.rename(path)
-        rows = np.load(path)
-        print(f"{path}: {rows.size} rows", flush=True)
+        rows, fetches[name] = cached(path, request, fetch)
         return rows
 
     def write_record(name: str, parameters: dict[str, object]) -> None:
         record = args.data_dir / f"{name}.json"
-        metadata = run_metadata(parameters, seed=None)
+        metadata = run_metadata(parameters | {"fetches": fetches}, seed=None)
         record.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
         print(f"Wrote {record}")
 
     if args.velocities:
-        rows = stage("velocities", lambda: fetch_gaia(GAIA_VELOCITY_COLUMNS))
+        rows = stage(
+            "velocities",
+            gaia_request(GAIA_VELOCITY_COLUMNS),
+            lambda: fetch_gaia(GAIA_VELOCITY_COLUMNS),
+        )
         write_record(
             "slice_velocities",
             {
@@ -337,10 +409,15 @@ def main() -> None:
         return
     if args.parent:
         rows = stage(
-            "parent", lambda: fetch_gaia(GAIA_PARENT_COLUMNS, GAIA_PARENT_QUERY)
+            "parent",
+            gaia_request(GAIA_PARENT_COLUMNS, GAIA_PARENT_QUERY),
+            lambda: fetch_gaia(GAIA_PARENT_COLUMNS, GAIA_PARENT_QUERY),
         )
+        parent_ids = np.sort(rows["source_id"])
         chemistry = stage(
-            "parent_aspgap", lambda: fetch_aspgap(np.sort(rows["source_id"]))
+            "parent_aspgap",
+            aspgap_request(parent_ids),
+            lambda: fetch_aspgap(parent_ids),
         )
         write_record(
             "slice_parent",
@@ -358,17 +435,19 @@ def main() -> None:
         )
         return
     independent = {
-        "tier1": lambda: fetch_red_clump("tier1"),
-        "tier2": lambda: fetch_red_clump("tier2"),
-        "gaia": lambda: fetch_gaia(GAIA_COLUMNS),
+        "tier1": (red_clump_request("tier1"), lambda: fetch_red_clump("tier1")),
+        "tier2": (red_clump_request("tier2"), lambda: fetch_red_clump("tier2")),
+        "gaia": (gaia_request(GAIA_COLUMNS), lambda: fetch_gaia(GAIA_COLUMNS)),
     }
     with ThreadPoolExecutor(len(independent)) as pool:
         futures = {
-            name: pool.submit(stage, name, fetch) for name, fetch in independent.items()
+            name: pool.submit(stage, name, *job) for name, job in independent.items()
         }
         tables = {name: future.result() for name, future in futures.items()}
     wanted = np.union1d(tables["tier1"]["source_id"], tables["tier2"]["source_id"])
-    tables["aspgap"] = stage("aspgap", lambda: fetch_aspgap(wanted))
+    tables["aspgap"] = stage(
+        "aspgap", aspgap_request(wanted), lambda: fetch_aspgap(wanted)
+    )
 
     write_record(
         "slice",

@@ -87,3 +87,30 @@ def test_self_gravity_defaults_are_converged_at_first(kick):
     )
     times = np.arange(len(change)) * grid.t_output
     assert windowed_rms(change, times, (0, 100)).max() < LIMIT
+
+
+@pytest.mark.parametrize("kick", KICKS)
+def test_leapfrog_is_second_order_to_1500_myr(kick):
+    """Leapfrog stays second order in the fixed potential out to 1.5 Gyr."""
+    results = [
+        fixed(kick, Grid(dt=dt, t_max=1500.0, t_output=10.0))[1:]
+        for dt in (1.0, 0.5, 0.25)
+    ]
+    times = np.arange(1, len(results[0]) + 1) * 10.0
+    for start in (0.0, 600.0):
+        selected = times >= start
+        order = observed_order(*(r[selected] for r in results))
+        assert order.min() > 1.8
+        assert order.max() < 2.2
+
+
+@pytest.mark.parametrize("kick", KICKS)
+def test_fixed_potential_late_jeans_settings_are_converged(kick):
+    """The proposed Jeans-only late settings pass the 0.002 limit to 1.5 Gyr."""
+    grid = Grid(dt=0.5, dz=2.0, n_v=1201, t_max=1500.0, t_output=10.0)
+    # Only the two Jeans estimators (axis 1 columns 3:9) pass at this coarser grid.
+    jeans = slice(len(ESTIMATORS), None)
+    change = fixed(kick, grid)[:, jeans, :] - fixed(kick, finer(grid))[:, jeans, :]
+    times = np.arange(len(change)) * grid.t_output
+    for window in ((600.0, 900.0), (900.0, 1200.0), (1200.0, 1500.0)):
+        assert windowed_rms(change, times, window).max() < LIMIT
