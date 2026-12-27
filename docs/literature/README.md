@@ -18,12 +18,17 @@ Each summary says what the paper did and found, why it matters here, and what to
 
 * [Oort (1932)](https://scixplorer.org/abs/1932BAN.....6..249O): measured the vertical force separately from groups of stars with different luminosities
 * [Banik, Widrow and Dodelson (2017)](https://doi.org/10.1093/mnras/stw2603): proposed using disagreement between populations to reveal disequilibrium
-* Bovy and Rix (2013), ApJ 779, 115: an earlier use of several populations to measure gravity
+* [Bovy and Rix (2013)](https://arxiv.org/abs/1309.0809): an earlier use of several populations to measure gravity
 * [Zhang et al. (2013)](https://arxiv.org/abs/1209.0256): an earlier use of several populations, with one shared potential
 * [Sivertsson et al. (2018)](https://arxiv.org/abs/1708.07836): results from α-young and α-old stars, with and without tilt
 * [Schutz et al. (2018)](https://arxiv.org/abs/1711.03103): A, F and early G stars compared as a check for disequilibrium
 * [Cheng et al. (2024)](https://arxiv.org/abs/2309.17405): different results from the thin and thick discs
 * [Li and Widrow (2021)](https://arxiv.org/abs/2101.07080): stars split by the size of their radial motion
+
+## Reviews
+
+* [Read (2014)](https://arxiv.org/abs/1404.1938): the theory and history of local dark matter measurements
+* [de Salas and Widmark (2021)](https://arxiv.org/abs/2012.11477): recent measurements, and the assumptions behind them
 
 ## Bias from disequilibrium
 
@@ -36,6 +41,8 @@ Each summary says what the paper did and found, why it matters here, and what to
 
 ## Breathing and the phase spiral
 
+* [Antoja et al. (2018)](https://arxiv.org/abs/1804.10196): discovery of the phase spiral in Gaia DR2
+* [Widrow et al. (2014)](https://arxiv.org/abs/1404.4069): how a passing satellite can cause bending and breathing
 * [Ghosh et al. (2022)](https://arxiv.org/abs/2009.02343): breathing motions by age
 * [Widmark et al. (2021)](https://arxiv.org/abs/2102.08955): inferring gravity from the shape of the spiral
 * [Asano and Antoja (2026)](https://arxiv.org/abs/2510.11801): how self-gravity delays the winding
@@ -45,6 +52,15 @@ Each summary says what the paper did and found, why it matters here, and what to
 * [Deep Potential on Gaia DR3](https://arxiv.org/abs/2507.03742): an acceleration map made with normalising flows
 * [ClearPotential](https://arxiv.org/abs/2512.09989): a map made with red clump stars
 * [Donlon, Widrow and Chakrabarti (2026)](https://arxiv.org/abs/2511.15865v2): mean density from pulsar accelerations. The published version is [doi:10.1103/3g5b-cq14](https://doi.org/10.1103/3g5b-cq14)
+
+## Data and stellar populations
+
+* [Gaia Collaboration (2023)](https://arxiv.org/abs/2208.00211): the contents of Gaia DR3
+* [Cantat-Gaudin et al. (2023)](https://arxiv.org/abs/2208.09335): a model of which stars Gaia DR3 misses
+* [Luri et al. (2018)](https://arxiv.org/abs/1804.09376): how to use parallaxes, and the bias from inverting them
+* [Hayden et al. (2015)](https://arxiv.org/abs/1503.02110): the high-α and low-α sequences across the disc
+* [Sun et al. (2025)](https://arxiv.org/abs/2504.18014): velocity dispersions of thin and thick disc red clump stars
+* [Büdenbender et al. (2015)](https://arxiv.org/abs/1407.4808): tilt of the velocity ellipsoid, and its effect on comparisons of populations
 
 ## Adding a summary
 

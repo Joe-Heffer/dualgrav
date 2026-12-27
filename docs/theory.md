@@ -13,7 +13,7 @@ This page covers motion perpendicular to the plane, in one dimension. It summari
 
 ## The steady-state estimate
 
-Stars rarely collide, so $f$ follows the collisionless Boltzmann equation:
+Stars rarely collide, so $f$ follows the collisionless Boltzmann equation ([Read (2014)](https://arxiv.org/abs/1404.1938)):
 
 $$
 \frac{\partial f}{\partial t} + v\,\frac{\partial f}{\partial z} + a\,\frac{\partial f}{\partial v} = 0
@@ -66,6 +66,8 @@ True gravity reverses sign across the plane, and this error does not. Averaging 
 ## Why extra assumptions are needed
 
 If the rate of change of each population is unknown, any acceleration fits a single snapshot. Adding more populations does not change this. A unique answer needs a limit on how the stars may be changing, and that limit must come from outside the snapshot.
+
+[An et al. (2021)](https://arxiv.org/abs/2106.05981) show when a steady distribution fixes the acceleration. The extension to several populations is this project’s own argument, set out in the [plan](plan/theory.md#when-one-snapshot-fixes-the-acceleration). It still needs a [full proof](https://github.com/Joe-Heffer/dualgrav/issues/32).
 
 ## Selection errors
 

@@ -8,14 +8,14 @@ Nothing here yet supports a claim about the Milky Way’s gravity. A [first pass
 * **One figure in the plan is not reproduced.** For the mixed kick, the plan gives a cold–hot difference of 0.074 km/s/Myr. This model gives 0.087 north of the plane and 0.070 south. The cause is [unknown](https://github.com/Joe-Heffer/dualgrav/issues/24).
 * **Self-gravity is not accurate enough at late times.** Between 300 and 600 Myr, the default settings miss the project’s [limit on numerical error](specs/convergence.md#results).
 * **The halo does not respond.** Its density is uniform and it stays still.
-* **The models have one dimension.** They leave out coupling between vertical and horizontal motion.
+* **The models have one dimension.** They leave out tilt, the coupling between vertical and radial motion. [Büdenbender et al. (2015)](https://arxiv.org/abs/1407.4808) conclude that it cannot be ignored near the Sun.
 * **They have no selection effects or measurement errors.** Only the mock samples have sampling noise. They use the fixed potential, without self-gravity.
 * **The kicks are idealised.** Their size and shape are not fitted to the Milky Way.
 
 ## The sample of real stars
 
 * **There are too few high-α stars** in every height window, by a factor of 8 to 12.
-* **The counts are not corrected** for stars missed by the catalogues, or for dust.
+* **The counts are not corrected** for stars missed by the catalogues, or for dust. [Cantat-Gaudin et al. (2023)](https://arxiv.org/abs/2208.09335) model how complete Gaia DR3 is, but this project does not use their model yet.
 * **Some stars will be in the wrong population.** How many has [not been measured](https://github.com/Joe-Heffer/dualgrav/issues/18).
 * **Splitting by chemistry does not remove selection effects.** The same error in selection has a larger effect on the hotter population.
 
@@ -23,4 +23,4 @@ Nothing here yet supports a claim about the Milky Way’s gravity. A [first pass
 
 ## Reading a comparison
 
-**A small difference between populations does not mean a small error.** They can agree and both be wrong.
+**A small difference between populations does not mean a small error.** They can agree and both be wrong. [Banik, Widrow and Dodelson (2017)](https://doi.org/10.1093/mnras/stw2603) show a simulated example, described in the [summary of the paper](literature/banik-widrow-dodelson-2017.md).

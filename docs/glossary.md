@@ -2,13 +2,13 @@
 
 * **[α/M]:** abundance of elements such as magnesium, silicon and calcium relative to other metals, on a logarithmic scale
 * **Bending mode:** motion of the whole disc in one direction
-* **Breathing mode:** motion of the two sides of the disc in opposite directions, away from the plane and back
+* **Breathing mode:** motion of the two sides of the disc in opposite directions, away from the plane and back ([Widrow et al. (2014)](https://arxiv.org/abs/1404.4069))
 * **Cold and hot:** small and large velocity dispersion. Neither refers to the temperature of the stars
 * **dex:** a step on a logarithmic scale. One dex is a factor of ten
 * **Development slice:** the part of the sky used to build the analysis, and left out of the final result
 * **Disequilibrium:** any departure from a steady state
 * **Error:** the estimate minus the true acceleration
-* **Gaia:** the space telescope that supplies the star positions and motions. DR3 and DR4 are its third and fourth data releases
+* **Gaia:** the space telescope that supplies the star positions and motions. DR3 ([Gaia Collaboration (2023)](https://arxiv.org/abs/2208.00211)) and DR4 are its third and fourth data releases
 * **Halo:** the dark matter around the disc. It is treated here as having uniform density near the plane
 * **Isothermal:** having the same velocity dispersion at every height
 * **Jeans equation:** the link between gravity, number density and velocity dispersion for a population of stars
@@ -17,7 +17,7 @@
 * **[M/H]:** abundance of metals relative to hydrogen, compared with the Sun, on a logarithmic scale
 * **Mock:** a random sample of stars drawn from a model with known gravity
 * **Myr:** a million years
-* **Phase spiral:** the spiral pattern of disturbed stars in height and vertical velocity
+* **Phase spiral:** the spiral pattern of disturbed stars in height and vertical velocity ([Antoja et al. (2018)](https://arxiv.org/abs/1804.10196))
 * **Plane:** the middle of the disc. North and south are the two sides
 * **Population:** a group of stars with something in common, such as age or chemistry
 * **Red clump:** giant stars with a narrow range of true brightness, which makes them easier to compare
@@ -25,7 +25,7 @@
 * **Selection effect:** a false pattern caused by a survey missing some stars more than others
 * **Self-gravity:** the pull of the disc’s own stars on each other
 * **Steady state:** a pattern that does not change with time, even though each star moves
-* **Tilt:** coupling between radial and vertical motion, which one-dimensional models leave out
+* **Tilt:** coupling between radial and vertical motion, which one-dimensional models leave out ([Büdenbender et al. (2015)](https://arxiv.org/abs/1407.4808))
 * **Velocity dispersion ($\sigma$):** the spread of velocities in a population
 
 ## Units

@@ -166,6 +166,62 @@
     "DOI": "10.1088/0004-637X/779/2/115"
   },
   {
+    "id": "arXiv:1404.1938",
+    "title": "The Local Dark Matter Density",
+    "author": [
+      {
+        "family": "Read",
+        "given": "J. I."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2014
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:1404.1938",
+    "URL": "https://arxiv.org/abs/1404.1938",
+    "DOI": "10.1088/0954-3899/41/6/063101"
+  },
+  {
+    "id": "arXiv:1404.4069",
+    "title": "Bending and Breathing Modes of the Galactic Disk",
+    "author": [
+      {
+        "family": "Widrow",
+        "given": "Lawrence M."
+      },
+      {
+        "family": "Barber",
+        "given": "Jarrett"
+      },
+      {
+        "family": "Chequers",
+        "given": "Matthew H."
+      },
+      {
+        "family": "Cheng",
+        "given": "Edward"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2014
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:1404.4069",
+    "URL": "https://arxiv.org/abs/1404.4069",
+    "DOI": "10.1093/mnras/stu396"
+  },
+  {
     "id": "arXiv:1407.4808",
     "title": "The tilt of the velocity ellipsoid in the Milky Way disk",
     "author": [
@@ -236,6 +292,164 @@
     "number": "arXiv:1502.03477",
     "URL": "https://arxiv.org/abs/1502.03477",
     "DOI": "10.1093/mnras/stv1647"
+  },
+  {
+    "id": "arXiv:1503.02110",
+    "title": "Chemical Cartography with APOGEE: Metallicity Distribution Functions and the Chemical Structure of the Milky Way Disk",
+    "author": [
+      {
+        "family": "Hayden",
+        "given": "Michael R."
+      },
+      {
+        "family": "Bovy",
+        "given": "Jo"
+      },
+      {
+        "family": "Holtzman",
+        "given": "Jon A."
+      },
+      {
+        "family": "Nidever",
+        "given": "David L."
+      },
+      {
+        "family": "Bird",
+        "given": "Jonathan C."
+      },
+      {
+        "family": "Weinberg",
+        "given": "David H."
+      },
+      {
+        "family": "Andrews",
+        "given": "Brett H."
+      },
+      {
+        "family": "Prieto",
+        "given": "Carlos Allende"
+      },
+      {
+        "family": "Anders",
+        "given": "Friedrich"
+      },
+      {
+        "family": "Beers",
+        "given": "Timothy C."
+      },
+      {
+        "family": "Bizyaev",
+        "given": "Dmitry"
+      },
+      {
+        "family": "Chiappini",
+        "given": "Cristina"
+      },
+      {
+        "family": "Cunha",
+        "given": "Katia"
+      },
+      {
+        "family": "Frinchaboy",
+        "given": "Peter"
+      },
+      {
+        "family": "García-Herńandez",
+        "given": "Domingo A."
+      },
+      {
+        "family": "Pérez",
+        "given": "Ana E. García"
+      },
+      {
+        "family": "Girardi",
+        "given": "Léo"
+      },
+      {
+        "family": "Harding",
+        "given": "Paul"
+      },
+      {
+        "family": "Hearty",
+        "given": "Fred R."
+      },
+      {
+        "family": "Johnson",
+        "given": "Jennifer A."
+      },
+      {
+        "family": "Majewski",
+        "given": "Steven R."
+      },
+      {
+        "family": "Mészáros",
+        "given": "Szabolcs"
+      },
+      {
+        "family": "Minchev",
+        "given": "Ivan"
+      },
+      {
+        "family": "O'Connell",
+        "given": "Robert"
+      },
+      {
+        "family": "Pan",
+        "given": "Kaike"
+      },
+      {
+        "family": "Robin",
+        "given": "Annie C."
+      },
+      {
+        "family": "Schiavon",
+        "given": "Ricardo P."
+      },
+      {
+        "family": "Schneider",
+        "given": "Donald P."
+      },
+      {
+        "family": "Schultheis",
+        "given": "Mathias"
+      },
+      {
+        "family": "Shetrone",
+        "given": "Matthew"
+      },
+      {
+        "family": "Skrutskie",
+        "given": "Michael"
+      },
+      {
+        "family": "Steinmetz",
+        "given": "Matthias"
+      },
+      {
+        "family": "Smith",
+        "given": "Verne"
+      },
+      {
+        "family": "Zamora",
+        "given": "Olga"
+      },
+      {
+        "family": "Zasowski",
+        "given": "Gail"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2015
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:1503.02110",
+    "URL": "https://arxiv.org/abs/1503.02110",
+    "DOI": "10.1088/0004-637X/808/2/132"
   },
   {
     "id": "arXiv:1507.00771",
@@ -816,6 +1030,64 @@
     "DOI": "10.1093/mnras/sty739"
   },
   {
+    "id": "arXiv:1804.09376",
+    "title": "Gaia Data Release 2: using Gaia parallaxes",
+    "author": [
+      {
+        "family": "Luri",
+        "given": "X."
+      },
+      {
+        "family": "Brown",
+        "given": "A. G. A."
+      },
+      {
+        "family": "Sarro",
+        "given": "L. M."
+      },
+      {
+        "family": "Arenou",
+        "given": "F."
+      },
+      {
+        "family": "Bailer-Jones",
+        "given": "C. A. L."
+      },
+      {
+        "family": "Castro-Ginard",
+        "given": "A."
+      },
+      {
+        "family": "de Bruijne",
+        "given": "J."
+      },
+      {
+        "family": "Prusti",
+        "given": "T."
+      },
+      {
+        "family": "Babusiaux",
+        "given": "C."
+      },
+      {
+        "family": "Delgado",
+        "given": "H. E."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2018
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:1804.09376",
+    "URL": "https://arxiv.org/abs/1804.09376",
+    "DOI": "10.1051/0004-6361/201832964"
+  },
+  {
     "id": "arXiv:1804.09380",
     "title": "Gaia Data Release 2: Mapping the Milky Way disc kinematics",
     "author": [
@@ -891,6 +1163,76 @@
     "number": "arXiv:1804.09380",
     "URL": "https://arxiv.org/abs/1804.09380",
     "DOI": "10.1051/0004-6361/201832865"
+  },
+  {
+    "id": "arXiv:1804.10196",
+    "title": "A dynamically young and perturbed Milky Way disk",
+    "author": [
+      {
+        "family": "Antoja",
+        "given": "T."
+      },
+      {
+        "family": "Helmi",
+        "given": "A."
+      },
+      {
+        "family": "Romero-Gomez",
+        "given": "M."
+      },
+      {
+        "family": "Katz",
+        "given": "D."
+      },
+      {
+        "family": "Babusiaux",
+        "given": "C."
+      },
+      {
+        "family": "Drimmel",
+        "given": "R."
+      },
+      {
+        "family": "Evans",
+        "given": "D. W."
+      },
+      {
+        "family": "Figueras",
+        "given": "F."
+      },
+      {
+        "family": "Poggio",
+        "given": "E."
+      },
+      {
+        "family": "Reyle",
+        "given": "C."
+      },
+      {
+        "family": "Robin",
+        "given": "A. C."
+      },
+      {
+        "family": "Seabroke",
+        "given": "G."
+      },
+      {
+        "family": "Soubiran",
+        "given": "C."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2018
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:1804.10196",
+    "URL": "https://arxiv.org/abs/1804.10196",
+    "DOI": "10.1038/s41586-018-0510-7"
   },
   {
     "id": "arXiv:1805.12449",
@@ -2292,6 +2634,1847 @@
     "DOI": "10.1093/mnras/stad244"
   },
   {
+    "id": "arXiv:2208.00211",
+    "title": "Gaia Data Release 3: Summary of the content and survey properties",
+    "author": [
+      {
+        "literal": "Gaia Collaboration"
+      },
+      {
+        "family": "Vallenari",
+        "given": "A."
+      },
+      {
+        "family": "Brown",
+        "given": "A. G. A."
+      },
+      {
+        "family": "Prusti",
+        "given": "T."
+      },
+      {
+        "family": "de Bruijne",
+        "given": "J. H. J."
+      },
+      {
+        "family": "Arenou",
+        "given": "F."
+      },
+      {
+        "family": "Babusiaux",
+        "given": "C."
+      },
+      {
+        "family": "Biermann",
+        "given": "M."
+      },
+      {
+        "family": "Creevey",
+        "given": "O. L."
+      },
+      {
+        "family": "Ducourant",
+        "given": "C."
+      },
+      {
+        "family": "Evans",
+        "given": "D. W."
+      },
+      {
+        "family": "Eyer",
+        "given": "L."
+      },
+      {
+        "family": "Guerra",
+        "given": "R."
+      },
+      {
+        "family": "Hutton",
+        "given": "A."
+      },
+      {
+        "family": "Jordi",
+        "given": "C."
+      },
+      {
+        "family": "Klioner",
+        "given": "S. A."
+      },
+      {
+        "family": "Lammers",
+        "given": "U. L."
+      },
+      {
+        "family": "Lindegren",
+        "given": "L."
+      },
+      {
+        "family": "Luri",
+        "given": "X."
+      },
+      {
+        "family": "Mignard",
+        "given": "F."
+      },
+      {
+        "family": "Panem",
+        "given": "C."
+      },
+      {
+        "family": "Pourbaix",
+        "given": "D."
+      },
+      {
+        "family": "Randich",
+        "given": "S."
+      },
+      {
+        "family": "Sartoretti",
+        "given": "P."
+      },
+      {
+        "family": "Soubiran",
+        "given": "C."
+      },
+      {
+        "family": "Tanga",
+        "given": "P."
+      },
+      {
+        "family": "Walton",
+        "given": "N. A."
+      },
+      {
+        "family": "Bailer-Jones",
+        "given": "C. A. L."
+      },
+      {
+        "family": "Bastian",
+        "given": "U."
+      },
+      {
+        "family": "Drimmel",
+        "given": "R."
+      },
+      {
+        "family": "Jansen",
+        "given": "F."
+      },
+      {
+        "family": "Katz",
+        "given": "D."
+      },
+      {
+        "family": "Lattanzi",
+        "given": "M. G."
+      },
+      {
+        "family": "van Leeuwen",
+        "given": "F."
+      },
+      {
+        "family": "Bakker",
+        "given": "J."
+      },
+      {
+        "family": "Cacciari",
+        "given": "C."
+      },
+      {
+        "family": "Castañeda",
+        "given": "J."
+      },
+      {
+        "family": "De Angeli",
+        "given": "F."
+      },
+      {
+        "family": "Fabricius",
+        "given": "C."
+      },
+      {
+        "family": "Fouesneau",
+        "given": "M."
+      },
+      {
+        "family": "Frémat",
+        "given": "Y."
+      },
+      {
+        "family": "Galluccio",
+        "given": "L."
+      },
+      {
+        "family": "Guerrier",
+        "given": "A."
+      },
+      {
+        "family": "Heiter",
+        "given": "U."
+      },
+      {
+        "family": "Masana",
+        "given": "E."
+      },
+      {
+        "family": "Messineo",
+        "given": "R."
+      },
+      {
+        "family": "Mowlavi",
+        "given": "N."
+      },
+      {
+        "family": "Nicolas",
+        "given": "C."
+      },
+      {
+        "family": "Nienartowicz",
+        "given": "K."
+      },
+      {
+        "family": "Pailler",
+        "given": "F."
+      },
+      {
+        "family": "Panuzzo",
+        "given": "P."
+      },
+      {
+        "family": "Riclet",
+        "given": "F."
+      },
+      {
+        "family": "Roux",
+        "given": "W."
+      },
+      {
+        "family": "Seabroke",
+        "given": "G. M."
+      },
+      {
+        "family": "Sordoørcit",
+        "given": "R."
+      },
+      {
+        "family": "Thévenin",
+        "given": "F."
+      },
+      {
+        "family": "Gracia-Abril",
+        "given": "G."
+      },
+      {
+        "family": "Portell",
+        "given": "J."
+      },
+      {
+        "family": "Teyssier",
+        "given": "D."
+      },
+      {
+        "family": "Altmann",
+        "given": "M."
+      },
+      {
+        "family": "Andrae",
+        "given": "R."
+      },
+      {
+        "family": "Audard",
+        "given": "M."
+      },
+      {
+        "family": "Bellas-Velidis",
+        "given": "I."
+      },
+      {
+        "family": "Benson",
+        "given": "K."
+      },
+      {
+        "family": "Berthier",
+        "given": "J."
+      },
+      {
+        "family": "Blomme",
+        "given": "R."
+      },
+      {
+        "family": "Burgess",
+        "given": "P. W."
+      },
+      {
+        "family": "Busonero",
+        "given": "D."
+      },
+      {
+        "family": "Busso",
+        "given": "G."
+      },
+      {
+        "family": "Cánovas",
+        "given": "H."
+      },
+      {
+        "family": "Carry",
+        "given": "B."
+      },
+      {
+        "family": "Cellino",
+        "given": "A."
+      },
+      {
+        "family": "Cheek",
+        "given": "N."
+      },
+      {
+        "family": "Clementini",
+        "given": "G."
+      },
+      {
+        "family": "Damerdji",
+        "given": "Y."
+      },
+      {
+        "family": "Davidson",
+        "given": "M."
+      },
+      {
+        "family": "de Teodoro",
+        "given": "P."
+      },
+      {
+        "family": "Campos",
+        "given": "M. Nuñez"
+      },
+      {
+        "family": "Delchambre",
+        "given": "L."
+      },
+      {
+        "family": "Dell'Oro",
+        "given": "A."
+      },
+      {
+        "family": "Esquej",
+        "given": "P."
+      },
+      {
+        "family": "Fernández-Hernández",
+        "given": "J."
+      },
+      {
+        "family": "Fraile",
+        "given": "E."
+      },
+      {
+        "family": "Garabato",
+        "given": "D."
+      },
+      {
+        "family": "García-Lario",
+        "given": "P."
+      },
+      {
+        "family": "Gosset",
+        "given": "E."
+      },
+      {
+        "family": "Haigron",
+        "given": "R."
+      },
+      {
+        "family": "Halbwachs",
+        "given": "J. -L."
+      },
+      {
+        "family": "Hambly",
+        "given": "N. C."
+      },
+      {
+        "family": "Harrison",
+        "given": "D. L."
+      },
+      {
+        "family": "Hernández",
+        "given": "J."
+      },
+      {
+        "family": "Hestroffer",
+        "given": "D."
+      },
+      {
+        "family": "Hodgkin",
+        "given": "S. T."
+      },
+      {
+        "family": "Holl",
+        "given": "B."
+      },
+      {
+        "family": "Janßen",
+        "given": "K."
+      },
+      {
+        "family": "de Fombelle",
+        "given": "G. Jevardat"
+      },
+      {
+        "family": "Jordan",
+        "given": "S."
+      },
+      {
+        "family": "Krone-Martins",
+        "given": "A."
+      },
+      {
+        "family": "Lanzafame",
+        "given": "A. C."
+      },
+      {
+        "family": "Löffler",
+        "given": "W."
+      },
+      {
+        "family": "Marchal",
+        "given": "O."
+      },
+      {
+        "family": "Marrese",
+        "given": "P. M."
+      },
+      {
+        "family": "Moitinho",
+        "given": "A."
+      },
+      {
+        "family": "Muinonen",
+        "given": "K."
+      },
+      {
+        "family": "Osborne",
+        "given": "P."
+      },
+      {
+        "family": "Pancino",
+        "given": "E."
+      },
+      {
+        "family": "Pauwels",
+        "given": "T."
+      },
+      {
+        "family": "Recio-Blanco",
+        "given": "A."
+      },
+      {
+        "family": "Reylé",
+        "given": "C."
+      },
+      {
+        "family": "Riello",
+        "given": "M."
+      },
+      {
+        "family": "Rimoldini",
+        "given": "L."
+      },
+      {
+        "family": "Roegiers",
+        "given": "T."
+      },
+      {
+        "family": "Rybizki",
+        "given": "J."
+      },
+      {
+        "family": "Sarro",
+        "given": "L. M."
+      },
+      {
+        "family": "Siopis",
+        "given": "C."
+      },
+      {
+        "family": "Smith",
+        "given": "M."
+      },
+      {
+        "family": "Sozzetti",
+        "given": "A."
+      },
+      {
+        "family": "Utrilla",
+        "given": "E."
+      },
+      {
+        "family": "van Leeuwen",
+        "given": "M."
+      },
+      {
+        "family": "Abbas",
+        "given": "U."
+      },
+      {
+        "family": "Ábrahám",
+        "given": "P."
+      },
+      {
+        "family": "Aramburu",
+        "given": "A. Abreu"
+      },
+      {
+        "family": "Aerts",
+        "given": "C."
+      },
+      {
+        "family": "Aguado",
+        "given": "J. J."
+      },
+      {
+        "family": "Ajaj",
+        "given": "M."
+      },
+      {
+        "family": "Aldea-Montero",
+        "given": "F."
+      },
+      {
+        "family": "Altavilla",
+        "given": "G."
+      },
+      {
+        "family": "Álvarez",
+        "given": "M. A."
+      },
+      {
+        "family": "Alves",
+        "given": "J."
+      },
+      {
+        "family": "Anders",
+        "given": "F."
+      },
+      {
+        "family": "Anderson",
+        "given": "R. I."
+      },
+      {
+        "family": "Varela",
+        "given": "E. Anglada"
+      },
+      {
+        "family": "Antoja",
+        "given": "T."
+      },
+      {
+        "family": "Baines",
+        "given": "D."
+      },
+      {
+        "family": "Baker",
+        "given": "S. G."
+      },
+      {
+        "family": "Balaguer-Núñez",
+        "given": "L."
+      },
+      {
+        "family": "Balbinot",
+        "given": "E."
+      },
+      {
+        "family": "Balog",
+        "given": "Z."
+      },
+      {
+        "family": "Barache",
+        "given": "C."
+      },
+      {
+        "family": "Barbato",
+        "given": "D."
+      },
+      {
+        "family": "Barros",
+        "given": "M."
+      },
+      {
+        "family": "Barstow",
+        "given": "M. A."
+      },
+      {
+        "family": "Bartolomé",
+        "given": "S."
+      },
+      {
+        "family": "Bassilana",
+        "given": "J. -L."
+      },
+      {
+        "family": "Bauchet",
+        "given": "N."
+      },
+      {
+        "family": "Becciani",
+        "given": "U."
+      },
+      {
+        "family": "Bellazzini",
+        "given": "M."
+      },
+      {
+        "family": "Berihuete",
+        "given": "A."
+      },
+      {
+        "family": "Bernet",
+        "given": "M."
+      },
+      {
+        "family": "Bertone",
+        "given": "S."
+      },
+      {
+        "family": "Bianchi",
+        "given": "L."
+      },
+      {
+        "family": "Binnenfeld",
+        "given": "A."
+      },
+      {
+        "family": "Blanco-Cuaresma",
+        "given": "S."
+      },
+      {
+        "family": "Blazere",
+        "given": "A."
+      },
+      {
+        "family": "Boch",
+        "given": "T."
+      },
+      {
+        "family": "Bombrun",
+        "given": "A."
+      },
+      {
+        "family": "Bossini",
+        "given": "D."
+      },
+      {
+        "family": "Bouquillon",
+        "given": "S."
+      },
+      {
+        "family": "Bragaglia",
+        "given": "A."
+      },
+      {
+        "family": "Bramante",
+        "given": "L."
+      },
+      {
+        "family": "Breedt",
+        "given": "E."
+      },
+      {
+        "family": "Bressan",
+        "given": "A."
+      },
+      {
+        "family": "Brouillet",
+        "given": "N."
+      },
+      {
+        "family": "Brugaletta",
+        "given": "E."
+      },
+      {
+        "family": "Bucciarelli",
+        "given": "B."
+      },
+      {
+        "family": "Burlacu",
+        "given": "A."
+      },
+      {
+        "family": "Butkevich",
+        "given": "A. G."
+      },
+      {
+        "family": "Buzzi",
+        "given": "R."
+      },
+      {
+        "family": "Caffau",
+        "given": "E."
+      },
+      {
+        "family": "Cancelliere",
+        "given": "R."
+      },
+      {
+        "family": "Cantat-Gaudin",
+        "given": "T."
+      },
+      {
+        "family": "Carballo",
+        "given": "R."
+      },
+      {
+        "family": "Carlucci",
+        "given": "T."
+      },
+      {
+        "family": "Carnerero",
+        "given": "M. I."
+      },
+      {
+        "family": "Carrasco",
+        "given": "J. M."
+      },
+      {
+        "family": "Casamiquela",
+        "given": "L."
+      },
+      {
+        "family": "Castellani",
+        "given": "M."
+      },
+      {
+        "family": "Castro-Ginard",
+        "given": "A."
+      },
+      {
+        "family": "Chaoul",
+        "given": "L."
+      },
+      {
+        "family": "Charlot",
+        "given": "P."
+      },
+      {
+        "family": "Chemin",
+        "given": "L."
+      },
+      {
+        "family": "Chiaramida",
+        "given": "V."
+      },
+      {
+        "family": "Chiavassa",
+        "given": "A."
+      },
+      {
+        "family": "Chornay",
+        "given": "N."
+      },
+      {
+        "family": "Comoretto",
+        "given": "G."
+      },
+      {
+        "family": "Contursi",
+        "given": "G."
+      },
+      {
+        "family": "Cooper",
+        "given": "W. J."
+      },
+      {
+        "family": "Cornez",
+        "given": "T."
+      },
+      {
+        "family": "Cowell",
+        "given": "S."
+      },
+      {
+        "family": "Crifo",
+        "given": "F."
+      },
+      {
+        "family": "Cropper",
+        "given": "M."
+      },
+      {
+        "family": "Crosta",
+        "given": "M."
+      },
+      {
+        "family": "Crowley",
+        "given": "C."
+      },
+      {
+        "family": "Dafonte",
+        "given": "C."
+      },
+      {
+        "family": "Dapergolas",
+        "given": "A."
+      },
+      {
+        "family": "David",
+        "given": "M."
+      },
+      {
+        "family": "David",
+        "given": "P."
+      },
+      {
+        "family": "de Laverny",
+        "given": "P."
+      },
+      {
+        "family": "De Luise",
+        "given": "F."
+      },
+      {
+        "family": "De March",
+        "given": "R."
+      },
+      {
+        "family": "De Ridder",
+        "given": "J."
+      },
+      {
+        "family": "de Souza",
+        "given": "R."
+      },
+      {
+        "family": "de Torres",
+        "given": "A."
+      },
+      {
+        "family": "del Peloso",
+        "given": "E. F."
+      },
+      {
+        "family": "del Pozo",
+        "given": "E."
+      },
+      {
+        "family": "Delbo",
+        "given": "M."
+      },
+      {
+        "family": "Delgado",
+        "given": "A."
+      },
+      {
+        "family": "Delisle",
+        "given": "J. -B."
+      },
+      {
+        "family": "Demouchy",
+        "given": "C."
+      },
+      {
+        "family": "Dharmawardena",
+        "given": "T. E."
+      },
+      {
+        "family": "Di Matteo",
+        "given": "P."
+      },
+      {
+        "family": "Diakite",
+        "given": "S."
+      },
+      {
+        "family": "Diener",
+        "given": "C."
+      },
+      {
+        "family": "Distefano",
+        "given": "E."
+      },
+      {
+        "family": "Dolding",
+        "given": "C."
+      },
+      {
+        "family": "Edvardsson",
+        "given": "B."
+      },
+      {
+        "family": "Enke",
+        "given": "H."
+      },
+      {
+        "family": "Fabre",
+        "given": "C."
+      },
+      {
+        "family": "Fabrizio",
+        "given": "M."
+      },
+      {
+        "family": "Faigler",
+        "given": "S."
+      },
+      {
+        "family": "Fedorets",
+        "given": "G."
+      },
+      {
+        "family": "Fernique",
+        "given": "P."
+      },
+      {
+        "family": "Fienga",
+        "given": "A."
+      },
+      {
+        "family": "Figueras",
+        "given": "F."
+      },
+      {
+        "family": "Fournier",
+        "given": "Y."
+      },
+      {
+        "family": "Fouron",
+        "given": "C."
+      },
+      {
+        "family": "Fragkoudi",
+        "given": "F."
+      },
+      {
+        "family": "Gai",
+        "given": "M."
+      },
+      {
+        "family": "Garcia-Gutierrez",
+        "given": "A."
+      },
+      {
+        "family": "Garcia-Reinaldos",
+        "given": "M."
+      },
+      {
+        "family": "García-Torres",
+        "given": "M."
+      },
+      {
+        "family": "Garofalo",
+        "given": "A."
+      },
+      {
+        "family": "Gavel",
+        "given": "A."
+      },
+      {
+        "family": "Gavras",
+        "given": "P."
+      },
+      {
+        "family": "Gerlach",
+        "given": "E."
+      },
+      {
+        "family": "Geyer",
+        "given": "R."
+      },
+      {
+        "family": "Giacobbe",
+        "given": "P."
+      },
+      {
+        "family": "Gilmore",
+        "given": "G."
+      },
+      {
+        "family": "Girona",
+        "given": "S."
+      },
+      {
+        "family": "Giuffrida",
+        "given": "G."
+      },
+      {
+        "family": "Gomel",
+        "given": "R."
+      },
+      {
+        "family": "Gomez",
+        "given": "A."
+      },
+      {
+        "family": "González-Núñez",
+        "given": "J."
+      },
+      {
+        "family": "González-Santamaría",
+        "given": "I."
+      },
+      {
+        "family": "González-Vidal",
+        "given": "J. J."
+      },
+      {
+        "family": "Granvik",
+        "given": "M."
+      },
+      {
+        "family": "Guillout",
+        "given": "P."
+      },
+      {
+        "family": "Guiraud",
+        "given": "J."
+      },
+      {
+        "family": "Gutiérrez-Sánchez",
+        "given": "R."
+      },
+      {
+        "family": "Guy",
+        "given": "L. P."
+      },
+      {
+        "family": "Hatzidimitriou",
+        "given": "D."
+      },
+      {
+        "family": "Hauser",
+        "given": "M."
+      },
+      {
+        "family": "Haywood",
+        "given": "M."
+      },
+      {
+        "family": "Helmer",
+        "given": "A."
+      },
+      {
+        "family": "Helmi",
+        "given": "A."
+      },
+      {
+        "family": "Sarmiento",
+        "given": "M. H."
+      },
+      {
+        "family": "Hidalgo",
+        "given": "S. L."
+      },
+      {
+        "family": "Hilger",
+        "given": "T."
+      },
+      {
+        "family": "Hładczuk",
+        "given": "N."
+      },
+      {
+        "family": "Hobbs",
+        "given": "D."
+      },
+      {
+        "family": "Holland",
+        "given": "G."
+      },
+      {
+        "family": "Huckle",
+        "given": "H. E."
+      },
+      {
+        "family": "Jardine",
+        "given": "K."
+      },
+      {
+        "family": "Jasniewicz",
+        "given": "G."
+      },
+      {
+        "family": "Piccolo",
+        "given": "A. Jean-Antoine"
+      },
+      {
+        "family": "Jiménez-Arranz",
+        "given": "Ó."
+      },
+      {
+        "family": "Jorissen",
+        "given": "A."
+      },
+      {
+        "family": "Campillo",
+        "given": "J. Juaristi"
+      },
+      {
+        "family": "Julbe",
+        "given": "F."
+      },
+      {
+        "family": "Karbevska",
+        "given": "L."
+      },
+      {
+        "family": "Kervella",
+        "given": "P."
+      },
+      {
+        "family": "Khanna",
+        "given": "S."
+      },
+      {
+        "family": "Kontizas",
+        "given": "M."
+      },
+      {
+        "family": "Kordopatis",
+        "given": "G."
+      },
+      {
+        "family": "Korn",
+        "given": "A. J."
+      },
+      {
+        "family": "Kóspál",
+        "given": "Á"
+      },
+      {
+        "family": "Kostrzewa-Rutkowska",
+        "given": "Z."
+      },
+      {
+        "family": "Kruszyńska",
+        "given": "K."
+      },
+      {
+        "family": "Kun",
+        "given": "M."
+      },
+      {
+        "family": "Laizeau",
+        "given": "P."
+      },
+      {
+        "family": "Lambert",
+        "given": "S."
+      },
+      {
+        "family": "Lanza",
+        "given": "A. F."
+      },
+      {
+        "family": "Lasne",
+        "given": "Y."
+      },
+      {
+        "family": "Campion",
+        "given": "J. -F. Le"
+      },
+      {
+        "family": "Lebreton",
+        "given": "Y."
+      },
+      {
+        "family": "Lebzelter",
+        "given": "T."
+      },
+      {
+        "family": "Leccia",
+        "given": "S."
+      },
+      {
+        "family": "Leclerc",
+        "given": "N."
+      },
+      {
+        "family": "Lecoeur-Taibi",
+        "given": "I."
+      },
+      {
+        "family": "Liao",
+        "given": "S."
+      },
+      {
+        "family": "Licata",
+        "given": "E. L."
+      },
+      {
+        "family": "Lindstrøm",
+        "given": "H. E. P."
+      },
+      {
+        "family": "Lister",
+        "given": "T. A."
+      },
+      {
+        "family": "Livanou",
+        "given": "E."
+      },
+      {
+        "family": "Lobel",
+        "given": "A."
+      },
+      {
+        "family": "Lorca",
+        "given": "A."
+      },
+      {
+        "family": "Loup",
+        "given": "C."
+      },
+      {
+        "family": "Pardo",
+        "given": "P. Madrero"
+      },
+      {
+        "family": "Romeo",
+        "given": "A. Magdaleno"
+      },
+      {
+        "family": "Managau",
+        "given": "S."
+      },
+      {
+        "family": "Mann",
+        "given": "R. G."
+      },
+      {
+        "family": "Manteiga",
+        "given": "M."
+      },
+      {
+        "family": "Marchant",
+        "given": "J. M."
+      },
+      {
+        "family": "Marconi",
+        "given": "M."
+      },
+      {
+        "family": "Marcos",
+        "given": "J."
+      },
+      {
+        "family": "Santos",
+        "given": "M. M. S. Marcos"
+      },
+      {
+        "family": "Pina",
+        "given": "D. Marín"
+      },
+      {
+        "family": "Marinoni",
+        "given": "S."
+      },
+      {
+        "family": "Marocco",
+        "given": "F."
+      },
+      {
+        "family": "Marshall",
+        "given": "D. J."
+      },
+      {
+        "family": "Polo",
+        "given": "L. Martin"
+      },
+      {
+        "family": "Martín-Fleitas",
+        "given": "J. M."
+      },
+      {
+        "family": "Marton",
+        "given": "G."
+      },
+      {
+        "family": "Mary",
+        "given": "N."
+      },
+      {
+        "family": "Masip",
+        "given": "A."
+      },
+      {
+        "family": "Massari",
+        "given": "D."
+      },
+      {
+        "family": "Mastrobuono-Battisti",
+        "given": "A."
+      },
+      {
+        "family": "Mazeh",
+        "given": "T."
+      },
+      {
+        "family": "McMillan",
+        "given": "P. J."
+      },
+      {
+        "family": "Messina",
+        "given": "S."
+      },
+      {
+        "family": "Michalik",
+        "given": "D."
+      },
+      {
+        "family": "Millar",
+        "given": "N. R."
+      },
+      {
+        "family": "Mints",
+        "given": "A."
+      },
+      {
+        "family": "Molina",
+        "given": "D."
+      },
+      {
+        "family": "Molinaro",
+        "given": "R."
+      },
+      {
+        "family": "Molnár",
+        "given": "L."
+      },
+      {
+        "family": "Monari",
+        "given": "G."
+      },
+      {
+        "family": "Monguió",
+        "given": "M."
+      },
+      {
+        "family": "Montegriffo",
+        "given": "P."
+      },
+      {
+        "family": "Montero",
+        "given": "A."
+      },
+      {
+        "family": "Mor",
+        "given": "R."
+      },
+      {
+        "family": "Mora",
+        "given": "A."
+      },
+      {
+        "family": "Morbidelli",
+        "given": "R."
+      },
+      {
+        "family": "Morel",
+        "given": "T."
+      },
+      {
+        "family": "Morris",
+        "given": "D."
+      },
+      {
+        "family": "Muraveva",
+        "given": "T."
+      },
+      {
+        "family": "Murphy",
+        "given": "C. P."
+      },
+      {
+        "family": "Musella",
+        "given": "I."
+      },
+      {
+        "family": "Nagy",
+        "given": "Z."
+      },
+      {
+        "family": "Noval",
+        "given": "L."
+      },
+      {
+        "family": "Ocaña",
+        "given": "F."
+      },
+      {
+        "family": "Ogden",
+        "given": "A."
+      },
+      {
+        "family": "Ordenovic",
+        "given": "C."
+      },
+      {
+        "family": "Osinde",
+        "given": "J. O."
+      },
+      {
+        "family": "Pagani",
+        "given": "C."
+      },
+      {
+        "family": "Pagano",
+        "given": "I."
+      },
+      {
+        "family": "Palaversa",
+        "given": "L."
+      },
+      {
+        "family": "Palicio",
+        "given": "P. A."
+      },
+      {
+        "family": "Pallas-Quintela",
+        "given": "L."
+      },
+      {
+        "family": "Panahi",
+        "given": "A."
+      },
+      {
+        "family": "Payne-Wardenaar",
+        "given": "S."
+      },
+      {
+        "family": "Esteller",
+        "given": "X. Peñalosa"
+      },
+      {
+        "family": "Penttilä",
+        "given": "A."
+      },
+      {
+        "family": "Pichon",
+        "given": "B."
+      },
+      {
+        "family": "Piersimoni",
+        "given": "A. M."
+      },
+      {
+        "family": "Pineau",
+        "given": "F. -X."
+      },
+      {
+        "family": "Plachy",
+        "given": "E."
+      },
+      {
+        "family": "Plum",
+        "given": "G."
+      },
+      {
+        "family": "Poggio",
+        "given": "E."
+      },
+      {
+        "family": "Prša",
+        "given": "A."
+      },
+      {
+        "family": "Pulone",
+        "given": "L."
+      },
+      {
+        "family": "Racero",
+        "given": "E."
+      },
+      {
+        "family": "Ragaini",
+        "given": "S."
+      },
+      {
+        "family": "Rainer",
+        "given": "M."
+      },
+      {
+        "family": "Raiteri",
+        "given": "C. M."
+      },
+      {
+        "family": "Rambaux",
+        "given": "N."
+      },
+      {
+        "family": "Ramos",
+        "given": "P."
+      },
+      {
+        "family": "Ramos-Lerate",
+        "given": "M."
+      },
+      {
+        "family": "Fiorentin",
+        "given": "P. Re"
+      },
+      {
+        "family": "Regibo",
+        "given": "S."
+      },
+      {
+        "family": "Richards",
+        "given": "P. J."
+      },
+      {
+        "family": "Diaz",
+        "given": "C. Rios"
+      },
+      {
+        "family": "Ripepi",
+        "given": "V."
+      },
+      {
+        "family": "Riva",
+        "given": "A."
+      },
+      {
+        "family": "Rix",
+        "given": "H. -W."
+      },
+      {
+        "family": "Rixon",
+        "given": "G."
+      },
+      {
+        "family": "Robichon",
+        "given": "N."
+      },
+      {
+        "family": "Robin",
+        "given": "A. C."
+      },
+      {
+        "family": "Robin",
+        "given": "C."
+      },
+      {
+        "family": "Roelens",
+        "given": "M."
+      },
+      {
+        "family": "Rogues",
+        "given": "H. R. O."
+      },
+      {
+        "family": "Rohrbasser",
+        "given": "L."
+      },
+      {
+        "family": "Romero-Gómez",
+        "given": "M."
+      },
+      {
+        "family": "Rowell",
+        "given": "N."
+      },
+      {
+        "family": "Royer",
+        "given": "F."
+      },
+      {
+        "family": "Mieres",
+        "given": "D. Ruz"
+      },
+      {
+        "family": "Rybicki",
+        "given": "K. A."
+      },
+      {
+        "family": "Sadowski",
+        "given": "G."
+      },
+      {
+        "family": "Núñez",
+        "given": "A. Sáez"
+      },
+      {
+        "family": "Sellés",
+        "given": "A. Sagristà"
+      },
+      {
+        "family": "Sahlmann",
+        "given": "J."
+      },
+      {
+        "family": "Salguero",
+        "given": "E."
+      },
+      {
+        "family": "Samaras",
+        "given": "N."
+      },
+      {
+        "family": "Gimenez",
+        "given": "V. Sanchez"
+      },
+      {
+        "family": "Sanna",
+        "given": "N."
+      },
+      {
+        "family": "Santoveña",
+        "given": "R."
+      },
+      {
+        "family": "Sarasso",
+        "given": "M."
+      },
+      {
+        "family": "Schultheis",
+        "given": "M."
+      },
+      {
+        "family": "Sciacca",
+        "given": "E."
+      },
+      {
+        "family": "Segol",
+        "given": "M."
+      },
+      {
+        "family": "Segovia",
+        "given": "J. C."
+      },
+      {
+        "family": "Ségransan",
+        "given": "D."
+      },
+      {
+        "family": "Semeux",
+        "given": "D."
+      },
+      {
+        "family": "Shahaf",
+        "given": "S."
+      },
+      {
+        "family": "Siddiqui",
+        "given": "H. I."
+      },
+      {
+        "family": "Siebert",
+        "given": "A."
+      },
+      {
+        "family": "Siltala",
+        "given": "L."
+      },
+      {
+        "family": "Silvelo",
+        "given": "A."
+      },
+      {
+        "family": "Slezak",
+        "given": "E."
+      },
+      {
+        "family": "Slezak",
+        "given": "I."
+      },
+      {
+        "family": "Smart",
+        "given": "R. L."
+      },
+      {
+        "family": "Snaith",
+        "given": "O. N."
+      },
+      {
+        "family": "Solano",
+        "given": "E."
+      },
+      {
+        "family": "Solitro",
+        "given": "F."
+      },
+      {
+        "family": "Souami",
+        "given": "D."
+      },
+      {
+        "family": "Souchay",
+        "given": "J."
+      },
+      {
+        "family": "Spagna",
+        "given": "A."
+      },
+      {
+        "family": "Spina",
+        "given": "L."
+      },
+      {
+        "family": "Spoto",
+        "given": "F."
+      },
+      {
+        "family": "Steele",
+        "given": "I. A."
+      },
+      {
+        "family": "Steidelmüller",
+        "given": "H."
+      },
+      {
+        "family": "Stephenson",
+        "given": "C. A."
+      },
+      {
+        "family": "Süveges",
+        "given": "M."
+      },
+      {
+        "family": "Surdej",
+        "given": "J."
+      },
+      {
+        "family": "Szabados",
+        "given": "L."
+      },
+      {
+        "family": "Szegedi-Elek",
+        "given": "E."
+      },
+      {
+        "family": "Taris",
+        "given": "F."
+      },
+      {
+        "family": "Taylo",
+        "given": "M. B."
+      },
+      {
+        "family": "Teixeira",
+        "given": "R."
+      },
+      {
+        "family": "Tolomei",
+        "given": "L."
+      },
+      {
+        "family": "Tonello",
+        "given": "N."
+      },
+      {
+        "family": "Torra",
+        "given": "F."
+      },
+      {
+        "family": "Torra",
+        "given": "J."
+      },
+      {
+        "family": "Elipe",
+        "given": "G. Torralba"
+      },
+      {
+        "family": "Trabucchi",
+        "given": "M."
+      },
+      {
+        "family": "Tsounis",
+        "given": "A. T."
+      },
+      {
+        "family": "Turon",
+        "given": "C."
+      },
+      {
+        "family": "Ulla",
+        "given": "A."
+      },
+      {
+        "family": "Unger",
+        "given": "N."
+      },
+      {
+        "family": "Vaillant",
+        "given": "M. V."
+      },
+      {
+        "family": "van Dillen",
+        "given": "E."
+      },
+      {
+        "family": "van Reeven",
+        "given": "W."
+      },
+      {
+        "family": "Vanel",
+        "given": "O."
+      },
+      {
+        "family": "Vecchiato",
+        "given": "A."
+      },
+      {
+        "family": "Viala",
+        "given": "Y."
+      },
+      {
+        "family": "Vicente",
+        "given": "D."
+      },
+      {
+        "family": "Voutsinas",
+        "given": "S."
+      },
+      {
+        "family": "Weiler",
+        "given": "M."
+      },
+      {
+        "family": "Wevers",
+        "given": "T."
+      },
+      {
+        "family": "Wyrzykowski",
+        "given": "L."
+      },
+      {
+        "family": "Yoldas",
+        "given": "A."
+      },
+      {
+        "family": "Yvard",
+        "given": "P."
+      },
+      {
+        "family": "Zhao",
+        "given": "H."
+      },
+      {
+        "family": "Zorec",
+        "given": "J."
+      },
+      {
+        "family": "Zucker",
+        "given": "S."
+      },
+      {
+        "family": "Zwitter",
+        "given": "T."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2022
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2208.00211",
+    "URL": "https://arxiv.org/abs/2208.00211",
+    "DOI": "10.1051/0004-6361/202243940"
+  },
+  {
     "id": "arXiv:2208.03667",
     "title": "The North/South Asymmetry of the Galaxy: Possible Connection to the Vertical Phase Space Snail",
     "author": [
@@ -2328,6 +4511,80 @@
     "number": "arXiv:2208.03667",
     "URL": "https://arxiv.org/abs/2208.03667",
     "DOI": "10.3847/1538-4357/ac86cd"
+  },
+  {
+    "id": "arXiv:2208.09335",
+    "title": "An empirical model of the Gaia DR3 selection function",
+    "author": [
+      {
+        "family": "Cantat-Gaudin",
+        "given": "Tristan"
+      },
+      {
+        "family": "Fouesneau",
+        "given": "Morgan"
+      },
+      {
+        "family": "Rix",
+        "given": "Hans-Walter"
+      },
+      {
+        "family": "Brown",
+        "given": "Anthony G. A."
+      },
+      {
+        "family": "Castro-Ginard",
+        "given": "Alfred"
+      },
+      {
+        "family": "Drimmel",
+        "given": "Ronald"
+      },
+      {
+        "family": "Hogg",
+        "given": "David W."
+      },
+      {
+        "family": "Casey",
+        "given": "Andrew R."
+      },
+      {
+        "family": "Khanna",
+        "given": "Shourya"
+      },
+      {
+        "family": "Oh",
+        "given": "Semyeong"
+      },
+      {
+        "family": "Whelan",
+        "given": "Adrian M. Price"
+      },
+      {
+        "family": "Belokurov",
+        "given": "Vasily"
+      },
+      {
+        "family": "Saydjari",
+        "given": "Andrew K."
+      },
+      {
+        "family": "Green",
+        "given": "Gregory M."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2022
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2208.09335",
+    "URL": "https://arxiv.org/abs/2208.09335",
+    "DOI": "10.1051/0004-6361/202244784"
   },
   {
     "id": "arXiv:2212.11987",

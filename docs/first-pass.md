@@ -62,7 +62,7 @@ Each estimate came within its own standard error of the truth in 65 to 75% of mo
 
 ## Checks
 
-* **Dispersions:** 18.5 km/s for low-α stars and 38 km/s for high-α stars at ±400 pc. The [plan](plan/data.md#velocity-dispersion) quotes about 19 and 37. Low-α stars reach 22 to 23 km/s at ±800 pc.
+* **Dispersions:** 18.5 km/s for low-α stars and 38 km/s for high-α stars at ±400 pc. [Sun et al. (2025)](https://arxiv.org/abs/2504.18014) give 19.2 for the thin disc and 37.0 for the thick disc. Low-α stars reach 22 to 23 km/s at ±800 pc.
 * **Velocity errors:** the RMS error in vertical velocity is 0.4 to 1.3 km/s. Leaving out its correction changes no estimate by more than 0.003.
 * **Purer sample (Tier 1):** the differences are −1.30 ± 1.04, 0.77 ± 0.79, 2.67 ± 0.77 and −0.02 ± 0.76. The odd window remains. Every Tier 1 star is also in Tier 2, so this is not an independent check.
 * **The tiers differ for low-α stars.** At ±400 pc, their dispersion is about 22 km/s in Tier 1 and 18.5 in Tier 2. The choice of catalogue changes the mix of stars.
@@ -74,9 +74,9 @@ Each estimate came within its own standard error of the truth in 65 to 75% of mo
 3. **Stars in the wrong population.** The share is [not measured](https://github.com/Joe-Heffer/dualgrav/issues/18), and may change with height.
 4. **Impurity in the red clump sample,** especially in Tier 2.
 5. **The error bars.** They cover sampling noise only.
-6. **One dimension.** Tilt, which couples radial and vertical motion, is left out. So are changes across the 1.5 kpc width of the sample.
-7. **Disequilibrium.** The method assumes a steady state. A disturbance of the size the plan expects is far below the noise here.
-8. **Distances.** Each distance is the inverse of a parallax, with no allowance for the bias this causes. The mock suggests that it is small.
+6. **One dimension.** Tilt, which couples radial and vertical motion, is left out ([Büdenbender et al. (2015)](https://arxiv.org/abs/1407.4808)). So are changes across the 1.5 kpc width of the sample.
+7. **Disequilibrium.** The method assumes a steady state, but the disc is disturbed ([Antoja et al. (2018)](https://arxiv.org/abs/1804.10196)). A disturbance of the size the plan expects is far below the noise here.
+8. **Distances.** Each distance is the inverse of a parallax, with no allowance for the bias this causes ([Luri et al. (2018)](https://arxiv.org/abs/1804.09376)). The mock suggests that it is small.
 
 ## The weakest step
 
