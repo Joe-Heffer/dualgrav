@@ -22,6 +22,8 @@ Nothing here yet supports a claim about the Milky Way’s gravity. A [first pass
 
 * **The first estimates are noisy, and one has the wrong sign.** The [first pass](first-pass.md#what-is-not-yet-trusted) lists what is not yet trusted.
 
+* **Tilt and different mean radii are left out.** Between the populations, each [can shift the difference](first-pass.md#effects-left-out) by several per cent of the pull. That is as large as the signal sought.
+
 ## Reading a comparison
 
 **A small difference between populations does not mean a small error.** They can agree and both be wrong. [Banik, Widrow and Dodelson (2017)](https://doi.org/10.1093/mnras/stw2603) show a simulated example, described in the [summary of the paper](../literature/banik-widrow-dodelson-2017.md).
