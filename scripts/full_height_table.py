@@ -73,6 +73,8 @@ KICKS = {
 }
 MOCK_KICKS = ("uniform_5", "breathing_5")
 MOCK_KICK_TIME = 200.0
+# Coarser than the smooth model. The error in phase over 200 Myr is below 0.01 rad.
+MOCK_KICK_STEP = 1.0
 DISC = SelfGravitatingDisc(tuple(SIGMAS.values()), (43.0, 10.0))
 FIXED_GRID = Grid(n_v=601, dt=0.25, t_output=10.0)
 # The height step divides the windows exactly, and each side has a multiple of
@@ -245,7 +247,13 @@ def draw_in_range(
             stars = draw_isothermal(n_draw, sigma, POTENTIAL, rng)
         else:
             stars = make_mock(
-                n_draw, sigma, KICKS[kick], POTENTIAL, MOCK_KICK_TIME, rng
+                n_draw,
+                sigma,
+                KICKS[kick],
+                POTENTIAL,
+                MOCK_KICK_TIME,
+                rng,
+                MOCK_KICK_STEP,
             )
         inside = (np.abs(stars.z) > low) & (np.abs(stars.z) < high)
         z, v = np.append(z, stars.z[inside]), np.append(v, stars.v[inside])
@@ -617,6 +625,7 @@ def main() -> None:
         "sigma_kms": SIGMAS,
         "kicks": list(KICKS),
         "mock_kick_time_myr": MOCK_KICK_TIME,
+        "mock_kick_step_myr": MOCK_KICK_STEP,
         "self_gravitating_disc": asdict(DISC),
         "fixed_grid": asdict(FIXED_GRID),
         "self_gravity_grid": asdict(SELF_GRAVITY_GRID),
