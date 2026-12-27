@@ -15,6 +15,7 @@ uv run ruff format --check .
 uv run pytest
 uv run python scripts/toy_reference_table.py
 uv run python scripts/make_mock.py
+uv run --group docs mkdocs build --strict
 ```
 
 ## Layout
@@ -32,6 +33,7 @@ uv run python scripts/make_mock.py
 * `scripts/`: runs that write to `results/`
 * `archive/`: original scripts. Never change them
 * `docs/decisions/`: decision records
+* `mkdocs.yml`: the documentation site, built from `docs/`. Add new pages to its `nav`
 
 ## Units
 

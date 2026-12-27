@@ -1,0 +1,46 @@
+# Getting started
+
+Install [uv](https://docs.astral.sh/uv/), then run:
+
+```sh
+git clone https://github.com/Joe-Heffer/dualgrav.git
+cd dualgrav
+uv sync
+uv run python scripts/toy_reference_table.py
+```
+
+This takes a few seconds and writes three files to `results/`:
+
+* `toy_reference.csv`: RMS errors by kick, height, time window, estimator and population
+* `toy_reference.png`: error against time for both populations
+* `toy_reference.json`: parameters, random seed, git commit and package versions
+
+## Mock star samples
+
+To make mock star samples with a known acceleration, run:
+
+```sh
+uv run python scripts/make_mock.py
+```
+
+This takes about a minute. It draws a million stars for each population, in a steady state and 200 Myr after a uniform or breathing kick. It writes:
+
+* `mock.npz`: height in pc and vertical velocity in km/s of every star
+* `mock.csv`: Jeans estimates from the stars, with standard errors, next to the noise-free and true values
+* `mock.json`: parameters, random seed, git commit and package versions
+
+## Checks
+
+```sh
+uv run ruff check .
+uv run ruff format --check .
+uv run pytest
+```
+
+## This site
+
+To preview the site at <http://127.0.0.1:8000/dualgrav/>, run:
+
+```sh
+uv run --group docs mkdocs serve
+```
