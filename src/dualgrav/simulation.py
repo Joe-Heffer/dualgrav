@@ -17,6 +17,11 @@ from dualgrav.dynamics import trace_back, trace_back_changing
 from dualgrav.populations import isothermal
 from dualgrav.potentials import Potential
 
+VELOCITY_EDGE_LIMIT = 1e-6
+"""Largest density at the ends of the velocity grid, as a fraction of its peak at
+the same height and time. For a normal distribution, the stars left out then hold
+about 4e-6 of ⟨v²⟩. The grid must reach 5.3σ, plus any mean velocity."""
+
 
 @dataclass(frozen=True)
 class Grid:
@@ -24,6 +29,7 @@ class Grid:
 
     Attributes:
         v_max: Largest velocity in pc/Myr. The grid runs from -v_max to v_max.
+            ``Snapshots`` raises an error if this cuts off part of a population.
         n_v: Number of velocities.
         dz: Height step in pc, used for gradients.
         dt: Time step in Myr.
@@ -64,6 +70,10 @@ class Snapshots:
         heights: Heights in pc.
         velocities: Velocities in pc/Myr.
         dz: Height offset in pc.
+
+    Raises:
+        ValueError: If the velocity grid cuts off part of the population. Every
+            estimator sums over velocity, so it would give a wrong answer.
     """
 
     f: NDArray[np.float64]
@@ -71,6 +81,18 @@ class Snapshots:
     heights: NDArray[np.float64]
     velocities: NDArray[np.float64]
     dz: float
+
+    def __post_init__(self) -> None:
+        """Reject velocity grids that are too narrow."""
+        edge = np.maximum(self.f[..., 0], self.f[..., -1])
+        peak = self.f.max(axis=-1)
+        if np.any(edge > VELOCITY_EDGE_LIMIT * peak):
+            worst = np.divide(edge, peak, out=np.zeros_like(peak), where=peak > 0).max()
+            raise ValueError(
+                f"the velocity grid ends at {self.velocities[-1]:g} pc/Myr, where the "
+                f"density is still {worst:.1e} of its peak. The limit is "
+                f"{VELOCITY_EDGE_LIMIT:g}. Use a larger Grid.v_max"
+            )
 
 
 def forcing_history(

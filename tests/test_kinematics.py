@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from dualgrav.kinematics import (
-    SUN_VERTICAL_VELOCITY_KMS,
+    CORRELATIONS,
     vertical_velocity,
     vertical_velocity_variance,
 )
@@ -16,7 +16,7 @@ MOTION = ("ra", "dec", "parallax", "pmra", "pmdec")
 
 
 def test_vertical_velocity_matches_astropy():
-    # W relative to the Sun, from SkyCoord.galactic.velocity in astropy.
+    # From Galactocentric in astropy. See ASTROPY in test_tilt.py for the settings.
     result = vertical_velocity(
         np.array([320.0, 40.0, 350.0]),
         np.array([45.0, 60.0, 5.0]),
@@ -25,7 +25,7 @@ def test_vertical_velocity_matches_astropy():
         np.array([-4.0, 2.0, 7.0]),
         np.array([-20.0, 35.0, -60.0]),
     )
-    expected = np.array([-22.25753, -1.47633, 47.47819]) + SUN_VERTICAL_VELOCITY_KMS
+    expected = [-15.014906, 5.770404, 54.853099]
     assert result == pytest.approx(expected, abs=2e-3)
 
 
@@ -37,7 +37,7 @@ def test_perfect_measurements_return_the_same_stars():
     velocity = vertical_velocity(
         *(seen[name] for name in MOTION), seen["radial_velocity"]
     )
-    distance, height = galactic_position(seen["parallax"], seen["b"])
+    distance, height = galactic_position(seen["parallax"], seen["l"], seen["b"])
     assert height == pytest.approx(stars.z, abs=1e-6)
     assert velocity * KMS_TO_PC_PER_MYR == pytest.approx(stars.v, abs=1e-3)
     assert distance.min() > 500
@@ -68,3 +68,29 @@ def test_velocity_variance_matches_scatter(errors):
     )
     scatter = np.mean((velocity - stars.v / KMS_TO_PC_PER_MYR) ** 2)
     assert scatter == pytest.approx(variance.mean(), rel=0.05)
+
+
+@pytest.mark.parametrize("sign", [1, -1])
+@pytest.mark.parametrize("name", CORRELATIONS)
+def test_velocity_variance_matches_correlated_scatter(name, sign):
+    """Each correlation changes the variance as it changes the scatter."""
+    n = 100_000
+    rng = np.random.default_rng(1)
+    # A fast star with one position, so that every error matters.
+    ra, dec, parallax, pmra, pmdec = 320.0, 45.0, 1.0, 12.0, 9.0
+    true = np.array([parallax, pmra, pmdec])
+    errors = np.array([0.01, 0.1, 0.1])
+    correlation = 0.7 * sign
+    matrix = np.eye(3)
+    pair = [("parallax", "pmra", "pmdec").index(part) for part in name.split("_")[:2]]
+    matrix[pair[0], pair[1]] = matrix[pair[1], pair[0]] = correlation
+    seen = rng.multivariate_normal(true, matrix * np.outer(errors, errors), n).T
+    velocity = vertical_velocity(ra, dec, *seen, np.zeros(n))
+    arguments = (ra, dec, *true, *errors, 0.0)
+    variance = vertical_velocity_variance(*arguments, **{name: correlation})
+    # The variance of a Gaussian sample has a relative error of sqrt(2/n) = 0.45%.
+    # The parallax error of 1% adds second-order terms of about 0.01%.
+    assert velocity.var() == pytest.approx(variance, rel=0.02)
+    # The check can tell the result from that for independent errors.
+    independent = vertical_velocity_variance(*arguments)
+    assert abs(velocity.var() / independent - 1) > 0.1

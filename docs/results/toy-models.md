@@ -41,15 +41,15 @@ RMS values at 400 pc north of the plane, 100 to 300 Myr after the kick. The last
 
 | Estimator | Kick | Cold error | Hot error | Cold–hot difference | Hot error, two-sided |
 |---|---|---|---|---|---|
-| Least squares | Uniform | 0.071 | 0.071 | 0.001 | under 0.001 |
+| Least squares | Uniform | 0.071 | 0.071 | under 0.001 | under 0.001 |
 | Least squares | Breathing | 0.156 | 0.048 | 0.136 | 0.048 |
 | Least squares | Mixed | 0.096 | 0.035 | 0.087 | 0.024 |
-| Jeans | Uniform | 0.071 | 0.071 | 0.001 | under 0.001 |
+| Jeans | Uniform | 0.071 | 0.071 | under 0.001 | under 0.001 |
 | Jeans | Breathing | 0.171 | 0.053 | 0.155 | 0.053 |
-| Jeans | Mixed | 0.105 | 0.042 | 0.092 | 0.025 |
-| Jeans $\langle v^2\rangle$ | Uniform | 0.188 | 0.088 | 0.120 | 0.034 |
+| Jeans | Mixed | 0.105 | 0.041 | 0.092 | 0.025 |
+| Jeans $\langle v^2\rangle$ | Uniform | 0.187 | 0.087 | 0.120 | 0.034 |
 | Jeans $\langle v^2\rangle$ | Breathing | 0.175 | 0.052 | 0.158 | 0.052 |
-| Jeans $\langle v^2\rangle$ | Mixed | 0.121 | 0.043 | 0.104 | 0.028 |
+| Jeans $\langle v^2\rangle$ | Mixed | 0.120 | 0.043 | 0.104 | 0.028 |
 
 ![Error against time with self-gravity after uniform, breathing and mixed kicks. After the uniform kick the cold and hot errors coincide and their difference stays at zero](../figures/self_gravity_errors.png)
 
@@ -62,7 +62,7 @@ RMS values at 400 pc north of the plane, 100 to 300 Myr after the kick. The last
 
 With no kick, every value is below 0.001. After a uniform or breathing kick, finer settings change the errors by less than 0.002 up to 300 Myr. The mixed kick was not checked. See [numerical convergence](../methods/convergence.md#results).
 
-*Run at commit `0670dc5` with the default settings of `scripts/self_gravity_table.py`: 400,000 particles per population, and no random numbers. The script also writes the south side, the 0 to 100 Myr window and the full parameters.*
+*Run at commit `2a261f4` with the default settings of `scripts/self_gravity_table.py`: 400,000 particles per population, and no random numbers. The script also writes the south side, the 0 to 100 Myr window and the full parameters.*
 
 ## Continuing force
 
@@ -84,8 +84,8 @@ A [repeating force](../methods/toy-models.md#continuing-force) with 10% of the d
 * **Slow forcing gives small errors against the total acceleration.** The stars nearly keep up with the changing gravity
 * **Against the smooth acceleration, both populations are wrong by about 0.1 and agree.** The estimate includes the spiral’s own pull, and the population difference misses it
 * **How the force starts matters.** At a phase of 90° it starts suddenly, which acts like a kick. At 300 Myr and 800 pc, the cold error is then 0.071 and not 0.017
-* **Self-gravity gives errors of similar or larger size.** At 150 Myr and 800 pc, the cold error is 0.079 and the hot error 0.052. These late values are not converged. Finer settings change them by up to 0.0043, over the [limit](../methods/convergence.md#the-limit) of 0.002, as [after kicks](https://github.com/Joe-Heffer/dualgrav/issues/59)
-* **The other runs pass the numerical check.** The largest change is 0.0016 in the fixed potential up to 600 Myr, and 0.0014 with self-gravity up to 300 Myr
+* **Self-gravity gives errors of similar or larger size.** At 150 Myr and 800 pc, the cold error is 0.078 and the hot error 0.051
+* **All runs pass the numerical check** up to 600 Myr. The largest change is 0.0016 in the fixed potential and 0.0008 with self-gravity, against the [limit](../methods/convergence.md#the-limit) of 0.002. With an [earlier placement of particles](../methods/convergence.md#how-the-particles-are-placed), the self-gravity runs failed after 300 Myr
 
 ### Against the early table
 
@@ -98,7 +98,7 @@ A search for the cause came afterwards, so its matches are not independent evide
 * **The cause at 100 Myr is unknown.** So the early finding that the hot error is over twice the cold one at 800 pc is not confirmed
 * One more run, from 1,700 to 2,000 Myr with no ramp, gave hot errors above 1. Its resolution was not checked, so it shows nothing
 
-*Planned runs at commit `59f9154` with `scripts/forcing_table.py --check`. The best case is reproduced by `scripts/forcing_search.py`. The other cases in the search were run once, by hand, with a coarser time step. No random numbers.*
+*Planned runs at commit `59f9154` with `scripts/forcing_table.py --check`. The self-gravity values and all numerical checks were rerun at commit `2a261f4`. The best case is reproduced by `scripts/forcing_search.py`. The other cases in the search were run once, by hand, with a coarser time step. No random numbers.*
 
 ## Recovering gravity from mock stars
 

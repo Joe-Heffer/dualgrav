@@ -7,6 +7,7 @@ requires-python = ">=3.12"
 license = "MIT"
 license-files = ["LICENSE"]
 dependencies = [
+    "gaiadr3-zeropoint>=0.1.0",
     "matplotlib>=3.9",
     "numpy>=2.0",
 ]
@@ -57,7 +58,7 @@ warn_unused_ignores = true
 warn_redundant_casts = true
 
 [[tool.mypy.overrides]]
-module = ["mkdocs", "mkdocs.*"]
+module = ["mkdocs", "mkdocs.*", "zero_point"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

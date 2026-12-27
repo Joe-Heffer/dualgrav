@@ -31,7 +31,11 @@ from select_first_pass_sample import (
 
 from dualgrav import sample
 from dualgrav.counts import fit_offset, fit_symmetric, weighted_pull
-from dualgrav.kinematics import vertical_velocity, vertical_velocity_variance
+from dualgrav.kinematics import (
+    CORRELATIONS,
+    vertical_velocity,
+    vertical_velocity_variance,
+)
 from dualgrav.provenance import run_metadata
 from dualgrav.units import KMS_TO_PC_PER_MYR
 
@@ -118,6 +122,7 @@ def load_sample(data_dir: Path, tier: str) -> Table:
             stars[f"{name}_error"]
             for name in ("parallax", "pmra", "pmdec", "radial_velocity")
         ),
+        *(stars[name] for name in CORRELATIONS),
     )
     stars["gap"] = ~stars["low_alpha"] & ~stars["high_alpha"]
     return stars
@@ -141,7 +146,7 @@ def load_parent(data_dir: Path) -> Table:
         parent["ecl_lat"],
         parent["astrometric_params_solved"],
     )
-    distance, height = sample.galactic_position(corrected, parent["b"])
+    distance, height = sample.galactic_position(corrected, parent["l"], parent["b"])
     cuts = sample.cut_masks(
         parent["l"],
         distance,

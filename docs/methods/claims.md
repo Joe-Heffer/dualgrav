@@ -77,13 +77,14 @@ The proof does not cover an RMS error over several times, an integral over veloc
 | `trace_back_changing` retraces a forward leapfrog path with a changing force | Generated inputs, in `test_properties.py`, for up to 150 steps |
 | `disc_acceleration` obeys Newton’s third law, Gauss’s law, and reflection antisymmetry | Generated inputs, in `test_properties.py` |
 | `vertical_velocity` agrees with `galactocentric_motion`’s vertical velocity across the sky | Generated inputs, in `test_properties.py` |
+| Positions and velocities relative to the plane match `Galactocentric` in astropy | Numerical, for five stars, in `test_tilt.py` |
 | `fit_symmetric` is unchanged when bins and assumed mid-plane shift together | Generated inputs, in `test_properties.py` |
 | `jeans_strength` is unchanged by reflection, and scaling multiplicity weights by $2^p$ keeps the strength fixed and scales its error by $2^{-p/2}$ | Generated inputs, in `test_properties.py` |
 | `DividingLine.split` produces disjoint masks that exclude the gap | Generated inputs, in `test_properties.py` |
 | `jeans_from_stars` does not depend on the order of the stars | Generated inputs, in `test_properties.py` |
 | Heights and velocities survive conversion to Gaia units and back | Generated inputs, in `test_properties.py` |
 | Lean imports, theorem names, docs navigation, code reference, `archive/` immutability, development slice, provenance metadata and script CLIs stay in sync | Automated repository checks, in `test_repo_checks.py` |
-| Both 1D models solve their equations accurately | [Numerical convergence](convergence.md). Not shown for self-gravity after 300 Myr, [#59](https://github.com/Joe-Heffer/dualgrav/issues/59) |
+| Both 1D models solve their equations accurately | [Numerical convergence](convergence.md). Self-gravity after 300 Myr needs a finer velocity step than the default, [#59](https://github.com/Joe-Heffer/dualgrav/issues/59) |
 | Both models respond correctly to a force that changes with time | Numerical, against driven oscillators in a uniform halo, in `test_forcing.py` |
 | The early table for a continuing force | **Partly reproduced**, and only with a gradual start that was [found afterwards](../results/toy-models.md#continuing-force) |
 | The mixed-kick difference is 0.074 | **Not reproduced**, [#24](https://github.com/Joe-Heffer/dualgrav/issues/24) |

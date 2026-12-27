@@ -113,6 +113,22 @@ Low-α stars in the sample are further from the Galactic centre than high-α sta
 * **Tier 1 gives the same picture.** Its tilt is 1.0 to 2.5% for low-α stars and −2.4 to 6.4% for high-α stars, with errors of 3 to 4% for high-α stars. The difference in radius is 120 to 226 pc, or 4.5 to 8.3% of the pull. These are not independent stars.
 * **The way the mean flow is subtracted hardly matters.** With a trend in height alone, no tilt value changes by more than 0.002 in Tier 2.
 
+## Tilt of the plane
+
+The estimates above were made with an error in the coordinates. Heights and velocities were measured from Galactic latitude zero, which is tilted by 0.15° from [the plane](../methods/sample.md#the-plane). The code now corrects this. **The other tables and figures on this page have not been updated,** because some of the checks were one-off calculations that cannot be repeated. This table compares both versions of the code on one download, for Tier 2 and `jeans_central`, in km/s/Myr.
+
+| Height (pc) | Low-α pull, before | After | High-α pull, before | After | Difference, before | After |
+|---|---|---|---|---|---|---|
+| −800 | 1.68 ± 0.23 | 1.65 ± 0.23 | 2.99 ± 0.76 | 2.90 ± 0.76 | −1.31 ± 0.79 | −1.24 ± 0.80 |
+| −400 | 1.39 ± 0.06 | 1.39 ± 0.06 | 1.14 ± 0.60 | 1.12 ± 0.60 | 0.26 ± 0.61 | 0.27 ± 0.61 |
+| +400 | 1.46 ± 0.05 | 1.45 ± 0.05 | −0.46 ± 0.62 | −0.41 ± 0.62 | 1.91 ± 0.62 | 1.87 ± 0.62 |
+| +800 | 1.61 ± 0.15 | 1.63 ± 0.15 | 1.45 ± 0.74 | 1.46 ± 0.74 | 0.16 ± 0.75 | 0.17 ± 0.75 |
+
+* **No conclusion changes.** The largest change is 0.14 standard errors here and 0.20 in Tier 1. The gap at +400 pc is 3.0 standard errors, against 3.1
+* **The low-α cross term rises by 2.6 to 2.8 km²/s² in every window,** as expected from the size of the tilt. At ±400 pc it goes from −28 to −25 and from 23 to 26, so the two sides now agree better. The error on each is 6 to 7
+* **The effects left out change little.** The added pull from [tilt](#tilt) changes by up to 0.0014 for low-α stars and 0.0035 for high-α stars. The [mean radius](#different-mean-radii) offsets change by up to 3 pc
+* **The mock still passes 16 of 16** in both cases, with the same largest errors to three decimals. It uses the same rotation as the analysis, so it could not have found this error. A comparison with astropy checks the rotation
+
 ## Does the code work?
 
 Mock stars with a known acceleration went through the same code, 400 times. Each mock had as many stars in each window as the real sample. The [method](../methods/first-pass-jeans.md) sets out the pass marks, which were fixed first.
@@ -128,6 +144,7 @@ Each estimate came within its own standard error of the truth in 65 to 75% of mo
 
 * **Dispersions:** 18.5 km/s for low-α stars and 38 km/s for high-α stars at ±400 pc. [Sun et al. (2025)](https://arxiv.org/abs/2504.18014) give 19.2 for the thin disc and 37.0 for the thick disc. Low-α stars reach 22 to 23 km/s at ±800 pc.
 * **Velocity errors:** the RMS error in vertical velocity is 0.4 to 1.3 km/s. Leaving out its correction changes no estimate by more than 0.003.
+* **Correlated errors:** the estimates were first made with Gaia’s errors treated as independent. [Including their correlations](../methods/first-pass-jeans.md#changed-after-the-result) changes no estimate or tilt value by more than 0.0001 in either tier, so no value of either on this page changes. This says nothing about fainter samples, where the errors are larger.
 * **Purer sample (Tier 1):** the differences are −1.30 ± 1.04, 0.77 ± 0.79, 2.67 ± 0.77 and −0.02 ± 0.76. The odd window remains. Every Tier 1 star is also in Tier 2, so this is not an independent check.
 * **The tiers differ for low-α stars.** At ±400 pc, their dispersion is about 22 km/s in Tier 1 and 18.5 in Tier 2. The choice of catalogue changes the mix of stars.
 
@@ -150,9 +167,13 @@ The small number of high-α stars comes second. It sets the size of the error ba
 
 ## How it was made
 
+*The [tilt of the plane](#tilt-of-the-plane) was corrected later, so the present code gives the “after” values in that table. The commits below give the other numbers.*
+
 *Every number in the results table, the mock table and the checks was regenerated from a fresh download on 27 December 2026, at commit `5b937b8`. Real stars: `scripts/first_pass_jeans.py --real`. Mock: the same script without `--real`, with random seed 1. [Getting started](../code/getting-started.md#sample-of-real-stars) has the commands.*
 
 *The sizes of the [effects left out](#effects-left-out) are from `scripts/tilt_table.py`, run on 27 December 2026 at commit `8e7376f` on a fresh download that gave the same star counts and estimates.*
+
+*The effect of correlated errors is from both scripts, run on 27 December 2026 at commit `6829f77` and with the code before it, on one fresh download.*
 
 *The checks of extreme stars, missing stars, AspGap and direction were one-off calculations that are not in the package. The audit of dust, north and south is in `scripts/audit_counts.py`.*
 

@@ -14,6 +14,8 @@ from dualgrav.selfgravity import (
     SELF_GRAVITY_GRID,
     SelfGravitatingDisc,
     Table,
+    _particles,
+    evolve,
     simulate_self_gravitating,
 )
 from dualgrav.simulation import Grid
@@ -88,6 +90,68 @@ def test_invalid_settings_are_rejected():
         Table(n_z=100)
     with pytest.raises(ValueError, match="one surface density"):
         SelfGravitatingDisc((12.0, 25.0), (53.0,))
+
+
+WARM_DISC = SelfGravitatingDisc((50.0,), (53.0,))
+WARM_TABLE = Table(12_000.0, 4801)
+
+
+@pytest.mark.parametrize(("disc", "table"), [(DISC, Table()), (WARM_DISC, WARM_TABLE)])
+def test_particles_sample_the_steady_state_with_equal_weights(disc, table):
+    """Compare with the exact normal velocities and density ∝ exp(-Φ/σ²)."""
+    equilibrium = disc.equilibrium(table)
+    for sigma_kms, surface in zip(disc.sigmas_kms, disc.surface_densities, strict=True):
+        z, v, weight = _particles(sigma_kms, surface, equilibrium, 100_000)
+        sigma = sigma_kms * KMS_TO_PC_PER_MYR
+        half = len(z) // 2
+        np.testing.assert_array_equal(z[:half], -z[half:])
+        np.testing.assert_array_equal(v[:half], -v[half:])
+        assert weight.sum() == pytest.approx(surface)
+        assert weight.sum() ** 2 / (weight**2).sum() == pytest.approx(len(z))
+        assert np.mean(v**2) == pytest.approx(sigma**2, rel=1e-3)
+        assert np.mean(v**4) == pytest.approx(3 * sigma**4, rel=3e-3)
+        heights = table.heights
+        density = np.exp(-equilibrium.potential(heights) / sigma**2)
+        for power in (2, 4):
+            expected = (heights**power * density).sum() / density.sum()
+            assert np.mean(z**power) == pytest.approx(expected, rel=3e-3)
+        # The velocity spread must be the same near the plane and far from it.
+        far = np.abs(z) > np.median(np.abs(z))
+        assert np.mean(v[far] ** 2) == pytest.approx(sigma**2, rel=3e-3)
+
+
+def test_short_height_table_is_rejected():
+    """The default table holds 25 km/s stars, but not 50 km/s stars."""
+    DISC.equilibrium()
+    with pytest.raises(ValueError, match=r"50 km/s population.*larger Table\.z_max"):
+        WARM_DISC.equilibrium()
+    # The potential of a cooler disc is too short for hotter particles.
+    with pytest.raises(ValueError, match=r"larger Table\.z_max"):
+        _particles(50.0, 1.0, DISC.equilibrium(), 1000)
+
+
+def test_stars_kicked_out_of_the_height_table_are_rejected():
+    with pytest.raises(ValueError, match="reached the ends of the height table"):
+        evolve(DISC, uniform_kick(150.0), 0.5, 200, n_particles=1000)
+
+
+def test_50_kms_population_is_steady_on_large_enough_grids():
+    """The velocity step is the default one, and only the range is wider."""
+    grid = Grid(v_max=320.0, n_v=1601, dt=0.5, t_max=100.0, t_output=20.0)
+    run = simulate_self_gravitating(
+        WARM_DISC, no_kick, HEIGHTS, grid, WARM_TABLE, n_particles=100_000
+    )
+    for estimator in ESTIMATORS:
+        assert np.abs(error(run, 50.0, estimator)).max() < TOLERANCE
+
+
+def test_narrow_velocity_grid_is_rejected():
+    """The default range is 4.7σ for 50 km/s stars."""
+    grid = Grid(n_v=1201, dt=0.5, t_max=4.0, t_output=4.0)
+    with pytest.raises(ValueError, match=r"larger Grid\.v_max"):
+        simulate_self_gravitating(
+            WARM_DISC, no_kick, HEIGHTS, grid, WARM_TABLE, n_particles=1000
+        )
 
 
 @pytest.mark.parametrize("estimator", ESTIMATORS)

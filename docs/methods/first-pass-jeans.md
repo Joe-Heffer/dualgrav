@@ -11,8 +11,8 @@ This page fixes how the vertical acceleration is estimated from the [first-pass 
 | Windows | 200 pc either side of −800, −400, +400 and +800 pc, as in the sample |
 | Estimators | `jeans_central` is the main result. `jeans_raw` is reported beside it |
 | Distance | The inverse of the corrected parallax, as in the sample |
-| Vertical velocity | Radial velocity, proper motion and distance combined, plus 7.25 km/s for the Sun ([arXiv:0912.3693](https://arxiv.org/abs/0912.3693)) |
-| Velocity errors | The variance from parallax, proper motion and radial velocity errors is subtracted from each star’s squared velocity |
+| Vertical velocity | Radial velocity, proper motion and distance combined, plus 7.25 km/s for the Sun ([arXiv:0912.3693](https://arxiv.org/abs/0912.3693)). It is measured along the normal to [the plane](sample.md#the-plane) |
+| Velocity errors | The variance from parallax, proper motion and radial velocity errors is subtracted from each star’s squared velocity. It includes [Gaia’s correlations](#correlated-errors) between the parallax and proper motion errors |
 | Velocity cuts | None. A cut would lower the dispersion by an amount that depends on the population |
 | Error bars | One standard error, for sampling noise only |
 | Difference | Low-α estimate minus high-α estimate. The two errors add in quadrature, because no star is in both |
@@ -21,6 +21,12 @@ This page fixes how the vertical acceleration is estimated from the [first-pass 
 Two checks are reported with the result: Tier 1, and Tier 2 without subtracting velocity errors. Neither replaces the main result.
 
 There is no pass mark for real stars. The difference and its error are reported for each window, whatever they are.
+
+### Correlated errors
+
+Gaia fits parallax and proper motion together, so their errors are correlated. The correlations depend on how Gaia scanned each part of the sky, so they can change with height. Gaia publishes them for each star as `parallax_pmra_corr`, `parallax_pmdec_corr` and `pmra_pmdec_corr`. The radial velocity comes from a separate instrument, and its error is taken to be independent.
+
+The errors are carried through to first order, with exact derivatives. This is a poor guide when the parallax error is a large part of the parallax. The sample keeps it [below 10%](sample.md#cuts).
 
 ## The mock
 
@@ -32,7 +38,7 @@ The mock tests the whole chain, from Gaia measurements to acceleration. It uses 
 * It is run with perfect measurements, and with Gaussian errors of 0.02 mas in parallax, 0.02 mas/yr in proper motion and 1.5 km/s in radial velocity
 * It is repeated 400 times
 
-It contains no missing stars, dust, chemical mixing, tilt or disturbance.
+Its measurement errors are independent of each other. It contains no missing stars, dust, chemical mixing, tilt or disturbance.
 
 ### Pass marks
 
@@ -89,4 +95,10 @@ The density part and the counts by height were added to the output after the [fi
 
 When the draft was reviewed, four more one-off checks were made on the +400 pc window: the fastest stars, the loss of stars needed to explain the result, stars without AspGap chemistry, and three ranges of longitude. The longitude ranges were also tried in the other windows. These checks are exploratory too, and changed no choice, cut or estimate.
 
+The rotation to [the plane](sample.md#the-plane) was added to the heights, velocities and mock after all of these results had been seen. It corrects an error in the coordinates. [Its effect](../results/first-pass.md#tilt-of-the-plane) is small.
+
 The section on [effects left out](#effects-left-out) was also added after the result. Its choices were fixed before any radial velocity from the Galactic centre, cross term or mean radius had been calculated. The first-pass estimates, the vertical dispersions and a rough estimate of the tilt term with assumed dispersions had been seen.
+
+### Changed after the result
+
+The [correlations between Gaia’s errors](#correlated-errors) were added after the first-pass and tilt results had been seen. Before that, the errors were treated as independent. The noise in the radial velocity also came from finite differences with steps of one standard error, which overstated the effect of the parallax error. It now comes from exact derivatives. Both changes correct the error propagation, and no cut or other choice changed. The [first pass page](../results/first-pass.md#checks) gives their effect.
