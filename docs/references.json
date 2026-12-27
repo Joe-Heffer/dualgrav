@@ -1,5 +1,31 @@
 [
   {
+    "id": "arXiv:1108.2404",
+    "title": "A Method for Measuring (Slopes of) the Mass Profiles of Dwarf Spheroidal Galaxies",
+    "author": [
+      {
+        "family": "Walker",
+        "given": "Matthew G."
+      },
+      {
+        "family": "Peñarrubia",
+        "given": "Jorge"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2011
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:1108.2404",
+    "URL": "https://arxiv.org/abs/1108.2404",
+    "DOI": "10.1088/0004-637X/742/1/20"
+  },
+  {
     "id": "arXiv:1202.2819",
     "title": "The vertical motions of mono-abundance sub-populations in the Milky Way disk",
     "author": [
@@ -84,6 +110,32 @@
     "DOI": "10.1088/0004-637X/772/2/108"
   },
   {
+    "id": "arXiv:1309.0809",
+    "title": "A direct dynamical measurement of the Milky Way's disk surface density profile, disk scale length, and dark matter profile at 4 kpc &lt; R &lt; 9 kpc",
+    "author": [
+      {
+        "family": "Bovy",
+        "given": "Jo"
+      },
+      {
+        "family": "Rix",
+        "given": "Hans-Walter"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2013
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:1309.0809",
+    "URL": "https://arxiv.org/abs/1309.0809",
+    "DOI": "10.1088/0004-637X/779/2/115"
+  },
+  {
     "id": "arXiv:1407.4808",
     "title": "The tilt of the velocity ellipsoid in the Milky Way disk",
     "author": [
@@ -114,6 +166,120 @@
     "DOI": "10.1093/mnras/stv1314"
   },
   {
+    "id": "arXiv:1502.03477",
+    "title": "Estimating the dark matter halo mass of our Milky Way using dynamical tracers",
+    "author": [
+      {
+        "family": "Wang",
+        "given": "Wenting"
+      },
+      {
+        "family": "Han",
+        "given": "Jiaxin"
+      },
+      {
+        "family": "Cooper",
+        "given": "Andrew P."
+      },
+      {
+        "family": "Cole",
+        "given": "Shaun"
+      },
+      {
+        "family": "Frenk",
+        "given": "Carlos"
+      },
+      {
+        "family": "Lowing",
+        "given": "Ben"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2015
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:1502.03477",
+    "URL": "https://arxiv.org/abs/1502.03477",
+    "DOI": "10.1093/mnras/stv1647"
+  },
+  {
+    "id": "arXiv:1507.00771",
+    "title": "The orbital PDF: the dynamical state of Milky Way sized haloes and the intrinsic uncertainty in the determination of their masses",
+    "author": [
+      {
+        "family": "Han",
+        "given": "Jiaxin"
+      },
+      {
+        "family": "Wang",
+        "given": "Wenting"
+      },
+      {
+        "family": "Cole",
+        "given": "Shaun"
+      },
+      {
+        "family": "Frenk",
+        "given": "Carlos S."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2015
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:1507.00771",
+    "URL": "https://arxiv.org/abs/1507.00771",
+    "DOI": "10.1093/mnras/stv2522"
+  },
+  {
+    "id": "arXiv:1605.09386",
+    "title": "What to expect from dynamical modelling of galactic haloes",
+    "author": [
+      {
+        "family": "Wang",
+        "given": "Wenting"
+      },
+      {
+        "family": "Han",
+        "given": "Jiaxin"
+      },
+      {
+        "family": "Cole",
+        "given": "Shaun"
+      },
+      {
+        "family": "Frenk",
+        "given": "Carlos"
+      },
+      {
+        "family": "Sawala",
+        "given": "Till"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2016
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:1605.09386",
+    "URL": "https://arxiv.org/abs/1605.09386",
+    "DOI": "10.1093/mnras/stx1334"
+  },
+  {
     "id": "arXiv:1608.03338",
     "title": "Galactoseismology and the Local Density of Dark Matter",
     "author": [
@@ -142,6 +308,294 @@
     "number": "arXiv:1608.03338",
     "URL": "https://arxiv.org/abs/1608.03338",
     "DOI": "10.1093/mnras/stw2603"
+  },
+  {
+    "id": "arXiv:1608.04743",
+    "title": "Response of the Milky Way's disc to the Large Magellanic Cloud in a first infall scenario",
+    "author": [
+      {
+        "family": "Laporte",
+        "given": "Chervin F. P."
+      },
+      {
+        "family": "Gómez",
+        "given": "Facundo A."
+      },
+      {
+        "family": "Besla",
+        "given": "Gurtina"
+      },
+      {
+        "family": "Johnston",
+        "given": "Kathryn V."
+      },
+      {
+        "family": "Garavito-Camargo",
+        "given": "Nicolas"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2016
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:1608.04743",
+    "URL": "https://arxiv.org/abs/1608.04743",
+    "DOI": "10.1093/mnras/stx2146"
+  },
+  {
+    "id": "arXiv:1706.01900",
+    "title": "Milky Way Tomography with K and M Dwarf Stars: the Vertical Structure of the Galactic Disk",
+    "author": [
+      {
+        "family": "Ferguson",
+        "given": "Deborah"
+      },
+      {
+        "family": "Gardner",
+        "given": "Susan"
+      },
+      {
+        "family": "Yanny",
+        "given": "Brian"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2017
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:1706.01900",
+    "URL": "https://arxiv.org/abs/1706.01900",
+    "DOI": "10.3847/1538-4357/aa77fd"
+  },
+  {
+    "id": "arXiv:1708.06356",
+    "title": "The Canada-France Imaging Survey: First results from the u-band component",
+    "author": [
+      {
+        "family": "Ibata",
+        "given": "Rodrigo"
+      },
+      {
+        "family": "McConnachie",
+        "given": "Alan"
+      },
+      {
+        "family": "Cuillandre",
+        "given": "Jean-Charles"
+      },
+      {
+        "family": "Fantin",
+        "given": "Nicholas"
+      },
+      {
+        "family": "Haywood",
+        "given": "Misha"
+      },
+      {
+        "family": "Martin",
+        "given": "Nicolas F."
+      },
+      {
+        "family": "Bergeron",
+        "given": "Piere"
+      },
+      {
+        "family": "Beckmann",
+        "given": "Volker"
+      },
+      {
+        "family": "Bernard",
+        "given": "Edouard"
+      },
+      {
+        "family": "Bonifacio",
+        "given": "Piercarlo"
+      },
+      {
+        "family": "Caffau",
+        "given": "Elisabetta"
+      },
+      {
+        "family": "Carlberg",
+        "given": "Raymond"
+      },
+      {
+        "family": "Côté",
+        "given": "Patrick"
+      },
+      {
+        "family": "Cabanac",
+        "given": "Rémi"
+      },
+      {
+        "family": "Chapman",
+        "given": "Scott"
+      },
+      {
+        "family": "Duc",
+        "given": "Pierre-Alain"
+      },
+      {
+        "family": "Durret",
+        "given": "Florence"
+      },
+      {
+        "family": "Famaey",
+        "given": "Benoît"
+      },
+      {
+        "family": "Frabbro",
+        "given": "Sébastien"
+      },
+      {
+        "family": "Gwyn",
+        "given": "Stephen"
+      },
+      {
+        "family": "Hammer",
+        "given": "Francois"
+      },
+      {
+        "family": "Hill",
+        "given": "Vanessa"
+      },
+      {
+        "family": "Hudson",
+        "given": "Michael J."
+      },
+      {
+        "family": "Lançon",
+        "given": "Ariane"
+      },
+      {
+        "family": "Lewis",
+        "given": "Geraint"
+      },
+      {
+        "family": "Malhan",
+        "given": "Khyati"
+      },
+      {
+        "family": "di Matteo",
+        "given": "Paola"
+      },
+      {
+        "family": "McCracken",
+        "given": "Henry"
+      },
+      {
+        "family": "Mei",
+        "given": "Simona"
+      },
+      {
+        "family": "Mellier",
+        "given": "Yannick"
+      },
+      {
+        "family": "Navarro",
+        "given": "Julio"
+      },
+      {
+        "family": "Pires",
+        "given": "Sandrine"
+      },
+      {
+        "family": "Pritchet",
+        "given": "Chris"
+      },
+      {
+        "family": "Reylé",
+        "given": "Celine"
+      },
+      {
+        "family": "Richer",
+        "given": "Harvey"
+      },
+      {
+        "family": "Robin",
+        "given": "Annie C."
+      },
+      {
+        "family": "Jannsen",
+        "given": "Rubén Sánchez"
+      },
+      {
+        "family": "Sawicki",
+        "given": "Marcin"
+      },
+      {
+        "family": "Scott",
+        "given": "Douglas"
+      },
+      {
+        "family": "Scottez",
+        "given": "Vivien"
+      },
+      {
+        "family": "Spekkens",
+        "given": "Kristine"
+      },
+      {
+        "family": "Starkenburg",
+        "given": "Else"
+      },
+      {
+        "family": "Thomas",
+        "given": "Guillaume"
+      },
+      {
+        "family": "Venn",
+        "given": "Kim"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2017
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:1708.06356",
+    "URL": "https://arxiv.org/abs/1708.06356",
+    "DOI": "10.3847/1538-4357/aa855c"
+  },
+  {
+    "id": "arXiv:1708.06662",
+    "title": "Spontaneous generation of bending waves in isolated Milky Way-like discs",
+    "author": [
+      {
+        "family": "Chequers",
+        "given": "Matthew H."
+      },
+      {
+        "family": "Widrow",
+        "given": "Lawrence M."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2017
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:1708.06662",
+    "URL": "https://arxiv.org/abs/1708.06662",
+    "DOI": "10.1093/mnras/stx2165"
   },
   {
     "id": "arXiv:1708.07836",
@@ -180,6 +634,156 @@
     "number": "arXiv:1708.07836",
     "URL": "https://arxiv.org/abs/1708.07836",
     "DOI": "10.1093/mnras/sty977"
+  },
+  {
+    "id": "arXiv:1709.06744",
+    "title": "A method to calculate the local density distribution of the Galaxy from the Tycho-Gaia Astrometric Solution data",
+    "author": [
+      {
+        "family": "Kipper",
+        "given": "Rain"
+      },
+      {
+        "family": "Tempel",
+        "given": "Elmo"
+      },
+      {
+        "family": "Tenjes",
+        "given": "Peeter"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2017
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:1709.06744",
+    "URL": "https://arxiv.org/abs/1709.06744",
+    "DOI": "10.1093/mnras/stx2441"
+  },
+  {
+    "id": "arXiv:1711.03103",
+    "title": "Constraining a Thin Dark Matter Disk with Gaia",
+    "author": [
+      {
+        "family": "Schutz",
+        "given": "Katelin"
+      },
+      {
+        "family": "Lin",
+        "given": "Tongyan"
+      },
+      {
+        "family": "Safdi",
+        "given": "Benjamin R."
+      },
+      {
+        "family": "Wu",
+        "given": "Chih-Liang"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2017
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:1711.03103",
+    "URL": "https://arxiv.org/abs/1711.03103",
+    "DOI": "10.1103/PhysRevLett.121.081101"
+  },
+  {
+    "id": "arXiv:1711.07504",
+    "title": "The dynamical matter density in the solar neighbourhood inferred from Gaia DR1",
+    "author": [
+      {
+        "family": "Widmark",
+        "given": "Axel"
+      },
+      {
+        "family": "Monari",
+        "given": "Giacomo"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2017
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:1711.07504",
+    "URL": "https://arxiv.org/abs/1711.07504",
+    "DOI": "10.1093/mnras/sty2400"
+  },
+  {
+    "id": "arXiv:1802.09291",
+    "title": "The vertical force in the Solar Neighbourhood using red clump stars in TGASxRAVE - Constraints on the local dark matter density",
+    "author": [
+      {
+        "family": "Hagen",
+        "given": "Jorrit H. J."
+      },
+      {
+        "family": "Helmi",
+        "given": "Amina"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2018
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:1802.09291",
+    "URL": "https://arxiv.org/abs/1802.09291",
+    "DOI": "10.1051/0004-6361/201832903"
+  },
+  {
+    "id": "arXiv:1803.09387",
+    "title": "3D Asymmetrical motions of the Galactic outer disk with LAMOST K giant stars",
+    "author": [
+      {
+        "family": "Wang",
+        "given": "Haifeng"
+      },
+      {
+        "family": "López-Corredoira",
+        "given": "Martín"
+      },
+      {
+        "family": "Carlin",
+        "given": "Jeffrey L."
+      },
+      {
+        "family": "Deng",
+        "given": "Licai"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2018
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:1803.09387",
+    "URL": "https://arxiv.org/abs/1803.09387",
+    "DOI": "10.1093/mnras/sty739"
   },
   {
     "id": "arXiv:1804.09380",
@@ -259,6 +863,36 @@
     "DOI": "10.1051/0004-6361/201832865"
   },
   {
+    "id": "arXiv:1805.12449",
+    "title": "Bending Waves in the Milky Way's disc from halo substructure",
+    "author": [
+      {
+        "family": "Chequers",
+        "given": "Matthew H."
+      },
+      {
+        "family": "Widrow",
+        "given": "Lawrence M."
+      },
+      {
+        "family": "Darling",
+        "given": "Keir"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2018
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:1805.12449",
+    "URL": "https://arxiv.org/abs/1805.12449",
+    "DOI": "10.1093/mnras/sty2114"
+  },
+  {
     "id": "arXiv:1808.05603",
     "title": "Using Gaia DR2 to Constrain Local Dark Matter Density and Thin Dark Disk",
     "author": [
@@ -287,6 +921,88 @@
     "number": "arXiv:1808.05603",
     "URL": "https://arxiv.org/abs/1808.05603",
     "DOI": "10.1088/1475-7516/2019/04/026"
+  },
+  {
+    "id": "arXiv:1809.03507",
+    "title": "Vertical waves in the solar neighbourhood in Gaia DR2",
+    "author": [
+      {
+        "family": "Bennett",
+        "given": "Morgan"
+      },
+      {
+        "family": "Bovy",
+        "given": "Jo"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2018
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:1809.03507",
+    "URL": "https://arxiv.org/abs/1809.03507",
+    "DOI": "10.1093/mnras/sty2813"
+  },
+  {
+    "id": "arXiv:1811.07911",
+    "title": "Measuring the local matter density using Gaia DR2",
+    "author": [
+      {
+        "family": "Widmark",
+        "given": "Axel"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2018
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:1811.07911",
+    "URL": "https://arxiv.org/abs/1811.07911",
+    "DOI": "10.1051/0004-6361/201834718"
+  },
+  {
+    "id": "arXiv:1812.08169",
+    "title": "Testing Dark Matter and Modifications to Gravity using Local Milky Way Observables",
+    "author": [
+      {
+        "family": "Lisanti",
+        "given": "Mariangela"
+      },
+      {
+        "family": "Moschella",
+        "given": "Matthew"
+      },
+      {
+        "family": "Outmezguine",
+        "given": "Nadav Joseph"
+      },
+      {
+        "family": "Slone",
+        "given": "Oren"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2018
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:1812.08169",
+    "URL": "https://arxiv.org/abs/1812.08169",
+    "DOI": "10.1103/PhysRevD.100.083009"
   },
   {
     "id": "arXiv:1903.00607",
@@ -325,6 +1041,204 @@
     "number": "arXiv:1903.00607",
     "URL": "https://arxiv.org/abs/1903.00607",
     "DOI": "10.3847/2041-8213/ab25f3"
+  },
+  {
+    "id": "arXiv:1903.07177",
+    "title": "Connecting direct and indirect detection with a dark spike in the cosmic-ray electron spectrum",
+    "author": [
+      {
+        "family": "Coogan",
+        "given": "Adam"
+      },
+      {
+        "family": "Lehmann",
+        "given": "Benjamin V."
+      },
+      {
+        "family": "Profumo",
+        "given": "Stefano"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2019
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:1903.07177",
+    "URL": "https://arxiv.org/abs/1903.07177",
+    "DOI": "10.1088/1475-7516/2019/10/063"
+  },
+  {
+    "id": "arXiv:1905.11944",
+    "title": "Mapping the Galactic disk with the LAMOST and Gaia Red clump sample. II. 3D asymmetrical kinematics of mono-age populations in the disk between 6$-14$ \\,kpc",
+    "author": [
+      {
+        "family": "Wang",
+        "given": "H. -F."
+      },
+      {
+        "family": "López-Corredoira",
+        "given": "M."
+      },
+      {
+        "family": "Huang",
+        "given": "Y."
+      },
+      {
+        "family": "Carlin",
+        "given": "J. L."
+      },
+      {
+        "family": "Chen",
+        "given": "B. -Q."
+      },
+      {
+        "family": "Wang",
+        "given": "C."
+      },
+      {
+        "family": "Chang",
+        "given": "J."
+      },
+      {
+        "family": "Zhang",
+        "given": "H. -W."
+      },
+      {
+        "family": "Xiang",
+        "given": "M. -S."
+      },
+      {
+        "family": "Yuan",
+        "given": "H. -B."
+      },
+      {
+        "family": "Sun",
+        "given": "W. -X."
+      },
+      {
+        "family": "Li",
+        "given": "X. -Y."
+      },
+      {
+        "family": "Yang",
+        "given": "Y."
+      },
+      {
+        "family": "Deng",
+        "given": "L. -C."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2019
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:1905.11944",
+    "URL": "https://arxiv.org/abs/1905.11944",
+    "DOI": "10.1093/mnras/stz3113"
+  },
+  {
+    "id": "arXiv:1906.06133",
+    "title": "On the estimation of the Local Dark Matter Density using the rotation curve of the Milky Way",
+    "author": [
+      {
+        "family": "de Salas",
+        "given": "P. F."
+      },
+      {
+        "family": "Malhan",
+        "given": "K."
+      },
+      {
+        "family": "Freese",
+        "given": "K."
+      },
+      {
+        "family": "Hattori",
+        "given": "K."
+      },
+      {
+        "family": "Valluri",
+        "given": "M."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2019
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:1906.06133",
+    "URL": "https://arxiv.org/abs/1906.06133",
+    "DOI": "10.1088/1475-7516/2019/10/037"
+  },
+  {
+    "id": "arXiv:1910.14366",
+    "title": "Dark matter local density determination based on recent observations",
+    "author": [
+      {
+        "family": "de Salas",
+        "given": "Pablo F."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2019
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:1910.14366",
+    "URL": "https://arxiv.org/abs/1910.14366",
+    "DOI": "10.1088/1742-6596/1468/1/012020"
+  },
+  {
+    "id": "arXiv:1911.12365",
+    "title": "A Preference for Cold Dark Matter over Superfluid Dark Matter in Local Milky Way Data",
+    "author": [
+      {
+        "family": "Lisanti",
+        "given": "Mariangela"
+      },
+      {
+        "family": "Moschella",
+        "given": "Matthew"
+      },
+      {
+        "family": "Outmezguine",
+        "given": "Nadav Joseph"
+      },
+      {
+        "family": "Slone",
+        "given": "Oren"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2019
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:1911.12365",
+    "URL": "https://arxiv.org/abs/1911.12365",
+    "DOI": "10.1016/j.dark.2022.101140"
   },
   {
     "id": "arXiv:2009.02343",
@@ -451,6 +1365,72 @@
     "DOI": "10.1051/0004-6361/202039852"
   },
   {
+    "id": "arXiv:2012.00015",
+    "title": "Orbital Torus Imaging: Using Element Abundances to Map Orbits and Mass in the Milky Way",
+    "author": [
+      {
+        "family": "Price-Whelan",
+        "given": "Adrian M."
+      },
+      {
+        "family": "Hogg",
+        "given": "David W."
+      },
+      {
+        "family": "Johnston",
+        "given": "Kathryn V."
+      },
+      {
+        "family": "Ness",
+        "given": "Melissa K."
+      },
+      {
+        "family": "Rix",
+        "given": "Hans-Walter"
+      },
+      {
+        "family": "Beaton",
+        "given": "Rachael L."
+      },
+      {
+        "family": "Brownstein",
+        "given": "Joel R."
+      },
+      {
+        "family": "García-Hernández",
+        "given": "Domingo Aníbal"
+      },
+      {
+        "family": "Hasselquist",
+        "given": "Sten"
+      },
+      {
+        "family": "Hayes",
+        "given": "Christian R."
+      },
+      {
+        "family": "Lane",
+        "given": "Richard R."
+      },
+      {
+        "family": "Zasowski",
+        "given": "Gail"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2020
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2012.00015",
+    "URL": "https://arxiv.org/abs/2012.00015",
+    "DOI": "10.3847/1538-4357/abe1b7"
+  },
+  {
     "id": "arXiv:2012.01742",
     "title": "Gaia Early Data Release 3: Parallax bias versus magnitude, colour, and position",
     "author": [
@@ -537,6 +1517,53 @@
     "DOI": "10.1051/0004-6361/202039653"
   },
   {
+    "id": "arXiv:2012.02169",
+    "title": "A purely acceleration-based measurement of the fundamental Galactic parameters",
+    "author": [
+      {
+        "family": "Bovy",
+        "given": "Jo"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2020
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2012.02169",
+    "URL": "https://arxiv.org/abs/2012.02169"
+  },
+  {
+    "id": "arXiv:2012.11477",
+    "title": "Dark matter local density determination: recent observations and future prospects",
+    "author": [
+      {
+        "family": "de Salas",
+        "given": "Pablo F."
+      },
+      {
+        "family": "Widmark",
+        "given": "Axel"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2020
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2012.11477",
+    "URL": "https://arxiv.org/abs/2012.11477",
+    "DOI": "10.1088/1361-6633/ac24e7"
+  },
+  {
     "id": "arXiv:2101.07080",
     "title": "The Stellar Distribution Function and Local Vertical Potential from Gaia DR2",
     "author": [
@@ -591,6 +1618,44 @@
     "number": "arXiv:2102.08955",
     "URL": "https://arxiv.org/abs/2102.08955",
     "DOI": "10.1051/0004-6361/202140650"
+  },
+  {
+    "id": "arXiv:2104.12312",
+    "title": "Limits on Magnetized Quark-Nugget Dark Matter from Episodic Natural Events",
+    "author": [
+      {
+        "family": "VanDevender",
+        "given": "J. Pace"
+      },
+      {
+        "family": "VanDevender",
+        "given": "Aaron P."
+      },
+      {
+        "family": "Wilson",
+        "given": "Peter"
+      },
+      {
+        "family": "Hammel",
+        "given": "Benjamin F."
+      },
+      {
+        "family": "McGinley",
+        "given": "Niall"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2021
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2104.12312",
+    "URL": "https://arxiv.org/abs/2104.12312",
+    "DOI": "10.3390/universe7020035"
   },
   {
     "id": "arXiv:2105.14030",
@@ -701,6 +1766,70 @@
     "number": "arXiv:2106.05981",
     "URL": "https://arxiv.org/abs/2106.05981",
     "DOI": "10.1093/mnras/stab2049"
+  },
+  {
+    "id": "arXiv:2106.07076",
+    "title": "Non-equilibrium in the Solar Neighbourhood using dynamical modelling with Gaia DR2",
+    "author": [
+      {
+        "family": "Kipper",
+        "given": "Rain"
+      },
+      {
+        "family": "Tenjes",
+        "given": "Peeter"
+      },
+      {
+        "family": "Tempel",
+        "given": "Elmo"
+      },
+      {
+        "family": "de Propris",
+        "given": "Roberto"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2021
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2106.07076",
+    "URL": "https://arxiv.org/abs/2106.07076",
+    "DOI": "10.1093/mnras/stab2104"
+  },
+  {
+    "id": "arXiv:2106.13284",
+    "title": "The Milky Way, Coming into Focus: Precision Astrometry Probes its Evolution, and its Dark Matter",
+    "author": [
+      {
+        "family": "Gardner",
+        "given": "Susan"
+      },
+      {
+        "family": "McDermott",
+        "given": "Samuel D."
+      },
+      {
+        "family": "Yanny",
+        "given": "Brian"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2021
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2106.13284",
+    "URL": "https://arxiv.org/abs/2106.13284",
+    "DOI": "10.1016/j.ppnp.2021.103904"
   },
   {
     "id": "arXiv:2112.07657",
@@ -1133,6 +2262,44 @@
     "DOI": "10.1093/mnras/stad244"
   },
   {
+    "id": "arXiv:2208.03667",
+    "title": "The North/South Asymmetry of the Galaxy: Possible Connection to the Vertical Phase Space Snail",
+    "author": [
+      {
+        "family": "Guo",
+        "given": "Rui"
+      },
+      {
+        "family": "Shen",
+        "given": "Juntai"
+      },
+      {
+        "family": "Li",
+        "given": "Zhao-yu"
+      },
+      {
+        "family": "Liu",
+        "given": "Chao"
+      },
+      {
+        "family": "Mao",
+        "given": "Shude"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2022
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2208.03667",
+    "URL": "https://arxiv.org/abs/2208.03667",
+    "DOI": "10.3847/1538-4357/ac86cd"
+  },
+  {
     "id": "arXiv:2212.11987",
     "title": "The phase spiral in Gaia DR3",
     "author": [
@@ -1173,6 +2340,70 @@
     "number": "arXiv:2212.11987",
     "URL": "https://arxiv.org/abs/2212.11987",
     "DOI": "10.1051/0004-6361/202245518"
+  },
+  {
+    "id": "arXiv:2305.13358",
+    "title": "Mapping Dark Matter in the Milky Way using Normalizing Flows and Gaia DR3",
+    "author": [
+      {
+        "family": "Lim",
+        "given": "Sung Hak"
+      },
+      {
+        "family": "Putney",
+        "given": "Eric"
+      },
+      {
+        "family": "Buckley",
+        "given": "Matthew R."
+      },
+      {
+        "family": "Shih",
+        "given": "David"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2023
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2305.13358",
+    "URL": "https://arxiv.org/abs/2305.13358",
+    "DOI": "10.1088/1475-7516/2025/01/021"
+  },
+  {
+    "id": "arXiv:2305.15478",
+    "title": "Exploring the centre of mass properties of LG-like galaxies",
+    "author": [
+      {
+        "family": "Salomon",
+        "given": "Jean-Baptiste"
+      },
+      {
+        "family": "Libeskind",
+        "given": "Noam"
+      },
+      {
+        "family": "Hoffman",
+        "given": "Yehuda"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2023
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2305.15478",
+    "URL": "https://arxiv.org/abs/2305.15478",
+    "DOI": "10.1093/mnras/stad1598"
   },
   {
     "id": "arXiv:2309.14294",
@@ -1357,6 +2588,89 @@
     "DOI": "10.1051/0004-6361/202449199"
   },
   {
+    "id": "arXiv:2401.04688",
+    "title": "North-South asymmetries in the Galactic thin disk associated with the vertical phase spiral as seen using LAMOST-Gaia stars",
+    "author": [
+      {
+        "family": "Lin",
+        "given": "Jun"
+      },
+      {
+        "family": "Guo",
+        "given": "Rui"
+      },
+      {
+        "family": "Bird",
+        "given": "Sarah A."
+      },
+      {
+        "family": "Tian",
+        "given": "Haijun"
+      },
+      {
+        "family": "Liu",
+        "given": "Chao"
+      },
+      {
+        "family": "Flynn",
+        "given": "Chris"
+      },
+      {
+        "family": "Liu",
+        "given": "Gaochao"
+      },
+      {
+        "family": "Cui",
+        "given": "Sheng"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2024
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2401.04688",
+    "URL": "https://arxiv.org/abs/2401.04688"
+  },
+  {
+    "id": "arXiv:2401.11534",
+    "title": "Comparing dark matter and MOND hyphotheses from the distribution function of A, F, early-G stars in the solar neighbourhood",
+    "author": [
+      {
+        "family": "Syaifudin",
+        "given": "M. A."
+      },
+      {
+        "family": "Arifyanto",
+        "given": "M. I."
+      },
+      {
+        "family": "Wulandari",
+        "given": "H. R. T."
+      },
+      {
+        "family": "Mulki",
+        "given": "F. A. M."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2024
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2401.11534",
+    "URL": "https://arxiv.org/abs/2401.11534",
+    "DOI": "10.1093/mnras/stae2316"
+  },
+  {
     "id": "arXiv:2401.15808",
     "title": "Galactic Structure From Binary Pulsar Accelerations: Beyond Smooth Models",
     "author": [
@@ -1509,6 +2823,36 @@
     "URL": "https://arxiv.org/abs/2505.05590"
   },
   {
+    "id": "arXiv:2506.02956",
+    "title": "Local dark matter density from Gaia DR3 K-dwarfs using Gaussian processes",
+    "author": [
+      {
+        "family": "Söding",
+        "given": "Laurin"
+      },
+      {
+        "family": "Bartel",
+        "given": "Ruben L."
+      },
+      {
+        "family": "Mertsch",
+        "given": "Philipp"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2025
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2506.02956",
+    "URL": "https://arxiv.org/abs/2506.02956",
+    "DOI": "10.1093/mnras/staf1391"
+  },
+  {
     "id": "arXiv:2507.03742",
     "title": "Deep Potential: Recovering the gravitational potential and local pattern speed in the solar neighborhood with GDR3 using normalizing flows",
     "author": [
@@ -1646,6 +2990,35 @@
     "publisher": "arXiv",
     "number": "arXiv:2512.09989",
     "URL": "https://arxiv.org/abs/2512.09989"
+  },
+  {
+    "id": "arXiv:2512.10883",
+    "title": "Weighing the Milky Way's Satellite Galaxies Using Pulsar Accelerations",
+    "author": [
+      {
+        "family": "Donlon",
+        "given": "Thomas"
+      },
+      {
+        "family": "Chakrabarti",
+        "given": "Sukanya"
+      },
+      {
+        "family": "Hunt",
+        "given": "Jason A. S."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2025
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2512.10883",
+    "URL": "https://arxiv.org/abs/2512.10883"
   },
   {
     "id": "arXiv:2601.18876",
@@ -1947,6 +3320,585 @@
     "publisher": "arXiv",
     "number": "arXiv:2610.38235",
     "URL": "https://arxiv.org/abs/2610.38235"
+  },
+  {
+    "id": "arXiv:2611.05521",
+    "title": "A distribution-function estimate of the Milky Way mass profile from outer halo stars in DESI DR2",
+    "author": [
+      {
+        "family": "Medina",
+        "given": "Gustavo E."
+      },
+      {
+        "family": "Callingham",
+        "given": "Thomas M."
+      },
+      {
+        "family": "Valluri",
+        "given": "Monica"
+      },
+      {
+        "family": "Riley",
+        "given": "Alexander H."
+      },
+      {
+        "family": "Li",
+        "given": "Ting S."
+      },
+      {
+        "family": "Han",
+        "given": "Jiaxin"
+      },
+      {
+        "family": "Silva",
+        "given": "Leandro Beraldo e"
+      },
+      {
+        "family": "Gnedin",
+        "given": "Oleg Y."
+      },
+      {
+        "family": "Byström",
+        "given": "Amanda"
+      },
+      {
+        "family": "Koposov",
+        "given": "Sergey E."
+      },
+      {
+        "family": "Slizewski",
+        "given": "Anika"
+      },
+      {
+        "family": "Wang",
+        "given": "Wenting"
+      },
+      {
+        "family": "Eadie",
+        "given": "Gwendolyn M."
+      },
+      {
+        "family": "Sandford",
+        "given": "Nathan R."
+      },
+      {
+        "family": "Weaver",
+        "given": "Benjamin A."
+      },
+      {
+        "family": "Carlberg",
+        "given": "Raymond G."
+      },
+      {
+        "family": "Aguilar",
+        "given": "J."
+      },
+      {
+        "family": "Ahlen",
+        "given": "S."
+      },
+      {
+        "family": "Prieto",
+        "given": "C. Allende"
+      },
+      {
+        "family": "Aviles",
+        "given": "A."
+      },
+      {
+        "family": "Beutler",
+        "given": "F."
+      },
+      {
+        "family": "Bianchi",
+        "given": "D."
+      },
+      {
+        "family": "Brooks",
+        "given": "D."
+      },
+      {
+        "family": "Canning",
+        "given": "R."
+      },
+      {
+        "family": "Rosell",
+        "given": "A. Carnero"
+      },
+      {
+        "family": "Castander",
+        "given": "F. J."
+      },
+      {
+        "family": "Chaussidon",
+        "given": "E."
+      },
+      {
+        "family": "Claybaugh",
+        "given": "T."
+      },
+      {
+        "family": "Cooper",
+        "given": "A. P."
+      },
+      {
+        "family": "Cuceu",
+        "given": "A."
+      },
+      {
+        "family": "de la Macorra",
+        "given": "A."
+      },
+      {
+        "family": "Dey",
+        "given": "Arjun"
+      },
+      {
+        "family": "Dey",
+        "given": "Biprateep"
+      },
+      {
+        "family": "Doel",
+        "given": "P."
+      },
+      {
+        "family": "Ferraro",
+        "given": "S."
+      },
+      {
+        "family": "Forero-Romero",
+        "given": "J. E."
+      },
+      {
+        "family": "Gaztañaga",
+        "given": "E."
+      },
+      {
+        "family": "Gontcho",
+        "given": "Satya Gontcho A"
+      },
+      {
+        "family": "Gutierrez",
+        "given": "G."
+      },
+      {
+        "family": "Herrera-Alcantar",
+        "given": "H. K."
+      },
+      {
+        "family": "Ishak",
+        "given": "M."
+      },
+      {
+        "family": "Juneau",
+        "given": "S."
+      },
+      {
+        "family": "Kehoe",
+        "given": "R."
+      },
+      {
+        "family": "Kirkby",
+        "given": "D."
+      },
+      {
+        "family": "Kremin",
+        "given": "A."
+      },
+      {
+        "family": "Lahav",
+        "given": "O."
+      },
+      {
+        "family": "Lamman",
+        "given": "C."
+      },
+      {
+        "family": "Landriau",
+        "given": "M."
+      },
+      {
+        "family": "Guillou",
+        "given": "L. Le"
+      },
+      {
+        "family": "Leauthaud",
+        "given": "A."
+      },
+      {
+        "family": "Meisner",
+        "given": "A."
+      },
+      {
+        "family": "Miquel",
+        "given": "R."
+      },
+      {
+        "family": "Nadathur",
+        "given": "S."
+      },
+      {
+        "family": "Paillas",
+        "given": "E."
+      },
+      {
+        "family": "Palanque-Delabrouille",
+        "given": "N."
+      },
+      {
+        "family": "Percival",
+        "given": "W. J."
+      },
+      {
+        "family": "Prada",
+        "given": "F."
+      },
+      {
+        "family": "Pérez-Ráfols",
+        "given": "I."
+      },
+      {
+        "family": "Ravoux",
+        "given": "C."
+      },
+      {
+        "family": "Rossi",
+        "given": "G."
+      },
+      {
+        "family": "Sanchez",
+        "given": "E."
+      },
+      {
+        "family": "Saulder",
+        "given": "C."
+      },
+      {
+        "family": "Schlegel",
+        "given": "D."
+      },
+      {
+        "family": "Schubnell",
+        "given": "M."
+      },
+      {
+        "family": "Silber",
+        "given": "J."
+      },
+      {
+        "family": "Siudek",
+        "given": "M."
+      },
+      {
+        "family": "Tarlé",
+        "given": "G."
+      },
+      {
+        "family": "Zhou",
+        "given": "R."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2026
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2611.05521",
+    "URL": "https://arxiv.org/abs/2611.05521"
+  },
+  {
+    "id": "arXiv:2611.21732",
+    "title": "The meaning of Milky Way mass estimates in the presence of the LMC",
+    "author": [
+      {
+        "family": "Silva",
+        "given": "Leandro Beraldo e"
+      },
+      {
+        "family": "Besla",
+        "given": "Gurtina"
+      },
+      {
+        "family": "Garavito-Camargo",
+        "given": "Nicolás"
+      },
+      {
+        "family": "Valluri",
+        "given": "Monica"
+      },
+      {
+        "family": "Daniel",
+        "given": "Kathryne J."
+      },
+      {
+        "family": "Patel",
+        "given": "Ekta"
+      },
+      {
+        "family": "Koposov",
+        "given": "Sergey E."
+      },
+      {
+        "family": "Watkins",
+        "given": "Laura L."
+      },
+      {
+        "family": "Byström",
+        "given": "Amanda"
+      },
+      {
+        "family": "Deason",
+        "given": "Alis J."
+      },
+      {
+        "family": "Laporte",
+        "given": "Chervin F. P."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2026
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2611.21732",
+    "URL": "https://arxiv.org/abs/2611.21732"
+  },
+  {
+    "id": "arXiv:2612.00171",
+    "title": "Non-parametric Spherical Jeans Estimate of the Mass profile of the Milky Way from DESI DR2 halo Stars with NIMBLE",
+    "author": [
+      {
+        "family": "Valluri",
+        "given": "M."
+      },
+      {
+        "family": "Callingham",
+        "given": "T. M."
+      },
+      {
+        "family": "Rehemtulla",
+        "given": "N."
+      },
+      {
+        "family": "Riley",
+        "given": "A. H."
+      },
+      {
+        "family": "Koposov",
+        "given": "S. E."
+      },
+      {
+        "family": "Najita",
+        "given": "J."
+      },
+      {
+        "family": "Medina",
+        "given": "G. E."
+      },
+      {
+        "family": "Aguilar",
+        "given": "J."
+      },
+      {
+        "family": "Ahlen",
+        "given": "S."
+      },
+      {
+        "family": "Armengaud",
+        "given": "E."
+      },
+      {
+        "family": "Bell",
+        "given": "E."
+      },
+      {
+        "family": "Beutler",
+        "given": "F."
+      },
+      {
+        "family": "Bianchi",
+        "given": "D."
+      },
+      {
+        "family": "Brooks",
+        "given": "D."
+      },
+      {
+        "family": "Byström",
+        "given": "A."
+      },
+      {
+        "family": "Canning",
+        "given": "R."
+      },
+      {
+        "family": "Rosell",
+        "given": "A. Carnero"
+      },
+      {
+        "family": "Claybaugh",
+        "given": "T."
+      },
+      {
+        "family": "Cooper",
+        "given": "A. P."
+      },
+      {
+        "family": "Cuceu",
+        "given": "A."
+      },
+      {
+        "family": "de la Macorra",
+        "given": "A."
+      },
+      {
+        "family": "Dey",
+        "given": "Arjun"
+      },
+      {
+        "family": "Doel",
+        "given": "P."
+      },
+      {
+        "family": "Forero-Romero",
+        "given": "J. E."
+      },
+      {
+        "family": "Gaztanaga",
+        "given": "E."
+      },
+      {
+        "family": "Gnedin",
+        "given": "Oleg Y."
+      },
+      {
+        "family": "Gutierrez",
+        "given": "G."
+      },
+      {
+        "family": "Ishak",
+        "given": "M."
+      },
+      {
+        "family": "Kremin",
+        "given": "A."
+      },
+      {
+        "family": "Landriau",
+        "given": "M."
+      },
+      {
+        "family": "Guillou",
+        "given": "L. Le"
+      },
+      {
+        "family": "Levi",
+        "given": "M. E."
+      },
+      {
+        "family": "Manera",
+        "given": "M."
+      },
+      {
+        "family": "Meisner",
+        "given": "A."
+      },
+      {
+        "family": "Miquel",
+        "given": "R."
+      },
+      {
+        "family": "Nadathur",
+        "given": "S."
+      },
+      {
+        "family": "Paillas",
+        "given": "E."
+      },
+      {
+        "family": "Percival",
+        "given": "W. J."
+      },
+      {
+        "family": "Prada",
+        "given": "F."
+      },
+      {
+        "family": "Pérez-Ràfols",
+        "given": "I."
+      },
+      {
+        "family": "Ravoux",
+        "given": "C."
+      },
+      {
+        "family": "Rossi",
+        "given": "G."
+      },
+      {
+        "family": "Ruggeri",
+        "given": "R."
+      },
+      {
+        "family": "Samushia",
+        "given": "L."
+      },
+      {
+        "family": "Sanchez",
+        "given": "E."
+      },
+      {
+        "family": "Saulder",
+        "given": "C."
+      },
+      {
+        "family": "Schlegel",
+        "given": "D."
+      },
+      {
+        "family": "Schubnell",
+        "given": "M."
+      },
+      {
+        "family": "Silber",
+        "given": "J."
+      },
+      {
+        "family": "Siudek",
+        "given": "M."
+      },
+      {
+        "family": "Tarlé",
+        "given": "G."
+      },
+      {
+        "family": "Wang",
+        "given": "W."
+      },
+      {
+        "family": "Weaver",
+        "given": "B. A."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2026
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2612.00171",
+    "URL": "https://arxiv.org/abs/2612.00171"
   },
   {
     "id": "arXiv:2612.05093",
@@ -2281,6 +4233,56 @@
     "URL": "https://arxiv.org/abs/2612.28792"
   },
   {
+    "id": "arXiv:2612.31334",
+    "title": "The Milky Way circular velocity curve traced by classical Cepheids in Gaia DR4",
+    "author": [
+      {
+        "family": "Monari",
+        "given": "Giacomo"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2026
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2612.31334",
+    "URL": "https://arxiv.org/abs/2612.31334"
+  },
+  {
+    "id": "doi:10.1017/s1743921317007153",
+    "title": "Galactoseismology in the Age of Gaia",
+    "author": [
+      {
+        "given": "Lawrence M.",
+        "family": "Widrow"
+      },
+      {
+        "given": "Matthew H.",
+        "family": "Chequers"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2017,
+          7
+        ]
+      ]
+    },
+    "type": "article-journal",
+    "DOI": "10.1017/s1743921317007153",
+    "URL": "https://doi.org/10.1017/s1743921317007153",
+    "container-title": "Proceedings of the International Astronomical Union",
+    "volume": "13",
+    "issue": "S334",
+    "page": "189-194"
+  },
+  {
     "id": "doi:10.1051/0004-6361/202660089",
     "title": "Measuring the Milky Way potential with the phase snail shape curves",
     "author": [
@@ -2321,6 +4323,44 @@
     "page": "A463"
   },
   {
+    "id": "doi:10.1093/mnras/stad3013",
+    "title": "The surface mass density of the Milky Way: does the traditional <i>KZ</i> approach work in the context of new surveys?",
+    "author": [
+      {
+        "given": "Xinlun",
+        "family": "Cheng"
+      },
+      {
+        "given": "Borja",
+        "family": "Anguiano"
+      },
+      {
+        "given": "Steven R",
+        "family": "Majewski"
+      },
+      {
+        "given": "Phil",
+        "family": "Arras"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2023,
+          10,
+          5
+        ]
+      ]
+    },
+    "type": "article-journal",
+    "DOI": "10.1093/mnras/stad3013",
+    "URL": "https://doi.org/10.1093/mnras/stad3013",
+    "container-title": "Monthly Notices of the Royal Astronomical Society",
+    "volume": "527",
+    "issue": "1",
+    "page": "959-976"
+  },
+  {
     "id": "doi:10.1103/3g5b-cq14",
     "title": "Mean mass density near the Sun from the divergence theorem and pulsar accelerations",
     "author": [
@@ -2352,5 +4392,27 @@
     "container-title": "Physical Review D",
     "volume": "113",
     "issue": "6"
+  },
+  {
+    "id": "doi:10.82444/warw.33598123",
+    "title": "Different traces give different gravitational mass distributions",
+    "author": [
+      {
+        "family": "Chakrabarty",
+        "given": "Dalia"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2009,
+          1,
+          1
+        ]
+      ]
+    },
+    "type": "article-journal",
+    "DOI": "10.82444/warw.33598123",
+    "URL": "https://doi.org/10.82444/warw.33598123"
   }
 ]
