@@ -33,9 +33,11 @@ This was examined after the result was seen, so it is exploratory. It does not c
 The Jeans estimate depends mostly on how fast stars thin out with height. At +400 pc, high-α stars do not thin out. Counts in steps of 100 pc, moving away from the plane, are 313, 323, 293 and 354.
 
 * **The star counts cause it.** If every star is given the same dispersion, the pull is still −0.41.
-* **A few extreme stars do not.** In a one-off check, removing the fastest 2% or 5% of stars gave −0.20 and −0.48.
-* **Missing stars could be enough.** To bring the high-α estimate up to the low-α one, about 12% of stars would have to be missing for each 100 pc nearer the plane, beyond any loss at the far edge. Dust, crowding or the catalogues could do this, and none has been measured.
-* **Chance is also possible.** The cause is not known.
+* **A few extreme stars do not.** Leaving out the 2% or 5% of stars furthest from the mean velocity gives −0.07 ± 0.52 and −0.36 ± 0.42. This lowers the dispersion, which moves the estimate towards zero, but it does not restore the pull.
+* **Missing stars could be enough, but the loss would have to be large.** If only high-α stars were lost, about 12% would have to be missing for each 100 pc nearer the plane, beyond any loss at the far edge, to match the low-α estimate. If both populations lost the same share, it would take 16 to 17%. Both estimates would then be about 2.1, so the low-α estimate would be too small as well.
+* **AspGap is not the main cause.** Only 80 of the 23,071 stars in this window that pass the other cuts have no AspGap chemistry. If all 80 were high-α, the pull would be about 0.3, still well below the low-α value. Losses in Gaia, in the red clump catalogue or from dust have not been measured.
+* **It may depend on direction.** The high-α pull is 1.30 ± 0.80 for longitude 60° to 80°, −1.94 ± 1.14 for 80° to 100° and −3.77 ± 1.76 for 100° to 120°. Dust or missing stars could do this. So could chance, because this was one of several splits examined.
+* **The cause is not known,** and chance is possible.
 
 ## Does the code work?
 
@@ -57,7 +59,7 @@ Each estimate came within its own standard error of the truth in 65 to 75% of mo
 
 ## What is not yet trusted
 
-1. **Missing stars.** No correction is made for stars missed by Gaia, the red clump catalogue or AspGap, or for dust. A given loss with height affects high-α stars about four times as much, because the false acceleration grows as $\sigma^2$.
+1. **Missing stars.** No correction is made for stars missed by Gaia or the red clump catalogue, or for dust. Few are lost through missing AspGap chemistry in the window checked. A given loss with height affects high-α stars about four times as much, because the false acceleration grows as $\sigma^2$.
 2. **The high-α numbers.** There are 8 to 12 times fewer stars than planned.
 3. **Stars in the wrong population.** The share is [not measured](https://github.com/Joe-Heffer/dualgrav/issues/18), and may change with height.
 4. **Impurity in the red clump sample,** especially in Tier 2.
@@ -74,4 +76,10 @@ The small number of high-α stars comes second. It sets the size of the error ba
 
 ## How it was made
 
-*Real stars: `scripts/first_pass_jeans.py --real` at commit `4a31dc2`. Mock: the same script without `--real`, at commit `f4bae28`, with random seed 1. The choices were committed in `f4bae28` before any velocity of a real star was downloaded. [Getting started](getting-started.md#sample-of-real-stars) has the commands.*
+*Every number in the results table, the mock table and the checks was regenerated from a fresh download on 27 December 2026, at commit `5b937b8`. Real stars: `scripts/first_pass_jeans.py --real`. Mock: the same script without `--real`, with random seed 1. [Getting started](getting-started.md#sample-of-real-stars) has the commands.*
+
+*The checks of extreme stars, missing stars, AspGap and direction were one-off calculations that are not in the package.*
+
+*The choices were committed before any velocity of a real star was downloaded. That commit, `f4bae28`, is kept in [pull request 58](https://github.com/Joe-Heffer/dualgrav/pull/58/commits) and not in the main history.*
+
+*An AI tool helped to write this draft and made these checks. That is [not independent review](specs/ai-use.md).*
