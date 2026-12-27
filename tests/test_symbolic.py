@@ -3,6 +3,7 @@
 Each test derives a formula from docs/project/theory.md, or from the study design,
 for the continuous equations. Each also gives the same check a false version of the
 claim, which must fail. docs/methods/claims.md lists the claims and what is assumed.
+The tests named test_quoted_... check the arithmetic of figures given in the docs.
 
 These tests say nothing about the finite differences in the package, except where
 one is named.
@@ -23,12 +24,6 @@ def is_zero(expression):
     return sp.simplify(expression) == 0
 
 
-def gaussian_mean(expression, variable, width):
-    """Average over a centred Gaussian."""
-    weight = sp.exp(-(variable**2) / (2 * width**2)) / (width * sp.sqrt(2 * sp.pi))
-    return sp.integrate(sp.expand(expression) * weight, (variable, -sp.oo, sp.oo))
-
-
 # Fields shared by the Jeans tests: density, mean velocity, variance, acceleration.
 nu, u, variance, a = (sp.Function(name)(z, t) for name in ("nu", "u", "S", "a"))
 
@@ -44,7 +39,9 @@ def test_boltzmann_equation_gives_the_moment_equations():
     """Multiplying by v^k leaves a term that integrates to zero over velocity.
 
     That term is ∂(a v^k f)/∂v, which needs v^k f to vanish at high velocity. What
-    remains is continuity for k = 0 and momentum for k = 1.
+    remains is continuity for k = 0 and momentum for k = 1. The field must not depend
+    on v. This checks the integrand only. Moving the derivatives outside the integral
+    is assumed.
     """
     f, field = sp.Function("f")(z, v, t), sp.Function("a")(z, t)
 
@@ -54,6 +51,7 @@ def test_boltzmann_equation_gives_the_moment_equations():
         return v**k * boltzmann - moments - sp.diff(field * v**k * f, v)
 
     assert is_zero(remainder(0, 0))
+    assert not is_zero(remainder(0, f))  # stars being born
     assert is_zero(remainder(1, field * f))
     assert not is_zero(remainder(1, -field * f))
 
@@ -65,13 +63,59 @@ def test_jeans_central_error():
     assert not is_zero(error - (-u_t - u * nu_t / nu))  # the raw form's error
 
 
-def test_tilt_term_for_exponential_profiles():
-    """The radial part of the vertical Jeans equation, for a steady and even disc."""
+def test_boltzmann_equation_gives_the_cylindrical_jeans_equation():
+    """The vertical Jeans equation for a steady disc, the same all the way round.
+
+    Multiplying the Boltzmann equation by v_z leaves terms that are derivatives with
+    respect to velocity. They integrate to zero if f vanishes at high velocity.
+    """
+    radius = sp.symbols("R", positive=True)
+    v_r, v_phi, v_z = sp.symbols("v_R v_phi v_z", real=True)
+    f = sp.Function("f")(radius, z, v_r, v_phi, v_z)
+    pull_r, pull_z = (sp.Function(name)(radius, z) for name in ("a_R", "a_z"))
+    rate_r = pull_r + v_phi**2 / radius
+    rate_phi = -v_r * v_phi / radius
+    boltzmann = (
+        v_r * sp.diff(f, radius)
+        + v_z * sp.diff(f, z)
+        + rate_r * sp.diff(f, v_r)
+        + rate_phi * sp.diff(f, v_phi)
+        + pull_z * sp.diff(f, v_z)
+    )
+    vanishing = (
+        sp.diff(rate_r * v_z * f, v_r)
+        + sp.diff(rate_phi * v_z * f, v_phi)
+        + sp.diff(pull_z * v_z * f, v_z)
+    )
+    vertical = sp.diff(v_z**2 * f, z) - pull_z * f
+    round_disc = sp.diff(radius * v_r * v_z * f, radius) / radius
+    flat = sp.diff(v_r * v_z * f, radius)
+    assert is_zero(v_z * boltzmann - vanishing - vertical - round_disc)
+    assert not is_zero(v_z * boltzmann - vanishing - vertical - flat)
+
+
+def test_error_from_leaving_out_tilt():
+    """The estimate minus the acceleration in the cylindrical Jeans equation.
+
+    The equation holds ⟨v_R v_z⟩ and ⟨v_z²⟩. They equal the covariance C and the
+    variance only if there is no mean radial or vertical velocity.
+    """
     radius, h_density, h_cross = sp.symbols("R h_nu h_C", positive=True)
-    density, cross = sp.exp(-radius / h_density), sp.exp(-radius / h_cross)
-    term = sp.diff(radius * density * cross, radius) / (radius * density)
-    assert is_zero(term - cross * (1 / radius - 1 / h_density - 1 / h_cross))
-    assert not is_zero(term - cross * (-1 / h_density - 1 / h_cross))  # flat geometry
+    density = sp.Function("n", positive=True)(z) * sp.exp(-radius / h_density)
+    cross = sp.Function("C0")(z) * sp.exp(-radius / h_cross)
+    spread = sp.Function("S")(radius, z)
+
+    def error(flow_r, flow_z):
+        vertical = sp.diff(density * (spread + flow_z**2), z) / density
+        product = cross + flow_r * flow_z
+        radial = sp.diff(radius * density * product, radius) / (radius * density)
+        return sp.diff(density * spread, z) / density - (vertical + radial)
+
+    expected = -cross * (1 / radius - 1 / h_density - 1 / h_cross)
+    assert is_zero(error(0, 0) - expected)
+    assert not is_zero(error(0, 0) + expected)
+    flow_r, flow_z = sp.symbols("u_R u_z", positive=True)
+    assert not is_zero(error(flow_r, flow_z) - expected)
 
 
 def test_jeans_raw_error():
@@ -81,39 +125,89 @@ def test_jeans_raw_error():
     assert not is_zero(error - (-u_t - u * sp.diff(u, z)))  # the central form's error
 
 
-def test_least_squares_error_for_a_gaussian():
-    """The error is -∂u/∂t, even if the density and dispersion are changing.
+def test_least_squares_error_for_any_distribution():
+    """The error is Σ w (∂f/∂t)(∂f/∂v) ÷ Σ w (∂f/∂v)², for any weights w.
 
-    Substituting the Boltzmann equation into the fit leaves an error of
-    Σ (∂f/∂t)(∂f/∂v)/f ÷ Σ (∂f/∂v)²/f.
+    The sums here have three velocities. The rates come from the Boltzmann equation,
+    with an acceleration that is the same at every velocity.
     """
-    n0, n_t, s_t, u_t, q = sp.symbols("n0 n_t s_t u_t q", real=True)
-    # ln f near one time, with u = u_t t there. Then q = v - u is v at t = 0.
-    width = s + s_t * t
-    log_f = sp.log((n0 + n_t * t) / width) - (v - u_t * t) ** 2 / (2 * width**2)
-    rate, slope = (sp.diff(log_f, x).subs(t, 0).subs(v, q) for x in (t, v))
-    error = gaussian_mean(rate * slope, q, s) / gaussian_mean(slope**2, q, s)
-    assert is_zero(error + u_t)
-    assert not is_zero(error - u_t)
+    speeds = sp.symbols("v1:4", real=True)
+    slopes_z = sp.symbols("fz1:4", real=True)
+    slopes_v = sp.symbols("fv1:4", real=True, nonzero=True)
+    weights = sp.symbols("w1:4", positive=True)
+    true, trial = sp.symbols("true trial", real=True)
+    points = list(zip(speeds, slopes_z, slopes_v, weights, strict=True))
+    loss = sum(m * (y * fz + trial * fv) ** 2 for y, fz, fv, m in points)
+    (best,) = sp.solve(sp.diff(loss, trial), trial)
+    assert sp.diff(loss, trial, 2).is_positive  # so this is the minimum
+    top = sum(m * (-y * fz - true * fv) * fv for y, fz, fv, m in points)
+    bottom = sum(m * fv**2 for _, _, fv, m in points)
+    assert is_zero(best - true - top / bottom)
+    assert not is_zero(best - true + top / bottom)
+
+
+def test_least_squares_error_for_a_gaussian():
+    """The error is -∂u/∂t for any rate of change of a Gaussian, with weight 1/f.
+
+    The rate r(v) is not specified, so f need not stay Gaussian. By the quotient rule,
+    ∂u/∂t = ∫ (v - u) r dv / ν. The integrands of the two sides are compared. Weights
+    are exactly 1/f at every velocity, and the integral covers all velocities.
+    """
+    number, mean = sp.symbols("nu u", positive=True)
+    rate = sp.Function("r")(v)
+    f = number * sp.exp(-((v - mean) ** 2) / (2 * s**2)) / (s * sp.sqrt(2 * sp.pi))
+    slope = sp.diff(f, v)
+
+    def error_integrand(weight):
+        square = sp.simplify((slope**2 * weight).subs(v, w + mean))
+        return rate * slope * weight / sp.integrate(square, (w, -sp.oo, sp.oo))
+
+    mean_rate_integrand = (v - mean) * rate / number
+    assert is_zero(error_integrand(1 / f) + mean_rate_integrand)
+    assert not is_zero(error_integrand(1 / f) - mean_rate_integrand)
+    assert not is_zero(error_integrand(1) + mean_rate_integrand)  # equal weights
 
 
 def test_least_squares_error_needs_more_than_a_moving_mean():
     """For a skewed distribution, the error is not -∂u/∂t in general.
 
-    The shape is f ∝ exp(-q²/2) (1 + k H), where H = q³ - 3q leaves the mean and
-    dispersion alone. The skewness k grows at the rate k_t. The error is worked out
-    to second order in k with the mean held still, so -∂u/∂t is zero.
+    Let X follow a gamma distribution of shape k. The velocity is -ln X, shifted and
+    scaled to have a mean of u and a variance of 1. Its density is positive at every
+    velocity, and k sets the skewness. Changing k alone leaves an error although
+    ∂u/∂t is zero. Changing u alone does not break the formula.
     """
-    q, k, k_t = sp.symbols("q k k_t", real=True)
-    skew = q**3 - 3 * q
-    shape = 1 + k * skew
-    slope = sp.diff(shape, q) - q * shape
-    inverse = 1 - k * skew + k**2 * skew**2
-    top = gaussian_mean(k_t * skew * slope * inverse, q, 1)
-    bottom = gaussian_mean(slope**2 * inverse, q, 1)
-    error = sp.series(top / bottom, k, 0, 3).removeO()
-    assert is_zero(error.coeff(k, 0))
-    assert not is_zero(error)
+    k, order = sp.symbols("k c", positive=True)
+    mean, big_x, log_x = sp.symbols("u X L", real=True)
+    scale = sp.sqrt(sp.polygamma(1, k))
+    minus_log = scale * (v - mean) - sp.polygamma(0, k)  # this is -ln X
+    log_f = sp.log(scale) - k * minus_log - sp.exp(-minus_log) - sp.loggamma(k)
+
+    def at_k_1(expression):
+        """Write in terms of X and L = ln X, at k = 1 and u = 0."""
+        inside = expression.subs(sp.exp(-minus_log), big_x)
+        speed = (sp.polygamma(0, k) - log_x) / scale
+        return sp.expand(inside.subs(v, mean + speed).subs({k: 1, mean: 0}).doit())
+
+    def average(expression):
+        """Average over X, using the mean of X^m (ln X)^n for a gamma distribution."""
+        terms = sp.Poly(expression, big_x, log_x).terms()
+        return sum(
+            factor * sp.diff(sp.gamma(order), order, n).subs(order, 1 + m)
+            for (m, n), factor in terms
+        )
+
+    assert is_zero(average(at_k_1(v)))
+    assert is_zero(average(at_k_1(v**2)) - 1)
+    slope = at_k_1(sp.diff(log_f, v))
+
+    def error(parameter):
+        """Return the error when this parameter grows at a rate of one."""
+        rate = at_k_1(sp.diff(log_f, parameter))
+        assert is_zero(average(rate))  # no stars are gained or lost
+        return average(sp.expand(rate * slope)) / average(sp.expand(slope**2))
+
+    assert is_zero(error(mean) + 1)
+    assert abs(float(error(k))) > 0.01
 
 
 # Rigid motion. The equilibrium f_eq(x, w) is even in w, and x = z - Z, w = v - dZ/dt.
@@ -126,10 +220,51 @@ def rigid_rate(z_tt):
     return -Z_t * sp.diff(f_eq, x) - z_tt * sp.diff(f_eq, w)
 
 
+def test_pull_of_a_displaced_disc_moves_with_it():
+    """Poisson's equation gives a_disc(z - Z), for any density profile.
+
+    M(x) is the mass below x. It rises from zero to the total mass. Poisson's equation
+    alone allows an extra pull that is the same at every height. Equal and opposite
+    pulls far above and far below the disc rule it out.
+    """
+    grav, total = sp.symbols("G m", positive=True)
+    extra = sp.symbols("extra", real=True)
+    below = sp.Function("M")
+
+    def pull(mass_below):
+        return 2 * sp.pi * grav * (total - 2 * mass_below) + extra
+
+    density = sp.diff(below(z - Z), z)
+
+    def poisson(field):
+        return sp.diff(field, z) + 4 * sp.pi * grav * density
+
+    assert is_zero(poisson(pull(below(z - Z))))
+    assert not is_zero(poisson(pull(below(z))))  # a pull that stays behind
+    assert sp.solve(pull(total) + pull(0), extra) == [0]
+
+
+def test_rigid_motion_starts_as_a_uniform_kick():
+    """Z = (V0/ω) sin ωt starts at the plane with velocity V0."""
+    kick, frequency = sp.symbols("V0 omega", positive=True)
+
+    def follows(centre):
+        speed = sp.diff(centre, t)
+        return (
+            is_zero(sp.diff(speed, t) + frequency**2 * centre)
+            and is_zero(centre.subs(t, 0))
+            and is_zero(speed.subs(t, 0) - kick)
+        )
+
+    assert follows(kick / frequency * sp.sin(frequency * t))
+    assert not follows(kick / frequency * sp.cos(frequency * t))
+
+
 def test_rigid_motion_solves_the_equations():
     """A displaced disc keeps its shape if it oscillates at the halo frequency.
 
-    The disc's own gravity moves with it. A uniform halo adds -ω² z.
+    The disc's own gravity moves with it, as checked above. A uniform halo adds -ω² z.
+    This shows that rigid motion is a solution, and not that it is the only one.
     """
     disc = sp.Function("a_disc")(x)
 
@@ -175,16 +310,40 @@ def test_rigid_motion_gives_every_population_the_same_least_squares_error():
 
 
 def test_rigid_motion_and_the_jeans_forms():
-    """The central error is -d²Z/dt². The raw one also depends on ∂(ln ν)/∂z."""
+    """The central error is -d²Z/dt² for both populations. The raw errors differ.
+
+    Before the kick, each population has ∂P/∂x = a_0 ν, where P is ν times the variance.
+    Afterwards ν and P move with the disc, and the mean velocity is dZ/dt everywhere.
+    """
     shift = sp.Function("Z")(t)
-    density = sp.Function("n")(z - shift)
-    speed = sp.diff(shift, t)
-    acceleration = sp.diff(speed, t)
-    central = -acceleration - speed * sp.diff(speed, z)
-    raw = -acceleration - speed * sp.diff(sp.log(density), t)
-    assert is_zero(central + acceleration)
-    assert is_zero(raw - central - speed**2 * sp.diff(sp.log(density), z))
-    assert not is_zero(raw - central)
+    speed, acceleration = sp.diff(shift, t), sp.diff(shift, t, 2)
+    before = sp.Function("a_0")(z - shift)
+    true = before + acceleration
+
+    def errors(name):
+        """Return the density, and the central and raw errors."""
+        pressure = sp.Function(name)(z - shift)
+        density = sp.diff(pressure, z) / before
+        raw = sp.diff(pressure + density * speed**2, z) / density
+        return density, sp.diff(pressure, z) / density - true, raw - true
+
+    (density_1, central_1, raw_1), (density_2, central_2, raw_2) = map(
+        errors, ("P1", "P2")
+    )
+    for density, central, raw in (
+        (density_1, central_1, raw_1),
+        (density_2, central_2, raw_2),
+    ):
+        assert is_zero(central + acceleration)
+        assert not is_zero(central - acceleration)
+        # The general formula for the raw form, with ∂u/∂t = d²Z/dt².
+        assert is_zero(raw + acceleration + speed * sp.diff(sp.log(density), t))
+        assert not is_zero(raw + acceleration - speed * sp.diff(sp.log(density), t))
+
+    gap = speed**2 * sp.diff(sp.log(density_1) - sp.log(density_2), z)
+    assert is_zero(raw_1 - raw_2 - gap)
+    assert not is_zero(raw_1 - raw_2 + gap)
+    assert not is_zero(raw_1 - raw_2)
 
 
 def test_populations_that_share_contours_have_equal_pointwise_estimates():
@@ -212,6 +371,30 @@ def test_shared_contours_absorb_any_change_in_acceleration():
 
     assert is_zero(needed_rate("F1", shared) - needed_rate("F2", shared))
     assert not is_zero(needed_rate("F1", shared) - needed_rate("F2", other))
+
+
+def test_extra_populations_do_not_help_if_contours_are_shared():
+    """One population fixes h = ∂Q/∂t, and the others then add no condition.
+
+    A change b is hidden if some allowed h has b ∂f/∂v = F'(Q) h for every population.
+    If F1' is not zero, the first population needs h = b ∂Q/∂v. So b is hidden exactly
+    when b ∂Q/∂v is allowed, whatever the other populations are.
+    """
+    b, h = sp.Function("b")(z, t), sp.Symbol("h")
+    shared, other = (sp.Function(name)(z, v, t) for name in ("Q", "P"))
+
+    def condition(shape, contour):
+        label = sp.Symbol("c")
+        steepness = shape(label).diff(label).subs(label, contour).doit()
+        return (b * sp.diff(shape(contour), v)).doit() - steepness * h
+
+    first, second = sp.Function("F1"), sp.Function("F2")
+    (needed,) = sp.solve(condition(first, shared), h)
+    assert is_zero(needed - b * sp.diff(shared, v))
+    assert is_zero(condition(second, shared).subs(h, needed))
+    assert not is_zero(condition(second, other).subs(h, needed))
+    # A population with F' = 0 allows any h, so it cannot stand in for the others.
+    assert is_zero(condition(lambda _: sp.Integer(1), shared))
 
 
 def test_shared_contours_give_a_shared_pointwise_error():
@@ -253,13 +436,25 @@ def test_linked_populations_can_pass_when_each_alone_fails():
 
 
 def test_shared_acceleration_looks_like_another_steady_state():
-    """At the start of a shared acceleration, every dispersion gives one answer."""
-    start = sp.symbols("start", real=True)
-    f = sp.exp(-((v - start * t) ** 2) / (2 * s**2))
-    offset = (sp.diff(f, t) / sp.diff(f, v)).subs(t, 0)
-    assert is_zero(offset + start)
-    assert is_zero(sp.diff(offset, s))
-    assert not is_zero(offset)
+    """Isothermal populations that start to accelerate look steady in another field.
+
+    Each is steady in the potential Φ until an extra acceleration, the same for all,
+    is added. At that moment the mean velocity is still zero. The snapshot then fits
+    a steady state in Φ for every dispersion, and misses the extra acceleration.
+    """
+    start = sp.symbols("start", real=True, nonzero=True)
+    phi = sp.Function("Phi")(z)
+    f = sp.exp(-((v - start * t) ** 2 / 2 + phi) / s**2)
+    apparent = -sp.diff(phi, z)
+
+    def remainder(field, rate):
+        """Return the Boltzmann equation's remainder at the start."""
+        return (rate + v * sp.diff(f, z) + field * sp.diff(f, v)).subs(t, 0)
+
+    assert is_zero(remainder(apparent + start, sp.diff(f, t)))  # what happens
+    assert not is_zero(remainder(apparent - start, sp.diff(f, t)))
+    assert is_zero(remainder(apparent, 0))  # what a steady-state fit sees
+    assert not is_zero(remainder(apparent + start, 0))
 
 
 def test_selection_error():
@@ -267,7 +462,8 @@ def test_selection_error():
 
     This is for the central Jeans form, where S is the variance of velocity.
     """
-    kept = sp.Function("R")(z)
+    true, model = (sp.Function(name, positive=True)(z) for name in ("St", "Sm"))
+    kept = true / model
     seen = sp.diff(nu * kept * variance, z) / (nu * kept)
     added = seen - sp.diff(nu * variance, z) / nu
     assert is_zero(added - variance * sp.diff(sp.log(kept), z))
@@ -275,18 +471,34 @@ def test_selection_error():
 
 
 def test_shared_fit_is_a_weighted_average_of_two_populations():
-    """The squared loss sums (g_k + a s_k)² over points and populations."""
-    slopes = sp.symbols("s1 s2", positive=True)
-    terms = sp.symbols("g1 g2", real=True)
+    """The loss sums c (g + a s)² over two populations, each at two velocities.
+
+    Here g = v ∂f/∂z, s = ∂f/∂v, and c is a positive weight for each point.
+    """
     trial = sp.symbols("trial", real=True)
-    loss = sum((g + trial * k) ** 2 for g, k in zip(terms, slopes, strict=True))
-    (best,) = sp.solve(sp.diff(loss, trial), trial)
-    singles = [-g / k for g, k in zip(terms, slopes, strict=True)]
-    weights = [k**2 / sum(q**2 for q in slopes) for k in slopes]
-    assert is_zero(sum(weights) - 1)
-    average = sum(m * one for m, one in zip(weights, singles, strict=True))
-    assert is_zero(best - average)
-    assert not is_zero(best - sum(singles) / 2)
+    populations = [
+        [
+            (
+                sp.Symbol(f"c{k}{j}", positive=True),
+                sp.Symbol(f"g{k}{j}", real=True),
+                sp.Symbol(f"s{k}{j}", real=True, nonzero=True),
+            )
+            for j in (1, 2)
+        ]
+        for k in (1, 2)
+    ]
+
+    def fit(points):
+        loss = sum(c * (g + trial * slope) ** 2 for c, g, slope in points)
+        (best,) = sp.solve(sp.diff(loss, trial), trial)
+        return best
+
+    shared = fit(populations[0] + populations[1])
+    singles = [fit(points) for points in populations]
+    strengths = [sum(c * slope**2 for c, _, slope in points) for points in populations]
+    average = sum(d * one for d, one in zip(strengths, singles, strict=True))
+    assert is_zero(shared - average / sum(strengths))
+    assert not is_zero(shared - sum(singles) / 2)
 
 
 def test_shared_fit_beats_both_populations_only_if_errors_have_opposite_signs():
@@ -302,30 +514,53 @@ def test_shared_fit_beats_both_populations_only_if_errors_have_opposite_signs():
 
 
 @pytest.mark.parametrize(
-    ("weighted", "expected"), [(False, 0.90), (True, 0.81)], ids=["plain", "over_f"]
+    ("weighted", "expected", "wrong"),
+    [(False, 0.90, 0.81), (True, 0.81, 0.90)],
+    ids=["plain", "over_f"],
 )
-def test_quoted_weights_of_the_cold_population(weighted, expected):
-    """Weights quoted for model 4 in docs/study/comparisons.md, to two figures."""
+def test_quoted_weights_of_the_cold_population(weighted, expected, wrong):
+    """Weights quoted for model 4 in docs/study/comparisons.md, to two figures.
+
+    The false version is the weight quoted for the other loss.
+    """
     f = sp.exp(-(v**2) / (2 * s**2)) / (s * sp.sqrt(2 * sp.pi))
     integrand = sp.simplify(sp.diff(f, v) ** 2 / (f if weighted else 1))
     weight = sp.integrate(integrand, (v, -sp.oo, sp.oo))
     cold, hot = (weight.subs(s, value) for value in (12, 25))
-    assert round(float(cold / (cold + hot)), 2) == expected
+    share = round(float(cold / (cold + hot)), 2)
+    assert share == expected
+    assert share != wrong
 
 
 def test_quoted_combination_that_removes_shared_selection():
-    """The 1.30 and -0.30 in docs/study/false-signals.md."""
-    m_cold, m_hot = sp.symbols("m_cold m_hot")
-    solution = sp.solve([m_cold + m_hot - 1, 12**2 * m_cold + 25**2 * m_hot])
-    assert round(float(solution[m_cold]), 2) == 1.30
-    assert round(float(solution[m_hot]), 2) == -0.30
+    """The 1.30 and -0.30 in docs/study/false-signals.md.
+
+    The false version has a selection error that grows as σ and not σ².
+    """
+
+    def combination(power):
+        m_cold, m_hot = sp.symbols("m_cold m_hot")
+        solution = sp.solve(
+            [m_cold + m_hot - 1, 12**power * m_cold + 25**power * m_hot]
+        )
+        return tuple(round(float(solution[m]), 2) for m in (m_cold, m_hot))
+
+    assert combination(2) == (1.30, -0.30)
+    assert combination(1) != (1.30, -0.30)
 
 
 @pytest.mark.parametrize(("sigma_kms", "expected"), [(12, 0.015), (25, 0.064)])
 def test_quoted_selection_error(sigma_kms, expected):
-    """A 10% per kpc gradient, in docs/study/false-signals.md, in km/s/Myr."""
-    error = (sigma_kms * KMS_TO_PC_PER_MYR) ** 2 * 0.1 / 1000 / KMS_TO_PC_PER_MYR
-    assert round(error, 3) == expected
+    """A 10% per kpc gradient, in docs/study/false-signals.md, in km/s/Myr.
+
+    The false version leaves out the conversion from km/s to pc/Myr.
+    """
+
+    def error(conversion):
+        return (sigma_kms * conversion) ** 2 * 0.1 / 1000 / conversion
+
+    assert round(error(KMS_TO_PC_PER_MYR), 3) == expected
+    assert round(error(1), 3) != expected
 
 
 def test_disc_and_halo_potential_satisfies_poisson():
@@ -346,6 +581,12 @@ def test_disc_and_halo_potential_satisfies_poisson():
     total = sp.limit(antiderivative, z, sp.oo) - sp.limit(antiderivative, z, -sp.oo)
     assert is_zero(total - surface)
 
+    disc_part = sp.log(sp.cosh(z / scale)) * scale * surface
+    potential = 2 * sp.pi * grav * (disc_part + halo * z**2)
+    assert is_zero(potential.subs(z, 0))
+    assert is_zero((sp.diff(potential, z) + pull).rewrite(sp.exp))
+    assert not is_zero((sp.diff(potential, z) - pull).rewrite(sp.exp))
+
     model = DiscHaloPotential()
     values = {
         grav: G,
@@ -354,5 +595,9 @@ def test_disc_and_halo_potential_satisfies_poisson():
         halo: model.halo_density,
     }
     heights = np.linspace(-3000, 3000, 13)
-    exact = sp.lambdify(z, pull.subs(values), "numpy")(heights)
-    np.testing.assert_allclose(model.acceleration(heights), exact, rtol=1e-12)
+    for formula, computed in (
+        (pull, model.acceleration(heights)),
+        (potential, model.potential(heights)),
+    ):
+        exact = sp.lambdify(z, formula.subs(values), "numpy")(heights)
+        np.testing.assert_allclose(computed, exact, rtol=1e-12)

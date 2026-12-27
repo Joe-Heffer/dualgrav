@@ -63,9 +63,21 @@ $$
 \text{error} = \frac{\sum \frac{\partial f}{\partial t}\,\frac{\partial f}{\partial v}\big/f}{\sum \left(\frac{\partial f}{\partial v}\right)^2\big/f}
 $$
 
-This holds for any weight in place of $1/f$, if the same weight is used in both sums. It does not need assumption 4. The code limits the weight where $f$ is very small, and the check uses the same limit.
+This holds for any weight $w$ in place of $1/f$, if the same weight is used in both sums. It needs three things:
 
-If the velocity distribution is Gaussian at each height, this becomes $-\partial u/\partial t$. In $\partial f/\partial t$, only the part from the changing mean is odd about $u$, as $\partial f/\partial v$ is. After a kick the distribution is often far from Gaussian, and [the short form then fails](#the-short-form-for-least-squares).
+* **No weight is negative.** Otherwise the fit may have no minimum
+* **The bottom sum is positive,** $\sum w\,(\partial f/\partial v)^2 > 0$. Otherwise every acceleration fits equally well
+* **Both sums are finite**
+
+It does not need assumption 4. The code limits the weight where $f$ is very small, and the check uses the same limit.
+
+If the velocity distribution is exactly Gaussian at that height and time, this becomes $-\partial u/\partial t$. The gradient is then $\partial f/\partial v = -(v - u)f/\sigma^2$. With the sums as integrals over all velocities and weight exactly $1/f$, the top is
+
+$$
+-\frac{1}{\sigma^2}\int (v - u)\,\frac{\partial f}{\partial t}\,dv = -\frac{\nu}{\sigma^2}\,\frac{\partial u}{\partial t}
+$$
+
+and the bottom is $\nu/\sigma^2$. This holds for any $\partial f/\partial t$, so the distribution does not have to stay Gaussian. The limit on the weight and the finite sums in the code make it approximate. After a kick the distribution is often far from Gaussian, and [the short form then fails](#the-short-form-for-least-squares).
 
 ## The Lean proof
 
@@ -77,7 +89,7 @@ If the velocity distribution is Gaussian at each height, this becomes $-\partial
 | Error of `jeans_raw` | `jeansRaw_error` |
 | Error of `jeans_central` | `jeansCentral_error` |
 | Error of `least_squares` | `leastSquares_error`. `weightedFit_error` covers any weight, and a sum or an integral over velocity |
-| The short form for a Gaussian | Not covered |
+| The short form for a Gaussian | Not covered. `tests/test_symbolic.py` checks it |
 
 **The assumptions are stated differently.** Assumption 4 above does not say when a derivative can be moved inside an integral. For the Jeans formulae, Lean assumes that:
 
