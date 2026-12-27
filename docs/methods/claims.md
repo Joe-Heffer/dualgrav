@@ -9,6 +9,7 @@ This page lists the claims that the project’s conclusions rest on, and what ch
 | Symbolic | Computer algebra finds that the formula follows from the stated assumptions, for the continuous equations |
 | Lean | A formal proof in `lean/` compiles without `sorry` and uses only standard Lean and Mathlib axioms. A person still has to check that the statement matches the claim |
 | Numerical | The code agrees with the claim in the cases that were run, within a tolerance |
+| Generated inputs | The code obeys an exact rule for the inputs that Hypothesis chose, within a tolerance set from rounding arguments. It says nothing about other inputs |
 | Written proof | An argument from stated assumptions. It is only as good as the people who have checked it |
 | Open | Nothing in the repository checks it yet |
 
@@ -66,6 +67,10 @@ The proof does not cover an RMS error over several times, an integral over veloc
 | Claim | Check |
 |---|---|
 | The disc and halo potential follows from its density | Symbolic, and compared with `potentials.py` |
+| The estimators do not depend on the scale of $f$, and reverse sign when $z$ and $v$ do | Generated inputs, in `test_properties.py` |
+| `leapfrog` retraces its path when run backwards | Generated inputs, in `test_properties.py`, for up to 100 Myr |
+| `jeans_from_stars` does not depend on the order of the stars | Generated inputs, in `test_properties.py` |
+| Heights and velocities survive conversion to Gaia units and back | Generated inputs, in `test_properties.py` |
 | Both 1D models solve their equations accurately | [Numerical convergence](convergence.md). Not shown for self-gravity after 300 Myr, [#59](https://github.com/Joe-Heffer/dualgrav/issues/59) |
 | The mixed-kick difference is 0.074 | **Not reproduced**, [#24](https://github.com/Joe-Heffer/dualgrav/issues/24) |
 | Other figures under [Early checks](../results/early-checks.md) | Mostly open. Many of the scripts are not in the repository |

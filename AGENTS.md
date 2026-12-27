@@ -55,6 +55,7 @@ uv run --group docs mkdocs build --strict
 * `docs/methods/` and `docs/code/`: how the project works now, one page per topic. Edit a page in place when a choice changes, in the same pull request as the code. Do not add numbered decision records
 * `docs/methods/claims.md`: each claim, its assumptions and what checks it. Update it when a claim or a check changes
 * `tests/test_symbolic.py`: computer algebra checks of the theory. Each needs a false version that must fail
+* `tests/test_properties.py`: exact rules tried on generated inputs. Set each tolerance from a rounding argument before the first run
 * `lean/`: formal Lean 4 proofs of theoretical claims
 * `docs/results/`: what has been found
 * Each fact has one home in `docs/`. Link to it, and do not repeat it
