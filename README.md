@@ -1,4 +1,4 @@
-# dualgrav
+# Stellar populations and the Milky Way’s gravity
 
 When stellar populations disagree about the Milky Way’s gravity, how much of the disagreement is caused by disequilibrium, and how much of the true error does it miss?
 
