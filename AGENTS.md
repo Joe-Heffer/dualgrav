@@ -12,6 +12,7 @@ The research is defined by `docs/project/question.md`, `docs/project/theory.md` 
 uv sync
 uv run ruff check .
 uv run ruff format --check .
+uv run mypy
 uv run pytest
 uv run python scripts/toy_reference_table.py
 uv run python scripts/self_gravity_table.py

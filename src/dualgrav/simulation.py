@@ -102,5 +102,5 @@ def simulate(
     f = np.array(
         [isothermal(z0, v0 - kick(z0), sigma_kms, potential) for z0, v0 in origins]
     )
-    times = np.arange(n_outputs + 1) * grid.t_output
+    times = np.arange(n_outputs + 1, dtype=float) * grid.t_output
     return Snapshots(f, times, z_centre, grid.velocities, grid.dz)
