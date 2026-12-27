@@ -10,10 +10,11 @@ The idea of comparing populations is not new. This page covers what others have 
 
 * **Bovy and Rix (2013)** and **Zhang et al. (2013)** had already used several populations to measure gravity. Bovy and Rix treated 43 abundance-selected populations as separate tracers. Zhang et al. fitted three abundance groups with one shared potential.
 * **Banik, Widrow and Dodelson (2017)** proposed using disagreement between populations to reveal disequilibrium. They simulated a self-gravitating disc in one dimension with a breathing mode, and fitted each tracer population separately.
-    * At one snapshot, three populations gave forces that agreed to about 5%, while all three were about 20% from the truth.
+    * At one snapshot, three populations gave forces that agreed to about 5% at 1.1 kpc, while all three were about 10% too high.
+    * The paper’s text puts the error at 20%. Its Figure 9 shows errors that large only near 200 pc, in the coldest population, where the three differ by about 15%. These values were read by eye.
     * Across eight populations, the inferred force typically varied by about 5%, and by more than 10% in one snapshot.
     * They re-examined 43 abundance-selected populations from Bovy and Rix (2013). The results were consistent with no trend, with uncertainties of 10 to 20%.
-    * They suggest that agreement between tracers would show the answer is robust. Their own 5% and 20% figures suggest this needs testing.
+    * They suggest that agreement between tracers would show the answer is robust. In their own example the error at 1.1 kpc is larger than the difference, so this needs testing.
 * **Sivertsson et al. (2018)** found inconsistent dark matter densities from α-young and α-old stars when tilt of the velocity ellipsoid was included: 0.46 and 0.73 GeV/cm³. Without tilt, the values were 0.48 and 0.46. They estimate that the rotation curve term is small near the plane. They discuss disequilibrium, distance errors and contamination without testing them.
 * **Schutz et al. (2018)** made the earliest deliberate use of the test on real data found so far. They cite Banik et al. and fit A, F and early G stars separately.
     * The dark matter densities were 0.038 (+0.012/−0.015), 0.019 (+0.012/−0.011) and 0.004 (+0.010/−0.004) M⊙/pc³.
