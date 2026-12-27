@@ -1,0 +1,13 @@
+# Repository
+
+The project grows in layers inside one repository. Later work needs to vary the potential, the dispersion and the height, and must depend only on tested code.
+
+* Keep one installable package in `src/dualgrav/`, with a module for each part of the model. Add layers as new modules
+* Use `uv`, `ruff` and `pytest`, with `numpy` and `matplotlib` as the only runtime dependencies
+* Put the shared “kick and follow” step in `simulation.py`, because scripts and tests both need it
+* Put run metadata in `provenance.py`, because every result must record how it was made. Regenerate results from the commit that they record
+* Keep agent instructions in `AGENTS.md`. `CLAUDE.md` only imports that file
+* Describe current choices in `docs/specs/`, and edit them in place
+* Plan work in GitHub issues, with no roadmap file
+* Keep original scripts unmodified in `archive/`
+* Keep PDFs, survey data, generated results and personal data out of git

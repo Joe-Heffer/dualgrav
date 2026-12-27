@@ -33,5 +33,6 @@ Scripts now fetch a sample of real stars and count them, but no gravity has been
 * [The two populations](populations.md): how they are chosen
 * [Limitations](limitations.md): what the results do not show
 * [Project plan](plan.md): the full scientific background and what comes next
+* [Specifications](specs/index.md): the current choices and the reasons for them
 * [Code reference](reference/index.md): the `dualgrav` Python package
 * [Planned work](https://github.com/Joe-Heffer/dualgrav/issues) on GitHub

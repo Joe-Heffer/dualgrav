@@ -1,12 +1,35 @@
-# 0003: First-pass sample
+# First-pass sample
 
-**Status:** accepted, 27 December 2026
+The first-pass sample is the part of the [development slice](development-slice.md) that passes the cuts below. It is split into two populations by chemistry.
 
-## Context
+## Cuts
 
-[Decision 0002](0002-development-slice.md) sets the cuts. This record covers how the sample is fetched, and how the line between the two populations is placed.
+These were set before any data were downloaded.
 
-## Fetching the data
+| Choice | Value |
+|---|---|
+| Sky region | The development slice, l = 60° to 120°, on both sides of the plane |
+| Distance | 0.5 to 2 kpc from the Sun, measured along the plane. Use parallax corrected for the Gaia zero point |
+| Height | 200 to 1,200 pc from the plane on each side, taking the Sun to be 20.8 pc above it |
+| Star type | Primary red clump stars from Tier 2 of Yu and Chen ([arXiv:2608.28522](https://arxiv.org/abs/2608.28522)). Repeat with Tier 1 as a check |
+| Brightness and quality | G_RVS below 13, parallax error below 10%, RUWE below 1.4, and a valid Gaia DR3 radial velocity |
+| Chemistry | [α/M] and [M/H] from AspGap ([arXiv:2309.14294](https://arxiv.org/abs/2309.14294)). Use stars shared with APOGEE to measure how many fall in the wrong population |
+| Split | High and low [α/M], with a gap of 0.05 dex in [α/M] centred on the [dividing line](#the-line) |
+| Young stars | No separate age cut |
+| Sample size | At least 10,000 high-α and 2,000 low-α stars in each height window, on each side of the plane |
+
+The height windows are 200 pc either side of 400 and 800 pc.
+
+**If there are too few stars,** report the larger errors. Do not move the cuts.
+
+### Reasons
+
+* **Limits measured along the plane.** The area sampled is then the same at every height
+* **Tier 2.** It is 86% complete and 84% pure on the authors’ test sample, against 29% and 97% for Tier 1. Stars missed unevenly with height create a false acceleration, and Tier 1 has more room for this. Parallax distances do not depend on star type, so impurity does less harm
+* **No age cut.** Primary red clump stars should mostly be older than 1 to 2 Gyr. This is general knowledge, and has not been checked against a paper
+* **Star numbers.** For a density slope measured in a 400 pc window, the fractional error in acceleration is about √3 σ² / (w |a| √N), with w = 200 pc. In the toy potential, with dispersions of 19 and 37 km/s, the minimums give 4 to 5% for low-α stars and 7 to 8% for high-α stars. This leaves out errors in the dispersion and all systematic errors
+
+## Data sources
 
 * **Red clump stars:** Tier 1 and Tier 2 of Yu and Chen, from [NADC resource 101871](https://nadc.china-vo.org/res/r101871/)
 * **Chemistry:** version 4 of the AspGap catalogue of 37 million stars, from [Zenodo record 10469859](https://zenodo.org/records/10469859)
@@ -18,9 +41,11 @@
 
 ## Placing the dividing line
 
+The line follows the minimum between the two groups in [α/M] against [M/H], using the slice. It was fixed and recorded before any velocities or accelerations were looked at.
+
 This method was committed before any chemistry was looked at. One condition was added afterwards, and is marked below.
 
-* Use Tier 2 stars that pass every cut in decision 0002
+* Use Tier 2 stars that pass every [cut](#cuts)
 * Split them into bins of 0.1 dex in [M/H], from −1.0 to +0.4
 * In each bin with at least 500 stars, smooth the [α/M] counts with a Gaussian of 0.01 dex. Take the minimum between the pair of peaks with the deepest gap between them
 * Skip bins in which the minimum is less than 10% below the lower peak
@@ -61,7 +86,7 @@ This method was committed before any chemistry was looked at. One condition was 
 
 The Gaia query already applies the brightness and RUWE cuts, requires a radial velocity, and applies loose limits in parallax and latitude. The final brightness, RUWE and parallax error cuts therefore remove no more stars.
 
-Tier 2 stars in each height window, with the minimums from decision 0002:
+Tier 2 stars in each height window, with the minimum sample sizes:
 
 | Height (pc) | High-α (minimum 10,000) | Low-α (minimum 2,000) |
 |---|---|---|
@@ -72,11 +97,21 @@ Tier 2 stars in each height window, with the minimums from decision 0002:
 
 **There are too few high-α stars** in every window, by a factor of 8 to 12. Low-α stars pass in every window. The cuts stay as they are.
 
-With the formula in decision 0002, the expected random error in acceleration is 20 to 23% for high-α stars, instead of the planned 7 to 8%. It is 1.5 to 3.6% for low-α stars. These figures leave out errors in the dispersion and all systematic errors.
+With the [formula for star numbers](#reasons), the expected random error in acceleration is 20 to 23% for high-α stars, instead of the planned 7 to 8%. It is 1.5 to 3.6% for low-α stars. These figures leave out errors in the dispersion and all systematic errors.
 
 In Tier 1, high-α stars number 564 to 806 in each window. Low-α stars pass at ±400 pc (4,417 to 5,020) and fail at ±800 pc (1,118 to 1,516).
 
 ## What this does not show
 
+* The first pass cannot detect the differences of 3 to 5% that the plan expects at 100 to 300 Myr for a chemical split
 * The counts are not corrected for stars missed by any of the catalogues, or for dust. The difference between north and south may come from either
 * The share of stars in the wrong population has not been measured here. That is issue #18
+
+## Checks to make
+
+These are tracked in issues #18 and #19.
+
+* Whether the share of missing or wrong stars in Tier 2 varies with height
+* Whether younger giants enter the sample as impurities
+* How many stars AspGap puts in the wrong population
+* The ages of primary red clump stars, against a paper

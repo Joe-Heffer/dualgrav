@@ -51,7 +51,7 @@ uv run python scripts/fetch_development_slice.py
 uv run python scripts/select_first_pass_sample.py
 ```
 
-The first script streams up to about 2.5 GB and keeps about 260 MB in `data/`. It took about ten minutes. It fetches no velocities. The second writes `first_pass_counts.csv` and `first_pass_counts.json` to `results/`, and the selected stars to `data/`. The choices and counts are in [decision 0003](decisions/0003-first-pass-sample.md).
+The first script streams up to about 2.5 GB and keeps about 260 MB in `data/`. It took about ten minutes. It fetches no velocities. The second writes `first_pass_counts.csv` and `first_pass_counts.json` to `results/`, and the selected stars to `data/`. The choices and counts are in the [first-pass sample specification](specs/first-pass-sample.md).
 
 ## Figures that explain the method
 
