@@ -63,6 +63,15 @@ nav:
           - Risks: plan/risks.md
           - Related work: plan/related-work.md
           - Supporting files: plan/supporting-files.md
+      - Evaluations:
+          - Overview: evaluations/index.md
+          - Baseline population: evaluations/baseline-population-evaluation.md
+          - Novelty search: evaluations/novelty-report-evaluation.md
+          - Orbital Torus Imaging: evaluations/orbital-torus-imaging-evaluation.md
+          - Phase-spiral methods: evaluations/phase-spiral-methods-evaluation.md
+          - Vertical motion by population: evaluations/population-vertical-motion-evaluation.md
+          - Selection-free methods: evaluations/selection-free-methods-evaluation.md
+          - Uniqueness: evaluations/uniqueness-evaluation.md
       - Specifications:
           - Overview: specs/index.md
           - Repository: specs/repository.md
