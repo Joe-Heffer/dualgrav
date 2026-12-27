@@ -77,6 +77,14 @@ uv run python scripts/first_pass_jeans.py --real
 
 The first command fetches the velocities. The second writes `first_pass_jeans.csv` and `first_pass_jeans.json` to `results/`. The [first pass page](../results/first-pass.md) explains the result.
 
+To see the size of tilt and of the difference in mean radius, which these estimates leave out:
+
+```sh
+uv run python scripts/tilt_table.py
+```
+
+This takes a few seconds and writes `tilt.csv` and `tilt.json`. The [method](../methods/first-pass-jeans.md#effects-left-out) lists the choices.
+
 To look for lost stars, after all of the commands above:
 
 ```sh

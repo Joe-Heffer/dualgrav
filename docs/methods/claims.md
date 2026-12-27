@@ -31,6 +31,7 @@ The symbolic checks are in `tests/test_symbolic.py`. Each one also tests a false
 | If $\partial Q/\partial t$ is limited to a linear class, extra populations do not change the joint test | As above, and one population has $F'(Q) \neq 0$ everywhere. [Written proof](uniqueness.md#populations-that-share-contours), not yet checked by a person | | |
 | Isothermal populations that start to accelerate together look like a steady state in another potential | All have the same acceleration, and no mean velocity yet | Yes | |
 | The joint test decides whether the acceleration is unique | Linear classes, perfect data, and at least one acceleration that fits. [Written proof](uniqueness.md#the-joint-test) with the full list, not yet checked by a person | Two examples only | |
+| Leaving out tilt changes the Jeans estimate by $-C(1/R - 1/h_\nu - 1/h_C)$ | Steady state, the same all the way round the disc. The number of stars and the cross term $C$ fall exponentially with radius | Yes | `test_tilt.py` |
 | Unmodelled selection adds $\sigma^2\,\partial\ln(S_\text{true}/S_\text{model})/\partial z$ | Selection depends on height and not on velocity. Exact for `jeans_central` | Yes | |
 
 For least squares, “exactly Gaussian” matters. If the velocities are skewed and the skewness is changing, there can be an error even when the mean velocity is steady. The symbolic checks include an example. After a kick the velocities are often far from Gaussian, so use the [general formula](error-formulae.md#least-squares).

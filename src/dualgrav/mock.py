@@ -14,7 +14,14 @@ from numpy.typing import NDArray
 
 from dualgrav.disturbances import Kick
 from dualgrav.dynamics import leapfrog
-from dualgrav.kinematics import MAS_PER_YEAR_TO_KMS, SUN_VERTICAL_VELOCITY_KMS
+from dualgrav.kinematics import (
+    GALACTIC_AXES,
+    MAS_PER_YEAR_TO_KMS,
+    ROTATION_KMS,
+    SUN_HORIZONTAL_KMS,
+    SUN_RADIUS_PC,
+    SUN_VERTICAL_VELOCITY_KMS,
+)
 from dualgrav.potentials import Potential
 from dualgrav.sample import LONGITUDE_RANGE, PLANAR_DISTANCE_RANGE_PC, SUN_HEIGHT_PC
 from dualgrav.units import KMS_TO_PC_PER_MYR
@@ -107,23 +114,6 @@ class MeasurementErrors:
     radial_velocity: float = 0.0
 
 
-# Axes of Galactic coordinates in Gaia's coordinates: rows point towards the
-# Galactic centre, along rotation, and to the north Galactic pole.
-_CENTRE_RA, _CENTRE_DEC = np.radians([266.40499, -28.93617])
-_POLE_RA, _POLE_DEC = np.radians([192.85948, 27.12825])
-_TO_CENTRE, _TO_POLE = (
-    np.array([np.cos(dec) * np.cos(ra), np.cos(dec) * np.sin(ra), np.sin(dec)])
-    for ra, dec in ((_CENTRE_RA, _CENTRE_DEC), (_POLE_RA, _POLE_DEC))
-)
-_GALACTIC_AXES = np.array([_TO_CENTRE, np.cross(_TO_POLE, _TO_CENTRE), _TO_POLE])
-
-SUN_RADIUS_PC = 8200.0
-ROTATION_KMS = 230.0
-SUN_HORIZONTAL_KMS = (11.1, 12.24)
-"""Rounded Galactic values. They only set the horizontal motions of mock stars,
-which should have no effect on vertical results unless distances are wrong."""
-
-
 def observe(
     stars: Stars,
     horizontal_sigma_kms: float,
@@ -165,7 +155,7 @@ def observe(
     )
     motion[:, :2] += rng.normal(0.0, horizontal_sigma_kms, (n, 2))
 
-    position, motion = position @ _GALACTIC_AXES, motion @ _GALACTIC_AXES
+    position, motion = position @ GALACTIC_AXES, motion @ GALACTIC_AXES
     range_pc = np.linalg.norm(position, axis=1)
     away = position / range_pc[:, None]
     ra, dec = np.arctan2(away[:, 1], away[:, 0]), np.arcsin(away[:, 2])
