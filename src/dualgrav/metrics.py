@@ -31,3 +31,23 @@ def windowed_rms(
     if not selected.any():
         raise ValueError(f"no snapshots between {start} and {stop} Myr")
     return rms(errors[selected], axis=0)
+
+
+def observed_order(
+    coarse: ArrayLike, middle: ArrayLike, fine: ArrayLike
+) -> NDArray[np.float64]:
+    """Return how fast a result converges when a step is halved twice.
+
+    If the numerical error is proportional to the step to the power p, halving the
+    step divides the change in the result by 2^p, and this returns p. Leapfrog has
+    p = 2. Other values mean that the steps are too coarse, or that another error
+    dominates.
+
+    Args:
+        coarse: Results over time, or any other axis, with a step of 4h.
+        middle: The same with a step of 2h.
+        fine: The same with a step of h.
+    """
+    first = rms(np.subtract(coarse, middle), axis=0)
+    second = rms(np.subtract(middle, fine), axis=0)
+    return np.log2(first / second)

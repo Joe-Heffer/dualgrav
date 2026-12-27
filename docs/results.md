@@ -54,7 +54,7 @@ RMS values at 400 pc north of the plane, 100 to 300 Myr after the kick. The last
 * **The $\langle v^2\rangle$ form behaves differently.** It shows a difference after a uniform kick, because the disc’s own motion adds to $\langle v^2\rangle$. That term is an effect of the method.
 * **The breathing kick gives a clear difference.** Its size is close to the cold error and well above the hot error, so it is not a direct measure of either.
 
-With no kick, every value is below 0.001, which is the numerical error.
+With no kick, every value is below 0.001. After a uniform or breathing kick, finer settings change the errors by less than 0.002 up to 300 Myr. The mixed kick was not checked. See [numerical convergence](specs/convergence.md#results).
 
 *Run at commit `0670dc5` with the default settings of `scripts/self_gravity_table.py`: 400,000 particles per population, and no random numbers. The script also writes the south side, the 0 to 100 Myr window and the full parameters.*
 
