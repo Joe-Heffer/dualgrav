@@ -4,9 +4,11 @@ All results on this page are simulated. The sizes of the errors are not predicti
 
 ## A kick winds up the stars and biases the estimate
 
+<div data-player="spiral" markdown>
 ![Simulated cold stars winding up in height and velocity after a breathing kick, above the error in the Jeans estimate over time for the cold and hot populations](figures/explain_toy.png)
+</div>
 
-*Fixed potential, breathing kick, Jeans estimator with the mean velocity subtracted, at 400 pc. [Parameters and commit](figures/explain_figures.json).*
+*Simulated. Fixed potential, no self-gravity, 5 km/s kick. Jeans estimator with the mean velocity subtracted, at 400 pc. Cold stars 12 km/s, hot stars 25 km/s. Darker means more stars, on a square-root scale. [Parameters and commit](figures/animation.json).*
 
 Stars that travel further from the plane take longer to return, so a plot of height against vertical velocity winds into a phase spiral. [Antoja et al. (2018)](https://arxiv.org/abs/1804.10196) found one in Gaia data. This is not a spiral arm. The model has no horizontal dimensions, so it cannot form arms. While it winds, the steady-state estimate swings above and below the truth. The swings fade sooner for the hot population.
 
@@ -48,6 +50,10 @@ RMS values at 400 pc north of the plane, 100 to 300 Myr after the kick. The last
 | Jeans $\langle v^2\rangle$ | Uniform | 0.188 | 0.088 | 0.120 | 0.034 |
 | Jeans $\langle v^2\rangle$ | Breathing | 0.175 | 0.052 | 0.158 | 0.052 |
 | Jeans $\langle v^2\rangle$ | Mixed | 0.121 | 0.043 | 0.104 | 0.028 |
+
+![Error against time with self-gravity after uniform, breathing and mixed kicks. After the uniform kick the cold and hot errors coincide and their difference stays at zero](figures/self_gravity_errors.png)
+
+*The main Jeans form only, 400 pc north of the plane, up to 300 Myr. [Parameters and commit](figures/self_gravity_errors.json).*
 
 * **The comparison can miss an error completely.** After a uniform kick, least squares and the main Jeans form give both populations the same error of 0.071 and almost no difference.
 * **Averaging the two sides removes that error.** It does nothing for a breathing kick.

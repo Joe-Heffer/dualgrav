@@ -19,6 +19,8 @@ uv run python scripts/convergence_table.py
 uv run python scripts/make_mock.py
 uv run python scripts/first_pass_jeans.py
 uv run python scripts/explain_figures.py
+uv run python scripts/animation_data.py
+uv run python scripts/self_gravity_figure.py
 uv run python scripts/update_references.py
 uv run python scripts/verify_references.py
 uv run --group docs mkdocs build --strict

@@ -23,6 +23,12 @@ At t = 0, every star’s vertical velocity changes at once. The default size is 
 | Breathing | 5 tanh(z / 500 pc) km/s | The two sides move apart |
 | Mixed | Half of each | The two sides are disturbed by different amounts |
 
+<div data-player="kicks" markdown>
+![Velocity and height distributions of the cold and hot toy populations](figures/explain_populations.png)
+</div>
+
+*Simulated cold stars (12 km/s) in the fixed potential, after a 5 km/s kick. A uniform kick is a bending disturbance, and moves the disc from side to side. A breathing kick makes it thicker and thinner. [Parameters and commit](figures/animation.json).*
+
 A passing dwarf galaxy ([Widrow et al. (2014)](https://arxiv.org/abs/1404.4069)) or a spiral arm ([Ghosh et al. (2022)](https://arxiv.org/abs/2009.02343)) could disturb the disc in more complicated ways. The kicks are not fitted to the Milky Way.
 
 ## Model 1: fixed potential

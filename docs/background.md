@@ -22,6 +22,12 @@ Two simple kinds of disturbance matter here ([Widrow et al. (2014)](https://arxi
 * **Bending:** the whole disc moves the same way
 * **Breathing:** the two sides move in opposite directions, away from the plane and back
 
+<div data-player="kicks" markdown>
+![Velocity and height distributions of the cold and hot toy populations](figures/explain_populations.png)
+</div>
+
+*Simulated cold stars (12 km/s) in the fixed potential, after a 5 km/s kick. A uniform kick is a bending disturbance, and moves the disc from side to side. A breathing kick makes it thicker and thinner. [Parameters and commit](figures/animation.json).*
+
 ## Comparing two populations
 
 A population is a group of stars with something in common, such as age or chemistry. A cold population has small random velocities and stays near the plane. A hot population has larger ones and reaches greater heights.
