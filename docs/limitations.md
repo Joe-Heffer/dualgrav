@@ -1,6 +1,6 @@
 # Limitations
 
-Nothing here yet supports a claim about the Milky Way’s gravity. Real stars have been [selected and counted](specs/first-pass-sample.md), but no gravity has been estimated from them.
+Nothing here yet supports a claim about the Milky Way’s gravity. A [first pass on real stars](first-pass.md) has been run, but it does not allow for missing stars.
 
 ## The toy models
 
@@ -17,6 +17,8 @@ Nothing here yet supports a claim about the Milky Way’s gravity. Real stars ha
 * **The counts are not corrected** for stars missed by the catalogues, or for dust.
 * **Some stars will be in the wrong population.** How many has [not been measured](https://github.com/Joe-Heffer/dualgrav/issues/18).
 * **Splitting by chemistry does not remove selection effects.** The same error in selection has a larger effect on the hotter population.
+
+* **The first estimates are noisy, and one has the wrong sign.** The [first pass](first-pass.md#what-is-not-yet-trusted) lists what is not yet trusted.
 
 ## Reading a comparison
 

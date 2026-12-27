@@ -97,7 +97,7 @@ Tier 2 stars in each height window, with the minimum sample sizes:
 
 **There are too few high-α stars** in every window, by a factor of 8 to 12. Low-α stars pass in every window. The cuts stay as they are.
 
-With the [formula for star numbers](#reasons), the expected random error in acceleration is 20 to 23% for high-α stars, instead of the planned 7 to 8%. It is 1.5 to 3.6% for low-α stars. These figures leave out errors in the dispersion and all systematic errors.
+With the [formula for star numbers](#reasons), the expected random error in acceleration is 20 to 23% for high-α stars, instead of the planned 7 to 8%. It is 1.5 to 3.6% for low-α stars. These figures leave out errors in the dispersion and all systematic errors. The estimator in use has [larger errors](first-pass-jeans.md#expected-precision).
 
 In Tier 1, high-α stars number 564 to 806 in each window. Low-α stars pass at ±400 pc (4,417 to 5,020) and fail at ±800 pc (1,118 to 1,516).
 

@@ -50,3 +50,7 @@ For this estimator, the fractional error is about $3\,\sigma^2 / (w\,\lvert a\rv
 ## What had been seen
 
 These choices were fixed on 27 December 2026, before any velocity of a real star was downloaded. The star counts and a trial of the mock with four repeats had been seen. The pass marks were in the code before that trial.
+
+### Added after the result
+
+The density part and the counts by height were added to the output after the [first real result](../first-pass.md) had been seen. They are exploratory. No choice, cut or estimate above has changed.
