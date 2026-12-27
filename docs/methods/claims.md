@@ -39,11 +39,27 @@ For least squares, “exactly Gaussian” matters. If the velocities are skewed 
 
 | Claim | Check |
 |---|---|
-| The shared-potential fit is a weighted average of the single-population answers | Symbolic, for two populations, two points and a squared loss. General proof open, [#37](https://github.com/Joe-Heffer/dualgrav/issues/37) |
-| It beats both populations only if their errors have opposite signs | Symbolic, for two populations at one point. Lean proof in `lean/Dualgrav/WeightedAverage.lean` (for a strict weighted average with $0 < w < 1$) |
+| The shared-potential fit is a weighted average of the single-population answers | Symbolic, for two populations, two points and a squared loss. Lean proof in `lean/Dualgrav/SharedFit.lean`, for any number of populations and velocities, under the [assumptions below](#the-shared-potential-fit) |
+| It beats every population only if two of their errors have opposite signs | Symbolic, for two populations at one point. Lean proof in `lean/Dualgrav/SharedFit.lean`, for any number of populations. `lean/Dualgrav/WeightedAverage.lean` has the case of two errors and $0 < w < 1$ |
 | The cold population gets 90% or 81% of the weight | Symbolic |
 | $1.30\,a_\text{cold} - 0.30\,a_\text{hot}$ removes shared selection | Symbolic |
 | A 10% per kpc selection gradient adds 0.015 (cold) and 0.064 (hot) | Arithmetic, in `test_symbolic.py` |
+
+### The shared-potential fit
+
+The Lean proof covers one position and one time. For population $k$ at velocity $v_j$, write $s_{kj} = \partial f_k/\partial v$ and $g_{kj} = v_j\,\partial f_k/\partial z$. The loss for a trial acceleration $a$ is
+
+$$
+L(a) = \sum_k \sum_j c_{kj}\,(g_{kj} + a\,s_{kj})^2 \qquad \text{with every } c_{kj} \ge 0
+$$
+
+The factor $c_{kj}$ can be 1, $1/f_k$, or either of these times a weight chosen for each population. Let $D_k = \sum_j c_{kj}\,s_{kj}^2$.
+
+* **The answer.** If some $D_k > 0$, the loss has exactly one minimum. It is the average of the single-population answers with weights $D_k/\sum_l D_l$. These are not negative and add up to 1
+* **Where $\partial f_k/\partial v$ is zero.** Velocities where it is zero add nothing to $D_k$. If $D_k = 0$, population $k$ has no answer of its own, and its weight is zero. If every $D_k = 0$, all accelerations fit equally well
+* **Beating every population.** If the shared error is smaller in size than the error of every population with $D_k > 0$, one of those errors is negative and another is positive. Opposite signs do not guarantee this
+
+The proof does not cover an RMS error over several times, an integral over velocity in place of a sum, or Deep Potential’s loss. It has not yet been compared with the written claim by a person.
 
 ## Code and results
 
