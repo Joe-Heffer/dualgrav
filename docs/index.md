@@ -26,6 +26,7 @@ In the second model, the two populations supply the disc’s gravity. The [first
 
 * [Getting started](getting-started.md): install and run the toy model
 * [Figures](figures.md): the development slice and the toy model
+* [The two populations](populations.md): how they are chosen
 * [Project plan](plan.md): the source of truth
 * [Code reference](reference/index.md): the `dualgrav` package
 * [Planned work](https://github.com/Joe-Heffer/dualgrav/issues)
