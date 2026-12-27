@@ -8,6 +8,7 @@ import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.Deriv.Shift
+import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.MeasureTheory.Group.Integral
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
@@ -173,6 +174,64 @@ theorem rigid_isSolution_iff {c : ℝ} {h : ℝ → ℝ} {F : ι → ℝ → ℝ
     refine ⟨smooth, fun k z v t => ?_⟩
     rw [left_side]
     simpa using hs k (z - Z t) (v - V t) t
+
+/-- A differentiable function on `ℝ` with a finite integral cannot be constant unless it
+is zero everywhere. -/
+theorem eq_zero_of_dv_eq_zero {G : ℝ → ℝ → ℝ} {x : ℝ}
+    (hG : Differentiable ℝ (G x)) (finite : Integrable (G x))
+    (flat : ∀ w, dv G x w = 0) (w : ℝ) : G x w = 0 := by
+  have const : G x = fun _ => G x w :=
+    funext fun u => is_const_of_deriv_eq_zero hG flat u w
+  rw [const] at finite
+  by_contra hne
+  have pos : 0 < ‖G x w‖ := norm_pos_iff.mpr hne
+  have hlt := finite.measure_norm_ge_lt_top pos
+  have huniv : {u : ℝ | ‖G x w‖ ≤ ‖G x w‖} = univ := by ext u; simp
+  rw [huniv] at hlt
+  exact hlt.ne Real.volume_univ
+
+/-- **Only a uniform halo allows rigid motion.** If the halo pull `h` is differentiable,
+the disc starts at `Z 0 = 0` with `V 0 ≠ 0`, and the displaced disc is a solution, then
+`h'` takes the same value at every height where some population has stars (and a finite
+integral over velocity). -/
+theorem rigid_halo_deriv_const {c : ℝ} {h : ℝ → ℝ} {F : ι → ℝ → ℝ → ℝ}
+    (hF : IsSteady c h F) {Z V A : ℝ → ℝ} (hZ : ∀ t, HasDerivAt Z (V t) t)
+    (hV : ∀ t, HasDerivAt V (A t) t) (h0 : Z 0 = 0) (hv0 : V 0 ≠ 0)
+    (sol : IsSolution c h (rigid F Z V))
+    {x₁ x₂ : ℝ} (hh₁ : DifferentiableAt ℝ h x₁) (hh₂ : DifferentiableAt ℝ h x₂)
+    {k₁ k₂ : ι} {w₁ w₂ : ℝ}
+    (int₁ : Integrable (F k₁ x₁)) (stars₁ : F k₁ x₁ w₁ ≠ 0)
+    (int₂ : Integrable (F k₂ x₂)) (stars₂ : F k₂ x₂ w₂ ≠ 0) :
+    deriv h x₁ = deriv h x₂ := by
+  have cond := (rigid_isSolution_iff hF hZ hV).mp sol
+  have eq_of_stars : ∀ {k x w}, Integrable (F k x) → F k x w ≠ 0 →
+      ∀ t, A t = h (x + Z t) - h x := by
+    intro k x w int stars
+    have hdiff : Differentiable ℝ (F k x) :=
+      (hF.differentiable k).comp (f := fun u : ℝ => (x, u)) (by fun_prop)
+    have hne : ∃ u, dv (F k) x u ≠ 0 := by
+      by_contra hall
+      exact stars (eq_zero_of_dv_eq_zero hdiff int
+        (fun u => by_contra fun hu => hall ⟨u, hu⟩) w)
+    obtain ⟨u, hu⟩ := hne
+    intro t
+    have hzero := (mul_eq_zero.mp (cond k x u t)).resolve_right hu
+    linarith
+  have hA₁ : A = fun t => h (x₁ + Z t) - h x₁ := funext (eq_of_stars int₁ stars₁)
+  have hA₂ : A = fun t => h (x₂ + Z t) - h x₂ := funext (eq_of_stars int₂ stars₂)
+  have dA : ∀ {x}, DifferentiableAt ℝ h x → A = (fun t => h (x + Z t) - h x) →
+      HasDerivAt A (deriv h x * V 0) 0 := by
+    intro x hh hA
+    rw [hA]
+    have hinner : HasDerivAt (fun t => x + Z t) (V 0) 0 := (hZ 0).const_add x
+    have hh' : HasDerivAt h (deriv h x) (x + Z 0) := by
+      rw [h0, add_zero]
+      exact hh.hasDerivAt
+    exact (hh'.comp 0 hinner).sub_const (h x)
+  have hd₁ := dA hh₁ hA₁
+  have hd₂ := dA hh₂ hA₂
+  have heq : deriv h x₁ * V 0 = deriv h x₂ * V 0 := hd₁.unique hd₂
+  exact mul_right_cancel₀ hv0 heq
 
 /-- **Rigid motion.** In a uniform halo, the displaced disc solves the equations if its
 centre oscillates at the halo frequency, `Z'' = -q Z`. -/

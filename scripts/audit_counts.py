@@ -16,10 +16,11 @@ import csv
 import json
 from itertools import pairwise, product
 from pathlib import Path
+from typing import Any
 
 import matplotlib.pyplot as plt
 import numpy as np
-from first_pass_jeans import VELOCITY_ARGUMENTS, load_tier
+from first_pass_jeans import load_tier
 from numpy.typing import NDArray
 from select_first_pass_sample import (
     LINE,
@@ -99,10 +100,20 @@ def load_sample(data_dir: Path, tier: str) -> Table:
     catalogue = np.load(data_dir / f"slice_{tier}.npy")
     _, others = match(stars_as_array(stars), catalogue)
     stars["a_ks"] = catalogue["A_Ks"][others].astype(float)
-    arguments = [stars[name] for name in VELOCITY_ARGUMENTS]
-    stars["v"] = vertical_velocity(*arguments, stars["radial_velocity"])
+    stars["v"] = vertical_velocity(
+        stars["ra"],
+        stars["dec"],
+        stars["parallax"],
+        stars["pmra"],
+        stars["pmdec"],
+        stars["radial_velocity"],
+    )
     stars["v_variance"] = vertical_velocity_variance(
-        *arguments,
+        stars["ra"],
+        stars["dec"],
+        stars["parallax"],
+        stars["pmra"],
+        stars["pmdec"],
         *(
             stars[f"{name}_error"]
             for name in ("parallax", "pmra", "pmdec", "radial_velocity")
@@ -242,7 +253,7 @@ def dust_of_cells(stars: Table) -> NDArray[np.float64]:
 def dust_rows(stars: Table, dust: NDArray[np.float64]) -> list[dict[str, object]]:
     """High-α share by dust, at the same height."""
     z = stars["height_pc"]
-    rows = []
+    rows: list[dict[str, object]] = []
     for side, k, j in product(
         (-1, 1), range(len(DUST_HEIGHTS_PC) - 1), range(len(DUST_LIMITS) - 1)
     ):
@@ -505,9 +516,7 @@ def window_rows(
     return rows
 
 
-def plot(
-    path: Path, steps: list[dict[str, object]], dusty: list[dict[str, object]]
-) -> None:
+def plot(path: Path, steps: list[dict[str, Any]], dusty: list[dict[str, Any]]) -> None:
     """Draw the two losses: spectra in the south, and high-α stars behind dust."""
     fig, (left, right) = plt.subplots(1, 2, figsize=(11, 4.4), layout="constrained")
     rows = [row for row in steps if row["longitude"] == "60-120"]
@@ -525,13 +534,13 @@ def plot(
     colours = {"north": "#c4501b", "south": "#2a78d6"}
     labels = [f"{a:g}–{b:g}" for a, b in pairwise(DUST_LIMITS[:-1])]
     labels.append(f"over {DUST_LIMITS[-2]:g}")
-    for shift, (side, colour) in zip((-0.06, 0.06), colours.items(), strict=True):
+    for shift, (side_name, colour) in zip((-0.06, 0.06), colours.items(), strict=True):
         points = []
         for j, limit in enumerate(DUST_LIMITS[:-1]):
             chosen = [
                 r
                 for r in dusty
-                if r["side"] == side
+                if r["side"] == side_name
                 and r["dust_low"] == limit
                 and r["height_low_pc"] == DUST_HEIGHTS_PC[0]
             ]
@@ -542,7 +551,7 @@ def plot(
                 )
         x, y, error = np.array(points).T
         right.errorbar(
-            x + shift, 100 * y, 100 * error, fmt="o-", color=colour, label=side
+            x + shift, 100 * y, 100 * error, fmt="o-", color=colour, label=side_name
         )
     right.set_xticks(range(len(labels)), labels)
     right.set(

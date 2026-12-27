@@ -31,7 +31,7 @@ $$
 1. **One dimension.** Vertical motion does not depend on the other directions
 2. **Only gravity.** Stars do not collide, and none are born or lost. Every population feels the same acceleration
 3. **Self-gravity.** The disc’s pull comes from its own stars, through the formula above. The populations together supply all of it
-4. **A uniform halo that stays still.** $h(z) = -\omega^2 z$ at every height that the disc reaches, and the halo does not respond to the disc
+4. **A uniform halo that stays still.** $h(z) = -\omega^2 z$ at every height, and the halo does not respond to the disc. Theorem 1 only needs this at the heights that the disc reaches; Theorem 2 and the evenness lemma need it everywhere
 5. **Equilibrium before the kick.** Each $F_k$ is steady in the acceleration $a_0$:
 
     $$
@@ -39,20 +39,20 @@ $$
     $$
 
 6. **A uniform kick.** Every star’s velocity changes by the same $V_0$ at $t = 0$
-7. **Smoothness.** Each $F_k$ has continuous first derivatives, and $\rho$ is bounded and continuous, with a finite total mass
+7. **Smoothness and non-negativity.** Each $F_k \ge 0$ (so $\rho \ge 0$), each $F_k$ has continuous first derivatives, and $\rho$ is bounded and continuous, with a finite total mass
 8. **Even in velocity.** $F_k(x, -w) = F_k(x, w)$. This follows from the others when $\omega > 0$, as [shown below](#why-the-distributions-are-even)
 
 The populations need not be isothermal or start as functions of the same energy. The kick can have any size.
 
 ## The disc moves as a rigid body
 
-**Theorem 1.** Use assumptions 1 to 7. Let
+**Theorem 1.** Use assumptions 1 to 7, with $\omega > 0$. Let
 
 $$
 Z(t) = \frac{V_0}{\omega}\sin\omega t, \qquad \text{so that } \ddot Z = -\omega^2 Z
 $$
 
-Then $f_k(z, v, t) = F_k(z - Z,\ v - \dot Z)$ solves the equations for every population, and starts as the kicked disc.
+Then $f_k(z, v, t) = F_k(z - Z,\ v - \dot Z)$ solves the equations for every population, and starts as the kicked disc. When $\omega = 0$ (no halo), the same holds with $Z(t) = V_0 t$ and $\ddot Z = 0$.
 
 **Proof.** At $t = 0$, $Z = 0$ and $\dot Z = V_0$, so $f_k = F_k(z, v - V_0)$. This is the kicked disc.
 
@@ -76,7 +76,9 @@ The square bracket is zero by assumption 5. The last bracket is zero because the
 
 **Theorem 2.** Use assumptions 1 to 7. Consider any solution that starts as the kicked disc, in which every star follows the equations of motion. It is the one in Theorem 1.
 
-**Proof.** Label each star by $i$, with mass element $dm_i$. Let $\delta_i$ be the gap in height between star $i$ in the two solutions, and $\epsilon_i$ the gap in velocity. Both start at zero. The disc’s pull is never larger than $2\pi G$ times its total mass, so the gaps are bounded over all stars at any finite time. The integral $D(t) = \int(\delta_i + \epsilon_i)\,dm_i$ is therefore finite.
+**Proof.** Label each star by $i$, with mass element $dm_i \ge 0$. Take $t \ge 0$ (the same argument runs backwards for $t < 0$). Let $\delta_i = |z_i^{(1)} - z_i^{(2)}|$ be the gap in height between star $i$ in the two solutions, and $\epsilon_i = |v_i^{(1)} - v_i^{(2)}|$ the gap in velocity. Both start at zero.
+
+The disc’s pull is never larger in size than $2\pi G M$, where $M$ is the total mass, so the difference $\Delta a_\text{disc}$ between the two solutions is bounded by $4\pi G M$. Because the halo’s pull is linear, the signed gap $z_i^{(1)} - z_i^{(2)}$ obeys a harmonic oscillator forced by $\Delta a_\text{disc}$, so $\delta_i$ and $\epsilon_i$ stay bounded uniformly over all stars at any finite time. The integral $D(t) = \int(\delta_i + \epsilon_i)\,dm_i$ is therefore finite.
 
 The disc’s pull on star $i$ is $-2\pi G\int \text{sgn}(z_i - z_j)\,dm_j$. It differs between the solutions only through stars $j$ whose order with star $i$ differs. For these, the distance $|z_i - z_j|$ in the rigid solution is at most $\delta_i + \delta_j$, so it is at most $2\delta_i$ or at most $2\delta_j$. The density in the rigid solution is at most $\rho_\text{max}$, so the mass within $2\delta_i$ of star $i$ is at most $4\rho_\text{max}\delta_i$. Integrating over both stars, and swapping their labels for the second case,
 
@@ -84,13 +86,13 @@ $$
 \int \left|\Delta a_\text{disc}\right| dm_i \le 2\pi G \times 2 \times 8\rho_\text{max}\int\delta_i\,dm_i
 $$
 
-The halo’s pull differs by $\omega^2\delta_i$. So $D(t) \le C\int_0^t D\,ds$ with $C = 1 + \omega^2 + 32\pi G\rho_\text{max}$ in fixed units. Grönwall’s inequality then gives $D = 0$. ∎
+The halo’s pull differs by $\omega^2\delta_i$. So $D(t) \le C\int_0^t D\,ds$ with $C = 1 + \omega^2 + 32\pi G\rho_\text{max}$ in fixed units. Grönwall’s inequality then gives $D = 0$. Therefore $\delta_i = \epsilon_i = 0$ for almost every star, so the mass density and total acceleration agree everywhere with the rigid solution, and every star then follows the same orbit. ∎
 
 ### Why the distributions are even
 
 **Lemma.** Under assumptions 1 to 5 and 7, with $\omega > 0$, each $F_k$ is even in $w$.
 
-**Proof.** The disc’s pull does not increase with height, because $\rho \ge 0$, and the halo’s pull falls at the rate $\omega^2$. So $a_0$ falls steadily, and passes through zero at one height. The potential of $a_0$ has a single minimum there and rises without limit on both sides. Every orbit is therefore a closed curve of constant energy $w^2/2 + \Phi_0(x)$. The energy does not depend on the sign of $w$, so the orbit through $(x, w)$ also passes through $(x, -w)$. A steady $F_k$ is constant along each orbit. ∎
+**Proof.** The disc’s pull does not increase with height, because $\rho \ge 0$, and the halo’s pull falls at the rate $\omega^2$. So $a_0$ falls steadily, and passes through zero at one height $x_0$. The potential of $a_0$ has a single minimum there and rises without limit on both sides. The minimum $(x_0, 0)$ is a fixed point (where $(x_0, -0) = (x_0, 0)$ trivially), and every other orbit is a closed curve of constant energy $w^2/2 + \Phi_0(x)$. The energy does not depend on the sign of $w$, so the orbit through $(x, w)$ also passes through $(x, -w)$. A steady $F_k$ is constant along each orbit. ∎
 
 ## The error of each estimator
 
@@ -98,7 +100,7 @@ Each estimator uses one snapshot and assumes a steady state. Take a snapshot at 
 
 ### Least squares
 
-**Theorem 3.** Use assumptions 1 to 8. Let the weight be any function of $f_k$ that is not negative, such as $1/f_k$ with a limit where $f_k$ is small. The limit may depend on height and time. Suppose that the integrals below are finite and that $\int W(\partial F_k/\partial w)^2\,dw > 0$. Then the estimate is $a_0(x)$, and
+**Theorem 3.** Use assumptions 1 to 8. Let the weight be any function of $f_k$ that is not negative, such as $1/f_k$ with a limit where $f_k$ is small. The limit may depend on height and time. Suppose that $W\,\partial F_k/\partial x\,\partial F_k/\partial w$ and $W(\partial F_k/\partial w)^2$ are finite in the Lebesgue sense (absolutely integrable) and that $\int W(\partial F_k/\partial w)^2\,dw > 0$. Then the estimate is $a_0(x)$, and
 
 $$
 \text{error} = \omega^2 Z = -\frac{d^2 Z}{dt^2}
@@ -125,7 +127,7 @@ The estimator returns the gravity that the disc had before it was moved. What it
 
 ### Jeans
 
-**Theorem 4.** Use assumptions 1 to 8. Suppose also that $F_k$, $wF_k$, $w^2F_k$ and $w\,\partial F_k/\partial w$ have finite integrals over velocity, that the number density $\nu_k(x)$ can be differentiated, and that $\int w^2F_k\,dw$ can be differentiated under the integral. Where there are stars, the error of `jeans_central` is $\omega^2 Z$, and the error of `jeans_raw` is
+**Theorem 4.** Use assumptions 1 to 8. Suppose also that $F_k$, $wF_k$, $w^2F_k$ and $w\,\partial F_k/\partial w$ have finite integrals over velocity, that the mass density $\nu_k(x) = \int F_k\,dw$ can be differentiated, and that $\int w^2F_k\,dw$ can be differentiated under the integral. (If all stars in population $k$ share a mass, $\nu_k$ is proportional to their number density and the constant cancels in the Jeans ratios.) Where there are stars ($\nu_k > 0$), the error of `jeans_central` is $\omega^2 Z$, and the error of `jeans_raw` is
 
 $$
 \omega^2 Z + \dot Z^2\,\frac{\partial \ln\nu_k}{\partial x}
@@ -151,11 +153,11 @@ $$
 \dot Z^2\left(\frac{\partial\ln\nu_1}{\partial x} - \frac{\partial\ln\nu_2}{\partial x}\right)
 $$
 
-They differ if and only if the disc is moving and the density gradients differ. For isothermal populations, $\partial\ln\nu_k/\partial x = a_0/\sigma_k^2$. The difference is then $a_0\,\dot Z^2\,(1/\sigma_1^2 - 1/\sigma_2^2)$, which is zero only at the disc’s centre and at the moments when the disc stops. The project’s [choice of Jeans form](estimators.md#the-two-jeans-forms) rests on this.
+They differ if and only if the disc is moving and the density gradients differ. For isothermal populations, $\partial\ln\nu_k/\partial x = a_0/\sigma_k^2$. The difference is then $a_0\,\dot Z^2\,(1/\sigma_1^2 - 1/\sigma_2^2)$. When $\sigma_1 \ne \sigma_2$ and $\omega > 0$ (so $a_0$ vanishes at one height), this is zero only at the disc’s centre and at the moments when the disc stops. The project’s [choice of Jeans form](estimators.md#the-two-jeans-forms) rests on this.
 
 ## If the halo is not uniform
 
-**Theorem 5.** Use assumptions 1 to 3, 5 and 7, with any halo pull $h(z)$ that stays still. The displaced disc $F_k(z - Z, v - \dot Z)$ is a solution if and only if
+**Theorem 5.** Use assumptions 1 to 3, 5 and 7, with any halo pull $h(z)$ that stays still and any centre motion $Z(t)$ that can be differentiated twice. The displaced disc $F_k(z - Z, v - \dot Z)$ is a solution if and only if
 
 $$
 \ddot Z = h(x + Z) - h(x) \qquad (3)
@@ -165,9 +167,9 @@ at every time, at every $x$ where some $\partial F_k/\partial w$ is not zero.
 
 **Proof.** Equation (1) becomes $a = a_0(x) + h(x + Z) - h(x)$. The rest of the proof of Theorem 1 leaves $\left(h(x + Z) - h(x) - \ddot Z\right)\partial F_k/\partial w$, which must be zero for every $k$, $x$, $w$ and $t$. ∎
 
-**Corollary: only a uniform halo allows it.** Suppose $h$ has a continuous derivative and the disc starts at $Z = 0$ with $\dot Z = V_0 \ne 0$. If the disc moves rigidly, the halo’s density is the same at every height where the disc has stars.
+**Corollary: only a uniform halo allows it.** Suppose $h$ can be differentiated and the disc starts at $Z = 0$ with $\dot Z = V_0 \ne 0$. If the disc moves rigidly, the halo’s density is the same at every height where the disc has stars.
 
-**Proof.** Where there are stars, some $\partial F_k/\partial w$ is not zero, because a density with a finite integral cannot be constant in $w$. So (3) holds there. Its right side can be differentiated in time, and at $t = 0$ this gives $\dddot Z = V_0\,h'(x)$. The left side does not depend on $x$, so neither does $h'(x) = -4\pi G\rho_h(x)$. ∎
+**Proof.** At a height where some $F_k(x, w) \ne 0$, the integral $\int F_k(x, w)\,dw$ is finite (since $F_k \ge 0$ and $\rho$ is bounded), so $F_k(x, w)$ cannot be constant in $w$. Hence some $\partial F_k/\partial w$ is not zero, and (3) holds there. Its right side can be differentiated in time, and at $t = 0$ this gives $\dddot Z = V_0\,h'(x)$. The left side does not depend on $x$, so neither does $h'(x) = -4\pi G\rho_h(x)$. ∎
 
 ### What fails
 
@@ -210,11 +212,11 @@ This says which steps fail. It does not say how large the population difference 
 | Theorem 2 and the lemma on evenness | Not covered. Evenness is an assumption in Lean |
 | Theorem 3 | `leastSquares_error` |
 | Theorem 4 and its corollary | `jeansCentral_error`, `jeansRaw_error` and `jeansRaw_differs_iff` |
-| Theorem 5 | `rigid_isSolution_iff` |
-| Corollary to Theorem 5, the first-order pull and the table | Not covered |
+| Theorem 5 and its corollary | `rigid_isSolution_iff` and `rigid_halo_deriv_const` |
+| The first-order pull and the table | Not covered |
 
 * **Time limit.** Two hours, set before work on the Lean proof began. It compiled within the limit
-* **Integrals.** Lean gives an integral the value zero if it is not finite. The statements therefore match the written ones only when the disc’s mass is finite
+* **Integrals.** Lean gives an integral the value zero if it is not finite. The statements therefore match the written ones only when each population’s velocity integral $\int F_k\,dw$ is finite at every height and the total mass $\int \rho\,dx$ is finite
 * **Checking the statements.** Lean shows that each theorem follows from its assumptions. A person still has to compare the statements with this page
 
 ## What else checks this

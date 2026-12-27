@@ -111,7 +111,7 @@ def simulate(
     sigma_kms: float,
     kick: Kick,
     potential: Potential,
-    heights: Sequence[float],
+    heights: Sequence[float] | NDArray[np.float64],
     grid: Grid | None = None,
     forcing: Forcing | None = None,
 ) -> Snapshots:

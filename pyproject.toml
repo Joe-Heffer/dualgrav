@@ -48,12 +48,17 @@ convention = "google"
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["D103"]
 
-# Checks src/ only. It finds interface mistakes, not wrong units or physics.
+# Checks src/, scripts/ and docs_hooks/. It finds interface mistakes, not wrong units or physics.
 [tool.mypy]
-files = ["src"]
+files = ["src", "scripts", "docs_hooks"]
+mypy_path = ["scripts"]
 check_untyped_defs = true
 warn_unused_ignores = true
 warn_redundant_casts = true
+
+[[tool.mypy.overrides]]
+module = ["mkdocs", "mkdocs.*"]
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -34,6 +34,16 @@ def test_loss_on_one_side_is_recovered():
     assert fit_symmetric(LOW, HIGH, counts).deviance > 100
 
 
+@pytest.mark.parametrize("offset", [-300.0, 300.0])
+def test_sides_are_split_at_the_assumed_mid_plane(offset):
+    # Two bin centres lie between z = 0 and each offset.
+    north = (LOW + HIGH) / 2 > offset
+    counts = exponential(300.0, offset) * np.where(north, 1.3, 1.0)
+    fit = fit_symmetric(LOW, HIGH, counts, offset=offset, free_sides=True)
+    assert fit.deviance == pytest.approx(0, abs=1e-8)
+    assert fit.coefficients[-1] == pytest.approx(np.log(1.3))
+
+
 def test_empty_bins_are_allowed():
     counts = exponential(300.0)
     counts[0] = 0

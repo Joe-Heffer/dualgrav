@@ -91,10 +91,21 @@ def estimate_window(
         The acceleration and its standard error, in km/s/Myr.
     """
     _, z = galactic_position(stars["parallax"], stars["b"])
-    arguments = [stars[name] for name in VELOCITY_ARGUMENTS]
-    v = vertical_velocity(*arguments, stars["radial_velocity"])
+    v = vertical_velocity(
+        stars["ra"],
+        stars["dec"],
+        stars["parallax"],
+        stars["pmra"],
+        stars["pmdec"],
+        stars["radial_velocity"],
+    )
     variance = vertical_velocity_variance(
-        *arguments, *(stars[name] for name in ERROR_ARGUMENTS)
+        stars["ra"],
+        stars["dec"],
+        stars["parallax"],
+        stars["pmra"],
+        stars["pmdec"],
+        *(stars[name] for name in ERROR_ARGUMENTS),
     )
     estimate, error = jeans_from_stars(
         z,
@@ -260,10 +271,21 @@ def exploratory_columns(
 def real_rows(stars: dict[str, NDArray], tier: str) -> list[dict[str, object]]:
     """Estimate every window for both populations, and the difference."""
     _, z = galactic_position(stars["parallax"], stars["b"])
-    arguments = [stars[name] for name in VELOCITY_ARGUMENTS]
-    v = vertical_velocity(*arguments, stars["radial_velocity"])
+    v = vertical_velocity(
+        stars["ra"],
+        stars["dec"],
+        stars["parallax"],
+        stars["pmra"],
+        stars["pmdec"],
+        stars["radial_velocity"],
+    )
     noise = vertical_velocity_variance(
-        *arguments, *(stars[name] for name in ERROR_ARGUMENTS)
+        stars["ra"],
+        stars["dec"],
+        stars["parallax"],
+        stars["pmra"],
+        stars["pmdec"],
+        *(stars[name] for name in ERROR_ARGUMENTS),
     )
     rows = []
     for height in WINDOW_CENTRES_PC:

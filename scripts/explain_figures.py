@@ -19,12 +19,14 @@ import json
 from dataclasses import asdict
 from itertools import pairwise
 from pathlib import Path
+from typing import Any, cast
 
 import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.artist import Artist
 from matplotlib.axes import Axes
 from matplotlib.colors import LinearSegmentedColormap, LogNorm
 from matplotlib.patches import Circle, Patch, Rectangle, Wedge
@@ -99,7 +101,7 @@ POPULATIONS = {"cold": COLD_SIGMA_KMS, "hot": HOT_SIGMA_KMS}
 COLOURS = {"cold": "#257de0", "hot": "#f47230"}
 PALE_BLUE = "#cce3fd"
 INK, MUTED, BASELINE, GRIDLINE = "#191919", "#666666", "#c2c2c2", "#e7e7e7"
-STYLE = {
+STYLE: dict[str, Any] = {
     "font.size": 10,
     "text.color": INK,
     "axes.labelcolor": MUTED,
@@ -148,7 +150,7 @@ def draw_slice_from_above(ax: Axes) -> None:
     ax.text(-0.15, -2.75, "to Galactic centre", ha="right", color=MUTED)
     for longitude, y in zip(LONGITUDE_DEG, (-1.85, 1.72), strict=True):
         ax.text(2.55, y, f"l = {longitude:.0f}°", color=MUTED)
-    centred = {"ha": "center", "va": "center"}
+    centred: dict[str, Any] = {"ha": "center", "va": "center"}
     ax.text(1.25, 0, "First-pass\nsample", color="white", weight="bold", **centred)
     ax.text(2.6, 0, "Rest of\nslice", **centred)
     ax.text(-1.6, 1.35, "Kept for the\nfinal result", color=MUTED, **centred)
@@ -166,7 +168,7 @@ def draw_slice_from_side(ax: Axes) -> None:
     """Draw the heights sampled on each side of the plane."""
     inner, outer = DISTANCE_KPC
     low, high = ABS_HEIGHT_PC
-    centred = {"ha": "center", "va": "center"}
+    centred: dict[str, Any] = {"ha": "center", "va": "center"}
     for side in (1, -1):
         ax.add_patch(
             Rectangle(
@@ -240,7 +242,7 @@ def draw_selection_steps(ax: Axes) -> None:
         "valid radial velocity",
         "Split by [α/M] from AspGap",
     )
-    centred = {"ha": "center", "va": "center"}
+    centred: dict[str, Any] = {"ha": "center", "va": "center"}
     box = {"boxstyle": "round,pad=0.5", "facecolor": "white", "edgecolor": BASELINE}
     rows = np.linspace(0.95, 0.27, len(steps))
     for y, text in zip(rows, steps, strict=True):
@@ -284,7 +286,12 @@ def draw_dividing_line(ax: Axes) -> None:
     )
     ax.plot(metals, line, color=INK, linestyle="--", linewidth=1)
     ax.plot(*zip(*LINE_MINIMA, strict=True), "o", color=INK, label="Fitted minima")
-    centred = {"ha": "center", "va": "center", "color": "white", "weight": "bold"}
+    centred: dict[str, Any] = {
+        "ha": "center",
+        "va": "center",
+        "color": "white",
+        "weight": "bold",
+    }
     ax.text(-0.3, 0.25, "High-α population", **centred)
     ax.text(-0.3, 0.04, "Low-α population", **centred)
     ax.legend(frameon=False, loc="upper right", labelcolor="white")
@@ -358,7 +365,7 @@ def plot_abundance(path: Path, stars: dict[str, np.ndarray]) -> int:
     # One scale for every group, so that equal depth of colour means equal counts.
     norm = LogNorm(1, max(count.max() for count in counts.values()))
     fig, ax = plt.subplots(figsize=(9, 5.8), layout="constrained")
-    handles = []
+    handles: list[Artist] = []
     for group, count in counts.items():
         ax.pcolormesh(
             *edges,
@@ -717,7 +724,7 @@ def main() -> None:
             "figures.json",
         )
     )
-    with plt.rc_context(STYLE):
+    with plt.rc_context(cast(Any, STYLE)):
         plot_slice(slice_figure)
         plot_selection(selection_figure)
         plot_toy_populations(populations_figure, potential)

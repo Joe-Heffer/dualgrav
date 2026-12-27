@@ -31,6 +31,7 @@ from dualgrav.potentials import DiscHaloPotential, Potential
 from dualgrav.provenance import run_metadata
 from dualgrav.sample import HEIGHT_RANGE_PC, LONGITUDE_RANGE, PLANAR_DISTANCE_RANGE_PC
 from dualgrav.selfgravity import (
+    EquilibriumPotential,
     SelfGravitatingDisc,
     evolve,
     follow_populations,
@@ -106,7 +107,9 @@ def height_grid(step: float = HEIGHT_STEP) -> NDArray[np.float64]:
     return np.append(-side[::-1], side)
 
 
-def disc_and_halo(potential: Potential) -> tuple[Potential, Potential]:
+def disc_and_halo(
+    potential: DiscHaloPotential | EquilibriumPotential,
+) -> tuple[Potential, Potential]:
     """Split a potential into its disc and its halo."""
     if isinstance(potential, DiscHaloPotential):
         return (
@@ -120,7 +123,11 @@ def disc_and_halo(potential: Potential) -> tuple[Potential, Potential]:
 
 
 def scaled_estimates(
-    z: NDArray, v: NDArray, assumed: Potential, true: Potential, weights: NDArray | None
+    z: NDArray,
+    v: NDArray,
+    assumed: DiscHaloPotential | EquilibriumPotential,
+    true: Potential,
+    weights: NDArray | None,
 ) -> dict[str, NDArray]:
     """Run the estimators that need a known shape.
 
@@ -145,7 +152,7 @@ def scaled_estimates(
 def all_estimates(
     z: NDArray,
     v: NDArray,
-    true: Potential,
+    true: DiscHaloPotential | EquilibriumPotential,
     weights: NDArray | None = None,
     wrong_shapes: bool = False,
     window_truth: NDArray | None = None,
@@ -180,8 +187,8 @@ def all_estimates(
     if wrong_shapes:
         for scale in WRONG_SCALE_HEIGHTS:
             wrong = replace(POTENTIAL, scale_height=scale)
-            found = scaled_estimates(z, v, wrong, true, weights)
-            result |= {f"{k}_h{scale:.0f}": value for k, value in found.items()}
+            wrong_found = scaled_estimates(z, v, wrong, true, weights)
+            result |= {f"{k}_h{scale:.0f}": value for k, value in wrong_found.items()}
     return result
 
 
@@ -295,7 +302,7 @@ def fixed_kick(name: str) -> tuple[NDArray, NDArray]:
     grid = FIXED_GRID
     n_outputs = round(grid.t_max / grid.t_output)
     every = round(grid.t_output / grid.dt)
-    rows = []
+    rows: list[list[list[NDArray]]] = []
     for z0, v0 in trace_back(z, v, POTENTIAL, grid.dt, every, n_outputs):
         rows.append([])
         for sigma in SIGMAS.values():
@@ -321,7 +328,7 @@ def self_gravity_kick(
     run = follow_populations(DISC, kick, history, heights[1::3], grid)
     start = DISC.equilibrium()
     z, v = np.meshgrid(heights, grid.velocities, indexing="ij")
-    rows = []
+    rows: list[list[list[NDArray]]] = []
     for i in range(len(run.true_acceleration)):
         rows.append([])
         for sigma in SIGMAS.values():
@@ -410,7 +417,9 @@ def mock_rows(
     pool: ProcessPoolExecutor, seed: int, repeats: int, kicked: dict[str, NDArray]
 ) -> list[dict[str, object]]:
     """Compare random mocks with the noise-free answers."""
-    runs = [("isothermal", None, size) for size in STAR_NUMBERS]
+    runs: list[tuple[str, str | None, str]] = [
+        ("isothermal", None, size) for size in STAR_NUMBERS
+    ]
     runs += [
         (case, None, "first_pass") for case in steady_cases() if case != "isothermal"
     ]

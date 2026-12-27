@@ -360,7 +360,7 @@ def follow_populations(
     disc: SelfGravitatingDisc,
     kick: Kick,
     history: GravityHistory,
-    heights: Sequence[float],
+    heights: Sequence[float] | NDArray[np.float64],
     grid: Grid,
 ) -> SelfGravitatingRun:
     """Trace orbits back through a stored history to find every population.
