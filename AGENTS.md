@@ -15,6 +15,7 @@ uv run ruff format --check .
 uv run pytest
 uv run python scripts/toy_reference_table.py
 uv run python scripts/make_mock.py
+uv run python scripts/explain_figures.py
 ```
 
 ## Layout
