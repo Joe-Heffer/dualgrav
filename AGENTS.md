@@ -90,7 +90,7 @@ uv run --group docs mkdocs build --strict
 * If a test fails, find the cause. Do not loosen a tolerance or change a reference value to make it pass
 * Prefer functions and small dataclasses to class hierarchies
 * Do not add empty modules or placeholders for later work
-* Runtime dependencies are `numpy` and `matplotlib`. Ask before adding another
+* Runtime dependencies are `numpy`, `matplotlib` and `gaiadr3-zeropoint`. Ask before adding another
 * Explain astronomy choices briefly in docstrings. The reader knows physics and may be new to Galactic dynamics
 
 ## Never commit

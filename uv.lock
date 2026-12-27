@@ -345,6 +345,7 @@ name = "dualgrav"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "gaiadr3-zeropoint" },
     { name = "matplotlib" },
     { name = "numpy" },
 ]
@@ -365,6 +366,7 @@ docs = [
 
 [package.metadata]
 requires-dist = [
+    { name = "gaiadr3-zeropoint", specifier = ">=0.1.0" },
     { name = "matplotlib", specifier = ">=3.9" },
     { name = "numpy", specifier = ">=2.0" },
 ]
@@ -444,6 +446,18 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/5f/19/69ccf8e483762f8d62778d82b090128f052c1804b35054276dc47985a67c/fonttools-4.69.1-cp315-cp315t-win_amd64.whl", hash = "sha256:922bb6d9c8113f8320d111c1e7d138ce80d32d7aeb290e766a9ff8c3bfb966c1", size = 3009060, upload-time = "2026-11-25T17:04:15.379Z" },
     { url = "https://files.pythonhosted.org/packages/4f/07/8c8da7e679df42213c77dad8c41d6f1ba7b605ad0e27ed88a8ab65aad7fb/fonttools-4.69.1-cp315-cp315t-win_arm64.whl", hash = "sha256:4724852d6b2e613782286f247153f0a77bcb06c2a291b129400de582f208cb4d", size = 2957194, upload-time = "2026-11-25T17:04:17.007Z" },
     { url = "https://files.pythonhosted.org/packages/43/ef/3575cacafe63d7d78b639e815bb3637cd0a66c6365efc5aed636a92cdb12/fonttools-4.69.1-py3-none-any.whl", hash = "sha256:20e9dfac71694d9eeae48bb53c877bdf43b914794d69a769940728a1929cc835", size = 1301769, upload-time = "2026-11-25T17:04:19.256Z" },
+]
+
+[[package]]
+name = "gaiadr3-zeropoint"
+version = "0.1.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "numpy" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/f9/f7/29d108a7965154828211dd27b0bddd0ce8c5c596c89c0c023428bb7d1b89/gaiadr3_zeropoint-0.1.0.tar.gz", hash = "sha256:95687809acb82cf6ed20034c3d59aa10b39028069f37fcd1939877af7adb3f5d", size = 10499, upload-time = "2025-01-10T05:27:34.873Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/89/8b/08547b59619f29e63205686603c0275e37cc193725a2248164959a1e838b/gaiadr3_zeropoint-0.1.0-py3-none-any.whl", hash = "sha256:39b6ab4c58807a5313674767b494684bd8bea263b3c55a4ea489c8b13b1fe7fb", size = 11204, upload-time = "2025-01-10T05:27:32.727Z" },
 ]
 
 [[package]]

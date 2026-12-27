@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from itertools import pairwise
 
 import numpy as np
+from zero_point import zpt
 
 LONGITUDE_RANGE = (60.0, 120.0)
 PLANAR_DISTANCE_RANGE_PC = (500.0, 2000.0)
@@ -17,48 +18,8 @@ MAX_PARALLAX_ERROR_FRACTION = 0.1
 MAX_RUWE = 1.4
 ALPHA_GAP_DEX = 0.05
 
-# Parallax zero point in microarcseconds, from Lindegren et al. (2021),
-# A&A 649, A4 (arXiv:2012.01742), Tables 9 and 10. Each row is a G magnitude.
-# Each column multiplies one colour term and one power of sin(ecliptic latitude).
-_ZERO_POINT_G = np.array(
-    [6.0, 10.8, 11.2, 11.8, 12.2, 12.9, 13.1, 15.9, 16.1, 17.5, 19.0, 20.0, 21.0]
-)
-_FIVE_PARAMETER_TERMS = ((0, 0), (0, 1), (0, 2), (1, 0), (1, 1), (2, 0), (3, 0), (4, 0))
-_FIVE_PARAMETER = np.array(
-    [
-        [-26.98, -9.62, 27.40, -25.1, -0.0, -1257, 0, 0],
-        [-27.23, -3.07, 23.04, 35.3, 15.7, -1257, 0, 0],
-        [-30.33, -9.23, 9.08, -88.4, -11.8, -1257, 0, 0],
-        [-33.54, -10.08, 13.28, -126.7, 11.6, -1257, 0, 0],
-        [-13.65, -0.07, 9.35, -111.4, 40.6, -1257, 0, 0],
-        [-19.53, -1.64, 15.86, -66.8, 20.6, -1257, 0, 0],
-        [-37.99, 2.63, 16.14, -5.7, 14.0, -1257, 107.9, 104.3],
-        [-38.33, 5.61, 15.42, 0, 18.7, -1189, 243.8, 155.2],
-        [-31.05, 2.83, 8.59, 0, 15.5, -1404, 105.5, 170.7],
-        [-29.18, -0.09, 2.41, 0, 24.5, -1165, 189.7, 325.0],
-        [-18.40, 5.98, -6.46, 0, 5.5, 0, 0, 276.6],
-        [-12.65, -4.57, -7.46, 0, 97.9, 0, 0, 0],
-        [-18.22, -15.24, -18.54, 0, 128.2, 0, 0, 0],
-    ]
-)
-_SIX_PARAMETER_TERMS = ((0, 0), (0, 1), (0, 2), (1, 0), (1, 1), (1, 2), (2, 0))
-_SIX_PARAMETER = np.array(
-    [
-        [-27.85, -7.78, 27.47, -32.1, 14.4, 9.5, -67],
-        [-28.91, -3.57, 22.92, 7.7, 12.6, 1.6, -572],
-        [-26.72, -8.74, 9.36, -30.3, 5.6, 17.2, -1104],
-        [-29.04, -9.69, 13.63, -49.4, 36.3, 17.7, -1129],
-        [-12.39, -2.16, 10.23, -92.6, 19.8, 27.6, -365],
-        [-18.99, -1.93, 15.90, -57.2, -8.0, 19.9, -554],
-        [-38.29, 2.59, 16.20, -10.5, 1.4, 0.4, -960],
-        [-36.83, 4.20, 15.76, 22.3, 11.1, 10.0, -1367],
-        [-28.37, 1.99, 9.28, 50.4, 17.2, 13.7, -1351],
-        [-24.68, -1.37, 3.52, 86.8, 19.8, 21.3, -1380],
-        [-15.32, 4.01, -6.03, 29.2, 14.1, 0.4, -563],
-        [-13.73, -10.92, -8.30, -74.4, 196.4, -42.0, 536],
-        [-29.53, -20.34, -18.74, -39.5, 326.8, -262.3, 1598],
-    ]
-)
+# The package keeps its coefficients in module variables, which this fills.
+zpt.load_tables()
 
 
 def parallax_zero_point(
@@ -75,42 +36,20 @@ def parallax_zero_point(
     1/μm. Gaia measured it separately for most stars (31 in params_solved), and
     fitted it with the astrometry for the rest (95).
 
-    Returns NaN outside the range in which the correction was calibrated.
+    The values come from the ``gaiadr3-zeropoint`` package, which follows
+    Lindegren et al. (2021), A&A 649, A4 (arXiv:2012.01742). It rounds them to
+    1e-6 mas.
+
+    Returns NaN outside the range in which the correction was calibrated, and for
+    stars with any other value of params_solved.
     """
-    five = params_solved == 31
-    six = params_solved == 95
-    colour = np.where(five, nu_eff, pseudocolour)
-    colour_terms = (
-        np.ones_like(colour),
-        np.clip(colour - 1.48, -0.24, 0.24),
-        np.clip(1.48 - colour, 0.0, 0.24) ** 3,
-        np.minimum(colour - 1.24, 0.0),
-        np.maximum(colour - 1.72, 0.0),
-    )
-    sin_beta = np.sin(np.radians(ecliptic_latitude))
-    latitude_terms = (np.ones_like(sin_beta), sin_beta, sin_beta**2 - 1 / 3)
-
-    def evaluate(terms: tuple[tuple[int, int], ...], table: np.ndarray) -> np.ndarray:
-        return sum(
-            (
-                np.interp(g_mag, _ZERO_POINT_G, column)
-                * colour_terms[j]
-                * latitude_terms[k]
-                for (j, k), column in zip(terms, table.T, strict=True)
-            ),
-            start=np.zeros(()),
-        )
-
-    result = np.where(
-        five,
-        evaluate(_FIVE_PARAMETER_TERMS, _FIVE_PARAMETER),
-        evaluate(_SIX_PARAMETER_TERMS, _SIX_PARAMETER),
-    )
-    valid = (
-        (five & (colour > 1.1) & (colour < 1.9))
-        | (six & (colour > 1.24) & (colour < 1.72))
-    ) & ((g_mag > 6) & (g_mag < 21))
-    return np.where(valid, result / 1000, np.nan)
+    result = np.full(g_mag.shape, np.nan)
+    # The package raises an error if any star has another value.
+    known = np.isin(params_solved, (31, 95))
+    columns = (g_mag, nu_eff, pseudocolour, ecliptic_latitude, params_solved)
+    # Without warnings, stars outside the calibrated range are NaN.
+    result[known] = zpt.get_zpt(*(x[known] for x in columns), _warnings=False)
+    return result
 
 
 def galactic_position(

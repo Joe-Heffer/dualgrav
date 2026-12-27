@@ -14,7 +14,21 @@ from dualgrav.sample import (
 )
 
 
-def test_zero_point_matches_the_official_package():
+def test_zero_point_matches_the_published_table():
+    # Lindegren et al. (2021), Tables 9 and 10, at G = 12.9. A colour of 1.48 on
+    # the ecliptic leaves only the first term and -1/3 of the third.
+    result = parallax_zero_point(
+        np.full(2, 12.9),
+        np.array([1.48, np.nan]),
+        np.array([np.nan, 1.48]),
+        np.zeros(2),
+        np.array([31, 95]),
+    )
+    expected = [(-19.53 - 15.86 / 3) / 1000, (-18.99 - 15.90 / 3) / 1000]
+    assert result == pytest.approx(expected, abs=1e-6)
+
+
+def test_zero_point_keeps_its_reference_values():
     # Values from gaiadr3-zeropoint 0.1.0, in mas.
     result = parallax_zero_point(
         np.array([9.0, 12.5, 12.0]),
@@ -35,6 +49,18 @@ def test_zero_point_is_missing_outside_its_range():
         np.array([31, 31, 3]),
     )
     assert np.isnan(result).all()
+
+
+def test_stars_without_a_zero_point_do_not_affect_others():
+    # The package itself raises an error for a two-parameter solution (3).
+    result = parallax_zero_point(
+        np.array([12.9, 12.9, 5.0]),
+        np.full(3, 1.48),
+        np.full(3, np.nan),
+        np.zeros(3),
+        np.array([3, 31, 31]),
+    )
+    assert np.isnan(result).tolist() == [True, False, True]
 
 
 def test_position_in_simple_directions():
