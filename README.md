@@ -61,6 +61,8 @@ uv run python scripts/explain_figures.py
 It uses no survey data, and writes:
 
 * `explain_slice.png`: the development slice, from above and from the side
+* `explain_selection.png`: how the two populations of real stars will be chosen
+* `explain_populations.png`: the two populations in the toy model
 * `explain_toy.png`: simulated stars after a breathing kick, and the error in each population over time
 * `explain_figures.json`: parameters, git commit and package versions
 

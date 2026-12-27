@@ -1,12 +1,16 @@
 # Figures
 
-`scripts/explain_figures.py` draws these figures each time the site is built. Neither uses survey data. The [parameters, git commit and package versions](figures/explain_figures.json) are recorded.
+`scripts/explain_figures.py` draws these figures each time the site is built. None uses survey data. The [parameters, git commit and package versions](figures/explain_figures.json) are recorded.
 
 ## The development slice
 
 ![The development slice seen from above, covering Galactic longitude 60° to 120°, and from the side, showing the sampled heights on each side of the plane](figures/explain_slice.png)
 
 The analysis is built on this part of the sky only. The rest is kept for the final result. The limits come from the [development slice decision](decisions/0002-development-slice.md). No stars are plotted.
+
+## The two populations
+
+[The two populations](populations.md) has figures of how they are chosen.
 
 ## The toy model after a kick
 
