@@ -61,7 +61,14 @@ def tilt_rows(stars: dict[str, NDArray], tier: str) -> list[dict[str, object]]:
     """Return one row for each window and form of the mean flow."""
     _, z = galactic_position(stars["parallax"], stars["b"])
     arguments = [stars[name] for name in VELOCITY_ARGUMENTS]
-    motion = galactocentric_motion(*arguments, stars["radial_velocity"])
+    motion = galactocentric_motion(
+        stars["ra"],
+        stars["dec"],
+        stars["parallax"],
+        stars["pmra"],
+        stars["pmdec"],
+        stars["radial_velocity"],
+    )
     radial_noise_variance, cross_noise = radial_noise(stars)
     vertical_noise_variance = vertical_velocity_variance(
         *arguments, *(stars[name] for name in ERROR_ARGUMENTS)
@@ -128,7 +135,7 @@ def tilt_rows(stars: dict[str, NDArray], tier: str) -> list[dict[str, object]]:
             low, high = (pulls[name] for name in POPULATIONS)
             offset = Measured(
                 radii["low_alpha"].value - radii["high_alpha"].value,
-                float(np.hypot(*(radii[name].error for name in POPULATIONS))),
+                float(np.hypot(radii["low_alpha"].error, radii["high_alpha"].error)),
             )
             typical = float(np.mean(list(toy_pulls.values())))
             change, change_error = radius_effect(typical, offset, ACCELERATION_LENGTH)

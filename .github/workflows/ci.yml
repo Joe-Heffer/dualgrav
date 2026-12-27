@@ -12,8 +12,7 @@ on:
       - .github/workflows/references.yml
       - CITATION.cff
       - LICENSE
-      - mkdocs.yml
-      - docs/images/**
+      - docs/images/*.png
       - docs/javascripts/**
   pull_request:
     branches: [main]
