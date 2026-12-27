@@ -144,6 +144,7 @@ Each estimate came within its own standard error of the truth in 65 to 75% of mo
 
 * **Dispersions:** 18.5 km/s for low-α stars and 38 km/s for high-α stars at ±400 pc. [Sun et al. (2025)](https://arxiv.org/abs/2504.18014) give 19.2 for the thin disc and 37.0 for the thick disc. Low-α stars reach 22 to 23 km/s at ±800 pc.
 * **Velocity errors:** the RMS error in vertical velocity is 0.4 to 1.3 km/s. Leaving out its correction changes no estimate by more than 0.003.
+* **Correlated errors:** the estimates were first made with Gaia’s errors treated as independent. [Including their correlations](../methods/first-pass-jeans.md#changed-after-the-result) changes no estimate or tilt value by more than 0.0001 in either tier, so no value of either on this page changes. This says nothing about fainter samples, where the errors are larger.
 * **Purer sample (Tier 1):** the differences are −1.30 ± 1.04, 0.77 ± 0.79, 2.67 ± 0.77 and −0.02 ± 0.76. The odd window remains. Every Tier 1 star is also in Tier 2, so this is not an independent check.
 * **The tiers differ for low-α stars.** At ±400 pc, their dispersion is about 22 km/s in Tier 1 and 18.5 in Tier 2. The choice of catalogue changes the mix of stars.
 
@@ -171,6 +172,8 @@ The small number of high-α stars comes second. It sets the size of the error ba
 *Every number in the results table, the mock table and the checks was regenerated from a fresh download on 27 December 2026, at commit `5b937b8`. Real stars: `scripts/first_pass_jeans.py --real`. Mock: the same script without `--real`, with random seed 1. [Getting started](../code/getting-started.md#sample-of-real-stars) has the commands.*
 
 *The sizes of the [effects left out](#effects-left-out) are from `scripts/tilt_table.py`, run on 27 December 2026 at commit `8e7376f` on a fresh download that gave the same star counts and estimates.*
+
+*The effect of correlated errors is from both scripts, run on 27 December 2026 at commit `6829f77` and with the code before it, on one fresh download.*
 
 *The checks of extreme stars, missing stars, AspGap and direction were one-off calculations that are not in the package. The audit of dust, north and south is in `scripts/audit_counts.py`.*
 

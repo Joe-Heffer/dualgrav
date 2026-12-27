@@ -4,6 +4,7 @@ import numpy as np
 import pytest
 
 from dualgrav.kinematics import (
+    CORRELATIONS,
     vertical_velocity,
     vertical_velocity_variance,
 )
@@ -67,3 +68,29 @@ def test_velocity_variance_matches_scatter(errors):
     )
     scatter = np.mean((velocity - stars.v / KMS_TO_PC_PER_MYR) ** 2)
     assert scatter == pytest.approx(variance.mean(), rel=0.05)
+
+
+@pytest.mark.parametrize("sign", [1, -1])
+@pytest.mark.parametrize("name", CORRELATIONS)
+def test_velocity_variance_matches_correlated_scatter(name, sign):
+    """Each correlation changes the variance as it changes the scatter."""
+    n = 100_000
+    rng = np.random.default_rng(1)
+    # A fast star with one position, so that every error matters.
+    ra, dec, parallax, pmra, pmdec = 320.0, 45.0, 1.0, 12.0, 9.0
+    true = np.array([parallax, pmra, pmdec])
+    errors = np.array([0.01, 0.1, 0.1])
+    correlation = 0.7 * sign
+    matrix = np.eye(3)
+    pair = [("parallax", "pmra", "pmdec").index(part) for part in name.split("_")[:2]]
+    matrix[pair[0], pair[1]] = matrix[pair[1], pair[0]] = correlation
+    seen = rng.multivariate_normal(true, matrix * np.outer(errors, errors), n).T
+    velocity = vertical_velocity(ra, dec, *seen, np.zeros(n))
+    arguments = (ra, dec, *true, *errors, 0.0)
+    variance = vertical_velocity_variance(*arguments, **{name: correlation})
+    # The variance of a Gaussian sample has a relative error of sqrt(2/n) = 0.45%.
+    # The parallax error of 1% adds second-order terms of about 0.01%.
+    assert velocity.var() == pytest.approx(variance, rel=0.02)
+    # The check can tell the result from that for independent errors.
+    independent = vertical_velocity_variance(*arguments)
+    assert abs(velocity.var() / independent - 1) > 0.1

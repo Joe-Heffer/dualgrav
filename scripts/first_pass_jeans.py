@@ -27,6 +27,7 @@ from select_first_pass_sample import WINDOW_CENTRES_PC, WINDOW_HALF_WIDTH_PC, ma
 
 from dualgrav.estimators import isothermal_window_truth, jeans_from_stars
 from dualgrav.kinematics import (
+    CORRELATIONS,
     SUN_VERTICAL_VELOCITY_KMS,
     vertical_velocity,
     vertical_velocity_variance,
@@ -82,7 +83,7 @@ def estimate_window(
 
     Args:
         stars: Gaia columns, with a corrected parallax. The stars must already
-            have passed the cuts.
+            have passed the cuts. Correlations between errors are optional.
         height: Centre of the window in pc.
         subtract_mean: Whether to subtract the mean velocity.
         correct_errors: Whether to subtract the variance of velocity errors.
@@ -106,6 +107,7 @@ def estimate_window(
         stars["pmra"],
         stars["pmdec"],
         *(stars[name] for name in ERROR_ARGUMENTS),
+        **{name: stars[name] for name in CORRELATIONS if name in stars},
     )
     estimate, error = jeans_from_stars(
         z,
@@ -226,6 +228,11 @@ def load_tier(data_dir: Path, tier: str) -> dict[str, NDArray]:
     """Join the selected stars of one tier to their velocities."""
     selected = np.load(data_dir / f"first_pass_{tier}.npz")
     velocities = np.load(data_dir / "slice_velocities.npy")
+    if not set(CORRELATIONS) <= set(velocities.dtype.names):
+        raise ValueError(
+            "slice_velocities.npy has no error correlations. Delete it, and run "
+            "fetch_development_slice.py --velocities again"
+        )
     rows, velocity_rows = match(selected, velocities)
     if rows.size != selected["source_id"].size:
         raise ValueError("Some selected stars have no velocity")
@@ -241,7 +248,12 @@ def load_tier(data_dir: Path, tier: str) -> dict[str, NDArray]:
     _, height = galactic_position(stars["parallax"], stars["l"], stars["b"])
     if not np.allclose(height, selected["height_pc"][rows]):
         raise ValueError("Heights do not match the selected sample")
-    for name in (*VELOCITY_ARGUMENTS, "radial_velocity", *ERROR_ARGUMENTS):
+    for name in (
+        *VELOCITY_ARGUMENTS,
+        "radial_velocity",
+        *ERROR_ARGUMENTS,
+        *CORRELATIONS,
+    ):
         if not np.isfinite(stars[name]).all():
             raise ValueError(f"Some selected stars have no {name}")
     return stars
@@ -286,7 +298,7 @@ def real_rows(stars: dict[str, NDArray], tier: str) -> list[dict[str, object]]:
         stars["parallax"],
         stars["pmra"],
         stars["pmdec"],
-        *(stars[name] for name in ERROR_ARGUMENTS),
+        *(stars[name] for name in (*ERROR_ARGUMENTS, *CORRELATIONS)),
     )
     rows = []
     for height in WINDOW_CENTRES_PC:
@@ -310,6 +322,7 @@ def real_rows(stars: dict[str, NDArray], tier: str) -> list[dict[str, object]]:
                             *VELOCITY_ARGUMENTS,
                             "radial_velocity",
                             *ERROR_ARGUMENTS,
+                            *CORRELATIONS,
                         )
                     }
                     values[name] = estimate_window(

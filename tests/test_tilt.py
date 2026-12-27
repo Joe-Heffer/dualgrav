@@ -5,9 +5,11 @@ import pytest
 
 from dualgrav.estimators import jeans_from_stars
 from dualgrav.kinematics import (
+    CORRELATIONS,
     SUN_RADIUS_PC,
     galactocentric_motion,
     radial_noise,
+    vertical_velocity_variance,
 )
 from dualgrav.mock import MeasurementErrors, Stars, observe
 from dualgrav.sample import galactic_position
@@ -120,6 +122,107 @@ def test_radial_noise_matches_scatter(errors):
     noise = np.std(radial * vertical) / np.sqrt(n)
     assert np.mean(radial * vertical) == pytest.approx(covariance.mean(), abs=4 * noise)
     assert abs(covariance.mean()) > 8 * noise  # the check can tell it from zero
+
+
+def noisy_stars(n: int) -> dict[str, np.ndarray]:
+    """Stars across the slice, with a different error and correlation for each."""
+    rng = np.random.default_rng(1)
+    stars = Stars(rng.uniform(-1200, 1200, n), rng.normal(0, 30, n))
+    seen = observe(stars, 40.0, MeasurementErrors(), rng)
+    names = MEASUREMENTS[2:]
+    seen |= {
+        f"{name}_error": rng.uniform(0.5, 1.5, n) * size
+        for name, size in zip(names, (0.02, 0.05, 0.05, 1.5), strict=True)
+    }
+    # Below 0.5 in size, any three correlations are possible together.
+    return seen | {name: rng.uniform(-0.45, 0.45, n) for name in CORRELATIONS}
+
+
+def test_radial_noise_matches_correlated_scatter():
+    """Variance and covariance match random errors with Gaia-like correlations."""
+    n = 100_000
+    one = {name: values[:1] for name, values in noisy_stars(1).items()}
+    one |= dict(zip(CORRELATIONS, np.array([[0.6], [-0.5], [0.2]]), strict=True))
+    one["parallax_error"] = 0.01 * one["parallax"]
+    a, b, c = (one[name][0] for name in CORRELATIONS)
+    matrix = np.array([[1, a, b, 0], [a, 1, c, 0], [b, c, 1, 0], [0, 0, 0, 1]])
+    errors = np.array([one[f"{name}_error"][0] for name in MEASUREMENTS[2:]])
+    true = np.array([one[name][0] for name in MEASUREMENTS[2:]])
+    drawn = np.random.default_rng(2).multivariate_normal(
+        true, matrix * np.outer(errors, errors), n
+    )
+    motion = galactocentric_motion(one["ra"], one["dec"], *drawn.T)
+    radial, vertical = (
+        motion[name] - motion[name].mean() for name in ("v_radius", "v_z")
+    )
+    variance, covariance = radial_noise(one)
+    # The variance of a Gaussian sample has a relative error of sqrt(2/n) = 0.45%.
+    assert np.mean(radial**2) == pytest.approx(variance[0], rel=0.02)
+    noise = np.std(radial * vertical) / np.sqrt(n)
+    assert np.mean(radial * vertical) == pytest.approx(covariance[0], abs=4 * noise)
+    # The check can tell these from the results for independent errors.
+    independent = radial_noise(
+        {name: values for name, values in one.items() if name not in CORRELATIONS}
+    )
+    assert abs(np.mean(radial**2) / independent[0][0] - 1) > 0.05
+    assert abs(np.mean(radial * vertical) - independent[1][0]) > 8 * noise
+
+
+def test_radial_noise_matches_numerical_derivatives():
+    """The derivatives equal small finite differences, for every star."""
+    stars = noisy_stars(1000)
+    names = MEASUREMENTS[2:]
+    step = 1e-4
+    changes = []
+    for changed in names:
+        up, down = (
+            galactocentric_motion(
+                stars["ra"],
+                stars["dec"],
+                *(
+                    stars[name]
+                    + sign * step * stars[f"{name}_error"] * (name == changed)
+                    for name in names
+                ),
+            )
+            for sign in (1, -1)
+        )
+        changes.append([(up[v] - down[v]) / (2 * step) for v in ("v_radius", "v_z")])
+    jacobian = np.array(changes)
+    matrix = np.zeros((4, 4, 1000)) + np.eye(4)[:, :, None]
+    for name, (i, j) in zip(CORRELATIONS, ((0, 1), (0, 2), (1, 2)), strict=True):
+        matrix[i, j] = matrix[j, i] = stars[name]
+    expected = np.einsum("ian,ijn,jbn->abn", jacobian, matrix, jacobian)
+    variance, covariance = radial_noise(stars)
+    # Rounding in speeds of 300 km/s, divided by the step, is about 1e-9 km/s. The
+    # step leaves a relative error of about (1e-4 * 0.1)² = 1e-10.
+    assert variance == pytest.approx(expected[0, 0], rel=1e-6)
+    assert covariance == pytest.approx(expected[0, 1], abs=1e-6)
+    vertical = vertical_velocity_variance(
+        *(stars[name] for name in MEASUREMENTS[:5]),
+        *(stars[f"{name}_error"] for name in names),
+        *(stars[name] for name in CORRELATIONS),
+    )
+    assert vertical == pytest.approx(expected[1, 1], rel=1e-6)
+
+
+@pytest.mark.parametrize("fraction", [0.1, 1.0, 3.0])
+def test_radial_noise_is_first_order_for_large_parallax_errors(fraction):
+    """The noise grows as the square of the error, even past the parallax itself.
+
+    A step of one standard error divides by zero when the two are equal.
+    """
+    stars = noisy_stars(1000)
+    for name in MEASUREMENTS[3:]:
+        stars[f"{name}_error"] = np.zeros(1000)
+    small, large = (
+        radial_noise(stars | {"parallax_error": size * stars["parallax"]})
+        for size in (1e-3, fraction)
+    )
+    ratio = (fraction / 1e-3) ** 2
+    for before, after in zip(small, large, strict=True):
+        assert np.isfinite(after).all()
+        assert after == pytest.approx(before * ratio, rel=1e-9)
 
 
 def test_window_mean_uses_the_weights_of_the_jeans_estimate():

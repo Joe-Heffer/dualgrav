@@ -50,7 +50,7 @@ RMS cold–hot differences in km/s/Myr with self-gravity, at 400 pc and 100 to 3
 
 | Kick | `jeans_central` (south, north) | `jeans_raw` (south, north) |
 |---|---|---|
-| Uniform | 0.001, 0.001 | 0.113, 0.120 |
+| Uniform | under 0.001 | 0.113, 0.120 |
 | Breathing | 0.155, 0.155 | 0.158, 0.158 |
 | Mixed | 0.068, 0.092 | 0.081, 0.104 |
 
