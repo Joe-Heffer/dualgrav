@@ -199,18 +199,14 @@ def test_gaia_units_round_trip(z, v_kms, seed):
     """
     stars = Stars(z, v_kms * KMS_TO_PC_PER_MYR)
     seen = observe(stars, 0.0, MeasurementErrors(), np.random.default_rng(seed))
-    _, height = galactic_position(seen["parallax"], seen["b"])
+    _, height = galactic_position(seen["parallax"], seen["l"], seen["b"])
     # Tens of roundings on distances of up to a few thousand pc.
     np.testing.assert_allclose(height, z, rtol=0, atol=1e-9)
 
     columns = ("ra", "dec", "parallax", "pmra", "pmdec", "radial_velocity")
     velocity = vertical_velocity(*(seen[name] for name in columns))
-    # The two Galactic axes are published to 5 decimals of a degree, so their
-    # four angles leave them up to this far from a right angle, in radians. That
-    # share of the speed towards the Galactic centre, below 242 km/s, leaks in.
-    # Rounding is far smaller.
-    leak = 4 * np.radians(0.5e-5)
-    np.testing.assert_allclose(velocity, v_kms, rtol=0, atol=242 * leak)
+    # Tens of roundings on speeds of up to a few hundred km/s.
+    np.testing.assert_allclose(velocity, v_kms, rtol=0, atol=1e-10)
 
 
 @pytest.mark.parametrize("name", ALL_ESTIMATORS)
@@ -490,9 +486,9 @@ def test_vertical_velocity_matches_galactocentric_motion(
 ):
     """The two independent vertical-velocity calculations agree.
 
-    ``vertical_velocity`` projects directly onto the north Galactic pole, while
+    ``vertical_velocity`` projects directly onto the normal to the plane, while
     ``galactocentric_motion`` builds the full 3D velocity and rotates it by
-    ``GALACTIC_AXES``. Both share the same pole coordinates, so they differ only
+    ``PLANE_AXES``. Both share the same normal, so they differ only
     by rounding, bounded by 20 * EPS times the total speed scale.
     """
     direct = vertical_velocity(ra, dec, parallax, pmra, pmdec, radial_velocity)

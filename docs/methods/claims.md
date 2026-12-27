@@ -77,6 +77,7 @@ The proof does not cover an RMS error over several times, an integral over veloc
 | `trace_back_changing` retraces a forward leapfrog path with a changing force | Generated inputs, in `test_properties.py`, for up to 150 steps |
 | `disc_acceleration` obeys Newton’s third law, Gauss’s law, and reflection antisymmetry | Generated inputs, in `test_properties.py` |
 | `vertical_velocity` agrees with `galactocentric_motion`’s vertical velocity across the sky | Generated inputs, in `test_properties.py` |
+| Positions and velocities relative to the plane match `Galactocentric` in astropy | Numerical, for five stars, in `test_tilt.py` |
 | `fit_symmetric` is unchanged when bins and assumed mid-plane shift together | Generated inputs, in `test_properties.py` |
 | `jeans_strength` is unchanged by reflection, and scaling multiplicity weights by $2^p$ keeps the strength fixed and scales its error by $2^{-p/2}$ | Generated inputs, in `test_properties.py` |
 | `DividingLine.split` produces disjoint masks that exclude the gap | Generated inputs, in `test_properties.py` |

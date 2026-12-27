@@ -17,13 +17,15 @@ from dualgrav.dynamics import leapfrog
 from dualgrav.kinematics import (
     GALACTIC_AXES,
     MAS_PER_YEAR_TO_KMS,
+    PLANE_AXES,
     ROTATION_KMS,
+    SUN_HEIGHT_PC,
     SUN_HORIZONTAL_KMS,
-    SUN_RADIUS_PC,
+    SUN_PLANAR_RADIUS_PC,
     SUN_VERTICAL_VELOCITY_KMS,
 )
 from dualgrav.potentials import Potential
-from dualgrav.sample import LONGITUDE_RANGE, PLANAR_DISTANCE_RANGE_PC, SUN_HEIGHT_PC
+from dualgrav.sample import LONGITUDE_RANGE, PLANAR_DISTANCE_RANGE_PC
 from dualgrav.units import KMS_TO_PC_PER_MYR
 
 
@@ -127,6 +129,9 @@ def observe(
     along the plane, whatever their height. They circle the Galaxy at one speed,
     with random horizontal motions added.
 
+    The slice is drawn in longitude along the plane. The plane is tilted by 0.15°
+    from Galactic coordinates, so ``l`` can lie just outside the slice.
+
     Args:
         stars: Heights and vertical velocities.
         horizontal_sigma_kms: Spread of each horizontal velocity in km/s.
@@ -145,20 +150,22 @@ def observe(
     x, y = distance * np.cos(longitude), distance * np.sin(longitude)
     position = np.column_stack([x, y, stars.z - SUN_HEIGHT_PC])
     # Circular motion about the Galactic centre, seen from the moving Sun.
-    radius = np.hypot(SUN_RADIUS_PC - x, y)
+    radius = np.hypot(SUN_PLANAR_RADIUS_PC - x, y)
     motion = np.column_stack(
         [
             ROTATION_KMS * y / radius - SUN_HORIZONTAL_KMS[0],
-            ROTATION_KMS * ((SUN_RADIUS_PC - x) / radius - 1) - SUN_HORIZONTAL_KMS[1],
+            ROTATION_KMS * ((SUN_PLANAR_RADIUS_PC - x) / radius - 1)
+            - SUN_HORIZONTAL_KMS[1],
             stars.v / KMS_TO_PC_PER_MYR - SUN_VERTICAL_VELOCITY_KMS,
         ]
     )
     motion[:, :2] += rng.normal(0.0, horizontal_sigma_kms, (n, 2))
 
-    position, motion = position @ GALACTIC_AXES, motion @ GALACTIC_AXES
+    position, motion = position @ PLANE_AXES, motion @ PLANE_AXES
     range_pc = np.linalg.norm(position, axis=1)
     away = position / range_pc[:, None]
     ra, dec = np.arctan2(away[:, 1], away[:, 0]), np.arcsin(away[:, 2])
+    towards_centre, along_rotation, up = GALACTIC_AXES @ away.T
     along_ra = np.column_stack([-np.sin(ra), np.cos(ra), np.zeros(n)])
     along_dec = np.cross(away, along_ra)
     parallax = 1000 / range_pc
@@ -172,8 +179,8 @@ def observe(
     return {
         "ra": np.degrees(ra) % 360,
         "dec": np.degrees(dec),
-        "l": np.degrees(longitude),
-        "b": np.degrees(np.arcsin((stars.z - SUN_HEIGHT_PC) / range_pc)),
+        "l": np.degrees(np.arctan2(along_rotation, towards_centre)) % 360,
+        "b": np.degrees(np.arctan2(up, np.hypot(towards_centre, along_rotation))),
         "parallax": noisy(parallax, errors.parallax),
         "pmra": noisy(across(along_ra), errors.proper_motion),
         "pmdec": noisy(across(along_dec), errors.proper_motion),

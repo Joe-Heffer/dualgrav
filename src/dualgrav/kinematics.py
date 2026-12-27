@@ -19,12 +19,18 @@ MAS_PER_YEAR_TO_KMS = 4.74047
 """Speed in km/s of a star at 1 kpc that moves by 1 mas per year."""
 
 SUN_RADIUS_PC = 8200.0
+"""Distance from the Sun to the centre of the Galaxy."""
+
+SUN_HEIGHT_PC = 20.8
+"""Height of the Sun above the plane, as fixed in docs/methods/sample.md."""
+
 ROTATION_KMS = 230.0
 SUN_HORIZONTAL_KMS = (11.1, 12.24)
-"""Rounded Galactic values. The Sun's motion is towards the centre and along
-rotation, relative to a circular orbit. They set the horizontal motions of mock
-stars, and convert those of real stars. An error in them adds a nearly constant
-velocity in a small region, so it hardly changes a dispersion or a cross term."""
+"""Rounded Galactic values. The Sun's motion is parallel to the plane, towards the
+centre and along rotation, relative to a circular orbit. They set the horizontal
+motions of mock stars, and convert those of real stars. An error in them adds a
+nearly constant velocity in a small region, so it hardly changes a dispersion or a
+cross term."""
 
 CORRELATIONS = ("parallax_pmra_corr", "parallax_pmdec_corr", "pmra_pmdec_corr")
 """Gaia's names for the correlations between errors in parallax and proper motion.
@@ -46,12 +52,39 @@ _TO_CENTRE, _TO_POLE = (
     _direction(_CENTRE_RA, _CENTRE_DEC),
     _direction(_POLE_RA, _POLE_DEC),
 )
+# The published directions are rounded, and are about 1e-7 from a right angle. Move
+# the centre by that much, so that the axes are an exact rotation.
+_TO_CENTRE = _TO_CENTRE - (_TO_CENTRE @ _TO_POLE) * _TO_POLE
+_TO_CENTRE /= np.linalg.norm(_TO_CENTRE)
 GALACTIC_AXES = np.array([_TO_CENTRE, np.cross(_TO_POLE, _TO_CENTRE), _TO_POLE])
 """Axes of Galactic coordinates in Gaia's coordinates. The rows point towards the
 Galactic centre, along rotation, and to the north Galactic pole."""
 
+_TILT_SIN = SUN_HEIGHT_PC / SUN_RADIUS_PC
+_TILT_COS = np.sqrt(1 - _TILT_SIN**2)
+PLANE_TILT = np.array(
+    [[_TILT_COS, 0.0, _TILT_SIN], [0.0, 1.0, 0.0], [-_TILT_SIN, 0.0, _TILT_COS]]
+)
+"""Rotation from Galactic coordinates to axes parallel and normal to the plane.
 
-def _pole_components(
+Galactic latitude zero points from the Sun to the Galactic centre. The Sun is above
+the plane, so that line runs down into it, at an angle of arcsin(height / distance)
+or 0.15°. This is the rotation in ``astropy.coordinates.Galactocentric``."""
+
+PLANE_AXES = PLANE_TILT @ GALACTIC_AXES
+"""Axes of the plane in Gaia's coordinates. The rows point towards the centre and
+along rotation, both parallel to the plane, and along its northern normal."""
+
+SUN_PLANAR_RADIUS_PC = SUN_RADIUS_PC * _TILT_COS
+"""Distance from the Sun to the centre, measured along the plane."""
+
+_NORMAL_RA = np.degrees(np.arctan2(PLANE_AXES[2, 1], PLANE_AXES[2, 0]))
+_NORMAL_DEC = np.degrees(
+    np.arctan2(PLANE_AXES[2, 2], np.hypot(PLANE_AXES[2, 0], PLANE_AXES[2, 1]))
+)
+
+
+def _normal_components(
     ra_deg: NDArray[np.float64], dec_deg: NDArray[np.float64]
 ) -> tuple[NDArray[np.float64], NDArray[np.float64], NDArray[np.float64]]:
     """Return the parts of three unit vectors that point out of the plane.
@@ -59,14 +92,14 @@ def _pole_components(
     The vectors at each star point away from the Sun, along increasing right
     ascension, and along increasing declination.
     """
-    dec, pole_dec = np.radians(dec_deg), np.radians(_POLE_DEC)
-    offset = np.radians(np.asarray(ra_deg) - _POLE_RA)
-    away = np.sin(dec) * np.sin(pole_dec) + np.cos(dec) * np.cos(pole_dec) * np.cos(
+    dec, normal_dec = np.radians(dec_deg), np.radians(_NORMAL_DEC)
+    offset = np.radians(np.asarray(ra_deg) - _NORMAL_RA)
+    away = np.sin(dec) * np.sin(normal_dec) + np.cos(dec) * np.cos(normal_dec) * np.cos(
         offset
     )
-    along_ra = -np.cos(pole_dec) * np.sin(offset)
-    along_dec = np.cos(dec) * np.sin(pole_dec) - np.sin(dec) * np.cos(
-        pole_dec
+    along_ra = -np.cos(normal_dec) * np.sin(offset)
+    along_dec = np.cos(dec) * np.sin(normal_dec) - np.sin(dec) * np.cos(
+        normal_dec
     ) * np.cos(offset)
     return away, along_ra, along_dec
 
@@ -90,7 +123,7 @@ def vertical_velocity(
         pmdec: Proper motion in declination, in mas/yr.
         radial_velocity: Velocity away from the Sun in km/s.
     """
-    away, along_ra, along_dec = _pole_components(ra_deg, dec_deg)
+    away, along_ra, along_dec = _normal_components(ra_deg, dec_deg)
     across = MAS_PER_YEAR_TO_KMS / parallax * (pmra * along_ra + pmdec * along_dec)
     return radial_velocity * away + across + SUN_VERTICAL_VELOCITY_KMS
 
@@ -115,7 +148,7 @@ def vertical_velocity_variance(
     and in the zero point. The last three arguments are Gaia's correlations between
     the errors, from -1 to 1. Without them the errors are treated as independent.
     """
-    away, along_ra, along_dec = _pole_components(ra_deg, dec_deg)
+    away, along_ra, along_dec = _normal_components(ra_deg, dec_deg)
     scale = MAS_PER_YEAR_TO_KMS / parallax
     across = scale * (pmra * along_ra + pmdec * along_dec)
     # Change in velocity when each measurement is wrong by one standard error.
@@ -133,10 +166,10 @@ def vertical_velocity_variance(
     )
 
 
-def _galactic_directions(
+def _plane_directions(
     ra_deg: NDArray[np.float64], dec_deg: NDArray[np.float64]
 ) -> tuple[NDArray[np.float64], NDArray[np.float64], NDArray[np.float64]]:
-    """Return three unit vectors at each star, in Galactic coordinates.
+    """Return three unit vectors at each star, in the axes of the plane.
 
     They point away from the Sun, along increasing right ascension, and along
     increasing declination. The first axis holds the components.
@@ -148,7 +181,7 @@ def _galactic_directions(
     along_dec = np.stack(
         [-np.sin(dec) * np.cos(ra), -np.sin(dec) * np.sin(ra), np.cos(dec)]
     )
-    return GALACTIC_AXES @ away, GALACTIC_AXES @ along_ra, GALACTIC_AXES @ along_dec
+    return PLANE_AXES @ away, PLANE_AXES @ along_ra, PLANE_AXES @ along_dec
 
 
 def galactocentric_motion(
@@ -168,7 +201,7 @@ def galactocentric_motion(
         of the Sun towards rotation, and ``v_radius`` and ``v_z`` in km/s.
         ``v_radius`` is positive away from the centre.
     """
-    away, along_ra, along_dec = _galactic_directions(ra_deg, dec_deg)
+    away, along_ra, along_dec = _plane_directions(ra_deg, dec_deg)
     scale = MAS_PER_YEAR_TO_KMS / np.asarray(parallax)
     x, y, _ = away * 1000 / parallax
     towards_centre, along_rotation, up = away * radial_velocity + scale * (
@@ -176,7 +209,7 @@ def galactocentric_motion(
     )
     towards_centre = towards_centre + SUN_HORIZONTAL_KMS[0]
     along_rotation = along_rotation + ROTATION_KMS + SUN_HORIZONTAL_KMS[1]
-    inward = SUN_RADIUS_PC - x
+    inward = SUN_PLANAR_RADIUS_PC - x
     radius = np.hypot(inward, y)
     return {
         "radius": radius,
@@ -204,7 +237,7 @@ def radial_noise(
     Returns:
         The variance of ``v_radius``, and its covariance with ``v_z``.
     """
-    away, along_ra, along_dec = _galactic_directions(stars["ra"], stars["dec"])
+    away, along_ra, along_dec = _plane_directions(stars["ra"], stars["dec"])
     parallax = stars["parallax"]
     motion = galactocentric_motion(
         stars["ra"],
@@ -217,7 +250,7 @@ def radial_noise(
     x, y, _ = away * 1000 / parallax
     radius = motion["radius"]
     # Unit vector away from the centre of the Galaxy, along the plane.
-    outward = np.stack([(x - SUN_RADIUS_PC) / radius, y / radius])
+    outward = np.stack([(x - SUN_PLANAR_RADIUS_PC) / radius, y / radius])
     around = np.stack([outward[1], -outward[0]])
 
     def velocities(vector: NDArray[np.float64]) -> NDArray[np.float64]:
