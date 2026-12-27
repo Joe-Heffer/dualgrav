@@ -6,9 +6,11 @@ Most methods for measuring the Galaxy’s gravity assume that its stars are in a
 
 ## Status
 
-**Nothing here yet supports a claim about gravity.** The repository contains a tested 1D toy model and no real data.
+**Nothing here yet supports a claim about gravity.** The repository contains two tested 1D toy models and no real data.
 
-The model follows a cold (12 km/s) and a hot (25 km/s) population in a fixed potential after a sudden kick. It measures the error in two steady-state estimates of vertical acceleration: a least-squares fit and the Jeans equation.
+The first model follows a cold (12 km/s) and a hot (25 km/s) population in a fixed potential after a sudden kick. It measures the error in two steady-state estimates of vertical acceleration: a least-squares fit and the Jeans equation.
+
+In the second model, the two populations supply the disc’s gravity, so the mid-plane moves with the stars. Only the dark matter halo is fixed.
 
 ## Install and run
 
@@ -27,6 +29,17 @@ This takes a few seconds and writes three files to `results/`:
 * `toy_reference.png`: error against time for both populations
 * `toy_reference.json`: parameters, random seed, git commit and package versions
 
+For the model with self-gravity, run:
+
+```sh
+uv run python scripts/self_gravity_table.py
+```
+
+This takes about a minute and writes two files to `results/`:
+
+* `self_gravity.csv`: RMS errors on each side of the plane and averaged, by kick, estimator and time window. The rows with no kick show the numerical error
+* `self_gravity.json`: parameters, random seed, git commit and package versions
+
 To make mock star samples with a known acceleration, run:
 
 ```sh
@@ -42,14 +55,14 @@ This takes about a minute. It draws a million stars for each population, in a st
 To draw figures that explain the method, run:
 
 ```sh
-uv run python scripts/make_figures.py
+uv run python scripts/explain_figures.py
 ```
 
-This takes about half a minute. It writes:
+It uses no survey data, and writes:
 
-* `figure_development_slice.png`: diagram of the development slice, from above and from the side. No stars are plotted
-* `figure_toy_model.png`: simulated cold and hot populations after a breathing kick, with the error in the Jeans estimate from each over time
-* `figures.json`: parameters, random seed, git commit and package versions
+* `explain_slice.png`: the development slice, from above and from the side
+* `explain_toy.png`: simulated stars after a breathing kick, and the error in each population over time
+* `explain_figures.json`: parameters, git commit and package versions
 
 To run the checks:
 
@@ -61,14 +74,17 @@ uv run pytest
 
 ## What the results do not show
 
-* **The model leaves out self-gravity.** The plan reports that with self-gravity, both populations have the same error after a uniform kick, so their difference disappears.
-* **It has one dimension.** It leaves out coupling between vertical and horizontal motion.
-* **It has no selection effects or measurement errors.** Only the mock samples have sampling noise.
+* **The fixed potential exaggerates the difference after a uniform kick.** With self-gravity and the least-squares estimator, both populations have the same error, so their difference disappears. With the Jeans estimator used here, a difference remains, because the disc’s own motion adds to ⟨v²⟩.
+* **One published figure is not reproduced.** For the mixed kick, the plan gives a cold–hot difference of 0.074 km/s/Myr. This model gives 0.087 north of the plane and 0.070 south. The cause is unknown.
+* **The halo does not respond.** Its density is uniform and it stays still.
+* **The models have one dimension.** They leave out coupling between vertical and horizontal motion.
+* **They have no selection effects or measurement errors.** Only the mock samples have sampling noise. They use the fixed potential, without self-gravity.
 * **The kicks are idealised.** Their size and shape are not fitted to the Milky Way.
 * **A small difference between populations does not mean a small error.** They can agree and both be wrong.
 
 ## Find out more
 
+* [Documentation site](https://joe-heffer.github.io/dualgrav/)
 * [Project plan](docs/plan.md)
 * [Guide to the documents](docs/README.md)
 * [Planned work](https://github.com/Joe-Heffer/dualgrav/issues)

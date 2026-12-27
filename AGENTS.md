@@ -14,25 +14,30 @@ uv run ruff check .
 uv run ruff format --check .
 uv run pytest
 uv run python scripts/toy_reference_table.py
+uv run python scripts/self_gravity_table.py
 uv run python scripts/make_mock.py
-uv run python scripts/make_figures.py
+uv run python scripts/explain_figures.py
+uv run --group docs mkdocs build --strict
 ```
 
 ## Layout
 
 * `src/dualgrav/units.py`: constants and conversions
 * `src/dualgrav/potentials.py`: fixed disc and halo
-* `src/dualgrav/disturbances.py`: uniform and breathing kicks
+* `src/dualgrav/disturbances.py`: uniform, breathing and mixed kicks
 * `src/dualgrav/dynamics.py`: leapfrog and backwards tracing
 * `src/dualgrav/populations.py`: isothermal starting distributions
 * `src/dualgrav/simulation.py`: combines the above into snapshots of f(z, v, t)
+* `src/dualgrav/selfgravity.py`: disc that moves in its own gravity, and its snapshots
 * `src/dualgrav/mock.py`: random star samples from the same model
 * `src/dualgrav/estimators.py`: steady-state acceleration estimates
 * `src/dualgrav/metrics.py`: RMS errors in time windows
 * `src/dualgrav/provenance.py`: run metadata
 * `scripts/`: runs that write to `results/`
+* `docs_hooks/`: draws the figures when the site is built
 * `archive/`: original scripts. Never change them
 * `docs/decisions/`: decision records
+* `mkdocs.yml`: the documentation site, built from `docs/`. Add new pages to its `nav`
 
 ## Units
 
