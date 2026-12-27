@@ -4391,6 +4391,48 @@
     "page": "959-976"
   },
   {
+    "id": "doi:10.1093/mnras/sty1574",
+    "title": "The influence of Sagittarius and the Large Magellanic Cloud on the stellar disc of the Milky Way Galaxy",
+    "author": [
+      {
+        "given": "Chervin F P",
+        "family": "Laporte"
+      },
+      {
+        "given": "Kathryn V",
+        "family": "Johnston"
+      },
+      {
+        "given": "Facundo A",
+        "family": "Gómez"
+      },
+      {
+        "given": "Nicolas",
+        "family": "Garavito-Camargo"
+      },
+      {
+        "given": "Gurtina",
+        "family": "Besla"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2018,
+          6,
+          14
+        ]
+      ]
+    },
+    "type": "article-journal",
+    "DOI": "10.1093/mnras/sty1574",
+    "URL": "https://doi.org/10.1093/mnras/sty1574",
+    "container-title": "Monthly Notices of the Royal Astronomical Society",
+    "volume": "481",
+    "issue": "1",
+    "page": "286-306"
+  },
+  {
     "id": "doi:10.1103/3g5b-cq14",
     "title": "Mean mass density near the Sun from the divergence theorem and pulsar accelerations",
     "author": [
