@@ -7,6 +7,8 @@ from dataclasses import dataclass
 from itertools import pairwise
 
 import numpy as np
+from scipy.ndimage import gaussian_filter1d
+from scipy.signal import find_peaks
 from zero_point import zpt
 
 LONGITUDE_RANGE = (60.0, 120.0)
@@ -136,12 +138,8 @@ def density_minimum(
     edges = np.arange(-0.2, 0.5 + step / 2, step)
     centres = (edges[1:] + edges[:-1]) / 2
     counts = np.histogram(alpha, edges)[0]
-    offsets = np.arange(-round(4 * smoothing / step), round(4 * smoothing / step) + 1)
-    kernel = np.exp(-0.5 * (offsets * step / smoothing) ** 2)
-    density = np.convolve(counts, kernel / kernel.sum(), mode="same")
-    inner = density[1:-1]
-    peaks = 1 + np.flatnonzero((inner > density[:-2]) & (inner >= density[2:]))
-    peaks = peaks[density[peaks] >= min_peak * density.max()]
+    density = gaussian_filter1d(counts.astype(float), smoothing / step, mode="constant")
+    peaks = find_peaks(density, height=min_peak * density.max())[0]
     best, best_drop = None, 0.0
     # The two populations are the pair of peaks with the deepest gap between them.
     for i, left in enumerate(peaks):

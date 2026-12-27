@@ -128,6 +128,8 @@ An independent test needs a dust map that does not come from the red clump catal
 
 The first-pass result was known. The dust classes and the two limits for clean cells were chosen after a first look had shown the high-α share falling near A_Ks = 0.08. The longitude groups were added after the first dust weights had been seen, to test their main assumption. Every variant that was run is in the table or in the output.
 
+The mid-plane fits now use a SciPy solver, and no longer our own. This was changed after all of these results had been seen. On 13,635 fits to random counts in the same bins, the deviance changed by less than 10⁻¹¹ and no fitted mid-plane changed. The tables here were made with the old code and have not been remade.
+
 ## How to repeat it
 
 [Getting started](../code/getting-started.md#sample-of-real-stars) has the commands. `scripts/audit_counts.py` writes these files to `results/`:

@@ -520,8 +520,8 @@ def test_count_fit_is_invariant_under_height_shift(free_sides, counts, offset, s
     """Shifting bins and assumed mid-plane together leaves the count fit unchanged.
 
     Offsets are kept at least 1 pc from every bin midpoint so the side test
-    ``middle > offset`` cannot flip under rounding. Newton's method stops at a
-    log-mean step below 1e-10, so fitted coefficients, expectations and deviance
+    ``middle > offset`` cannot flip under rounding. The solver stops at a
+    relative step below 1e-12, so fitted coefficients, expectations and deviance
     agree to 1e-7 relative / absolute (1e-6 for deviance).
     """
     edges = np.arange(-500.0, 501.0, 50.0)
