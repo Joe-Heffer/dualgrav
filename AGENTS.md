@@ -19,6 +19,7 @@ uv run pytest
 uv run python scripts/toy_reference_table.py
 uv run python scripts/self_gravity_table.py
 uv run python scripts/convergence_table.py
+uv run python scripts/late_convergence.py
 uv run python scripts/forcing_table.py
 uv run python scripts/forcing_search.py
 uv run python scripts/make_mock.py
@@ -51,6 +52,7 @@ uv run --group docs mkdocs build --strict
 * `src/dualgrav/fullheight.py`: estimates that use a wide range of heights at once
 * `src/dualgrav/tilt.py`: size of the tilt term and of the difference in mean radius
 * `src/dualgrav/metrics.py`: RMS errors in time windows
+* `src/dualgrav/mixing.py`: orbital frequencies, phase winding and envelope decay
 * `src/dualgrav/provenance.py`: run metadata
 * `scripts/`: runs that write to `results/`
 * `docs_hooks/`: draws the figures when the site is built
