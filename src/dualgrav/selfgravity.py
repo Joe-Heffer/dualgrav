@@ -295,6 +295,58 @@ class SelfGravitatingRun:
     true_acceleration: NDArray[np.float64]
 
 
+def follow_populations(
+    disc: SelfGravitatingDisc,
+    kick: Kick,
+    history: GravityHistory,
+    heights: Sequence[float],
+    grid: Grid,
+) -> SelfGravitatingRun:
+    """Trace orbits back through a stored history to find every population.
+
+    Args:
+        disc: The disc before the kick. Must be the one that made the history.
+        kick: The kick that made the history.
+        history: The disc's gravity from ``evolve``, covering ``grid.t_max``.
+        heights: Heights in pc at which to record the density.
+        grid: Numerical settings. Its time step must be that of the history.
+    """
+    if grid.dt != history.dt:
+        raise ValueError(f"the history has a step of {history.dt}, not {grid.dt}")
+    every = round(grid.t_output / grid.dt)
+    n_outputs = round(grid.t_max / grid.t_output)
+
+    z_centre = np.asarray(heights, dtype=float)
+    offsets = grid.dz * np.array([-1.0, 0.0, 1.0])
+    shape = (n_outputs + 1, z_centre.size, 3, grid.n_v)
+    z_all = np.broadcast_to((z_centre[:, None] + offsets)[..., None], shape).copy()
+    v_all = np.broadcast_to(grid.velocities, shape).copy()
+    # One output time at a time, so that the arrays fit in the processor's cache.
+    for output, (z, v) in enumerate(zip(z_all, v_all, strict=True)):
+        acceleration = history.acceleration(z, output * every)
+        for step in range(output * every, 0, -1):
+            v -= acceleration * grid.dt / 2
+            z -= v * grid.dt
+            acceleration = history.acceleration(z, step - 1)
+            v -= acceleration * grid.dt / 2
+
+    equilibrium = disc.equilibrium(history.table)
+    v_all -= kick(z_all)
+    times = np.arange(n_outputs + 1) * grid.t_output
+    snapshots = {
+        sigma: Snapshots(
+            isothermal(z_all, v_all, sigma, equilibrium),
+            times,
+            z_centre,
+            grid.velocities,
+            grid.dz,
+        )
+        for sigma in disc.sigmas_kms
+    }
+    truth = [history.acceleration(z_centre, i * every) for i in range(n_outputs + 1)]
+    return SelfGravitatingRun(snapshots, np.array(truth))
+
+
 def simulate_self_gravitating(
     disc: SelfGravitatingDisc,
     kick: Kick,
@@ -315,35 +367,6 @@ def simulate_self_gravitating(
         n_particles: Approximate number of particles per population.
     """
     grid = grid or SELF_GRAVITY_GRID
-    table = table or Table()
-    every = round(grid.t_output / grid.dt)
-    n_outputs = round(grid.t_max / grid.t_output)
-    history = evolve(disc, kick, grid.dt, n_outputs * every, table, n_particles)
-
-    z_centre = np.asarray(heights, dtype=float)
-    offsets = grid.dz * np.array([-1.0, 0.0, 1.0])
-    shape = (n_outputs + 1, z_centre.size, 3, grid.n_v)
-    z = np.broadcast_to((z_centre[:, None] + offsets)[..., None], shape).copy()
-    v = np.broadcast_to(grid.velocities, shape).copy()
-    # Run time backwards once. Each output time joins as the clock reaches it.
-    for step in range(n_outputs * every, 0, -1):
-        active = slice(-(-step // every), None)
-        v[active] -= history.acceleration(z[active], step) * grid.dt / 2
-        z[active] -= v[active] * grid.dt
-        v[active] -= history.acceleration(z[active], step - 1) * grid.dt / 2
-
-    equilibrium = disc.equilibrium(table)
-    v -= kick(z)
-    times = np.arange(n_outputs + 1) * grid.t_output
-    snapshots = {
-        sigma: Snapshots(
-            isothermal(z, v, sigma, equilibrium),
-            times,
-            z_centre,
-            grid.velocities,
-            grid.dz,
-        )
-        for sigma in disc.sigmas_kms
-    }
-    truth = [history.acceleration(z_centre, i * every) for i in range(n_outputs + 1)]
-    return SelfGravitatingRun(snapshots, np.array(truth))
+    n_steps = round(grid.t_max / grid.t_output) * round(grid.t_output / grid.dt)
+    history = evolve(disc, kick, grid.dt, n_steps, table, n_particles)
+    return follow_populations(disc, kick, history, heights, grid)

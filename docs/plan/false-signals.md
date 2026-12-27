@@ -4,12 +4,12 @@ Several effects can make two populations disagree when the Galaxy is in a steady
 
 ## Selection and smoothing
 
-* **Selection.** An unmodelled selection gradient adds a false acceleration of about σ² ∇ln(S_true/S_model). A gradient of 10% per kpc adds 0.064 to the hot population and 0.015 to the cold one. The same mistake affects the hot baseline more. It would take about 30% per kpc to imitate the whole difference at 100 to 300 Myr after a uniform kick.
+* **Selection.** An unmodelled selection gradient adds a false acceleration of about $\sigma^2\,\nabla\ln(S_\text{true}/S_\text{model})$. A gradient of 10% per kpc adds 0.064 to the hot population and 0.015 to the cold one. The same mistake affects the hot baseline more. It would take about 30% per kpc to imitate the whole difference at 100 to 300 Myr after a uniform kick.
 * **Smoothing.** Smoothing a steady-state distribution by 100 pc and 4 km/s shifts the cold and hot results by 3.6% and 2.2% at 400 pc, and by 7.0% and 1.6% at 800 pc. The amount of smoothing in a trained flow is unknown.
 
 ## Velocity errors in Gaia DR3
 
-An uncorrected error of 6.4 km/s, the median for Gaia radial velocities at G_RVS = 14, raises σ² by 28% for the cold population and 7% for the hot one. At G_RVS = 12 the error is 1.3 km/s, giving 1.2% and 0.3%. The effect on vertical velocity depends on direction.
+An uncorrected error of 6.4 km/s, the median for Gaia radial velocities at G_RVS = 14, raises $\sigma^2$ by 28% for the cold population and 7% for the hot one. At G_RVS = 12 the error is 1.3 km/s, giving 1.2% and 0.3%. The effect on vertical velocity depends on direction.
 
 ## Gaia DR4 velocity errors
 

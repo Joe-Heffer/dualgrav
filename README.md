@@ -6,13 +6,21 @@ We can’t see dark matter, but we can see how stars move. Stars near the Sun bo
 
 Most of these estimates assume that the Galaxy has settled into a steady state. It hasn’t. Something has disturbed the disc, and its stars are still moving in response. That can throw the estimates off, and it is hard to tell by how much.
 
+## What is a disturbance?
+
+Here, a disturbance is anything that leaves the stars’ vertical motions out of balance with the gravity acting on them now. The disc may move up or down as a whole, which is called bending. Its two sides may move away from the plane and back, which is called breathing. A passing dwarf galaxy or a spiral arm could cause motions like these.
+
+The models in this project stand in for a disturbance with a “kick”, a sudden change in the vertical velocity of every star. The kicks do not reproduce any particular event and are not fitted to the Milky Way. The [models page](docs/models.md) describes them.
+
+A poor choice of stars or a flaw in the method can also make estimates wrong. This project does not count these as disturbances.
+
 ## The idea
 
 Take two groups of stars in the same place: a “cold” group with slow vertical motions, and a “hot” group with faster ones. Both feel the same gravity, so both should give the same answer. If they disagree, something has gone wrong. The disturbance could be to blame, or the way the stars were selected, or the method itself.
 
 There is a catch. Both groups can be wrong by the same amount, and then they agree on the wrong answer.
 
-This project asks how much of the disagreement comes from the disturbance, and how much of the error the comparison misses. The idea of comparing groups of stars [was published in 2017](https://arxiv.org/abs/1608.03338) by Banik, Widrow and Dodelson. The aim here is to find out how far it can be trusted.
+This project asks how much of the disagreement comes from the disturbance, and how much of the error the comparison misses. [Banik, Widrow and Dodelson (2017)](https://arxiv.org/abs/1608.03338) proposed using disagreement between populations to reveal disequilibrium. The aim here is to find out how far that test can be trusted.
 
 ## Try it
 
@@ -37,4 +45,8 @@ This takes a few seconds. It saves a chart, `toy_reference.png`, in the `results
 
 ## Licence
 
-Not decided yet, so no licence has been granted.
+The code is released under the [MIT Licence](LICENSE).
+
+The documentation and figures, including the README, the pages in `docs/` and the figures drawn from the code, are released under the [Creative Commons Attribution 4.0 International Licence (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). Code samples within them are also available under the MIT Licence.
+
+Please credit Joe Salvador Thornhill Heffer, using the details in [CITATION.cff](CITATION.cff). Cited papers and survey data remain under their own terms.

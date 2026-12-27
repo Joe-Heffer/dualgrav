@@ -60,7 +60,7 @@ BREATHING_SCALE_HEIGHT = 500.0
 SNAPSHOT_TIMES_MYR = (0, 200, 500)
 SNAPSHOT_STEP_MYR = 100
 ERROR_HEIGHT_PC = 400.0
-ESTIMATOR = "jeans"
+ESTIMATOR = "jeans_central"
 POPULATIONS = {"cold": COLD_SIGMA_KMS, "hot": HOT_SIGMA_KMS}
 
 COLOURS = {"cold": "#257de0", "hot": "#f47230"}
@@ -412,7 +412,8 @@ def plot_toy(path: Path, potential: DiscHaloPotential, grid: Grid) -> None:
     )
     fig.suptitle(
         "Simulated toy model: a breathing kick winds up the cold stars and biases "
-        "the gravity estimate\nFixed potential, no self-gravity, Jeans estimator, "
+        "the gravity estimate\nFixed potential, no self-gravity, Jeans estimator "
+        "with the mean velocity subtracted, "
         f"{KICK_AMPLITUDE_KMS:.0f} km/s kick",
         x=0.01,
         ha="left",

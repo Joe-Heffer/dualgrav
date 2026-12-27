@@ -14,7 +14,7 @@
 | 8 | A velocity test on one population, which measures how the steady-state estimate changes with velocity at fixed height | Baseline to beat for detecting and predicting error |
 | 9 | The best single population, averaged over the two sides of the plane | Baseline to beat for acceleration |
 
-Use Jeans estimates first. Move to the public [Deep Potential](https://arxiv.org/abs/2507.03742) code only after Stage 1. Whether the Jeans estimate subtracts the mean velocity is [still to be decided](https://github.com/Joe-Heffer/dualgrav/issues/25).
+Use Jeans estimates first. Move to the public [Deep Potential](https://arxiv.org/abs/2507.03742) code only after Stage 1. The main Jeans estimate subtracts the mean velocity. Report the form that uses $\langle v^2\rangle$ beside it. The [specification](../specs/jeans-estimator.md) gives the reasons.
 
 ### Models 3 and 9: the best single population
 
@@ -37,7 +37,7 @@ Model 8 is the baseline to beat for detecting and predicting error.
 
 Model 4 may not beat the better of its populations. In 1D, with a squared loss, its answer at each point is a weighted average of the single-population answers. It can beat the better one only if their errors have opposite signs.
 
-For Gaussian populations of 12 and 25 km/s with equal local density, the cold one gets 90% of the weight if the loss is (∂f/∂t)², and 81% if it is (∂f/∂t)²/f. The cold population usually has the larger disequilibrium error.
+For Gaussian populations of 12 and 25 km/s with equal local density, the cold one gets 90% of the weight if the loss is $(\partial f/\partial t)^2$, and 81% if it is $(\partial f/\partial t)^2/f$. The cold population usually has the larger disequilibrium error.
 
 Report the weights, and also run model 4 with weights chosen on training runs. Deep Potential’s loss differs, and its weights have not been calculated.
 

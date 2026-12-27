@@ -8,7 +8,8 @@ The idea of comparing populations is not new. This page covers what others have 
 
 ## Comparing populations
 
-* **Banik, Widrow and Dodelson (2017)** proposed the test. They simulated a self-gravitating disc in one dimension with a breathing mode, and fitted each tracer population separately.
+* **Bovy and Rix (2013)** and **Zhang et al. (2013)** had already used several populations to measure gravity. Bovy and Rix treated 43 abundance-selected populations as separate tracers. Zhang et al. fitted three abundance groups with one shared potential.
+* **Banik, Widrow and Dodelson (2017)** proposed using disagreement between populations to reveal disequilibrium. They simulated a self-gravitating disc in one dimension with a breathing mode, and fitted each tracer population separately.
     * At one snapshot, three populations gave forces that agreed to about 5%, while all three were about 20% from the truth.
     * Across eight populations, the inferred force typically varied by about 5%, and by more than 10% in one snapshot.
     * They re-examined 43 abundance-selected populations from Bovy and Rix (2013). The results were consistent with no trend, with uncertainties of 10 to 20%.
@@ -19,7 +20,7 @@ The idea of comparing populations is not new. This page covers what others have 
 
 ### A cold and hot comparison in density
 
-**Li and Widrow (2021)** split Gaia giants by the size of their radial motion. The two halves gave midplane densities of 0.094 (σ_z = 12.0 km/s) and 0.058 M⊙/pc³ (15.1 km/s). They blame coupling between radial and vertical motion, so a cold and hot disagreement need not mean disequilibrium.
+**Li and Widrow (2021)** split Gaia giants by the size of their radial motion. The two halves gave midplane densities of 0.094 ($\sigma_z$ = 12.0 km/s) and 0.058 M⊙/pc³ (15.1 km/s). They blame coupling between radial and vertical motion, so a cold and hot disagreement need not mean disequilibrium.
 
 The accelerations are much closer. Calculated from their central values, the two halves agree within about 5% from 400 to 1,000 pc, but differ by 24% at 200 pc. The uncertainty on this comparison is not known, because the paper does not give the correlations between its fitted values.
 
@@ -50,7 +51,7 @@ Orbital Torus Imaging (OTI) infers acceleration from the pattern of mean abundan
 
 * **Horta et al. (2024)** applied it to vertical motion and found a local dark matter density of 0.011 ± 0.002 M⊙/pc³. They computed profiles for six abundance ratios, but gave no numerical comparison between them. They saw a spiral in some residuals and set it aside as small.
 * **Price-Whelan et al. (2025)** set out the general vertical model.
-* **Oeur et al. (2025)** tested it on one simulated galaxy with no current satellite interaction. The acceleration was within 1σ in 12 of 16 volumes, with a median difference of about 14 to 15%. Volumes with older stars and larger scale heights did worse. The authors blame coupling between radial and vertical motion. They compared volumes, and did not split the stars within a volume.
+* **Oeur et al. (2025)** tested it on one simulated galaxy with no current satellite interaction. The acceleration was within $1\sigma$ in 12 of 16 volumes, with a median difference of about 14 to 15%. Volumes with older stars and larger scale heights did worse. The authors blame coupling between radial and vertical motion. They compared volumes, and did not split the stars within a volume.
 * **Horta et al. (2026)** applied the method to the rotation curve.
 
 ## Methods that avoid the spatial selection function

@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using these details."
+title: "dualgrav: Stellar populations and the Milky Way’s gravity"
+abstract: >-
+  Tests of how well comparing stellar populations measures errors in Galactic
+  gravity estimates.
+type: software
+license: MIT
+authors:
+  - given-names: "Joe Salvador Thornhill"
+    family-names: "Heffer"
+    orcid: "https://orcid.org/0000-0001-8733-1117"
+version: "0.1.0"
+repository-code: "https://github.com/Joe-Heffer/dualgrav"
+url: "https://joe-heffer.github.io/dualgrav/"

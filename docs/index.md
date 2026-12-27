@@ -12,11 +12,11 @@ Take two groups of stars in the same place: a “cold” group with slow vertica
 
 There is a catch. Both groups can be wrong by the same amount, and then they agree on the wrong answer.
 
-This project asks how much of the disagreement comes from the disturbance, and how much of the error the comparison misses. The idea of comparing groups of stars [was published in 2017](https://arxiv.org/abs/1608.03338) by Banik, Widrow and Dodelson. The aim here is to find out how far it can be trusted.
+This project asks how much of the disagreement comes from the disturbance, and how much of the error the comparison misses. [Banik, Widrow and Dodelson (2017)](https://arxiv.org/abs/1608.03338) proposed using disagreement between populations to reveal disequilibrium. The aim here is to find out how far that test can be trusted.
 
 ![Simulated cold stars winding up in height and velocity after a kick, above the error in the gravity estimate over time for the cold and hot groups](figures/explain_toy.png)
 
-*Top: simulated stars wind into a spiral after a kick. Bottom: the error in the gravity estimate from each group as time passes. The [results page](results.md) has the details.*
+*Top: after a kick, a plot of the simulated stars’ height against vertical velocity winds into a spiral. This is a [phase spiral](glossary.md), not a spiral arm. Bottom: the error in the gravity estimate from each group as time passes. The [results page](results.md) has the details.*
 
 ## Where to look
 

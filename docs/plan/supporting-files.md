@@ -7,7 +7,7 @@ The plan draws on scripts and notes from an earlier folder. Only two of the scri
 | Script | What it does | In the repository |
 |---|---|---|
 | `dual-species-toy-simulation.py` | The original particle simulation | [Yes](https://github.com/Joe-Heffer/dualgrav/blob/main/archive/dual-species-toy-simulation.py) |
-| `dual-species-diagnostic-checks.py` | The noise-free check, false-signal estimates and σ² fit | [Yes](https://github.com/Joe-Heffer/dualgrav/blob/main/archive/dual-species-diagnostic-checks.py) |
+| `dual-species-diagnostic-checks.py` | The noise-free check, false-signal estimates and $\sigma^2$ fit | [Yes](https://github.com/Joe-Heffer/dualgrav/blob/main/archive/dual-species-diagnostic-checks.py) |
 | `phase-winding-check.py` | How far the spiral should wind at each velocity dispersion | No |
 | `abundance-contour-check.py` | Pointwise errors for each population, and an abundance-based estimate | No |
 | `baseline-population-check.py` | Error against velocity dispersion, with selection, tilt and noise added | No |
