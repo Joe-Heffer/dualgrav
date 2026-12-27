@@ -26,6 +26,11 @@ rotation, relative to a circular orbit. They set the horizontal motions of mock
 stars, and convert those of real stars. An error in them adds a nearly constant
 velocity in a small region, so it hardly changes a dispersion or a cross term."""
 
+CORRELATIONS = ("parallax_pmra_corr", "parallax_pmdec_corr", "pmra_pmdec_corr")
+"""Gaia's names for the correlations between errors in parallax and proper motion.
+They come from one fit to each star's path. The radial velocity comes from a
+separate instrument, so its error is taken to be independent."""
+
 # North Galactic pole in Gaia's coordinates, in degrees.
 _POLE_RA, _POLE_DEC = 192.85948, 27.12825
 _CENTRE_RA, _CENTRE_DEC = 266.40499, -28.93617
@@ -100,21 +105,50 @@ def vertical_velocity_variance(
     pmra_error: NDArray[np.float64],
     pmdec_error: NDArray[np.float64],
     radial_velocity_error: NDArray[np.float64],
+    parallax_pmra_corr: NDArray[np.float64] | float = 0.0,
+    parallax_pmdec_corr: NDArray[np.float64] | float = 0.0,
+    pmra_pmdec_corr: NDArray[np.float64] | float = 0.0,
 ) -> NDArray[np.float64]:
     """Variance of ``vertical_velocity`` from measurement errors, in (km/s)².
 
-    This is the first-order result. It treats the errors as independent, and
-    leaves out the errors in the Sun's velocity and in the zero point.
+    This is the first-order result. It leaves out the errors in the Sun's velocity
+    and in the zero point. The last three arguments are Gaia's correlations between
+    the errors, from -1 to 1. Without them the errors are treated as independent.
     """
     away, along_ra, along_dec = _pole_components(ra_deg, dec_deg)
     scale = MAS_PER_YEAR_TO_KMS / parallax
     across = scale * (pmra * along_ra + pmdec * along_dec)
+    # Change in velocity when each measurement is wrong by one standard error.
+    from_parallax = -across * parallax_error / parallax
+    from_pmra = scale * along_ra * pmra_error
+    from_pmdec = scale * along_dec * pmdec_error
     return (
         (away * radial_velocity_error) ** 2
-        + (scale * along_ra * pmra_error) ** 2
-        + (scale * along_dec * pmdec_error) ** 2
-        + (across * parallax_error / parallax) ** 2
+        + from_pmra**2
+        + from_pmdec**2
+        + from_parallax**2
+        + 2 * parallax_pmra_corr * from_parallax * from_pmra
+        + 2 * parallax_pmdec_corr * from_parallax * from_pmdec
+        + 2 * pmra_pmdec_corr * from_pmra * from_pmdec
     )
+
+
+def _galactic_directions(
+    ra_deg: NDArray[np.float64], dec_deg: NDArray[np.float64]
+) -> tuple[NDArray[np.float64], NDArray[np.float64], NDArray[np.float64]]:
+    """Return three unit vectors at each star, in Galactic coordinates.
+
+    They point away from the Sun, along increasing right ascension, and along
+    increasing declination. The first axis holds the components.
+    """
+    ra, dec = np.radians(ra_deg), np.radians(dec_deg)
+    zero = np.zeros_like(ra)
+    away = np.stack([np.cos(dec) * np.cos(ra), np.cos(dec) * np.sin(ra), np.sin(dec)])
+    along_ra = np.stack([-np.sin(ra), np.cos(ra), zero])
+    along_dec = np.stack(
+        [-np.sin(dec) * np.cos(ra), -np.sin(dec) * np.sin(ra), np.cos(dec)]
+    )
+    return GALACTIC_AXES @ away, GALACTIC_AXES @ along_ra, GALACTIC_AXES @ along_dec
 
 
 def galactocentric_motion(
@@ -134,17 +168,11 @@ def galactocentric_motion(
         of the Sun towards rotation, and ``v_radius`` and ``v_z`` in km/s.
         ``v_radius`` is positive away from the centre.
     """
-    ra, dec = np.radians(ra_deg), np.radians(dec_deg)
-    zero = np.zeros_like(ra)
-    away = np.stack([np.cos(dec) * np.cos(ra), np.cos(dec) * np.sin(ra), np.sin(dec)])
-    along_ra = np.stack([-np.sin(ra), np.cos(ra), zero])
-    along_dec = np.stack(
-        [-np.sin(dec) * np.cos(ra), -np.sin(dec) * np.sin(ra), np.cos(dec)]
-    )
+    away, along_ra, along_dec = _galactic_directions(ra_deg, dec_deg)
     scale = MAS_PER_YEAR_TO_KMS / np.asarray(parallax)
-    x, y, _ = GALACTIC_AXES @ away * 1000 / parallax
-    towards_centre, along_rotation, up = GALACTIC_AXES @ (
-        away * radial_velocity + scale * (along_ra * pmra + along_dec * pmdec)
+    x, y, _ = away * 1000 / parallax
+    towards_centre, along_rotation, up = away * radial_velocity + scale * (
+        along_ra * pmra + along_dec * pmdec
     )
     towards_centre = towards_centre + SUN_HORIZONTAL_KMS[0]
     along_rotation = along_rotation + ROTATION_KMS + SUN_HORIZONTAL_KMS[1]
@@ -164,34 +192,65 @@ def radial_noise(
     """Effect of measurement errors on the radial velocity, in (km/s)².
 
     One wrong parallax changes both velocities of a star, so errors alone can make
-    radial and vertical motion look coupled. This is the first-order result. As in
-    ``vertical_velocity_variance``, the errors are treated as independent.
+    radial and vertical motion look coupled. This is the first-order result, from
+    exact derivatives. It is finite however large the errors are, but becomes a poor
+    guide to the scatter when the parallax error is a large part of the parallax.
 
     Args:
         stars: The arguments of ``galactocentric_motion`` by name, with ``ra`` and
-            ``dec`` for the position, and an ``_error`` for each measurement.
+            ``dec`` for the position, and an ``_error`` for each measurement. Any of
+            ``CORRELATIONS`` that is missing is taken to be zero.
 
     Returns:
         The variance of ``v_radius``, and its covariance with ``v_z``.
     """
-    position = (stars["ra"], stars["dec"])
-    names = ("parallax", "pmra", "pmdec", "radial_velocity")
-    variance = np.zeros_like(stars["parallax"])
-    covariance = np.zeros_like(variance)
-    for changed in names:
-        moved = [
-            galactocentric_motion(
-                *position,
-                *(
-                    stars[name] + (sign * stars[f"{name}_error"] * (name == changed))
-                    for name in names
-                ),
-            )
-            for sign in (1, -1)
-        ]
-        radial, vertical = (
-            (moved[0][name] - moved[1][name]) / 2 for name in ("v_radius", "v_z")
-        )
+    away, along_ra, along_dec = _galactic_directions(stars["ra"], stars["dec"])
+    parallax = stars["parallax"]
+    motion = galactocentric_motion(
+        stars["ra"],
+        stars["dec"],
+        parallax,
+        stars["pmra"],
+        stars["pmdec"],
+        stars["radial_velocity"],
+    )
+    x, y, _ = away * 1000 / parallax
+    radius = motion["radius"]
+    # Unit vector away from the centre of the Galaxy, along the plane.
+    outward = np.stack([(x - SUN_RADIUS_PC) / radius, y / radius])
+    around = np.stack([outward[1], -outward[0]])
+
+    def velocities(vector: NDArray[np.float64]) -> NDArray[np.float64]:
+        """Radial and vertical parts of a velocity, at a fixed position."""
+        return np.stack([(outward * vector[:2]).sum(axis=0), vector[2]])
+
+    scale = MAS_PER_YEAR_TO_KMS / parallax
+    across = scale * (along_ra * stars["pmra"] + along_dec * stars["pmdec"])
+    velocity = away * stars["radial_velocity"] + across
+    # A larger parallax lowers the speed across the sky. It also moves the star
+    # towards the Sun, which turns the outward direction.
+    v_around = around[0] * (velocity[0] + SUN_HORIZONTAL_KMS[0]) + around[1] * (
+        velocity[1] + ROTATION_KMS + SUN_HORIZONTAL_KMS[1]
+    )
+    per_parallax = -velocities(across) / parallax
+    per_parallax[0] -= v_around * (around[0] * x + around[1] * y) / (radius * parallax)
+
+    # Changes in both velocities when each measurement is wrong by one standard error.
+    changes = {
+        "parallax": per_parallax * stars["parallax_error"],
+        "pmra": velocities(scale * along_ra) * stars["pmra_error"],
+        "pmdec": velocities(scale * along_dec) * stars["pmdec_error"],
+        "radial_velocity": velocities(away) * stars["radial_velocity_error"],
+    }
+    variance = np.zeros_like(radius)
+    covariance = np.zeros_like(radius)
+    for radial, vertical in changes.values():
         variance += radial**2
         covariance += radial * vertical
+    for name in CORRELATIONS:
+        if name not in stars:
+            continue
+        first, second = (changes[part] for part in name.split("_")[:2])
+        variance += 2 * stars[name] * first[0] * second[0]
+        covariance += stars[name] * (first[0] * second[1] + second[0] * first[1])
     return variance, covariance

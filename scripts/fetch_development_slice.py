@@ -99,7 +99,7 @@ GAIA_COLUMNS = (
 )
 GAIA_VELOCITY_COLUMNS = (
     "source_id, ra, dec, pmra, pmra_error, pmdec, pmdec_error, radial_velocity, "
-    "radial_velocity_error"
+    "radial_velocity_error, parallax_pmra_corr, parallax_pmdec_corr, pmra_pmdec_corr"
 )
 GAIA_QUERY = """\
 SELECT {columns}

@@ -26,6 +26,7 @@ from numpy.typing import NDArray
 from select_first_pass_sample import WINDOW_CENTRES_PC, WINDOW_HALF_WIDTH_PC
 
 from dualgrav.kinematics import (
+    CORRELATIONS,
     ROTATION_KMS,
     SUN_HORIZONTAL_KMS,
     SUN_RADIUS_PC,
@@ -71,7 +72,7 @@ def tilt_rows(stars: dict[str, NDArray], tier: str) -> list[dict[str, object]]:
     )
     radial_noise_variance, cross_noise = radial_noise(stars)
     vertical_noise_variance = vertical_velocity_variance(
-        *arguments, *(stars[name] for name in ERROR_ARGUMENTS)
+        *arguments, *(stars[name] for name in (*ERROR_ARGUMENTS, *CORRELATIONS))
     )
     toy_pull = np.abs(POTENTIAL.acceleration(z)) / KMS_TO_PC_PER_MYR
     rows = []
