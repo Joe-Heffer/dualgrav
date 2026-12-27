@@ -1,5 +1,8 @@
 # Stellar populations and the Milky Way’s gravity
 
+[![CI](https://github.com/Joe-Heffer/dualgrav/actions/workflows/ci.yml/badge.svg)](https://github.com/Joe-Heffer/dualgrav/actions/workflows/ci.yml)
+[![References](https://github.com/Joe-Heffer/dualgrav/actions/workflows/references.yml/badge.svg)](https://github.com/Joe-Heffer/dualgrav/actions/workflows/references.yml)
+
 **Can two groups of stars tell us when we have measured the Milky Way’s gravity wrongly?**
 
 We can’t see dark matter, but we can see how stars move. Stars near the Sun bob up and down through the disc of the Milky Way, and their motion shows how strongly gravity pulls them back. From that, astronomers can estimate how much matter is there, including dark matter.
