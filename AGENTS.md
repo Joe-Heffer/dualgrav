@@ -42,7 +42,7 @@ uv run python scripts/toy_reference_table.py
 ## Research rules
 
 * Decision thresholds are fixed before runs. Never adjust one after seeing a result
-* Use only the development slice of real data until the analysis choices are fixed. The slice is not yet defined, so do not download survey data
+* Use only the development slice of real data until the analysis choices are fixed. The slice is Galactic longitude 60° to 120°, defined in `docs/decisions/0002-development-slice.md`. Do not download survey data outside it
 * Keep training and held-out simulation runs separate
 * Compare populations using the same estimator, and report the estimator with every result
 * Do not report the correlation between the population difference and the cold population’s error as evidence. It is high by construction
