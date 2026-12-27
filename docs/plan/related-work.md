@@ -11,6 +11,7 @@ What these papers mean for the project is under [Prior work](prior-work.md). Man
 * [arXiv:2401.04571](https://arxiv.org/abs/2401.04571): Widmark and Naik (2024). Four samples split by magnitude agree well overall. The authors expect the hotter sample to suffer more from disequilibrium
 * [arXiv:2205.01129](https://arxiv.org/abs/2205.01129): Buckley et al. (2022). Suggests comparing tracer subpopulations to measure disequilibrium
 * [arXiv:2309.17405](https://arxiv.org/abs/2309.17405): Cheng et al. (2024). Different results from the thin and thick discs
+* [arXiv:1711.03103](https://arxiv.org/abs/1711.03103): Schutz et al. (2018). A, F and early G stars fitted separately as a check for disequilibrium, citing Banik et al.
 * [arXiv:1808.05603](https://arxiv.org/abs/1808.05603): Buch et al. (2019). Compares A, F and G stars
 * Bovy and Rix (2013), ApJ 779, 115: uses 43 abundance-selected populations as separate tracers
 * [arXiv:2101.07080](https://arxiv.org/abs/2101.07080): Li and Widrow (2021). Different midplane densities, but similar accelerations from 400 to 1,000 pc, from stars with small and large radial motion
@@ -40,7 +41,9 @@ What these papers mean for the project is under [Prior work](prior-work.md). Man
 * [arXiv:2606.31042](https://arxiv.org/abs/2606.31042): Donlon, Chakrabarti and D’Onghia (2026). Direct accelerations compared with steady-state modelling
 * [arXiv:2009.02343](https://arxiv.org/abs/2009.02343): Ghosh et al. (2022). Breathing motions by age in one simulation and Gaia DR2. The oldest stars breathe least, and the authors favour spiral arms as the driver
 * [arXiv:2112.07657](https://arxiv.org/abs/2112.07657): Naik et al. (2022). Learning accelerations in the solar neighbourhood with flows. In a mock with 10% of stars kicked, errors fell from about 10% to 5% at 200 Myr and were gone by 500 Myr. The potential was fixed
-* [arXiv:2011.02490](https://arxiv.org/abs/2011.02490): Widmark et al. (2021). Regions near the Sun disagree. The authors favour a time-varying structure such as a breathing mode
+* [arXiv:2011.02490](https://arxiv.org/abs/2011.02490): Widmark, de Salas and Monari (2021). Almost all of 120 samples, from 40 areas near the Sun, give a potential that is too steep close to the plane. The authors favour a time-varying structure such as a breathing mode. Some areas also disagree with each other
+* [arXiv:2106.07076](https://arxiv.org/abs/2106.07076): Kipper et al. (2021). A fit of the local acceleration field with a non-stationary term that depends on angular momentum
+* [arXiv:1805.12449](https://arxiv.org/abs/1805.12449): Chequers, Widrow and Darling (2018). Bending waves in a 3D simulation with thin and thick discs
 * [arXiv:2009.04495](https://arxiv.org/abs/2009.04495): Salomon et al. (2020). Dark matter density of about 0.013 M⊙/pc³ north of the plane and 0.010 south. They report the sides separately and treat the north as less reliable
 * [arXiv:2212.11987](https://arxiv.org/abs/2212.11987): the phase spiral in Gaia DR3, with estimates of its age
 

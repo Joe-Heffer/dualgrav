@@ -17,11 +17,12 @@ Each stage ends with a rule for continuing. Thresholds are fixed before the runs
 * Trace the papers that cite Banik et al., Sivertsson et al. (2018) and Cheng et al. (done, except in NASA ADS)
 * Trace the papers that cite Horta et al. (2024) and Price-Whelan et al. (2025) (done, except in NASA ADS)
 * Check the Banik and Cheng citation lists in NASA ADS
+* Trace the papers that cite Kipper et al. (2021) (OpenAlex done, NASA ADS and Semantic Scholar not done)
 * Read [arXiv:2612.28792](https://arxiv.org/abs/2612.28792) on the spiral in stars of different ages (done). It infers no potential
 
 **Continue if** items 1 and 3 under [What this project would add](prior-work.md#what-this-project-would-add) are still open.
 
-**Status on 26 December 2026: provisionally met.** Both are open in the narrower form given there. Stage 1 can start on the 1D work. Finish the ADS check before starting the 3D runs.
+**Status on 27 December 2026: provisionally met.** Both are open in the narrower form given there. A [third search](prior-work.md#limits-of-the-searches) found nothing that closes either. Stage 1 can start on the 1D work. Finish the ADS check before starting the 3D runs.
 
 ## Stage 1: shared error
 
@@ -44,7 +45,7 @@ Use Jeans estimates throughout for the population comparison. Judge every thresh
 
 ### Move to 3D
 
-* Repeat in at least one public 3D simulation of a disturbed disc. Candidates are Asano et al. (2025) and model M1 of Hunt et al. (2021). If they lack separate populations, weight particles by their vertical action before the disturbance and keep the weights fixed
+* Repeat in at least one public 3D simulation of a disturbed disc. Candidates are Asano et al. (2025), model M1 of Hunt et al. (2021) and Chequers et al. (2018). The Chequers runs have separate thin and thick discs of 2.5 million particles each. They were built to study bending, so check how much breathing they contain. The paper gives no link to the data, so the authors would have to be asked. If the runs used lack separate populations, weight particles by their vertical action before the disturbance and keep the weights fixed
 * Include a 3D run with spiral arms, and a bar if possible. Check that old stars breathe less at fixed height, then test whether pointwise estimates still agree between populations
 * In the 3D simulation, compare the contour shapes of the populations in height and vertical velocity, before and after the disturbance. Compare pointwise estimates, so that differences in weighting do not count. Weighting particles by vertical action alone may build in identical shapes, so also define populations by birth radius, age or radial action
 * In 3D, report every result separately for underdense, average and overdense regions. Haines et al. found that the two sides can agree and still be wrong in underdense regions, so model 9 may fail there
@@ -74,7 +75,7 @@ Report how many held-out cases have an error above 10%, for each breathing stren
 
 ## Stage 2: published disagreements
 
-* Reproduce the Cheng et al. thin and thick disc result
+* Reproduce the Cheng et al. thin and thick disc result, with both the differential and the integral forms. Vary the tilt term separately within each form
 * Reproduce the Sivertsson et al. (2018) result with and without tilt. The disagreement appears only with tilt, so test whether the tilt model causes it
 * Reproduce the Li and Widrow cold and hot result, and compare accelerations with full uncertainties at 200, 400, 800 and 1,200 pc. Then repeat it with stars split by abundance. This tests whether splitting by orbit creates the disagreement near the plane
 * Report acceleration at several heights as well as density in every comparison. A small acceleration difference near the plane can become a large density difference

@@ -12,6 +12,7 @@ A short list of the papers that matter most here. The full reading list is under
 * Bovy and Rix (2013), ApJ 779, 115: an earlier use of several populations to measure gravity
 * [Zhang et al. (2013)](https://arxiv.org/abs/1209.0256): an earlier use of several populations, with one shared potential
 * [Sivertsson et al. (2018)](https://arxiv.org/abs/1708.07836): results from α-young and α-old stars, with and without tilt
+* [Schutz et al. (2018)](https://arxiv.org/abs/1711.03103): A, F and early G stars compared as a check for disequilibrium
 * [Cheng et al. (2024)](https://arxiv.org/abs/2309.17405): different results from the thin and thick discs
 * [Li and Widrow (2021)](https://arxiv.org/abs/2101.07080): stars split by the size of their radial motion
 
@@ -20,6 +21,9 @@ A short list of the papers that matter most here. The full reading list is under
 * [Haines et al. (2019)](https://arxiv.org/abs/1903.00607): bias on each side of the plane in a simulated disturbed disc
 * [Sivertsson et al. (2022)](https://arxiv.org/abs/2201.01822): steady-state methods tested on a wobbling disc
 * [An et al. (2021)](https://arxiv.org/abs/2106.05981): when a distribution fixes the potential
+* [Kipper et al. (2021)](https://arxiv.org/abs/2106.07076): a fit of the local acceleration field that allows for change with time
+* [Chequers et al. (2018)](https://arxiv.org/abs/1805.12449): bending waves in a 3D simulation with thin and thick discs
+* [Widmark, de Salas and Monari (2021)](https://arxiv.org/abs/2011.02490): the same unexpected result in almost all of 120 samples near the Sun
 
 ## Breathing and the phase spiral
 
