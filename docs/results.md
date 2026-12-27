@@ -8,7 +8,7 @@ All results on this page are simulated. The sizes of the errors are not predicti
 
 *Fixed potential, breathing kick, Jeans estimator with the mean velocity subtracted, at 400 pc. [Parameters and commit](figures/explain_figures.json).*
 
-Stars that travel further from the plane take longer to return, so a plot of height against vertical velocity winds into a phase spiral. This is not a spiral arm. The model has no horizontal dimensions, so it cannot form arms. While it winds, the steady-state estimate swings above and below the truth. The swings fade sooner for the hot population.
+Stars that travel further from the plane take longer to return, so a plot of height against vertical velocity winds into a phase spiral. [Antoja et al. (2018)](https://arxiv.org/abs/1804.10196) found one in Gaia data. This is not a spiral arm. The model has no horizontal dimensions, so it cannot form arms. While it winds, the steady-state estimate swings above and below the truth. The swings fade sooner for the hot population.
 
 ## Errors in the fixed potential
 
@@ -31,7 +31,7 @@ RMS errors at 400 pc, where the true acceleration is 1.54 towards the plane:
 
 * The cold error is larger than the hot error in every row.
 * The halo supplies about 0.19 of the acceleration at this height. For the first 300 Myr, the cold error is of similar size.
-* These models leave out tilt and selection effects, which affect hot stars more. They do not show that hot stars are the better choice in practice.
+* These models leave out tilt ([Büdenbender et al. (2015)](https://arxiv.org/abs/1407.4808)) and selection effects, which affect hot stars more. They do not show that hot stars are the better choice in practice.
 
 ## Errors with self-gravity
 
