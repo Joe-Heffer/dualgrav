@@ -160,11 +160,14 @@ The fixed potential was run to 1,500 Myr at the converged all-estimator settings
 | Uniform | 800 | 900 to 1,200 | 0.128 | 0.008 | 0.122 |
 | Uniform | 800 | 1,200 to 1,500 | 0.073 | 0.006 | 0.069 |
 
-The uniform-kick rows exaggerate both the error and the difference because this model omits self-gravity.
+**Do not read the uniform-kick rows as late-time predictions.** This model omits self-gravity, which changes them in two ways:
+
+* The cold–hot difference is exaggerated. With self-gravity it [disappears](#averaging-the-two-sides-of-the-plane)
+* The error does not fade with self-gravity. In a uniform halo the disc [bobs as a rigid body](../methods/rigid-motion.md), with nothing to damp it. For a 5 km/s kick and this halo, the formula gives an RMS error of 0.077 over a full cycle, at every height. That is larger than every 400 pc value in the table
 
 ### Frequency spread and envelope decay
 
-In `src/dualgrav/mixing.py`, the spread in vertical orbital frequency $\sigma_\Omega$ sets the winding rate. Globally over the isothermal population, cold stars (12 km/s) have $\sigma_\Omega = 0.00532$ rad/Myr ($1/\sigma_\Omega = 188$ Myr) and hot stars (25 km/s) have $\sigma_\Omega = 0.01126$ rad/Myr ($1/\sigma_\Omega = 89$ Myr). Locally, at fixed height:
+In `src/dualgrav/mixing.py`, the spread in vertical orbital frequency $\sigma_\Omega$ is a rough measure of how fast the phase spiral winds. Globally over the isothermal population, cold stars (12 km/s) have $\sigma_\Omega = 0.00532$ rad/Myr ($1/\sigma_\Omega = 188$ Myr) and hot stars (25 km/s) have $\sigma_\Omega = 0.01126$ rad/Myr ($1/\sigma_\Omega = 89$ Myr). Turns are $\sigma_\Omega t/2\pi$, the spread in phase after a time $t$. Locally, at fixed height:
 
 | Population | Height (pc) | $\sigma_\Omega$ (rad/Myr) | $1/\sigma_\Omega$ (Myr) | Turns at 600 Myr | Turns at 1,500 Myr |
 |---|---|---|---|---|---|
@@ -173,7 +176,7 @@ In `src/dualgrav/mixing.py`, the spread in vertical orbital frequency $\sigma_\O
 | Hot (25 km/s) | 400 | 0.00636 | 157 | 0.61 | 1.52 |
 | Hot (25 km/s) | 800 | 0.00330 | 303 | 0.32 | 0.79 |
 
-Using a 50 Myr sliding RMS envelope of the `jeans_central` error, the last times it falls below 50%, 25% and 10% of its peak are:
+Using a 50 Myr sliding RMS envelope of the `jeans_central` error, the last times it falls below 50%, 25% and 10% of its own peak are:
 
 | Kick | Height (pc) | Population | $t_{50}$ (Myr) | $t_{25}$ (Myr) | $t_{10}$ (Myr) | $2t_{50} - t_{25}$ (Myr) |
 |---|---|---|---|---|---|---|
@@ -186,11 +189,11 @@ Using a 50 Myr sliding RMS envelope of the `jeans_central` error, the last times
 | Uniform | 800 | Cold | 842 | 1,127 | not reached | 556 |
 | Uniform | 800 | Hot | 282 | 411 | 591 | 153 |
 
-* **Hot stars decay sooner in this fixed potential.** Their local frequency spread is 2.6 to 2.9 times wider than the cold stars’ spread, so their error envelope drops below each threshold roughly 2 to 3 times earlier
+* **Hot stars decay sooner in this fixed potential.** Their local frequency spread is 2.6 to 2.9 times wider than the cold stars’ spread, and their error envelope drops below each threshold 2 to 4 times earlier. These are two populations in one potential, so this does not show that decay time scales with the spread
 * **The `2t50 - t25` measure is rough.** For a delayed pure exponential it recovers the delay, but real envelopes are smoothed over 50 Myr and are not pure exponentials. For `least_squares` after a breathing kick, it is −7 Myr (cold, 400 pc) and −38 Myr (hot, 800 pc)
 * **This does not test self-gravity.** Whether self-gravity delays the start of mixing differently for hot and cold stars remains open under [#93](https://github.com/Joe-Heffer/dualgrav/issues/93) and [#59](https://github.com/Joe-Heffer/dualgrav/issues/59)
 
-*Run with `scripts/late_convergence.py --workers 2` from base commit `9c1e035` (script uncommitted at run time), with no random numbers.*
+*Run with `scripts/late_convergence.py --workers 2` from base commit `9c1e035` (script uncommitted at run time), with no random numbers. A second run, at commit `63d6acd`, gave the same figures.*
 
 ## Not done yet
 
