@@ -12,7 +12,7 @@ This page fixes how the vertical acceleration is estimated from the [first-pass 
 | Estimators | `jeans_central` is the main result. `jeans_raw` is reported beside it |
 | Distance | The inverse of the corrected parallax, as in the sample |
 | Vertical velocity | Radial velocity, proper motion and distance combined, plus 7.25 km/s for the Sun ([arXiv:0912.3693](https://arxiv.org/abs/0912.3693)) |
-| Velocity errors | The variance from parallax, proper motion and radial velocity errors is subtracted from each star’s squared velocity |
+| Velocity errors | The variance from parallax, proper motion and radial velocity errors is subtracted from each star’s squared velocity. It includes [Gaia’s correlations](#correlated-errors) between the parallax and proper motion errors |
 | Velocity cuts | None. A cut would lower the dispersion by an amount that depends on the population |
 | Error bars | One standard error, for sampling noise only |
 | Difference | Low-α estimate minus high-α estimate. The two errors add in quadrature, because no star is in both |
@@ -21,6 +21,12 @@ This page fixes how the vertical acceleration is estimated from the [first-pass 
 Two checks are reported with the result: Tier 1, and Tier 2 without subtracting velocity errors. Neither replaces the main result.
 
 There is no pass mark for real stars. The difference and its error are reported for each window, whatever they are.
+
+### Correlated errors
+
+Gaia fits parallax and proper motion together, so their errors are correlated. The correlations depend on how Gaia scanned each part of the sky, so they can change with height. Gaia publishes them for each star as `parallax_pmra_corr`, `parallax_pmdec_corr` and `pmra_pmdec_corr`. The radial velocity comes from a separate instrument, and its error is taken to be independent.
+
+The errors are carried through to first order, with exact derivatives. This is a poor guide when the parallax error is a large part of the parallax. The sample keeps it [below 10%](sample.md#cuts).
 
 ## The mock
 
@@ -32,7 +38,7 @@ The mock tests the whole chain, from Gaia measurements to acceleration. It uses 
 * It is run with perfect measurements, and with Gaussian errors of 0.02 mas in parallax, 0.02 mas/yr in proper motion and 1.5 km/s in radial velocity
 * It is repeated 400 times
 
-It contains no missing stars, dust, chemical mixing, tilt or disturbance.
+Its measurement errors are independent of each other. It contains no missing stars, dust, chemical mixing, tilt or disturbance.
 
 ### Pass marks
 
