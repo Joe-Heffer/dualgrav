@@ -5,13 +5,13 @@ Questions, bug reports and corrections are welcome. So are small fixes to the co
 ## Before you start
 
 * [Open an issue](https://github.com/Joe-Heffer/dualgrav/issues) before a large change, or one that affects the method or the results
-* The [project plan](docs/plan.md) sets the scientific direction. Suggest changes to it in an issue
-* Do not put personal data, survey data, PDFs or generated results in a commit. See the [repository specification](docs/specs/repository.md)
-* If you work with real data, use only the [development slice](docs/specs/development-slice.md)
+* The [question](docs/project/question.md) and the [study design](docs/study/stages.md) set the scientific direction. Suggest changes to them in an issue
+* Do not put personal data, survey data, PDFs or generated results in a commit. See the [repository conventions](docs/code/contributing.md)
+* If you work with real data, use only the [development slice](docs/methods/sample.md#the-development-slice)
 
 ## Making a change
 
-Set up the project as described in [getting started](docs/getting-started.md). Work on a branch and open a pull request against `main`.
+Set up the project as described in [getting started](docs/code/getting-started.md). Work on a branch and open a pull request against `main`.
 
 Run these checks before you open it:
 
@@ -32,15 +32,15 @@ uv run --group docs mkdocs build --strict
 * A new physics function needs a test against a known answer or a limiting case
 * If a test fails, find the cause. Do not loosen a tolerance or change a reference value to make it pass
 * Ask before adding a runtime dependency
-* Update the relevant page in [`docs/specs/`](docs/specs/) in the same pull request as the code
-* After adding a citation, follow the [references specification](docs/specs/references.md)
+* Update the relevant page in [`docs/`](docs/) in the same pull request as the code
+* After adding a citation, follow the [reference steps](docs/code/contributing.md#references)
 * Write in plain British English with short sentences. State what a result does not show
 
 [AGENTS.md](AGENTS.md) has the full conventions, including units and research rules. They apply to people as well as coding agents.
 
 ## Use of AI
 
-You may use AI tools. You are responsible for what you submit. Name the tool in a `Co-Authored-By` line in the commit. See [how AI is used](docs/specs/ai-use.md).
+You may use AI tools. You are responsible for what you submit. Name the tool in a `Co-Authored-By` line in the commit. See [how AI is used](docs/code/ai-use.md).
 
 ## Licence
 
