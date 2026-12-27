@@ -1,10 +1,10 @@
 """Draw figures that explain the method, and write their metadata.
 
 The figures show the development slice and the choice of two populations from
-docs/specs/, the populations in the toy model, and a toy population after a
+docs/methods/, the populations in the toy model, and a toy population after a
 breathing kick with the error in a steady-state estimate. The last figure shows the
 first-pass estimates from real stars. None of these reads survey data. Star counts are
-copied from docs/specs/first-pass-sample.md, and estimates from docs/first-pass.md.
+copied from docs/methods/sample.md, and estimates from docs/results/first-pass.md.
 
 Two more figures show the real stars: their chemistry, and their numbers against height.
 They are drawn only if scripts/select_first_pass_sample.py has written the stars to the
@@ -39,7 +39,7 @@ from dualgrav.provenance import run_metadata
 from dualgrav.simulation import Grid, simulate
 from dualgrav.units import KMS_TO_PC_PER_MYR
 
-# The development slice and first-pass sample, from docs/specs/.
+# The development slice and first-pass sample, from docs/methods/sample.md.
 LONGITUDE_DEG = (60.0, 120.0)
 DISTANCE_KPC = (0.5, 2.0)
 ABS_HEIGHT_PC = (200.0, 1200.0)
@@ -51,7 +51,7 @@ PARALLAX_ERROR_LIMIT_PERCENT = 10
 RUWE_LIMIT = 1.4
 ALPHA_GAP_DEX = 0.05
 MINIMUM_STARS = {"high": 10_000, "low": 2_000}
-# Tier 2 results from docs/specs/first-pass-sample.md. The data are not read here.
+# Tier 2 results from docs/methods/sample.md. The data are not read here.
 STAR_COUNTS = {"low": 41_781, "gap": 4_945, "high": 5_114}
 LINE_MINIMA = (
     (-0.55, 0.191),
@@ -60,7 +60,7 @@ LINE_MINIMA = (
     (-0.25, 0.153),
     (0.05, 0.085),
 )
-# Tier 2 `jeans_central` results from docs/first-pass.md: the pull towards the
+# Tier 2 `jeans_central` results from docs/results/first-pass.md: the pull towards the
 # plane and its standard error in km/s/Myr, at each height in pc.
 FIRST_PASS_PULL = {
     "low": {

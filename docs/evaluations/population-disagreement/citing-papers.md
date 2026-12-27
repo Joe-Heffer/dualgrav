@@ -2,7 +2,7 @@
 
 !!! note "AI-generated list, December 2026"
 
-    Kept as supplied, apart from this note. Entry 46, Kipper et al. (2021), cites Banik only for vertical motions, but the paper matters more than that suggests. See [Fitting a disequilibrium term](../../plan/prior-work.md#fitting-a-disequilibrium-term). Entry 33, Chequers et al. (2018), is a 3D simulation with thin and thick discs.
+    Kept as supplied, apart from this note. Entry 46, Kipper et al. (2021), cites Banik only for vertical motions, but the paper matters more than that suggests. See [Fitting a disequilibrium term](../../project/prior-work.md#fitting-a-disequilibrium-term). Entry 33, Chequers et al. (2018), is a 3D simulation with thin and thick discs.
 
 INSPIRE (i), Semantic Scholar (s), OpenAlex (o). ADS not searched. "Use" summarises the citing sentence, not the whole paper.
 

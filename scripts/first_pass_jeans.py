@@ -2,7 +2,7 @@
 
 Both go through ``estimate_window``. The mock is a steady state with a known
 acceleration, seen through Gaia-like measurements, with as many stars in each
-window as the real sample. The choices are in docs/specs/first-pass-jeans.md.
+window as the real sample. The choices are in docs/methods/first-pass-jeans.md.
 
 The mock needs no data. For --real, first run fetch_development_slice.py with and
 without --velocities, and select_first_pass_sample.py. The real result supports
@@ -45,10 +45,10 @@ POTENTIAL = DiscHaloPotential()
 ESTIMATORS = {"jeans_central": True, "jeans_raw": False}
 """Whether each estimator subtracts the mean velocity."""
 
-# The mock. Dispersions are those the plan gives for a chemical split.
+# The mock. Dispersions are those in docs/study/data.md for a chemical split.
 MOCK_SIGMA_KMS = {"low_alpha": 19.0, "high_alpha": 37.0}
 MOCK_HORIZONTAL_SIGMA_KMS = {"low_alpha": 35.0, "high_alpha": 60.0}
-# Tier 2 stars in each window, from docs/specs/first-pass-sample.md.
+# Tier 2 stars in each window, from docs/methods/sample.md.
 MOCK_STARS_IN_WINDOW = {
     "low_alpha": (2_297, 15_188, 20_059, 3_483),
     "high_alpha": (855, 1_274, 1_283, 1_051),
@@ -200,7 +200,7 @@ def summarise_mock(results: NDArray[np.float64]) -> list[dict[str, object]]:
                             "scatter": f"{scatter:.4f}",
                             "mean_standard_error": f"{quoted.mean():.4f}",
                             "share_within_one_standard_error": f"{within.mean():.3f}",
-                            # Limits fixed in docs/specs/first-pass-jeans.md.
+                            # Limits fixed in docs/methods/first-pass-jeans.md.
                             "recovered": bool(
                                 abs(bias) < 4 * bias_error
                                 if errors == "perfect"

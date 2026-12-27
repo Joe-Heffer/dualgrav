@@ -2,7 +2,7 @@
 
 Each setting is made coarser and finer with the others at their defaults. One
 more run makes them all finer together. The limit and the rules are in
-docs/specs/convergence.md. The limit was fixed before the first run.
+docs/methods/convergence.md. The limit was fixed before the first run.
 
 Usage: uv run python scripts/convergence_table.py [--output-dir results]
 """

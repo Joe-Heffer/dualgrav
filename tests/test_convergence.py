@@ -1,6 +1,6 @@
 """A fast version of scripts/convergence_table.py.
 
-The limit is fixed in docs/specs/convergence.md. Never loosen it here. The full
+The limit is fixed in docs/methods/convergence.md. Never loosen it here. The full
 script covers later times and more levels for the self-gravitating disc.
 """
 

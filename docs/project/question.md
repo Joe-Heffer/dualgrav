@@ -1,0 +1,94 @@
+# The question
+
+> When stellar populations disagree about the Milky Way’s gravity, how much of the disagreement is caused by disequilibrium, and how much of the true error does it miss?
+
+The follow-on question is how much the missed error affects measurements of local dark matter.
+
+This page, the [theory](theory.md) and the [study design](../study/stages.md) define the research. Version 3.0, 27 December 2026. It reorganises version 2.19 of the plan. The hypotheses, methods, cuts and decision thresholds are unchanged. Earlier versions are in the git history.
+
+## Weighing the disc with stars
+
+Stars near the Sun move up and down through the Galactic plane while they orbit the Galaxy. Gravity pulls them back each time. The faster they move and the more tightly they are packed around the plane, the stronger the pull must be. [Oort (1932)](https://scixplorer.org/abs/1932BAN.....6..249O) used this to measure the pull near the Sun, and the [summary of the paper](../literature/oort-1932.md) explains how.
+
+The strength of the pull at different heights shows how much matter is present. Taking away the stars and gas leaves an estimate of the local dark matter. [Read (2014)](https://arxiv.org/abs/1404.1938) and [de Salas and Widmark (2021)](https://arxiv.org/abs/2012.11477) review these measurements.
+
+## The steady-state assumption
+
+A survey such as Gaia ([Gaia Collaboration (2023)](https://arxiv.org/abs/2208.00211)) gives one snapshot. It shows where stars are and how fast they move, but not how the pattern is changing. Most methods fill the gap by assuming that the pattern is steady ([de Salas and Widmark (2021)](https://arxiv.org/abs/2012.11477)).
+
+The Milky Way’s disc is not steady. Its stars form a spiral when plotted by height and vertical velocity, which is a sign that something disturbed them ([Antoja et al. (2018)](https://arxiv.org/abs/1804.10196)). This is called disequilibrium. A steady-state method reads the leftover motion as gravity, so its answer is wrong by an unknown amount.
+
+Simulations give different answers about the size of the error:
+
+* [Haines et al. (2019)](https://arxiv.org/abs/1903.00607) found that a steady-state method overestimates the surface density in underdense parts of a disturbed disc
+* [Sivertsson et al. (2022)](https://arxiv.org/abs/2201.01822) recovered the dark matter density of two simulated galaxies within their uncertainties, once they allowed for tilt and the rotation curve. They put the time-dependent terms at less than 10% of the dark matter density
+
+Two simple kinds of disturbance matter here ([Widrow et al. (2014)](https://arxiv.org/abs/1404.4069)):
+
+* **Bending:** the whole disc moves the same way
+* **Breathing:** the two sides move in opposite directions, away from the plane and back
+
+<div data-player="kicks" markdown>
+![Velocity and height distributions of the cold and hot toy populations](../figures/explain_populations.png)
+</div>
+
+*Simulated cold stars (12 km/s) in the fixed potential, after a 5 km/s kick. A uniform kick is a bending disturbance, and moves the disc from side to side. A breathing kick makes it thicker and thinner. [Parameters and commit](../figures/animation.json).*
+
+## Comparing two populations
+
+A population is a group of stars with something in common, such as age or chemistry. A cold population has small random velocities and stays near the plane. A hot population has larger ones and reaches greater heights.
+
+All stars at one place feel the same acceleration. [Banik, Widrow and Dodelson (2017)](https://doi.org/10.1093/mnras/stw2603) proposed using this to reveal disequilibrium.
+
+The difference between two populations’ estimates contains no gravity. It can only come from:
+
+* disequilibrium
+* selection effects, where a survey misses some stars more than others
+* the method itself
+
+This is similar to comparing two atomic species in the same field to separate gravity from other effects.
+
+Published comparisons show that the cause can be hard to identify. [Büdenbender et al. (2015)](https://arxiv.org/abs/1407.4808) found that groups of stars agreed only when tilt, the coupling between radial and vertical motion, was included. [Sivertsson et al. (2018)](https://arxiv.org/abs/1708.07836) used the same data with tilt included and found inconsistent results. They list tilt, the data, the rotation curve and disequilibrium as possible causes.
+
+## What the comparison can miss
+
+An error that both populations share cancels in the difference. Agreement is therefore not proof that the answer is right. In one simulated case from Banik et al., three populations agreed with each other far better than with the truth. The [summary of the paper](../literature/banik-widrow-dodelson-2017.md) has the details.
+
+## What the test is for
+
+The main use of the test is to detect breathing modes, where the two sides of the plane move in opposite directions. When the whole disc moves together, averaging the two sides removes most of the error with one population, and the population difference can miss it completely. The [toy model results](../results/toy-models.md#averaging-the-two-sides-of-the-plane) show both cases.
+
+Using the difference to correct the acceleration is still tested, but looks unlikely to pass.
+
+## Hypotheses
+
+The numbered models are defined under [Models to compare](../study/comparisons.md#models-to-compare).
+
+* **H1.** In held-out simulations, the population difference predicts the error in the two-sided average of the best single population better than assuming no error. The effect is expected mainly for breathing modes.
+* **H2.** Gaia data show population differences larger than the method’s own scatter, after allowing for tilt, selection and the rotation curve.
+* **H3.** For a class of disturbances named in advance, a joint model with several populations and a shared potential gives smaller errors than the best single population averaged over both sides of the plane. The result applies only to that class.
+* **H4.** Allowing for the error that the test misses changes the uncertainty on local dark matter density. This is reported as a range of allowed values as well as a best value.
+* **H5.** In held-out simulations with a visible spiral, a phase-spiral fit detects error that the populations share and their difference misses.
+* **H6.** In 3D simulations, two populations predict the error better than a velocity test on one population with the same total number of stars.
+
+H1 could make a paper alone, whichever way the answer falls. H3 is the most ambitious.
+
+## What the project can and cannot show
+
+It can show whether comparing populations is a reliable check on maps of the Galaxy’s gravity, and how much error the check misses. It cannot settle whether dark matter exists.
+
+A preprint from May 2026 ([arXiv:2605.10857](https://arxiv.org/abs/2605.10857)) reports that Milky Way data disfavour MOND at more than $13\sigma$. Its vertical analysis uses the phase spiral and does not assume a steady state. Its rotation curve does assume one. This project’s results on vertical forces would not test that claim directly.
+
+## What this project would add
+
+No paper found so far completes any of these. Several are partly done, so the claims are limited to what remains. This is provisional until the citation lists are checked in NASA ADS. [Prior work](prior-work.md) gives the evidence.
+
+1. **Error captured.** Measure how much of the true error the population difference captures in 3D simulations, over many snapshots, with false-alarm rates, selection and measurement errors. Banik et al. measured one 1D case, so the existence of shared error is not a new finding
+2. **Flow maps.** Apply the test to 3D acceleration maps made with normalising flows. Buckley et al. (2022), from the ClearPotential group, suggested comparing tracer subpopulations but did not do it
+3. **Budget of causes.** Assign a share of each published disagreement to disequilibrium, tilt, selection, the rotation curve and method error, and test the method on mocks. Showing that tilt or the density law does not explain a disagreement is already done
+4. **Shared potential.** Fit one shared potential with a constrained disequilibrium term for each population, and test it on vertical acceleration. Kipper et al. fitted a static potential with one non-stationary term to a single sample, so a joint fit with such a term is not new
+5. **Phase spiral.** Test whether the difference between a phase-spiral fit and a steady-state fit at the same place measures the error that all populations share
+6. **One population against two.** Calibrate a one-population velocity test against known acceleration error, and measure what a second population adds. The one-population test itself is not new
+7. **Two-sided averaging.** Measure the error that remains after averaging the two sides, by type of disturbance and local density. Haines et al. showed the effect without measuring the remainder
+
+Item 1 is the strongest claim. Item 2 is the most exposed to another group publishing first.

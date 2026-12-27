@@ -3,13 +3,13 @@
 The red clump and AspGap catalogues are all-sky files that cannot be filtered
 before transfer. This script streams them and keeps only rows with Galactic
 longitude 60° to 120°. Rows outside the slice are dropped in memory and are
-never written. See docs/specs/first-pass-sample.md.
+never written. See docs/methods/sample.md.
 
 By default, no radial velocity or proper motion is requested, because the line
 that divides the populations had to be fixed first. With --velocities, the script
-fetches only those, for the same Gaia stars. See docs/specs/first-pass-jeans.md.
+fetches only those, for the same Gaia stars. See docs/methods/first-pass-jeans.md.
 With --parent, it fetches giants near the red clump whatever their quality, to show
-where the sample loses stars. See docs/specs/count-audit.md.
+where the sample loses stars. See docs/results/count-audit.md.
 
 Each stage is skipped if its output exists, so a failed run can be repeated.
 
@@ -111,7 +111,7 @@ WHERE l >= {low} AND l < {high} AND ABS(b) > 5
 # Giants with the colour and brightness of the red clump, without the quality cuts.
 # The magnitude G - 1.9 (BP - RP) hardly changes with dust. The limits hold about 95%
 # of Tier 1 stars. ABS is there because the archive may take the logarithm before it
-# applies the parallax limit. See docs/specs/count-audit.md.
+# applies the parallax limit. See docs/results/count-audit.md.
 GAIA_PARENT_COLUMNS = GAIA_COLUMNS + ", radial_velocity_error, has_xp_continuous"
 GAIA_PARENT_QUERY = """\
 SELECT {columns}

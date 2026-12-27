@@ -2,7 +2,7 @@
 
 !!! warning "AI-generated search report, December 2026"
 
-    Kept as supplied, apart from this note. Check figures against the papers before quoting them. The [plan](../../plan/prior-work.md) takes precedence. Later checks against the papers found:
+    Kept as supplied, apart from this note. Check figures against the papers before quoting them. [Prior work](../../project/prior-work.md) takes precedence. Later checks against the papers found:
 
     * **Kipper et al. (2021)** is missing from the history. It fits a non-stationary term, which is a partial precedent for the plan’s shared-potential fit.
     * **Chequers et al. (2018)** is missing from the history. It is a 3D simulation with separate thin and thick discs.

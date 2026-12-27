@@ -1,0 +1,121 @@
+# Getting started
+
+Install [uv](https://docs.astral.sh/uv/), then run:
+
+```sh
+git clone https://github.com/Joe-Heffer/dualgrav.git
+cd dualgrav
+uv sync
+```
+
+Every script writes to `results/` unless given `--output-dir`. Each also writes a `.json` file with its parameters, random seed, git commit and package versions.
+
+## Toy model with a fixed potential
+
+```sh
+uv run python scripts/toy_reference_table.py
+```
+
+This takes a few seconds. It writes:
+
+* `toy_reference.csv`: RMS errors by kick, height, time window, estimator and population
+* `toy_reference.png`: error against time for both populations
+
+## Self-gravity
+
+To run the model where the disc moves in its own gravity:
+
+```sh
+uv run python scripts/self_gravity_table.py
+```
+
+This takes about a minute and writes two files to `results/`:
+
+* `self_gravity.csv`: RMS errors on each side of the plane and averaged, by kick, estimator and time window. The rows with no kick show the numerical error
+* `self_gravity.json`: parameters, random seed, git commit and package versions
+
+## Numerical convergence
+
+```sh
+uv run python scripts/convergence_table.py
+```
+
+This takes about 12 minutes on four cores. It repeats both models with coarser and finer settings, and writes:
+
+* `convergence.csv`: the change in every error, by setting, kick, estimator, height and time window
+* `convergence_summary.csv`: the largest change for each setting, and whether it is below the [limit](../methods/convergence.md)
+* `convergence_order.csv`: how fast the error falls as the time step is halved
+* `convergence.json`: parameters, random seed, git commit and package versions
+
+## Mock star samples
+
+```sh
+uv run python scripts/make_mock.py
+```
+
+This takes about a minute. It draws a million stars for each population, in a steady state and 200 Myr after a uniform or breathing kick. It writes:
+
+* `mock.npz`: height in pc and vertical velocity in km/s of every star
+* `mock.csv`: both Jeans estimates from the stars, with standard errors, next to the noise-free and true values
+
+## Sample of real stars
+
+
+```sh
+uv run python scripts/fetch_development_slice.py
+uv run python scripts/select_first_pass_sample.py
+```
+
+The first script streams up to about 2.5 GB and keeps about 260 MB in `data/`. It took about ten minutes. It fetches no velocities unless asked. The second writes `first_pass_counts.csv` and `first_pass_counts.json` to `results/`, and the selected stars to `data/`. The choices and counts are in the [sample page](../methods/sample.md).
+
+To estimate the acceleration from these stars:
+
+```sh
+uv run python scripts/fetch_development_slice.py --velocities
+uv run python scripts/first_pass_jeans.py --real
+```
+
+The first command fetches the velocities. The second writes `first_pass_jeans.csv` and `first_pass_jeans.json` to `results/`. The [first pass page](../results/first-pass.md) explains the result.
+
+To look for lost stars, after all of the commands above:
+
+```sh
+uv run python scripts/fetch_development_slice.py --parent
+uv run python scripts/audit_counts.py
+```
+
+The first command fetches giants near the red clump, whatever their quality, and can take ten minutes or more. The second takes a few seconds and writes tables and a figure whose names start with `count_audit`. The [count audit](../results/count-audit.md) explains them. The site uses the copies of the figure and its record in `docs/images/`.
+
+To check the same code on mock stars, which needs no data and takes about a minute and a half:
+
+```sh
+uv run python scripts/first_pass_jeans.py
+```
+
+This writes `first_pass_mock.csv` and `first_pass_mock.json`.
+
+Download only the [development slice](../methods/sample.md#the-development-slice) until the analysis choices are fixed.
+
+## Diagrams for this site
+
+```sh
+uv run python scripts/explain_figures.py
+```
+
+This draws the diagrams of the method. If the [selected stars](#sample-of-real-stars) are in `data/`, it also draws `first_pass_abundance.png` and `first_pass_heights.png`, which show the real stars. The site build has no survey data, so it uses the copies in `docs/images/`. If the sample changes, replace those copies and `first_pass_stars.json`. The other diagrams read no survey data. The site build runs it, together with the fixed potential script, so most of the pictures here stay up to date with the code.
+
+## Checks
+
+```sh
+uv run ruff check .
+uv run ruff format --check .
+uv run pytest
+```
+
+## Preview this site
+
+```sh
+uv run --group docs mkdocs serve
+```
+
+Then open <http://127.0.0.1:8000/dualgrav/>.

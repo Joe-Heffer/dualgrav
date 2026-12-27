@@ -1,6 +1,6 @@
 """Positions, cuts and the chemical split for the first-pass red clump sample.
 
-The choices are in docs/specs/first-pass-sample.md. Nothing here uses velocities.
+The choices are in docs/methods/sample.md. Nothing here uses velocities.
 """
 
 from dataclasses import dataclass

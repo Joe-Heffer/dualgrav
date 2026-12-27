@@ -14,6 +14,18 @@ from mkdocs.structure.files import File
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 OUTPUTS = {
+    "animation_data.py": (
+        "animation.json",
+        *(
+            f"animation_{kick}_{population}.png"
+            for kick in ("uniform", "breathing", "mixed")
+            for population in ("cold", "hot")
+        ),
+    ),
+    "self_gravity_figure.py": (
+        "self_gravity_errors.png",
+        "self_gravity_errors.json",
+    ),
     "explain_figures.py": (
         "explain_slice.png",
         "explain_selection.png",

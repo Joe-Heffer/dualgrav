@@ -2,7 +2,7 @@
 
 It asks where stars are lost, whether a wrong mid-plane explains the difference
 between north and south, and what the losses do to the first-pass estimates. It
-changes no cut and no first-pass result. See docs/specs/count-audit.md.
+changes no cut and no first-pass result. See docs/results/count-audit.md.
 
 First run fetch_development_slice.py three times (alone, with --velocities and with
 --parent), and select_first_pass_sample.py.
