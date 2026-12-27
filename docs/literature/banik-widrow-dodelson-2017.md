@@ -52,8 +52,8 @@ This paper proposed the test that the project examines. The points below are thi
 
 ## Check before quoting
 
-* **“20 per cent” from the truth.** Section 4 says that the three fits at 150 Myr differ from the truth by 20% and from each other by about 5%. Figures 9 and 11 show errors of about 10% above a few hundred parsecs. The plan quotes the 20% in [Prior work](../plan/prior-work.md#comparing-populations) and [Stages](../plan/stages.md)
-* **The 5% difference depends on height.** In the lower panel of Figure 9, the 50 and 20 km/s fits differ by up to about 18% near the plane
+* **“20 per cent” from the truth.** Section 4 says that the three fits at 150 Myr differ from the truth by 20% and from each other by about 5%. Neither figure holds at all heights. In Figure 9, all three are about 10% high at 1 to 2 kpc. All three are low near 200 pc, by about 10 to 20%, with the 20 km/s fit worst
+* **The 5% difference depends on height.** In the lower panel of Figure 9, the 50 and 20 km/s fits differ by about 15% near 200 pc, and by more closer to the plane
 * **“A factor of 2” in dark matter density.** Section 3 says this of the 35 km/s fit. Figure 5 shows about 0.0075 against 0.0114 M⊙/pc³, a factor of about 1.5
 * **Figure 5 caption.** It swaps the colours. The legend and text show that blue is unperturbed and orange is perturbed
 * **25% in dark matter density.** This converts a 10% force error using a halo share of 36% at 1.1 kpc. It is not the error of the fitted $\rho_\text{DM}$
