@@ -35,7 +35,20 @@ nav:
   - Getting started: getting-started.md
   - Figures: figures.md
   - The two populations: populations.md
-  - Project plan: plan.md
+  - Project plan:
+      - Overview: plan.md
+      - Working approach: plan/approach.md
+      - Prior work: plan/prior-work.md
+      - Theory: plan/theory.md
+      - Toy model results: plan/toy-results.md
+      - False signals: plan/false-signals.md
+      - Data and populations: plan/data.md
+      - Models and measures: plan/models.md
+      - Null and selection tests: plan/tests.md
+      - Stages and decisions: plan/stages.md
+      - Risks: plan/risks.md
+      - Related work: plan/related-work.md
+      - Supporting files: plan/supporting-files.md
   - Decisions:
       - Repository structure: decisions/0001-repository-structure.md
       - Development slice: decisions/0002-development-slice.md

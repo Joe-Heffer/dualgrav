@@ -28,7 +28,7 @@ GRID = Grid(
     t_output=SELF_GRAVITY_GRID.t_output,
     t_max=300.0,
 )
-TOLERANCE = 0.002  # km/s/Myr, the numerical error stated in docs/plan.md
+TOLERANCE = 0.002  # km/s/Myr, the numerical error stated in docs/plan/toy-results.md
 KICKS = {
     "none": no_kick,
     "uniform": uniform_kick(),
@@ -146,7 +146,7 @@ def test_breathing_error_reverses_across_plane(runs, sigma, estimator):
     np.testing.assert_allclose(south, -north, atol=1e-6)
 
 
-# "Averaging the two sides of the plane" in docs/plan.md, by least squares:
+# "Averaging the two sides of the plane" in docs/plan/toy-results.md, by least squares:
 # hot error south, hot error north, hot error averaged.
 PUBLISHED_HOT = {
     "uniform": (0.071, 0.071, 0.001),
