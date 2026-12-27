@@ -8,7 +8,9 @@ A short list of the papers that matter most here. The full reading list is under
 
 ## Comparing populations
 
-* [Banik, Widrow and Dodelson (2017)](https://arxiv.org/abs/1608.03338): proposes comparing populations as a test for disequilibrium
+* [Banik, Widrow and Dodelson (2017)](https://arxiv.org/abs/1608.03338): proposed using disagreement between populations to reveal disequilibrium
+* Bovy and Rix (2013), ApJ 779, 115: an earlier use of several populations to measure gravity
+* [Zhang et al. (2013)](https://arxiv.org/abs/1209.0256): an earlier use of several populations, with one shared potential
 * [Sivertsson et al. (2018)](https://arxiv.org/abs/1708.07836): results from α-young and α-old stars, with and without tilt
 * [Cheng et al. (2024)](https://arxiv.org/abs/2309.17405): different results from the thin and thick discs
 * [Li and Widrow (2021)](https://arxiv.org/abs/2101.07080): stars split by the size of their radial motion

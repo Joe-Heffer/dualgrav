@@ -108,7 +108,7 @@ Do this before any 3D work.
 
 ## Stage 4: realistic simulated galaxies
 
-* First, check each proposed constraint for model 5. Add a known false acceleration by changing ∂f_k/∂t by −b·∂f_k/∂v in every population, and measure how much of it the fit absorbs. Set the largest acceptable share before running, and reject constraints that exceed it
+* First, check each proposed constraint for model 5. Add a known false acceleration by changing $\partial f_k/\partial t$ by $-b\,\partial f_k/\partial v$ in every population, and measure how much of it the fit absorbs. Set the largest acceptable share before running, and reject constraints that exceed it
 * Test model 5 on disturbances outside its named class, and report how the error changes
 * Add dust, crowding, distance errors and selection to disturbed simulated galaxies
 * Run null test 3
@@ -120,7 +120,7 @@ Do this before any 3D work.
 
 * Fix the analysis choices, then run on DR4
 * Compare with the pulsar accelerations
-* Calculate the range of accelerations allowed by a limit on ∂f_k/∂t. Take the limit from simulations matched to observed breathing, and fix it before using the real data
+* Calculate the range of accelerations allowed by a limit on $\partial f_k/\partial t$. Take the limit from simulations matched to observed breathing, and fix it before using the real data
 * Recalculate local dark matter density with the added uncertainty, as a range and a best value. Let the slope of the rotation curve vary: a change from −1.7 to −4.6 km/s/kpc shifts the density by about 0.003 M⊙/pc³
 
 Papers are planned after Stage 1 or 2, and after Stage 5. See [Publication](approach.md#publication).

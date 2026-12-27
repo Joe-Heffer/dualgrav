@@ -27,7 +27,7 @@ The height windows are 200 pc either side of 400 and 800 pc.
 * **Limits measured along the plane.** The area sampled is then the same at every height
 * **Tier 2.** It is 86% complete and 84% pure on the authors’ test sample, against 29% and 97% for Tier 1. Stars missed unevenly with height create a false acceleration, and Tier 1 has more room for this. Parallax distances do not depend on star type, so impurity does less harm
 * **No age cut.** Primary red clump stars should mostly be older than 1 to 2 Gyr. This is general knowledge, and has not been checked against a paper
-* **Star numbers.** For a density slope measured in a 400 pc window, the fractional error in acceleration is about √3 σ² / (w |a| √N), with w = 200 pc. In the toy potential, with dispersions of 19 and 37 km/s, the minimums give 4 to 5% for low-α stars and 7 to 8% for high-α stars. This leaves out errors in the dispersion and all systematic errors
+* **Star numbers.** For a density slope measured in a 400 pc window, the fractional error in acceleration is about $\sqrt{3}\,\sigma^2 / (w\,\lvert a\rvert\sqrt{N})$, with $w$ = 200 pc. In the toy potential, with dispersions of 19 and 37 km/s, the minimums give 4 to 5% for low-α stars and 7 to 8% for high-α stars. This leaves out errors in the dispersion and all systematic errors
 
 ## Data sources
 

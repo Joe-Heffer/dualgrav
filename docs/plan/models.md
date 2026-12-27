@@ -37,7 +37,7 @@ Model 8 is the baseline to beat for detecting and predicting error.
 
 Model 4 may not beat the better of its populations. In 1D, with a squared loss, its answer at each point is a weighted average of the single-population answers. It can beat the better one only if their errors have opposite signs.
 
-For Gaussian populations of 12 and 25 km/s with equal local density, the cold one gets 90% of the weight if the loss is (∂f/∂t)², and 81% if it is (∂f/∂t)²/f. The cold population usually has the larger disequilibrium error.
+For Gaussian populations of 12 and 25 km/s with equal local density, the cold one gets 90% of the weight if the loss is $(\partial f/\partial t)^2$, and 81% if it is $(\partial f/\partial t)^2/f$. The cold population usually has the larger disequilibrium error.
 
 Report the weights, and also run model 4 with weights chosen on training runs. Deep Potential’s loss differs, and its weights have not been calculated.
 

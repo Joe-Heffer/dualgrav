@@ -46,7 +46,7 @@ RMS values at 400 pc north of the plane, 100 to 300 Myr after the kick. The last
 
 * **The comparison can miss an error completely.** After a uniform kick, least squares gives both populations the same error of 0.071 and almost no difference.
 * **Averaging the two sides removes that error.** It does nothing for a breathing kick.
-* **The Jeans estimator behaves differently.** It shows a difference after a uniform kick, because the disc’s own motion adds to ⟨v²⟩. That term is an effect of the method.
+* **The Jeans estimator behaves differently.** It shows a difference after a uniform kick, because the disc’s own motion adds to $\langle v^2\rangle$. That term is an effect of the method.
 * **The breathing kick gives a clear difference.** Its size is close to the cold error and well above the hot error, so it is not a direct measure of either.
 
 With no kick, every value is below 0.001, which is the numerical error.

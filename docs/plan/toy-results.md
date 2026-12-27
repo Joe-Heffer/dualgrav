@@ -97,7 +97,7 @@ Limits:
 The noise-free model was run for eight dispersions from 8 to 45 km/s.
 
 * **With disequilibrium alone, hotter is usually better.** This holds for most heights and times with every estimator tested. The 1D model leaves out tilt, so it favours hot stars by construction.
-* **Selection and tilt errors grow as σ².** With a 10% per kpc selection gradient, 30% of the tilt left uncorrected and 1 million stars per population, 25 km/s is best in 13 of 24 cases, a cooler population in 8 and a hotter one in 3. The 45 km/s population is never best.
+* **Selection and tilt errors grow as $\sigma^2$.** With a 10% per kpc selection gradient, 30% of the tilt left uncorrected and 1 million stars per population, 25 km/s is best in 13 of 24 cases, a cooler population in 8 and a hotter one in 3. The 45 km/s population is never best.
 * **Cooler populations win late and near the plane.** At 400 pc, 600 to 1,000 Myr after a uniform kick, the best is 16 km/s, with a total error of 0.035 against 0.073 at 25 km/s.
 
 The assumed errors are illustrative, so the best dispersion for real data is not yet known.
