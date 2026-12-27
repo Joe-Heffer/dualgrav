@@ -1,29 +1,36 @@
 # dualgrav
 
-When stellar populations disagree about the Milky Way’s gravity, how much of the disagreement is caused by disequilibrium, and how much of the true error does it miss?
+**Can two groups of stars tell us when we have measured the Milky Way’s gravity wrongly?**
 
-Most methods for measuring the Galaxy’s gravity assume that its stars are in a steady state. The Galaxy has been disturbed, so the answers contain an error. Two populations at the same place feel the same gravity. A difference between their estimates must therefore come from disequilibrium, selection effects or the method. Any error they share stays hidden.
+We can’t see dark matter, but we can see how stars move. Stars near the Sun bob up and down through the disc of the Milky Way, and their motion shows how strongly gravity pulls them back. From that, astronomers can estimate how much matter is there, including dark matter.
 
-## Status
+Most of these estimates assume that the Galaxy has settled into a steady state. It hasn’t. Something has disturbed the disc, and its stars are still moving in response. That can throw the estimates off, and it is hard to tell by how much.
 
-!!! warning "Nothing here yet supports a claim about gravity"
+## The idea
 
-    The repository contains a tested 1D toy model and no real data.
+Take two groups of stars in the same place: a “cold” group with slow vertical motions, and a “hot” group with faster ones. Both feel the same gravity, so both should give the same answer. If they disagree, something has gone wrong. The disturbance could be to blame, or the way the stars were selected, or the method itself.
 
-The model follows a cold (12 km/s) and a hot (25 km/s) population in a fixed potential after a sudden kick. It measures the error in two steady-state estimates of vertical acceleration: a least-squares fit and the Jeans equation.
+There is a catch. Both groups can be wrong by the same amount, and then they agree on the wrong answer.
 
-## What the results do not show
+This project asks how much of the disagreement comes from the disturbance, and how much of the error the comparison misses. The idea of comparing groups of stars [was published in 2017](https://arxiv.org/abs/1608.03338) by Banik, Widrow and Dodelson. The aim here is to find out how far it can be trusted.
 
-* **The model leaves out self-gravity.** The plan reports that with self-gravity, both populations have the same error after a uniform kick, so their difference disappears.
-* **It has one dimension.** It leaves out coupling between vertical and horizontal motion.
-* **It has no selection effects or measurement errors.** Only the mock samples have sampling noise.
-* **The kicks are idealised.** Their size and shape are not fitted to the Milky Way.
-* **A small difference between populations does not mean a small error.** They can agree and both be wrong.
+![Simulated cold stars winding up in height and velocity after a kick, above the error in the gravity estimate over time for the cold and hot groups](figures/explain_toy.png)
+
+*Top: simulated stars wind into a spiral after a kick. Bottom: the error in the gravity estimate from each group as time passes. The [figures page](figures.md) has the details.*
+
+## Where it’s up to
+
+It’s early days. So far there are two simple computer models of a disc of stars. Each one gives the disc a kick, then compares the gravity estimated from each group with the true value, which is known because it’s a simulation.
+
+The models already show the catch at work. When the whole disc is pushed the same way and moves in its own gravity, one of the two estimation methods gives both groups the same wrong answer.
+
+No real star data has been used yet, so the project can’t say anything about the Milky Way itself. The [limitations page](limitations.md) explains what the models leave out.
 
 ## Find out more
 
-* [Getting started](getting-started.md): install and run the toy model
-* [Figures](figures.md): the development slice and the toy model
-* [Project plan](plan.md): the source of truth
-* [Code reference](reference/index.md): the `dualgrav` package
-* [Planned work](https://github.com/Joe-Heffer/dualgrav/issues)
+* [Getting started](getting-started.md): run the models yourself
+* [Figures](figures.md): pictures of the method
+* [Limitations](limitations.md): what the results do not show
+* [Project plan](plan.md): the full scientific background and what comes next
+* [Code reference](reference/index.md): the `dualgrav` Python package
+* [Planned work](https://github.com/Joe-Heffer/dualgrav/issues) on GitHub

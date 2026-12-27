@@ -15,6 +15,19 @@ This takes a few seconds and writes three files to `results/`:
 * `toy_reference.png`: error against time for both populations
 * `toy_reference.json`: parameters, random seed, git commit and package versions
 
+## Self-gravity
+
+To run the model where the disc moves in its own gravity:
+
+```sh
+uv run python scripts/self_gravity_table.py
+```
+
+This takes about a minute and writes two files to `results/`:
+
+* `self_gravity.csv`: RMS errors on each side of the plane and averaged, by kick, estimator and time window. The rows with no kick show the numerical error
+* `self_gravity.json`: parameters, random seed, git commit and package versions
+
 ## Mock star samples
 
 To make mock star samples with a known acceleration, run:

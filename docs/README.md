@@ -1,6 +1,7 @@
 # Documents
 
 * [Project plan](plan.md): the source of truth
+* [Limitations](limitations.md): what the results do not show
 * [Decisions](decisions/): numbered records of choices made and still open
 * [Literature](literature/README.md): papers with links
 * `evaluations/`: detailed notes behind the plan. None has been supplied yet
