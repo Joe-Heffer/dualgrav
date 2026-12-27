@@ -65,6 +65,8 @@ $$a_\text{spiral}(z, t) = -A \tanh(z / 250\ \text{pc})\,\sin(2\pi t / P + \phi)$
 
 In model 2, the disc’s own gravity responds to the force. Gravity now depends on time in both models, so each output time needs its own backwards run.
 
+An optional ramp makes the force grow smoothly from zero. It was added after the comparison below had failed without it.
+
 The error is measured against two versions of the truth:
 
 * **Total:** all the gravity at that moment, including the spiral’s part

@@ -68,6 +68,7 @@ def spiral_forcing(
     period: float,
     scale_height: float = 250.0,
     phase: float = 0.0,
+    ramp: float = 0.0,
 ) -> Forcing:
     """Pull stars towards the plane and away from it in turn, as spiral arms might.
 
@@ -86,11 +87,15 @@ def spiral_forcing(
         scale_height: Height in pc over which the pull grows.
         phase: Phase at t = 0 in radians. With 0, the force starts from zero and
             first pulls towards the plane.
+        ramp: Time in Myr over which the strength grows smoothly from zero, as
+            sin²(π t / 2 ramp). With 0, the force has full strength at once.
     """
     amplitude = amplitude_kms_per_myr * KMS_TO_PC_PER_MYR
     frequency = 2 * np.pi / period
 
     def forcing(z: NDArray[np.float64], t: float) -> NDArray[np.float64]:
-        return -amplitude * np.sin(frequency * t + phase) * np.tanh(z / scale_height)
+        growth = np.sin(np.pi * t / (2 * ramp)) ** 2 if t < ramp else 1.0
+        swing = growth * np.sin(frequency * t + phase)
+        return -amplitude * swing * np.tanh(z / scale_height)
 
     return forcing

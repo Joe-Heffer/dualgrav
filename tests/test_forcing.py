@@ -168,3 +168,13 @@ def test_spiral_forcing_shape_and_timing():
     np.testing.assert_allclose(forcing(z, 75.0), -forcing(z, 25.0))
     np.testing.assert_allclose(forcing(z, 125.0), forcing(z, 25.0))
     assert forcing(z, 25.0)[2] / KMS_TO_PC_PER_MYR == pytest.approx(-0.135, abs=5e-4)
+
+
+def test_ramp_grows_smoothly_to_full_strength():
+    z = np.array([400.0])
+    full = spiral_forcing(1.0, 100.0, phase=0.3)
+    ramped = spiral_forcing(1.0, 100.0, phase=0.3, ramp=200.0)
+    np.testing.assert_allclose(ramped(z, 0.0), 0)
+    np.testing.assert_allclose(ramped(z, 100.0), full(z, 100.0) / 2)
+    np.testing.assert_allclose(ramped(z, 200.0), full(z, 200.0))
+    np.testing.assert_allclose(ramped(z, 350.0), full(z, 350.0))

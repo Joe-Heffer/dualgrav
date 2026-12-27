@@ -19,6 +19,8 @@ uv run pytest
 uv run python scripts/toy_reference_table.py
 uv run python scripts/self_gravity_table.py
 uv run python scripts/convergence_table.py
+uv run python scripts/forcing_table.py
+uv run python scripts/forcing_search.py
 uv run python scripts/make_mock.py
 uv run python scripts/first_pass_jeans.py
 uv run python scripts/tilt_table.py
@@ -36,7 +38,7 @@ uv run --group docs mkdocs build --strict
 
 * `src/dualgrav/units.py`: constants and conversions
 * `src/dualgrav/potentials.py`: fixed disc and halo
-* `src/dualgrav/disturbances.py`: uniform, breathing and mixed kicks
+* `src/dualgrav/disturbances.py`: uniform, breathing and mixed kicks, and a continuing spiral-like force
 * `src/dualgrav/dynamics.py`: leapfrog and backwards tracing
 * `src/dualgrav/populations.py`: isothermal starting distributions
 * `src/dualgrav/simulation.py`: combines the above into snapshots of f(z, v, t)

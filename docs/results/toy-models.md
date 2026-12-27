@@ -64,6 +64,42 @@ With no kick, every value is below 0.001. After a uniform or breathing kick, fin
 
 *Run at commit `0670dc5` with the default settings of `scripts/self_gravity_table.py`: 400,000 particles per population, and no random numbers. The script also writes the south side, the 0 to 100 Myr window and the full parameters.*
 
+## Continuing force
+
+A [repeating force](../methods/toy-models.md#continuing-force) with 10% of the disc’s pull acts from t = 0, with no kick. Values are RMS errors in the fixed potential, least squares, 300 to 600 Myr, with a phase of 0°. “Smooth” leaves the spiral’s own pull out of the true acceleration.
+
+| Period (Myr) | Height (pc) | Cold error | Hot error | Cold–hot difference | Cold error, smooth | Hot error, smooth |
+|---|---|---|---|---|---|---|
+| 100 | 400 | 0.077 | 0.051 | 0.050 | 0.151 | 0.143 |
+| 100 | 800 | 0.118 | 0.114 | 0.069 | 0.206 | 0.215 |
+| 150 | 400 | 0.015 | 0.016 | 0.007 | 0.109 | 0.110 |
+| 150 | 800 | 0.049 | 0.037 | 0.040 | 0.137 | 0.135 |
+| 200 | 400 | 0.009 | 0.008 | 0.004 | 0.103 | 0.103 |
+| 200 | 800 | 0.027 | 0.017 | 0.018 | 0.123 | 0.119 |
+| 300 | 400 | 0.005 | 0.003 | 0.003 | 0.099 | 0.099 |
+| 300 | 800 | 0.017 | 0.007 | 0.014 | 0.111 | 0.109 |
+| 600 | 400 | 0.002 | 0.001 | 0.001 | 0.096 | 0.097 |
+| 600 | 800 | 0.007 | 0.002 | 0.006 | 0.105 | 0.105 |
+
+* **Slow forcing gives small errors against the total acceleration.** The stars nearly keep up with the changing gravity
+* **Against the smooth acceleration, both populations are wrong by about 0.1 and agree.** The estimate includes the spiral’s own pull, and the population difference misses it
+* **How the force starts matters.** At a phase of 90° it starts suddenly, which acts like a kick. At 300 Myr and 800 pc, the cold error is then 0.071 and not 0.017
+* **Self-gravity gives errors of similar or larger size.** At 150 Myr and 800 pc, the cold error is 0.079 and the hot error 0.052. These late values are not converged. Finer settings change them by up to 0.0043, over the [limit](../methods/convergence.md#the-limit) of 0.002, as [after kicks](https://github.com/Joe-Heffer/dualgrav/issues/59)
+* **The other runs pass the numerical check.** The largest change is 0.0016 in the fixed potential up to 600 Myr, and 0.0014 with self-gravity up to 300 Myr
+
+### Against the early table
+
+**The planned comparison failed.** It matched 8 of the 24 figures in the [early table](early-checks.md#continuing-disturbance-check).
+
+A search for the cause came afterwards, so its matches are not independent evidence. It tried other time windows, and gradual starts over 300 and 600 Myr. The best case has a 600 Myr ramp and a window from 600 to 900 Myr:
+
+* **All 16 figures at 150 and 300 Myr match.** The early script probably let the motion from the start of the force die away
+* **At 100 Myr, only 1 of 8 matches,** the cold error at 800 pc. The hot errors are 0.051 and 0.117, against 0.084 and 0.232 in the early table. Later windows up to 1,500 Myr, a 1,000 Myr ramp and both Jeans forms gave much the same hot errors
+* **The cause at 100 Myr is unknown.** So the early finding that the hot error is over twice the cold one at 800 pc is not confirmed
+* One more run, from 1,700 to 2,000 Myr with no ramp, gave hot errors above 1. Its resolution was not checked, so it shows nothing
+
+*Planned runs at commit `59f9154` with `scripts/forcing_table.py --check`. The best case is reproduced by `scripts/forcing_search.py`. The other cases in the search were run once, by hand, with a coarser time step. No random numbers.*
+
 ## Recovering gravity from mock stars
 
 The mocks test whether the star-based Jeans estimators agree with the smooth model. There are 48 comparisons: two forms, three cases (steady, uniform and breathing), two populations and four heights (±400 and ±800 pc), 200 Myr after the kick.
