@@ -14,7 +14,7 @@ lake exe cache get
 lake build
 ```
 
-Warnings are treated as errors (`warningAsError = true`). CI also runs `axiom-audit` via `leanprover/lean-action`, which fails the build on `sorry` (`sorryAx`), `native_decide`, or any axiom beyond `propext`, `Classical.choice` and `Quot.sound`.
+Warnings are treated as errors (`warningAsError = true`), and `lakefile.toml` sets `globs = ["Dualgrav", "Dualgrav.+"]` so `lake build` compiles every module under `lean/Dualgrav/` even if it is not yet imported in `lean/Dualgrav.lean`. CI also runs `leanchecker` (replaying compiled `.olean` files through Lean’s kernel, with `LEAN_NUM_THREADS=1`) and `axiom-audit` via `leanprover/lean-action`, which fails the build on `sorry` (`sorryAx`), `native_decide`, or any axiom beyond `propext`, `Classical.choice` and `Quot.sound`. In Python CI, `tests/test_repo_checks.py` checks that `lean/Dualgrav.lean` imports every module under `lean/Dualgrav/` (so `axiom-audit` covers them all) and that every theorem named in this file exists.
 
 ## Theorems
 

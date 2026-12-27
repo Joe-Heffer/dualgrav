@@ -228,7 +228,7 @@ def change_rows(runs: dict) -> list[dict]:
             reference = runs[model, kick, resolution(model, setting, finest)]
             for (estimator, quantity), values in tested.items():
                 step = TIME_WINDOWS[-1][1] / (len(values) - 1)
-                times = np.arange(len(values)) * step
+                times = np.arange(len(values), dtype=float) * step
                 best = reference[estimator, quantity]
                 for window in TIME_WINDOWS:
                     columns = zip(

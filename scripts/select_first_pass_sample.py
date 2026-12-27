@@ -29,7 +29,10 @@ WINDOW_HALF_WIDTH_PC = 200.0
 MINIMUM_STARS = {"high_alpha": 10_000, "low_alpha": 2_000}
 
 
-def match(left: np.ndarray, right: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+def match(
+    left: np.ndarray | dict[str, np.ndarray],
+    right: np.ndarray | dict[str, np.ndarray],
+) -> tuple[np.ndarray, np.ndarray]:
     """Row numbers in each table of the stars that are in both."""
     _, rows_left, rows_right = np.intersect1d(
         left["source_id"], right["source_id"], return_indices=True
@@ -152,7 +155,11 @@ def main() -> None:
         counts["in_gap"] = int((~high & ~low).sum())
         cut_counts[tier] = counts
         rows += window_counts(stars, populations, tier)
-        np.savez(args.data_dir / f"first_pass_{tier}.npz", **stars, **populations)
+        np.savez(
+            args.data_dir / f"first_pass_{tier}.npz",
+            allow_pickle=False,
+            **(stars | populations),
+        )
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
     table = args.output_dir / "first_pass_counts.csv"

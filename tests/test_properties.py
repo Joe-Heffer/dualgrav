@@ -15,12 +15,20 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 from hypothesis.extra.numpy import arrays
 
-from dualgrav.dynamics import leapfrog
-from dualgrav.estimators import ESTIMATORS, jeans_from_stars, pointwise
-from dualgrav.kinematics import vertical_velocity
+from dualgrav.counts import fit_symmetric
+from dualgrav.dynamics import leapfrog, trace_back_changing
+from dualgrav.estimators import ESTIMATORS, jeans_central, jeans_from_stars, pointwise
+from dualgrav.fullheight import jeans_strength
+from dualgrav.kinematics import (
+    MAS_PER_YEAR_TO_KMS,
+    SUN_VERTICAL_VELOCITY_KMS,
+    galactocentric_motion,
+    vertical_velocity,
+)
 from dualgrav.mock import MeasurementErrors, Stars, observe
 from dualgrav.potentials import DiscHaloPotential
-from dualgrav.sample import galactic_position
+from dualgrav.sample import DividingLine, galactic_position
+from dualgrav.selfgravity import disc_acceleration
 from dualgrav.units import KMS_TO_PC_PER_MYR, G
 
 EPS = np.finfo(float).eps
@@ -203,3 +211,416 @@ def test_gaia_units_round_trip(z, v_kms, seed):
     # Rounding is far smaller.
     leak = 4 * np.radians(0.5e-5)
     np.testing.assert_allclose(velocity, v_kms, rtol=0, atol=242 * leak)
+
+
+@pytest.mark.parametrize("name", ALL_ESTIMATORS)
+@fixed_inputs
+@given(
+    f=arrays(float, (3, 21), elements=st.floats(1e-6, 1.0)),
+    length_power=st.integers(-10, 10),
+    velocity_power=st.integers(-10, 10),
+)
+def test_dimensional_scaling_of_estimators(name, f, length_power, velocity_power):
+    """Scaling lengths by 2^p and velocities by 2^q scales acceleration by 2^(2q - p).
+
+    Powers of two change only the binary exponent, so no rounding differs and
+    the two answers must match identically.
+    """
+    base_v = 2.0 * np.arange(-10, 11)
+    f[1, 10] = 2.0
+    estimate = ALL_ESTIMATORS[name]
+    scaled = estimate(f, base_v * 2.0**velocity_power, 2.0 * 2.0**length_power)
+    expected = estimate(f, base_v, 2.0) * 2.0 ** (2 * velocity_power - length_power)
+    np.testing.assert_array_equal(scaled, expected)
+
+
+@pytest.mark.parametrize("subtract_mean", [False, True])
+@fixed_inputs
+@given(
+    data=st.data(),
+    length_power=st.integers(-8, 8),
+    velocity_power=st.integers(-8, 8),
+)
+def test_dimensional_scaling_of_star_estimators(
+    subtract_mean, data, length_power, velocity_power
+):
+    """Rescaling star heights and velocities rescales ``jeans_from_stars``.
+
+    With no mean subtracted, every input and factor is scaled by a power of two,
+    so the result and its standard error scale with no rounding difference. With
+    the mean subtracted, the least-squares fit adds at most a modest multiple of
+    n * EPS * condition * largest, as in ``test_order_of_the_stars_does_not_matter``.
+    """
+    height, half_width = 400.0, 64.0
+    star = st.tuples(st.integers(340, 460), st.integers(-100, 100), st.integers(0, 100))
+    stars = [(368, 5, 1), (432, -7, 2), (400, 3, 0)]
+    stars += data.draw(st.lists(star, max_size=40))
+    z, v, variance = np.array(stars, dtype=float).T
+
+    s_z = 2.0**length_power
+    s_v = 2.0**velocity_power
+    scale = 2.0 ** (2 * velocity_power - length_power)
+
+    first, first_error = jeans_from_stars(
+        z, v, height, half_width, subtract_mean=subtract_mean, noise_variance=variance
+    )
+    scaled, scaled_error = jeans_from_stars(
+        z * s_z,
+        v * s_v,
+        height * s_z,
+        half_width * s_z,
+        subtract_mean=subtract_mean,
+        noise_variance=variance * s_v**2,
+    )
+
+    if not subtract_mean:
+        assert scaled == first * scale
+        assert scaled_error == first_error * scale
+    else:
+        x = (z - height) / half_width
+        inside = np.abs(x) < 1
+        n, x = np.count_nonzero(inside), x[inside]
+        largest = (2 / half_width) * (v**2 + variance)[inside].sum() / (1 - x**2).sum()
+        condition = np.linalg.cond(np.column_stack([np.ones(n), x]))
+        limit = 40 * n * EPS * condition * largest * scale
+        assert abs(scaled - first * scale) <= limit
+        assert abs(scaled_error - first_error * scale) <= 2 * limit
+
+
+@fixed_inputs
+@given(
+    exponents=arrays(int, (3, 21), elements=st.integers(0, 10)),
+    shift=st.floats(-50.0, 50.0, allow_subnormal=False),
+)
+def test_velocity_shift_leaves_jeans_central_unchanged(exponents, shift):
+    """Adding a constant velocity leaves ``jeans_central`` unchanged.
+
+    In Σ f (v + c)² - (Σ f (v + c))² / Σ f, each shifted velocity rounds by at
+    most (EPS/2)|w| and the squared sum is bounded by N (v_max + |c|)², where N
+    is the largest row total. Each pressure value has m + 3 rounding steps of
+    this scale (m velocities), and the difference of two pressures divided by
+    2 dz ν doubles the bound.
+    """
+    f = 2.0**exponents
+    velocities = np.arange(-10.0, 11.0)
+    dz = 2.0
+    m = velocities.size
+    v_bound = np.abs(velocities).max() + abs(shift)
+    n_max = f.sum(axis=-1).max()
+    limit = 4 * (m + 3) * EPS * (n_max / f[1].sum()) * v_bound**2 / dz
+
+    base = jeans_central(f, velocities, dz)
+    shifted = jeans_central(f, velocities + shift, dz)
+    assert abs(shifted - base) <= limit
+
+
+@fixed_inputs
+@given(
+    data=st.data(),
+    shift=st.floats(-50.0, 50.0, allow_subnormal=False),
+)
+def test_velocity_shift_leaves_jeans_from_stars_unchanged(data, shift):
+    """Adding a constant velocity leaves ``jeans_from_stars`` unchanged.
+
+    With ``subtract_mean=True``, the fitted straight line absorbs the shift.
+    Squaring the perturbed residuals gives the same condition-number bound as in
+    ``test_order_of_the_stars_does_not_matter``, evaluated at the shifted speed
+    scale |v| + |shift|.
+    """
+    height, half_width = 400.0, 64.0
+    star = st.tuples(st.integers(340, 460), st.integers(-100, 100))
+    stars = [(368, 5), (432, -7), (400, 3)]
+    stars += data.draw(st.lists(star, max_size=40))
+    z, v = np.array(stars, dtype=float).T
+
+    base, base_error = jeans_from_stars(z, v, height, half_width, subtract_mean=True)
+    shifted, shifted_error = jeans_from_stars(
+        z, v + shift, height, half_width, subtract_mean=True
+    )
+    x = (z - height) / half_width
+    inside = np.abs(x) < 1
+    n, x = np.count_nonzero(inside), x[inside]
+    largest = (
+        (2 / half_width)
+        * ((np.abs(v) + abs(shift)) ** 2)[inside].sum()
+        / (1 - x**2).sum()
+    )
+    condition = np.linalg.cond(np.column_stack([np.ones(n), x]))
+    limit = 40 * n * EPS * condition * largest
+    assert abs(shifted - base) <= limit
+    assert abs(shifted_error - base_error) <= 2 * limit
+
+
+@fixed_inputs
+@given(
+    z=st.floats(-2000.0, 2000.0, allow_subnormal=False),
+    v=st.floats(-100.0, 100.0, allow_subnormal=False),
+    rho=st.floats(0.002, 0.05),
+    dt=st.floats(0.01, 0.5),
+    n_steps=st.integers(1, 200),
+)
+def test_leapfrog_preserves_phase_space_area(z, v, rho, dt, n_steps):
+    """Leapfrog is symplectic, so its Jacobian has determinant 1.
+
+    In a uniform halo the map is strictly linear in (z, v), so unit shifts in z
+    and v give the exact Jacobian with no truncation error. In scaled coordinates
+    (ω z, v), every entry has size at most S = exp(ω n dt). Using the same
+    per-step rounding bound e as ``test_leapfrog_retraces_its_path``, differences
+    of two runs have scaled errors at most 2e/ω (for the z+1 shift) and 2e (for
+    the v+1 shift).
+    """
+    potential = DiscHaloPotential(surface_density=0.0, halo_density=rho)
+    omega = np.sqrt(4 * np.pi * G * rho)
+    z0, v0 = leapfrog(z, v, potential, dt, n_steps)
+    zz, vz = leapfrog(z + 1.0, v, potential, dt, n_steps)
+    zv, vv = leapfrog(z, v + 1.0, potential, dt, n_steps)
+
+    # Jacobian in (z, v): determinant equals that in scaled coordinates (ω z, v).
+    det = (zz - z0) * (vv - v0) - (zv - z0) * (vz - v0)
+
+    duration = n_steps * dt
+    growth = np.exp(omega * duration)
+    v_max = 2 * np.hypot(omega * (abs(z) + 1.0), abs(v) + 1.0)
+    z_max = abs(z) + 1.0 + v_max * duration
+    a_max = omega**2 * z_max
+    added = (EPS / 2) * (
+        2 * v_max + 12 * a_max * dt + omega * (z_max + v_max * dt)
+    ) + np.finfo(float).tiny
+    e = n_steps * added * growth
+    err_z, err_v = 2 * e / omega, 2 * e
+    limit = 2 * growth * (err_z + err_v) + 2 * err_z * err_v + 2 * EPS * growth**2
+    assert abs(det - 1.0) <= limit
+
+
+@fixed_inputs
+@given(
+    z=st.floats(-1500.0, 1500.0, allow_subnormal=False),
+    v=st.floats(-80.0, 80.0, allow_subnormal=False),
+    dt=st.floats(0.02, 0.5),
+    n_steps=st.integers(1, 150),
+    amp=st.floats(-0.5, 0.5, allow_subnormal=False),
+    freq=st.floats(0.005, 0.08),
+    phase=st.floats(0.0, 2 * np.pi),
+)
+def test_trace_back_changing_retraces_forward_path(z, v, dt, n_steps, amp, freq, phase):
+    """``trace_back_changing`` undoes a forward leapfrog run with forcing.
+
+    Both directions call the same forcing function at each integer step, so
+    only rounding in height and velocity differs. The bound follows the same
+    growth argument as ``test_leapfrog_retraces_its_path``, with |amp| added to
+    the velocity and acceleration bounds.
+    """
+    potential = DiscHaloPotential()
+
+    def accel(height, step):
+        return potential.acceleration(height) + amp * np.sin(freq * step * dt + phase)
+
+    zf = np.array(z, dtype=float)
+    vf = np.array(v, dtype=float)
+    pull = accel(zf, 0)
+    for step in range(n_steps):
+        vf += pull * dt / 2
+        zf += vf * dt
+        pull = accel(zf, step + 1)
+        vf += pull * dt / 2
+
+    back_z, back_v = trace_back_changing(zf, vf, accel, dt, n_steps)
+
+    omega = np.sqrt(
+        2 * np.pi * G * potential.surface_density / potential.scale_height
+        + 4 * np.pi * G * potential.halo_density
+    )
+    duration = n_steps * dt
+    v_max = 2 * (np.hypot(omega * z, v) + abs(amp) * duration)
+    z_max = abs(z) + v_max * duration
+    a_max = omega**2 * z_max + abs(amp)
+    added = (EPS / 2) * (
+        2 * v_max + 12 * a_max * dt + omega * (z_max + v_max * dt)
+    ) + np.finfo(float).tiny
+    limit = 2 * n_steps * added * np.exp(omega * duration)
+    assert np.hypot(omega * (back_z - z), back_v - v) <= limit
+
+
+@fixed_inputs
+@given(mass=arrays(float, 21, elements=st.floats(0.0, 100.0)))
+def test_disc_acceleration_obeys_newtons_third_law_and_gauss(mass):
+    """Self-gravity exerts zero net force and jumps by 4πGΣ across the disc.
+
+    Each cumulative mass sums at most n terms, so each acceleration is off by at
+    most 2 n EPS (2πG M). Multiplying by mass and summing over n layers gives
+    4 n EPS (2πG M²) for Newton's third law, and subtracting the two ends gives
+    4 n EPS (2πG M) for Gauss's law. The smallest normal number covers products
+    too small to hold full precision.
+    """
+    a = disc_acceleration(mass)
+    total = mass.sum()
+    n = mass.size
+    unit = 2 * np.pi * G
+    tiny = np.finfo(float).tiny
+    assert abs(np.sum(mass * a)) <= 4 * n * EPS * unit * total**2 + tiny
+    expected_jump = unit * (2 * total - mass[0] - mass[-1])
+    assert abs((a[0] - a[-1]) - expected_jump) <= 4 * n * EPS * unit * total + tiny
+
+
+@fixed_inputs
+@given(exponents=arrays(int, 21, elements=st.integers(0, 10)))
+def test_disc_acceleration_reflection_is_exact(exponents):
+    """Reversing the mass array negates and reverses the disc acceleration.
+
+    Integer power-of-two masses sum exactly in IEEE 754 floats, so reversing the
+    sums produces identical values with opposite sign.
+    """
+    mass = 2.0**exponents
+    np.testing.assert_array_equal(
+        disc_acceleration(mass[::-1]), -disc_acceleration(mass)[::-1]
+    )
+
+
+@fixed_inputs
+@given(
+    ra=arrays(float, 10, elements=st.floats(0.0, 360.0)),
+    dec=arrays(float, 10, elements=st.floats(-90.0, 90.0)),
+    parallax=arrays(float, 10, elements=st.floats(0.2, 5.0)),
+    pmra=arrays(float, 10, elements=st.floats(-50.0, 50.0)),
+    pmdec=arrays(float, 10, elements=st.floats(-50.0, 50.0)),
+    radial_velocity=arrays(float, 10, elements=st.floats(-200.0, 200.0)),
+)
+def test_vertical_velocity_matches_galactocentric_motion(
+    ra, dec, parallax, pmra, pmdec, radial_velocity
+):
+    """The two independent vertical-velocity calculations agree.
+
+    ``vertical_velocity`` projects directly onto the north Galactic pole, while
+    ``galactocentric_motion`` builds the full 3D velocity and rotates it by
+    ``GALACTIC_AXES``. Both share the same pole coordinates, so they differ only
+    by rounding, bounded by 20 * EPS times the total speed scale.
+    """
+    direct = vertical_velocity(ra, dec, parallax, pmra, pmdec, radial_velocity)
+    via_3d = galactocentric_motion(ra, dec, parallax, pmra, pmdec, radial_velocity)[
+        "v_z"
+    ]
+    speed = (
+        np.abs(radial_velocity)
+        + MAS_PER_YEAR_TO_KMS / parallax * np.hypot(pmra, pmdec)
+        + SUN_VERTICAL_VELOCITY_KMS
+    )
+    assert np.all(np.abs(direct - via_3d) <= 20 * EPS * speed)
+
+
+@pytest.mark.parametrize("free_sides", [False, True])
+@fixed_inputs
+@given(
+    counts=arrays(int, 20, elements=st.integers(5, 500)),
+    offset=st.floats(-200.0, 200.0).filter(
+        lambda x: min(abs(np.arange(-475.0, 476.0, 50.0) - x)) > 1.0
+    ),
+    shift=st.floats(-500.0, 500.0),
+)
+def test_count_fit_is_invariant_under_height_shift(free_sides, counts, offset, shift):
+    """Shifting bins and assumed mid-plane together leaves the count fit unchanged.
+
+    Offsets are kept at least 1 pc from every bin midpoint so the side test
+    ``middle > offset`` cannot flip under rounding. Newton's method stops at a
+    log-mean step below 1e-10, so fitted coefficients, expectations and deviance
+    agree to 1e-7 relative / absolute (1e-6 for deviance).
+    """
+    edges = np.arange(-500.0, 501.0, 50.0)
+    low, high = edges[:-1], edges[1:]
+    base = fit_symmetric(low, high, counts, offset=offset, free_sides=free_sides)
+    shifted = fit_symmetric(
+        low + shift,
+        high + shift,
+        counts,
+        offset=offset + shift,
+        free_sides=free_sides,
+    )
+    np.testing.assert_allclose(
+        shifted.coefficients, base.coefficients, rtol=1e-7, atol=1e-7
+    )
+    np.testing.assert_allclose(
+        shifted.expected, base.expected, rtol=1e-7, atol=1e-7 * counts.max()
+    )
+    assert abs(shifted.deviance - base.deviance) <= 1e-6 * max(1.0, base.deviance)
+
+
+@fixed_inputs
+@given(
+    data=st.data(),
+    power=st.integers(-50, 50),
+)
+def test_jeans_strength_weight_scaling_and_reflection(data, power):
+    """Scaling weights by 2^p keeps ``jeans_strength`` fixed and scales error.
+
+    Each weight is the number of stars that an entry stands for, so multiplying
+    all weights by 2^p leaves the fitted strength bit-identical and divides its
+    sampling error by sqrt(2^p). Because ``_residuals`` uses direct weighted
+    sums and ``DiscHaloPotential.acceleration`` is odd, reflecting (z, v) ->
+    (-z, -v) matches the opposite side bit-for-bit. For both sides together,
+    reflection only swaps the order in which the two halves are concatenated,
+    so the difference is bounded by summation rounding across all stars.
+    """
+    potential = DiscHaloPotential()
+    height, half_width = 400.0, 200.0
+    south_star = st.tuples(
+        st.integers(-550, -250), st.integers(-80, 80), st.integers(0, 8)
+    )
+    north_star = st.tuples(
+        st.integers(250, 550), st.integers(-80, 80), st.integers(0, 8)
+    )
+    rows = [(-500, 4, 1), (-400, -3, 2), (-300, 2, 0)]
+    rows += [(300, -2, 0), (400, 3, 2), (500, -4, 1)]
+    rows += data.draw(st.lists(south_star, max_size=15))
+    rows += data.draw(st.lists(north_star, max_size=15))
+    z, v, exponents = np.array(rows, dtype=float).T
+    weights = 2.0**exponents
+
+    base = jeans_strength(z, v, potential, height, half_width, weights=weights)
+    scaled = jeans_strength(
+        z, v, potential, height, half_width, weights=weights * 2.0**power
+    )
+    assert scaled[0] == base[0]
+    expected_error = base[1] * 2.0 ** (-power / 2)
+    if power % 2 == 0:
+        assert scaled[1] == expected_error
+    else:
+        # sqrt(2) rounds by at most half an EPS, so allow a few rounding steps.
+        assert abs(scaled[1] - expected_error) <= 4 * EPS * expected_error
+
+    north = jeans_strength(
+        z, v, potential, height, half_width, sides=(1,), weights=weights
+    )
+    reflected_south = jeans_strength(
+        -z, -v, potential, height, half_width, sides=(-1,), weights=weights
+    )
+    assert reflected_south == north
+
+    both = jeans_strength(
+        z, v, potential, height, half_width, sides=(-1, 1), weights=weights
+    )
+    reflected_both = jeans_strength(
+        -z, -v, potential, height, half_width, sides=(-1, 1), weights=weights
+    )
+    limit = 4 * len(z) * EPS * max(1.0, abs(both[0]), abs(both[1]))
+    assert abs(reflected_both[0] - both[0]) <= limit
+    assert abs(reflected_both[1] - both[1]) <= 2 * limit
+
+
+@fixed_inputs
+@given(
+    intercept=st.floats(-1.0, 1.0),
+    slope=st.floats(-2.0, 2.0),
+    m_low=st.floats(-2.0, 1.0),
+    span=st.floats(0.0, 2.0),
+    gap=st.floats(0.0, 0.5),
+    metallicity=arrays(float, 30, elements=st.floats(-3.0, 3.0)),
+    alpha=arrays(float, 30, elements=st.floats(-3.0, 3.0)),
+)
+def test_dividing_line_masks_are_disjoint(
+    intercept, slope, m_low, span, gap, metallicity, alpha
+):
+    """High-α and low-α masks never overlap and exclude the gap."""
+    line = DividingLine(intercept, slope, (m_low, m_low + span))
+    high, low = line.split(metallicity, alpha, gap=gap)
+    assert not np.any(high & low)
+    outside_gap = np.abs(alpha - line.alpha(metallicity)) > gap / 2
+    np.testing.assert_array_equal(high | low, outside_gap)

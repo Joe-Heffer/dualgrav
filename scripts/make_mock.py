@@ -145,7 +145,7 @@ def main() -> None:
         arrays[f"{kick}_{population}_v_kms"] = (stars.v / KMS_TO_PC_PER_MYR).astype(
             np.float32
         )
-    np.savez(sample, **arrays)
+    np.savez(sample, allow_pickle=False, **arrays)
     rows = [row for _, case_rows in results for row in case_rows]
     with table.open("w", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(file, list(rows[0]), lineterminator="\n")
