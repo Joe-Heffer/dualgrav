@@ -45,9 +45,20 @@ The Jeans estimate depends mostly on how fast stars thin out with height. At +40
 * **The star counts cause it.** If every star is given the same dispersion, the pull is still −0.41.
 * **A few extreme stars do not.** Leaving out the 2% or 5% of stars furthest from the mean velocity gives −0.07 ± 0.52 and −0.36 ± 0.42. This lowers the dispersion, which moves the estimate towards zero, but it does not restore the pull.
 * **Missing stars could be enough, but the loss would have to be large.** If only high-α stars were lost, about 12% would have to be missing for each 100 pc nearer the plane, beyond any loss at the far edge, to match the low-α estimate. If both populations lost the same share, it would take 16 to 17%. Both estimates would then be about 2.1, so the low-α estimate would be too small as well.
-* **AspGap is not the main cause.** Only 80 of the 23,071 stars in this window that pass the other cuts have no AspGap chemistry. If all 80 were high-α, the pull would be about 0.3, still well below the low-α value. Losses in Gaia, in the red clump catalogue or from dust have not been measured.
-* **It may depend on direction.** The high-α pull is 1.30 ± 0.80 for longitude 60° to 80°, −1.94 ± 1.14 for 80° to 100° and −3.77 ± 1.76 for 100° to 120°. Dust or missing stars could do this. So could chance, because this was one of several splits examined.
-* **The cause is not known,** and chance is possible.
+* **Missing AspGap chemistry is not the main cause.** Only 80 of the 23,071 stars in this window that pass the other cuts have no AspGap chemistry. If all 80 were high-α, the pull would be about 0.3, still well below the low-α value.
+* **It may depend on direction.** The high-α pull is 1.30 ± 0.80 for longitude 60° to 80°, −1.94 ± 1.14 for 80° to 100° and −3.77 ± 1.76 for 100° to 120°. This was one of several splits examined.
+* **Dust is the likely main cause.** A later [audit of the counts](specs/count-audit.md) found that high-α stars are 5 to 11% of stars behind little dust, and 0.3 to 2% behind heavy dust, at 200 to 500 pc north of the plane. The dust there is thickest near the plane, so it hides the fall in numbers with height. Giving dusty areas the high-α share of clear ones changes the pull from −0.46 to between 0.64 and 1.38, depending on how it is done.
+* **Chance alone is unlikely,** because the high-α share falls with dust by many standard errors. It could account for the gap that is left.
+* **Tier 1 is not explained.** Its pull at +400 pc keeps the wrong sign in the same test.
+
+## North and south
+
+There are more stars north of the plane than south, by 1.35 for low-α stars and 1.14 for high-α stars. This too was examined after the result, and is exploratory.
+
+* **Missing spectra make part of it.** Up to 30% of stars south of the plane have no Gaia XP spectrum, and the share grows with height. Both catalogues need these spectra. Allowing for this and the quality cuts gives ratios of 1.21 and 0.94.
+* **It affects the estimates in the south.** The same allowance lowers the high-α pull from 2.99 to 2.54 at −800 pc and from 1.14 to 0.77 at −400 pc. The low-α pull falls by 0.1 to 0.2.
+* **A wrong mid-plane does not explain it.** The best offset is 32 pc for low-α stars and 102 pc for high-α stars. In Tier 1 they are 0 and 142 pc. One offset would have to fit them all.
+* **Low-α stars north of the plane have a mean velocity towards it,** of 1.0 ± 0.1 km/s at 200 to 400 pc and 2.3 ± 0.3 km/s at 400 to 600 pc. In the south the mean is within 0.3 km/s of zero at the same distances. The estimator subtracts the mean velocity.
 
 ## Does the code work?
 
@@ -69,7 +80,7 @@ Each estimate came within its own standard error of the truth in 65 to 75% of mo
 
 ## What is not yet trusted
 
-1. **Missing stars.** No correction is made for stars missed by Gaia or the red clump catalogue, or for dust. Few are lost through missing AspGap chemistry in the window checked. A given loss with height affects high-α stars about four times as much, because the false acceleration grows as $\sigma^2$.
+1. **Missing stars.** No correction is made for stars missed by Gaia or the red clump catalogue, or for dust. The [audit](specs/count-audit.md) found losses of both kinds that change with height. A given loss with height affects high-α stars about four times as much, because the false acceleration grows as $\sigma^2$.
 2. **The high-α numbers.** There are 8 to 12 times fewer stars than planned.
 3. **Stars in the wrong population.** The share is [not measured](https://github.com/Joe-Heffer/dualgrav/issues/18), and may change with height.
 4. **Impurity in the red clump sample,** especially in Tier 2.
@@ -80,7 +91,7 @@ Each estimate came within its own standard error of the truth in 65 to 75% of mo
 
 ## The weakest step
 
-**The weakest step is the missing correction for stars that the catalogues miss at different heights.** Its size is unknown, it can produce differences as large as the one at +400 pc, and it affects the two populations differently. More stars would shrink the error bars, but would not remove it.
+**The weakest step is the missing correction for stars that the catalogues miss at different heights.** Its size is only partly known, it can produce differences as large as the one at +400 pc, and it affects the two populations differently. More stars would shrink the error bars, but would not remove it.
 
 The small number of high-α stars comes second. It sets the size of the error bars.
 
@@ -88,7 +99,7 @@ The small number of high-α stars comes second. It sets the size of the error ba
 
 *Every number in the results table, the mock table and the checks was regenerated from a fresh download on 27 December 2026, at commit `5b937b8`. Real stars: `scripts/first_pass_jeans.py --real`. Mock: the same script without `--real`, with random seed 1. [Getting started](getting-started.md#sample-of-real-stars) has the commands.*
 
-*The checks of extreme stars, missing stars, AspGap and direction were one-off calculations that are not in the package.*
+*The checks of extreme stars, missing stars, AspGap and direction were one-off calculations that are not in the package. The audit of dust, north and south is in `scripts/audit_counts.py`.*
 
 *The choices were committed before any velocity of a real star was downloaded. That commit, `f4bae28`, is kept in [pull request 58](https://github.com/Joe-Heffer/dualgrav/pull/58/commits) and not in the main history.*
 

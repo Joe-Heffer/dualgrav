@@ -77,6 +77,15 @@ uv run python scripts/first_pass_jeans.py --real
 
 The first command fetches the velocities. The second writes `first_pass_jeans.csv` and `first_pass_jeans.json` to `results/`. The [first pass page](first-pass.md) explains the result.
 
+To look for lost stars, after all of the commands above:
+
+```sh
+uv run python scripts/fetch_development_slice.py --parent
+uv run python scripts/audit_counts.py
+```
+
+The first command fetches giants near the red clump, whatever their quality, and can take ten minutes or more. The second takes a few seconds and writes tables and a figure whose names start with `count_audit`. The [count audit](specs/count-audit.md) explains them. The site uses the copies of the figure and its record in `docs/images/`.
+
 To check the same code on mock stars, which needs no data and takes about a minute and a half:
 
 ```sh

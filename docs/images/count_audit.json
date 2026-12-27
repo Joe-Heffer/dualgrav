@@ -1,0 +1,40 @@
+{
+  "created_utc": "2026-12-27T15:07:41+00:00",
+  "git_commit": "0fca83ce86ebf1172262e5a4ad2049d225f5d27d",
+  "git_uncommitted_changes": false,
+  "random_seed": null,
+  "parameters": {
+    "layer_pc": 100.0,
+    "fit_step_pc": 50.0,
+    "offset_range_pc": [
+      -300.0,
+      300.0
+    ],
+    "steps": [
+      "parallax_error",
+      "ruwe",
+      "brightness",
+      "radial_velocity",
+      "xp_spectrum"
+    ],
+    "dust_cell": {
+      "longitude_deg": 5,
+      "latitude_deg": 2,
+      "height_pc": 100.0,
+      "minimum_low_alpha_stars": 10
+    },
+    "clean_dust_below_a_ks": [
+      0.04,
+      0.08
+    ],
+    "dust_longitude_group_deg": 20,
+    "loss_cell_longitude_deg": 10,
+    "acceleration_unit": "km/s/Myr"
+  },
+  "versions": {
+    "python": "3.12.3",
+    "dualgrav": "0.1.0",
+    "numpy": "2.5.5",
+    "matplotlib": "3.11.2"
+  }
+}

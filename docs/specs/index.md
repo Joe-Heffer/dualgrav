@@ -10,6 +10,7 @@ These pages describe how the project works now. The [project plan](../plan.md) r
 * [Numerical convergence](convergence.md): the largest acceptable change with resolution, and how it is measured
 * [Jeans estimator](jeans-estimator.md): the two forms, which one decides, and why
 * [First-pass Jeans estimate](first-pass-jeans.md): how the estimate is made from real stars, and the mock that checks it
+* [Count audit](count-audit.md): where the sample loses stars, and why high-α counts are flat at +400 pc
 
 ## Changing a specification
 

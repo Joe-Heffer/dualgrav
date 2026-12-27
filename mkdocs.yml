@@ -88,6 +88,7 @@ nav:
           - Convergence: specs/convergence.md
           - Jeans estimator: specs/jeans-estimator.md
           - First-pass Jeans estimate: specs/first-pass-jeans.md
+          - Count audit: specs/count-audit.md
 
 hooks:
   - docs_hooks/figures.py
