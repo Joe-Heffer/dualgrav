@@ -17,9 +17,10 @@ The symbolic checks are in `tests/test_symbolic.py`. Each one also tests a false
 | Claim | Assumptions | Symbolic | Numerical |
 |---|---|---|---|
 | The Boltzmann equation gives the continuity and momentum equations | One dimension. $f$ is smooth, and $f$, $vf$ vanish at high velocity | Yes | |
-| Error of `jeans_central` is $-\partial u/\partial t - u\,\partial u/\partial z$ | As above | Yes | Uniform kick with self-gravity only. The rest is open, [#31](https://github.com/Joe-Heffer/dualgrav/issues/31) |
-| Error of `jeans_raw` is $-\partial u/\partial t - u\,\partial\ln\nu/\partial t$ | As above | Yes | Uniform kick with self-gravity only. The rest is open, [#31](https://github.com/Joe-Heffer/dualgrav/issues/31) |
-| Error of `least_squares` is $-\partial u/\partial t$ | Velocities are exactly Gaussian at that height and time, with weight $1/f$. The density and dispersion may change | Yes | Uniform kick with self-gravity only. The rest is open, [#31](https://github.com/Joe-Heffer/dualgrav/issues/31) |
+| Error of `jeans_central` is $-\partial u/\partial t - u\,\partial u/\partial z$ | As above | Yes | [`test_error_formulae.py`](error-formulae.md#results) |
+| Error of `jeans_raw` is $-\partial u/\partial t - u\,\partial\ln\nu/\partial t$ | As above | Yes | [`test_error_formulae.py`](error-formulae.md#results) |
+| Error of `least_squares` is the [general formula](error-formulae.md#least-squares), for any velocity distribution | One dimension, and $f$ is smooth | Derived by hand | [`test_error_formulae.py`](error-formulae.md#results) |
+| Error of `least_squares` is $-\partial u/\partial t$ | Velocities are exactly Gaussian at that height and time, with weight $1/f$. The density and dispersion may change | Yes | Holds after a uniform kick with self-gravity. **Fails after a breathing kick**, in [`test_error_formulae.py`](error-formulae.md#the-short-form-for-least-squares) |
 | A uniformly kicked disc moves as a rigid body | One dimension, a uniform halo that stays still, and a disc that starts in equilibrium | Yes | `test_selfgravity.py` |
 | Every population then has the same `least_squares` and `jeans_central` error | As above, with each population even in velocity before the kick | Yes | `test_selfgravity.py` |
 | The `jeans_raw` error then differs between populations | Their density gradients differ and the disc is moving | Yes | `test_selfgravity.py` |
@@ -29,7 +30,7 @@ The symbolic checks are in `tests/test_symbolic.py`. Each one also tests a false
 | The joint test decides whether the acceleration is unique | Not all stated yet | Open, [#32](https://github.com/Joe-Heffer/dualgrav/issues/32) | |
 | Unmodelled selection adds $\sigma^2\,\partial\ln(S_\text{true}/S_\text{model})/\partial z$ | Selection depends on height and not on velocity. Exact for `jeans_central` | Yes | |
 
-For least squares, “exactly Gaussian” matters. If the velocities are skewed and the skewness is changing, there can be an error even when the mean velocity is steady. The symbolic checks include an example. After a kick the velocities are not exactly Gaussian, so [#31](https://github.com/Joe-Heffer/dualgrav/issues/31) should compare the simulations with the general formula given there.
+For least squares, “exactly Gaussian” matters. If the velocities are skewed and the skewness is changing, there can be an error even when the mean velocity is steady. The symbolic checks include an example. After a kick the velocities are often far from Gaussian, so use the [general formula](error-formulae.md#least-squares).
 
 ## Study design
 

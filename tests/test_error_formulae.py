@@ -167,3 +167,20 @@ def test_formulae_can_be_told_apart(run):
     mismatch = measured - predicted_error(snapshots, "jeans_raw")
     times = snapshots.times[2:-2]
     assert windowed_rms(mismatch, times, (100, 300)).min() > 5 * TOLERANCE
+
+
+@pytest.mark.parametrize("kick", ["breathing"], indirect=True)
+@pytest.mark.parametrize("sigma", SIGMAS)
+def test_short_form_for_least_squares_fails_after_a_breathing_kick(run, sigma):
+    """The error is -∂u/∂t only for Gaussian velocities, which a kick distorts.
+
+    The general formula passes in the same runs. This records that the short form
+    is not a substitute for it. The factor of five was chosen after seeing results.
+    """
+    snapshots, truth = run[0][sigma], run[1]
+    measured = acceleration_error(snapshots, truth, "least_squares")[2:-2]
+    _, u = mean_velocity(snapshots)
+    short_form = -time_derivative(u[..., 1], T_OUTPUT) / KMS_TO_PC_PER_MYR
+    times = snapshots.times[2:-2]
+    mismatch = windowed_rms(measured - short_form, times, (100, 300))
+    assert mismatch.min() > 5 * TOLERANCE

@@ -65,7 +65,7 @@ $$
 
 This holds for any weight in place of $1/f$, if the same weight is used in both sums. It does not need assumption 4. The code limits the weight where $f$ is very small, and the check uses the same limit.
 
-If the velocity distribution is Gaussian at each height, this becomes $-\partial u/\partial t$. In $\partial f/\partial t$, only the part from the changing mean is odd about $u$, as $\partial f/\partial v$ is.
+If the velocity distribution is Gaussian at each height, this becomes $-\partial u/\partial t$. In $\partial f/\partial t$, only the part from the changing mean is odd about $u$, as $\partial f/\partial v$ is. After a kick the distribution is often far from Gaussian, and [the short form then fails](#the-short-form-for-least-squares).
 
 ## The check
 
@@ -105,9 +105,36 @@ The check is in `tests/test_error_formulae.py`.
 | `jeans_central` | 0.0003 | 0.0004 | 0.0010 |
 | `jeans_raw` | 0.0003 | 0.0004 | 0.0012 |
 
-The RMS errors themselves are up to 0.5 km/s/Myr. The largest mismatch, 0.0014, is for the hot population at 400 pc after a breathing kick, where the RMS error is only 0.014. Its cause was not isolated.
+The RMS errors themselves are up to 0.5 km/s/Myr. The largest mismatch, 0.0014, is for the hot population at 400 pc after a breathing kick, where the RMS error is only 0.014. It comes from the finite velocity and height steps, and builds up at late times as the phase spiral winds up. In later runs of that case at 300 to 600 Myr, changing one setting at a time:
+
+| Change | RMS mismatch |
+|---|---|
+| None | 0.0014 |
+| Half the time between snapshots | 0.0014 |
+| Half the time step | 0.0015 |
+| Half the height step | 0.0017 |
+| Half the velocity step | 0.0001 |
+| A quarter of the velocity step | 0.0004 |
+
+The errors from the two steps have opposite signs and partly cancel. This is why the mismatch grows when only the height step is halved, and does not fall steadily with the velocity step.
 
 *Run at commit `a11c824` with the settings above, and no random numbers. The tolerance was fixed in that commit, and nothing was changed after the first run.*
+
+### The short form for least squares
+
+For a Gaussian, the least-squares error is $-\partial u/\partial t$. This table compares that short form with the measured error, as RMS values in km/s/Myr at 100 to 300 Myr, for the cold population.
+
+| Potential | Kick | Height (pc) | Measured error | Mismatch with $-\partial u/\partial t$ |
+|---|---|---|---|---|
+| Self-gravity | Uniform | 400 | 0.071 | 0.001 |
+| Self-gravity | Breathing | 400 | 0.155 | 0.048 |
+| Self-gravity | Breathing | 800 | 0.336 | 0.212 |
+| Fixed | Uniform | 400 | 0.181 | 0.117 |
+| Fixed | Breathing | 800 | 0.310 | 0.318 |
+
+**Do not use the short form for a breathing mode.** The mismatch can be as large as the error itself. It works after a uniform kick with self-gravity, where the disc moves as a rigid body and the velocities stay Gaussian. Use the general formula otherwise.
+
+This comparison was added after the main one had been seen. A test checks that the short form fails after a breathing kick, by more than five times the tolerance. That factor was chosen after seeing these values. The measured errors do not use either formula, so no reported result changes.
 
 ### What this does not show
 
