@@ -147,7 +147,7 @@ In Tier 1, high-α stars number 564 to 806 in each window. Low-α stars pass at 
 ## What this does not show
 
 * The first pass cannot detect the differences of 3 to 5% that the [study design](../study/data.md#precision-needed) expects at 100 to 300 Myr for a chemical split
-* The counts are not corrected for stars missed by any of the catalogues, or for dust. The difference between north and south may come from either
+* The counts are not corrected for stars missed by any of the catalogues, or for dust. The [count audit](../results/count-audit.md) shows that both matter
 * The share of stars in the wrong population has not been measured here. That is issue #18
 
 ## Checks to make

@@ -51,6 +51,7 @@ nav:
       - Toy models: results/toy-models.md
       - Early checks: results/early-checks.md
       - "First pass: real stars": results/first-pass.md
+      - Count audit: results/count-audit.md
       - Limitations: results/limitations.md
   - Code:
       - Getting started: code/getting-started.md
