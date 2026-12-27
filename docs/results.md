@@ -8,7 +8,7 @@ All results on this page are simulated. The sizes of the errors are not predicti
 
 *Fixed potential, breathing kick, Jeans estimator at 400 pc. [Parameters and commit](figures/explain_figures.json).*
 
-Stars that travel further from the plane take longer to return, so the pattern winds into a spiral. While it winds, the steady-state estimate swings above and below the truth. The swings fade sooner for the hot population.
+Stars that travel further from the plane take longer to return, so a plot of height against vertical velocity winds into a phase spiral. This is not a spiral arm. The model has no horizontal dimensions, so it cannot form arms. While it winds, the steady-state estimate swings above and below the truth. The swings fade sooner for the hot population.
 
 ## Errors in the fixed potential
 
