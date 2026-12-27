@@ -37,7 +37,7 @@ The height windows are 200 pc either side of 400 and 800 pc.
 
 **Exception to the slice rule.** The first two are all-sky files with no service found that filters them by longitude. The project owner agreed that they may be streamed. Only rows with longitude 60° to 120° are kept, and the rest are dropped in memory without being written or counted. For AspGap, all star identifiers are streamed, then the chemistry is read in blocks around the wanted rows. The Gaia query is filtered by the archive. A few single identifiers were also read while checking the order of the files.
 
-**No velocities.** No radial velocity or proper motion is requested. The Gaia query only requires that a radial velocity exists. They can be fetched for the analysis step, after the line is fixed.
+**No velocities.** The sample was selected without any radial velocity or proper motion. The Gaia query only required that a radial velocity exists. They are fetched separately for the [Jeans estimate](first-pass-jeans.md), because the line is now fixed.
 
 ## Placing the dividing line
 

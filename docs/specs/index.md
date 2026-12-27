@@ -6,6 +6,7 @@ These pages describe how the project works now. The [project plan](../plan.md) r
 * [Development slice](development-slice.md): the part of the sky that may be used, and what is held back
 * [First-pass sample](first-pass-sample.md): the cuts, the data sources, the dividing line and the star counts
 * [Jeans estimator](jeans-estimator.md): the two forms, which one decides, and why
+* [First-pass Jeans estimate](first-pass-jeans.md): how the estimate is made from real stars, and the mock that checks it
 
 ## Changing a specification
 

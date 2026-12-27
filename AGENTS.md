@@ -16,6 +16,7 @@ uv run pytest
 uv run python scripts/toy_reference_table.py
 uv run python scripts/self_gravity_table.py
 uv run python scripts/make_mock.py
+uv run python scripts/first_pass_jeans.py
 uv run python scripts/explain_figures.py
 uv run --group docs mkdocs build --strict
 ```
@@ -29,7 +30,8 @@ uv run --group docs mkdocs build --strict
 * `src/dualgrav/populations.py`: isothermal starting distributions
 * `src/dualgrav/simulation.py`: combines the above into snapshots of f(z, v, t)
 * `src/dualgrav/selfgravity.py`: disc that moves in its own gravity, and its snapshots
-* `src/dualgrav/mock.py`: random star samples from the same model
+* `src/dualgrav/mock.py`: random star samples from the same model, and Gaia-like measurements of them
+* `src/dualgrav/kinematics.py`: vertical velocities from Gaia measurements
 * `src/dualgrav/sample.py`: cuts and chemical split for the red clump sample
 * `src/dualgrav/estimators.py`: steady-state acceleration estimates
 * `src/dualgrav/metrics.py`: RMS errors in time windows

@@ -1,16 +1,18 @@
-"""Download the red clump stars in the development slice, without velocities.
+"""Download the red clump stars in the development slice.
 
 The red clump and AspGap catalogues are all-sky files that cannot be filtered
 before transfer. This script streams them and keeps only rows with Galactic
 longitude 60° to 120°. Rows outside the slice are dropped in memory and are
 never written. See docs/specs/first-pass-sample.md.
 
-No radial velocity or proper motion is requested from any source, because the
-line that divides the populations must be fixed first.
+By default, no radial velocity or proper motion is requested, because the line
+that divides the populations had to be fixed first. With --velocities, the script
+fetches only those, for the same Gaia stars. See docs/specs/first-pass-jeans.md.
 
 Each stage is skipped if its output exists, so a failed run can be repeated.
 
-Usage: uv run python scripts/fetch_development_slice.py [--data-dir data]
+Usage: uv run python scripts/fetch_development_slice.py [--velocities]
+           [--data-dir data]
 """
 
 import argparse
@@ -92,6 +94,10 @@ GAIA_COLUMNS = (
     "source_id, l, b, ecl_lat, parallax, parallax_error, ruwe, phot_g_mean_mag, "
     "bp_rp, grvs_mag, nu_eff_used_in_astrometry, pseudocolour, "
     "astrometric_params_solved"
+)
+GAIA_VELOCITY_COLUMNS = (
+    "source_id, ra, dec, pmra, pmra_error, pmdec, pmdec_error, radial_velocity, "
+    "radial_velocity_error"
 )
 GAIA_QUERY = """\
 SELECT {columns}
@@ -240,7 +246,7 @@ def run_gaia_query(query: str) -> str:
     return get(f"{job}/results/result")
 
 
-def fetch_gaia() -> np.ndarray:
+def fetch_gaia(columns: str) -> np.ndarray:
     """Return Gaia DR3 columns for bright stars with a velocity in the slice."""
 
     def fetch(low: int) -> tuple[list[str], list[tuple[float, ...]]]:
@@ -248,9 +254,7 @@ def fetch_gaia() -> np.ndarray:
         count_query = GAIA_QUERY.format(columns="COUNT(*) AS n", **limits)
         expected = int(run_gaia_query(count_query).split()[1])
         reader = csv.reader(
-            io.StringIO(
-                run_gaia_query(GAIA_QUERY.format(columns=GAIA_COLUMNS, **limits))
-            )
+            io.StringIO(run_gaia_query(GAIA_QUERY.format(columns=columns, **limits)))
         )
         names = next(reader)
         rows = [
@@ -274,6 +278,7 @@ def fetch_gaia() -> np.ndarray:
 def main() -> None:
     """Fetch each source in turn, and record what was fetched."""
     parser = argparse.ArgumentParser(description="Download the development slice.")
+    parser.add_argument("--velocities", action="store_true")
     parser.add_argument("--data-dir", type=Path, default=Path("data"))
     args = parser.parse_args()
     args.data_dir.mkdir(parents=True, exist_ok=True)
@@ -288,10 +293,29 @@ def main() -> None:
         print(f"{path}: {rows.size} rows", flush=True)
         return rows
 
+    def write_record(name: str, parameters: dict[str, object]) -> None:
+        record = args.data_dir / f"{name}.json"
+        metadata = run_metadata(parameters, seed=None)
+        record.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
+        print(f"Wrote {record}")
+
+    if args.velocities:
+        rows = stage("velocities", lambda: fetch_gaia(GAIA_VELOCITY_COLUMNS))
+        write_record(
+            "slice_velocities",
+            {
+                "longitude_range_deg": LONGITUDE_RANGE,
+                "gaia_url": GAIA_URL,
+                "gaia_query": GAIA_QUERY,
+                "gaia_columns": GAIA_VELOCITY_COLUMNS,
+                "rows_kept": int(rows.size),
+            },
+        )
+        return
     independent = {
         "tier1": lambda: fetch_red_clump("tier1"),
         "tier2": lambda: fetch_red_clump("tier2"),
-        "gaia": fetch_gaia,
+        "gaia": lambda: fetch_gaia(GAIA_COLUMNS),
     }
     with ThreadPoolExecutor(len(independent)) as pool:
         futures = {
@@ -301,7 +325,8 @@ def main() -> None:
     wanted = np.union1d(tables["tier1"]["source_id"], tables["tier2"]["source_id"])
     tables["aspgap"] = stage("aspgap", lambda: fetch_aspgap(wanted))
 
-    metadata = run_metadata(
+    write_record(
+        "slice",
         {
             "longitude_range_deg": LONGITUDE_RANGE,
             "red_clump_url": RED_CLUMP_URL,
@@ -312,11 +337,7 @@ def main() -> None:
             "gaia_columns": GAIA_COLUMNS,
             "rows_kept": {name: int(rows.size) for name, rows in tables.items()},
         },
-        seed=None,
     )
-    record = args.data_dir / "slice.json"
-    record.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
-    print(f"Wrote {record}")
 
 
 if __name__ == "__main__":

@@ -5,6 +5,7 @@ import pytest
 
 from dualgrav.disturbances import breathing_kick, no_kick, uniform_kick
 from dualgrav.estimators import (
+    isothermal_window_truth,
     jeans_central,
     jeans_from_stars,
     jeans_raw,
@@ -99,6 +100,35 @@ def test_subtracting_the_mean_removes_a_linear_flow():
         stars.z, stars.v + flow, 400.0, HALF_WIDTH, subtract_mean=False
     )
     assert abs(raw[0] - still[0]) > 0.1
+
+
+def test_noise_variance_removes_velocity_errors():
+    """Errors that grow with height bias the estimate until they are subtracted."""
+    rng = np.random.default_rng(1)
+    stars = draw_isothermal(2_000_000, 12.0, POTENTIAL, rng)
+    sigma = 0.02 * np.abs(stars.z)
+    noisy = stars.v + rng.normal(0.0, 1.0, sigma.size) * sigma
+    clean, corrected, biased = (
+        jeans_from_stars(stars.z, v, 400.0, HALF_WIDTH, noise_variance=variance)
+        for v, variance in ((stars.v, None), (noisy, sigma**2), (noisy, None))
+    )
+    assert abs(corrected[0] - clean[0]) < 4 * corrected[1]
+    assert abs(biased[0] - clean[0]) > 4 * biased[1]
+
+
+@pytest.mark.parametrize("sigma", SIGMAS)
+def test_isothermal_truth_matches_simulation(sigma):
+    heights = np.linspace(300.0, 500.0, 201)
+    snapshots = simulate(
+        sigma, no_kick, POTENTIAL, heights, Grid(t_max=2.0, t_output=2.0)
+    )
+    expected = window_average(
+        POTENTIAL.acceleration(heights), snapshots, 400.0, HALF_WIDTH
+    )[-1]
+    result = isothermal_window_truth(
+        POTENTIAL, sigma * KMS_TO_PC_PER_MYR, 400.0, HALF_WIDTH
+    )
+    assert result == pytest.approx(expected, rel=1e-4)
 
 
 @pytest.mark.parametrize(
