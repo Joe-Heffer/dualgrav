@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 
 from dualgrav.disturbances import breathing_kick, mixed_kick, no_kick, uniform_kick
-from dualgrav.estimators import ESTIMATORS, acceleration_error
+from dualgrav.estimators import ESTIMATORS, acceleration_error, pointwise
 from dualgrav.metrics import windowed_rms
 from dualgrav.populations import COLD_SIGMA_KMS, HOT_SIGMA_KMS
 from dualgrav.selfgravity import (
@@ -186,3 +186,32 @@ def test_population_difference_matches_plan(runs, kick, expected):
     difference = error(run, COLD_SIGMA_KMS) - error(run, HOT_SIGMA_KMS)
     actual = published_window(run, difference)
     assert np.abs(actual - expected).min() < TOLERANCE
+
+
+@pytest.mark.parametrize("kick", ["uniform", "breathing"])
+def test_cold_and_hot_pointwise_estimates_agree(kick):
+    """Populations that start as functions of energy share contours.
+
+    The version in test_physics.py uses a fixed potential. The tolerance, the rule
+    for well-resolved points and the settings were fixed before the first run. See
+    "Pointwise agreement" in docs/methods/estimators.md. Never loosen them here.
+    """
+    grid = Grid(dz=0.5, n_v=4801, dt=SELF_GRAVITY_GRID.dt, t_max=300.0, t_output=20.0)
+    run = simulate_self_gravitating(DISC, KICKS[kick], HEIGHTS, grid)
+    estimates, resolved = [], []
+    for sigma in DISC.sigmas_kms:
+        snapshots = run.snapshots[sigma]
+        f, v = snapshots.f, snapshots.velocities
+        slope = np.abs(np.gradient(f[..., 1, :], v, axis=-1))
+        resolved.append(slope > 0.1 * slope.max(axis=-1, keepdims=True))
+        estimates.append(pointwise(f, v, grid.dz) / KMS_TO_PC_PER_MYR)
+    both = resolved[0] & resolved[1]
+    assert both.any(axis=-1).all()
+    cold, hot = estimates
+    np.testing.assert_allclose(cold[both], hot[both], atol=TOLERANCE, rtol=0)
+    # The shared answer is still wrong, so agreement does not mean accuracy.
+    truth = run.true_acceleration[..., None] / KMS_TO_PC_PER_MYR
+    late = snapshots.times >= 100
+    for side in (SOUTH, NORTH):
+        wrong = (cold - truth)[late, side][both[late, side]]
+        assert np.sqrt(np.mean(wrong**2)) > 10 * TOLERANCE

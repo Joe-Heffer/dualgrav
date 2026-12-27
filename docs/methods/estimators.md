@@ -86,6 +86,20 @@ The form was fixed on 27 December 2026, after seeing the simulated results above
 * **Fix decision thresholds before runs.** Do not change them after seeing a result.
 * **Keep training and held-out simulation runs separate.**
 
+## Pointwise agreement
+
+The [theory](../project/theory.md#what-a-second-population-adds) says that pointwise estimates are the same for populations that start as functions of the same energy. `test_physics.py` checks this in the fixed potential, and `test_selfgravity.py` checks it in the self-gravitating disc.
+
+These rules for the self-gravitating disc were set before its first run:
+
+* **Tolerance:** the cold and hot estimates differ by at most 0.002 km/s/Myr at every well-resolved point. This is the project’s [limit on numerical error](convergence.md#the-limit)
+* **Well-resolved points:** $|\partial f/\partial v|$ exceeds 10% of its largest value at that height and time, in both populations. The fixed-potential test uses the same rule. Each height and time must have at least one such point
+* **Runs:** uniform and breathing kicks of 5 km/s, at 400 pc on both sides of the plane, every 20 Myr from 0 to 300 Myr
+* **Settings:** the default time step, height table and particle number. The height step is 0.5 pc and the velocity step 0.1 pc/Myr, as in the fixed-potential test. These are finer than the defaults, because the estimate is not averaged over velocity
+* **Agreement is not accuracy:** the RMS error of the shared estimate must exceed 0.02 km/s/Myr on each side, over well-resolved points from 100 to 300 Myr. This is ten times the tolerance
+
+What had been seen: the fixed-potential test passes with a tolerance of 0.001. The RMS errors of the other estimators with self-gravity were known. No pointwise estimate from this package had been compared between populations with self-gravity.
+
 ## Checks
 
 The tests compare the code with known answers. For example:
