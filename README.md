@@ -27,6 +27,18 @@ This takes a few seconds and writes three files to `results/`:
 * `toy_reference.png`: error against time for both populations
 * `toy_reference.json`: parameters, random seed, git commit and package versions
 
+To make mock star samples with a known acceleration, run:
+
+```sh
+uv run python scripts/make_mock.py
+```
+
+This takes about a minute. It draws a million stars for each population, in a steady state and 200 Myr after a uniform or breathing kick. It writes:
+
+* `mock.npz`: height in pc and vertical velocity in km/s of every star
+* `mock.csv`: Jeans estimates from the stars, with standard errors, next to the noise-free and true values
+* `mock.json`: parameters, random seed, git commit and package versions
+
 To run the checks:
 
 ```sh
@@ -39,7 +51,7 @@ uv run pytest
 
 * **The model leaves out self-gravity.** The plan reports that with self-gravity, both populations have the same error after a uniform kick, so their difference disappears.
 * **It has one dimension.** It leaves out coupling between vertical and horizontal motion.
-* **It has no selection effects, measurement errors or sampling noise.**
+* **It has no selection effects or measurement errors.** Only the mock samples have sampling noise.
 * **The kicks are idealised.** Their size and shape are not fitted to the Milky Way.
 * **A small difference between populations does not mean a small error.** They can agree and both be wrong.
 
