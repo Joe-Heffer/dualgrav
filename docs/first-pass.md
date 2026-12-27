@@ -6,6 +6,12 @@
 
 The first pass runs the whole method once, on a small sample, to find its weakest step. It estimates the vertical acceleration from low-α and high-α red clump stars in the [development slice](specs/development-slice.md), and compares the two.
 
+## The stars
+
+![Counts of real red clump stars in [α/M] against [M/H]. High-α stars lie above the dividing line, low-α stars below it, and stars in the gap between them are not used](images/first_pass_abundance.png)
+
+The stars are split by chemistry, not by motion. The two groups are distinct at low [M/H], and merge above about −0.2. Some stars near the line will be in the wrong population. The [sample page](sample.md) explains the cuts.
+
 ## Result
 
 ![Estimated pull towards the plane from low-α and high-α stars in four height windows, beside the difference between them](figures/explain_first_pass.png)
@@ -31,6 +37,10 @@ The other form, `jeans_raw`, gives differences of −1.39, 0.25, 1.95 and 0.18, 
 This was examined after the result was seen, so it is exploratory. It does not change any estimate.
 
 The Jeans estimate depends mostly on how fast stars thin out with height. At +400 pc, high-α stars do not thin out. Counts in steps of 100 pc, moving away from the plane, are 313, 323, 293 and 354.
+
+![Star counts against height for low-α and high-α stars. Low-α counts fall steeply away from the plane on both sides. High-α counts stay level across the +400 pc window](images/first_pass_heights.png)
+
+*Tier 2 stars, in the same cuts as the estimates. [Parameters, counts and commit](images/first_pass_stars.json), for this figure and the one of chemistry.*
 
 * **The star counts cause it.** If every star is given the same dispersion, the pull is still −0.41.
 * **A few extreme stars do not.** Leaving out the 2% or 5% of stars furthest from the mean velocity gives −0.07 ± 0.52 and −0.36 ± 0.42. This lowers the dispersion, which moves the estimate towards zero, but it does not restore the pull.

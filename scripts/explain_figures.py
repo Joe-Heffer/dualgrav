@@ -6,8 +6,9 @@ breathing kick with the error in a steady-state estimate. The last figure shows 
 first-pass estimates from real stars. None of these reads survey data. Star counts are
 copied from docs/specs/first-pass-sample.md, and estimates from docs/first-pass.md.
 
-One more figure shows the chemistry of the real stars in both populations. It is drawn
-only if scripts/select_first_pass_sample.py has written the stars to the data folder.
+Two more figures show the real stars: their chemistry, and their numbers against height.
+They are drawn only if scripts/select_first_pass_sample.py has written the stars to the
+data folder. Copies are kept in docs/images/, because the site build has no survey data.
 
 Usage: uv run python scripts/explain_figures.py [--data-dir data]
            [--output-dir results]
@@ -84,6 +85,8 @@ FIRST_PASS_DIFFERENCE = {
 # Range and bin width in dex of the figure of real stars, for [M/H] and [α/M].
 ABUNDANCE_RANGE = ((-1.0, 0.5), (-0.1, 0.35))
 ABUNDANCE_BIN_DEX = (0.02, 0.006)
+COUNT_STEP_PC = 100
+ODD_WINDOW_PC = (200, 600)
 
 KICK_AMPLITUDE_KMS = 5.0
 BREATHING_SCALE_HEIGHT = 500.0
@@ -389,6 +392,96 @@ def plot_abundance(path: Path, stars: dict[str, np.ndarray]) -> int:
     return int(metals.size - sum(count.sum() for count in counts.values()))
 
 
+def height_counts(stars: dict[str, np.ndarray]) -> dict[str, dict[str, list[int]]]:
+    """Count stars in steps of height, moving away from the plane on each side."""
+    low, high = ABS_HEIGHT_PC
+    edges = np.arange(low, high + COUNT_STEP_PC, COUNT_STEP_PC)
+    groups = abundance_groups(stars)
+    return {
+        group: {
+            side: np.histogram(sign * stars["height_pc"][groups[group]], edges)[
+                0
+            ].tolist()
+            for side, sign in (("south", -1), ("north", 1))
+        }
+        for group in ("low", "high")
+    }
+
+
+def plot_height_counts(path: Path, counts: dict[str, dict[str, list[int]]]) -> None:
+    """Draw how each population of real stars thins out with height."""
+    low, high = ABS_HEIGHT_PC
+    centres = np.arange(low, high, COUNT_STEP_PC) + COUNT_STEP_PC / 2
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.6), layout="constrained")
+    for ax, group, colour in zip(axes, counts, ("cold", "hot"), strict=True):
+        ax.axvspan(*ODD_WINDOW_PC, color=GRIDLINE, alpha=0.6, linewidth=0)
+        for side, sign in (("south", -1), ("north", 1)):
+            n = np.array(counts[group][side])
+            ax.errorbar(
+                sign * centres,
+                n,
+                np.sqrt(n),
+                fmt="o-",
+                color=COLOURS[colour],
+                markersize=5,
+                linewidth=1.5,
+            )
+        ax.grid(axis="y", color=GRIDLINE, linewidth=0.6)
+        ax.set_axisbelow(True)
+        ax.set(
+            xlim=(-high, high),
+            ylim=(0, None),
+            xlabel="Height (pc)",
+            title=f"{group.capitalize()}-α stars",
+        )
+    axes[0].set_ylabel(f"Stars in each {COUNT_STEP_PC} pc step")
+    axes[1].text(np.mean(ODD_WINDOW_PC), 15, "+400 pc window", ha="center", color=MUTED)
+    fig.suptitle(
+        "Real stars: numbers against height, over the same area at every height\n"
+        "The scales differ. Bars are one standard error. "
+        "Not corrected for missing stars.",
+        x=0.01,
+        ha="left",
+        fontsize=11,
+    )
+    fig.savefig(path, dpi=200)
+    plt.close(fig)
+
+
+def plot_real_stars(stars_file: Path, output_dir: Path) -> None:
+    """Draw the figures that need survey data, with their own metadata."""
+    with np.load(stars_file) as archive:
+        stars = {name: archive[name] for name in ("m_h", "alpha_m", "height_pc")}
+    abundance, heights, record = (
+        output_dir / f"first_pass_{name}"
+        for name in ("abundance.png", "heights.png", "stars.json")
+    )
+    outside = plot_abundance(abundance, stars)
+    counts = height_counts(stars)
+    plot_height_counts(heights, counts)
+    metadata = run_metadata(
+        {
+            "stars_file": stars_file.name,
+            "dividing_line": asdict(LINE),
+            "alpha_gap_dex": ALPHA_GAP_DEX,
+            "star_counts": {
+                group: int(np.count_nonzero(mask))
+                for group, mask in abundance_groups(stars).items()
+            },
+            "abundance_range_dex": ABUNDANCE_RANGE,
+            "abundance_bin_width_dex": ABUNDANCE_BIN_DEX,
+            "stars_outside_abundance_axes": outside,
+            "abs_height_pc": ABS_HEIGHT_PC,
+            "height_step_pc": COUNT_STEP_PC,
+            "height_counts_away_from_plane": counts,
+        },
+        seed=None,
+    )
+    record.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
+    for path in (abundance, heights, record):
+        print(f"Wrote {path}")
+
+
 def plot_toy_populations(path: Path, potential: DiscHaloPotential) -> None:
     """Draw the two toy populations before any kick, with equal total numbers."""
     fig, (speeds, heights) = plt.subplots(1, 2, figsize=(11, 4.2), layout="constrained")
@@ -632,23 +725,9 @@ def main() -> None:
         plot_first_pass(first_pass)
         stars_file = args.data_dir / f"first_pass_tier{TIER}.npz"
         if stars_file.exists():
-            abundance = output_dir / "explain_abundance.png"
-            with np.load(stars_file) as archive:
-                stars = {name: archive[name] for name in ("m_h", "alpha_m")}
-            outside = plot_abundance(abundance, stars)
-            metadata["parameters"]["abundance"] = {
-                "stars_file": stars_file.name,
-                "star_counts": {
-                    group: int(np.count_nonzero(mask))
-                    for group, mask in abundance_groups(stars).items()
-                },
-                "range_dex": ABUNDANCE_RANGE,
-                "bin_width_dex": ABUNDANCE_BIN_DEX,
-                "stars_outside_axes": outside,
-            }
-            print(f"Wrote {abundance}")
+            plot_real_stars(stars_file, output_dir)
         else:
-            print(f"Skipped the figure of real stars: {stars_file} does not exist")
+            print(f"Skipped the figures of real stars: {stars_file} does not exist")
     record.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
     for path in (
         slice_figure,

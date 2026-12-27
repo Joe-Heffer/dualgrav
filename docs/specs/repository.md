@@ -12,4 +12,4 @@ The project grows in layers inside one repository. Later work needs to vary the 
 * Write maths in docs as `$…$` and `$$…$$`, which both the site and GitHub render. MathJax draws it on the site. The `privacy` plugin copies MathJax into the built site
 * Keep paper summaries in `docs/literature/`, one file per paper, so that they are in the repository and on the site. The folder is flat because a paper can bear on several topics
 * Keep original scripts unmodified in `archive/`
-* Keep PDFs, survey data, generated results and personal data out of git
+* Keep PDFs, survey data, generated results and personal data out of git. The one exception is `docs/images/`, which holds figures of real stars and their metadata. The site build cannot draw them without survey data. They hold binned counts, not catalogue rows
