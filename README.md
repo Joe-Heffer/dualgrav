@@ -1,18 +1,28 @@
 # Stellar populations and the Milky Way’s gravity
 
-When stellar populations disagree about the Milky Way’s gravity, how much of the disagreement is caused by disequilibrium, and how much of the true error does it miss?
+**Can two groups of stars tell us when we have measured the Milky Way’s gravity wrongly?**
 
-Most methods for measuring the Galaxy’s gravity assume that its stars are in a steady state. The Galaxy has been disturbed, so the answers contain an error. Two populations at the same place feel the same gravity. A difference between their estimates must therefore come from disequilibrium, selection effects or the method. Any error they share stays hidden.
+We can’t see dark matter, but we can see how stars move. Stars near the Sun bob up and down through the disc of the Milky Way, and their motion shows how strongly gravity pulls them back. From that, astronomers can estimate how much matter is there, including dark matter.
 
-## Status
+Most of these estimates assume that the Galaxy has settled into a steady state. It hasn’t. Something has disturbed the disc, and its stars are still moving in response. That can throw the estimates off, and it is hard to tell by how much.
 
-**Nothing here yet supports a claim about gravity.** The repository contains two tested 1D toy models, and scripts that fetch and select a small sample of real stars. No gravity has been estimated from them.
+## The idea
 
-The first model follows a cold (12 km/s) and a hot (25 km/s) population in a fixed potential after a sudden kick. It measures the error in two steady-state estimates of vertical acceleration: a least-squares fit and the Jeans equation.
+Take two groups of stars in the same place: a “cold” group with slow vertical motions, and a “hot” group with faster ones. Both feel the same gravity, so both should give the same answer. If they disagree, something has gone wrong. The disturbance could be to blame, or the way the stars were selected, or the method itself.
 
-In the second model, the two populations supply the disc’s gravity, so the mid-plane moves with the stars. Only the dark matter halo is fixed.
+There is a catch. Both groups can be wrong by the same amount, and then they agree on the wrong answer.
 
-## Install and run
+This project asks how much of the disagreement comes from the disturbance, and how much of the error the comparison misses. The idea of comparing groups of stars [was published in 2017](https://arxiv.org/abs/1608.03338) by Banik, Widrow and Dodelson. The aim here is to find out how far it can be trusted.
+
+## Where it’s up to
+
+It’s early days. So far there are two simple computer models of a disc of stars. Each one gives the disc a kick, then compares the gravity estimated from each group with the true value, which is known because it’s a simulation.
+
+The models already show the catch at work. When the whole disc is pushed the same way and moves in its own gravity, one of the two estimation methods gives both groups the same wrong answer.
+
+Scripts now fetch a sample of real stars and count them, but no gravity has been estimated from them, so the project can’t say anything about the Milky Way itself. The [limitations page](docs/limitations.md) explains what the models leave out.
+
+## Try it
 
 Install [uv](https://docs.astral.sh/uv/), then run:
 
@@ -23,92 +33,16 @@ uv sync
 uv run python scripts/toy_reference_table.py
 ```
 
-This takes a few seconds and writes three files to `results/`:
-
-* `toy_reference.csv`: RMS errors by kick, height, time window, estimator and population
-* `toy_reference.png`: error against time for both populations
-* `toy_reference.json`: parameters, random seed, git commit and package versions
-
-For the model with self-gravity, run:
-
-```sh
-uv run python scripts/self_gravity_table.py
-```
-
-This takes about a minute and writes two files to `results/`:
-
-* `self_gravity.csv`: RMS errors on each side of the plane and averaged, by kick, estimator and time window. The rows with no kick show the numerical error
-* `self_gravity.json`: parameters, random seed, git commit and package versions
-
-To make mock star samples with a known acceleration, run:
-
-```sh
-uv run python scripts/make_mock.py
-```
-
-This takes about a minute. It draws a million stars for each population, in a steady state and 200 Myr after a uniform or breathing kick. It writes:
-
-* `mock.npz`: height in pc and vertical velocity in km/s of every star
-* `mock.csv`: Jeans estimates from the stars, with standard errors, next to the noise-free and true values
-* `mock.json`: parameters, random seed, git commit and package versions
-
-To fetch the red clump stars in the development slice and count them, run:
-
-```sh
-uv run python scripts/fetch_development_slice.py
-uv run python scripts/select_first_pass_sample.py
-```
-
-The first script streams up to about 2.5 GB and keeps about 260 MB in `data/`. It took about ten minutes. It fetches no velocities. The second writes `first_pass_counts.csv` and `first_pass_counts.json` to `results/`, and the selected stars to `data/`. The choices and counts are in the [first-pass sample specification](docs/specs/first-pass-sample.md).
-
-To draw figures that explain the method, run:
-
-```sh
-uv run python scripts/explain_figures.py
-```
-
-It reads no survey data, and writes:
-
-* `explain_slice.png`: the development slice, from above and from the side
-* `explain_selection.png`: how the two populations of real stars are chosen, with the star counts
-* `explain_populations.png`: the two populations in the toy model
-* `explain_toy.png`: simulated stars after a breathing kick, and the error in each population over time
-* `explain_figures.json`: parameters, git commit and package versions
-To fetch the red clump stars in the development slice and count them, run:
-
-```sh
-uv run python scripts/fetch_development_slice.py
-uv run python scripts/select_first_pass_sample.py
-```
-
-The first script streams up to about 2.5 GB and keeps about 260 MB in `data/`. It took about ten minutes. It fetches no velocities. The second writes `first_pass_counts.csv` and `first_pass_counts.json` to `results/`, and the selected stars to `data/`. The choices and counts are in the [first-pass sample specification](docs/specs/first-pass-sample.md).
-
-To run the checks:
-
-```sh
-uv run ruff check .
-uv run ruff format --check .
-uv run pytest
-```
-
-## What the results do not show
-
-* **The fixed potential exaggerates the difference after a uniform kick.** With self-gravity and the least-squares estimator, both populations have the same error, so their difference disappears. With the Jeans estimator used here, a difference remains, because the disc’s own motion adds to ⟨v²⟩.
-* **One published figure is not reproduced.** For the mixed kick, the plan gives a cold–hot difference of 0.074 km/s/Myr. This model gives 0.087 north of the plane and 0.070 south. The cause is unknown.
-* **The halo does not respond.** Its density is uniform and it stays still.
-* **The models have one dimension.** They leave out coupling between vertical and horizontal motion.
-* **They have no selection effects or measurement errors.** Only the mock samples have sampling noise. They use the fixed potential, without self-gravity.
-* **The kicks are idealised.** Their size and shape are not fitted to the Milky Way.
-* **A small difference between populations does not mean a small error.** They can agree and both be wrong.
+This takes a few seconds. It saves a chart, `toy_reference.png`, in the `results/` folder, along with the numbers behind it. The [getting started guide](docs/getting-started.md) covers the other models, the output files and the tests.
 
 ## Find out more
 
-* [Documentation site](https://joe-heffer.github.io/dualgrav/)
-* [Project plan](docs/plan.md)
+* [Documentation site](https://joe-heffer.github.io/dualgrav/), with figures and a code reference
+* [Project plan](docs/plan.md), with the full scientific background
 * [Guide to the documents](docs/README.md)
 * [Planned work](https://github.com/Joe-Heffer/dualgrav/issues)
 * [Instructions for coding agents](AGENTS.md)
 
 ## Licence
 
-Undecided. No licence has been granted yet.
+Not decided yet, so no licence has been granted.
