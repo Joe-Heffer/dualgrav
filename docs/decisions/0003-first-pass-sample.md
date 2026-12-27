@@ -45,3 +45,38 @@ This method was committed before any chemistry was looked at. One condition was 
 * **Sampling noise:** resampling the stars moves the line by 0.004 to 0.009 dex (one standard deviation, 100 repeats)
 * **Smoothing:** with 0.0075 dex the fit is 0.095 − 0.174 [M/H]. With 0.015 dex only the four lowest bins have a clear minimum, and the fit is 0.118 − 0.140 [M/H]. At [M/H] = 0, the line moves by up to 0.019 dex, which is close to the half-width of the gap
 * **Weak point:** the groups merge above about [M/H] = −0.2. The line there rests on one bin
+
+## Star counts
+
+| Step | Tier 2 | Tier 1 |
+|---|---|---|
+| Red clump stars in the slice | 1,016,249 | 91,565 |
+| Also in the Gaia query | 143,718 | 45,830 |
+| After the distance cut | 73,510 | 24,896 |
+| After the height cut | 51,931 | 18,942 |
+| With AspGap chemistry | 51,840 | 18,934 |
+| High-α | 5,114 | 3,394 |
+| Low-α | 41,781 | 12,506 |
+| In the gap, not used | 4,945 | 3,034 |
+
+The Gaia query already applies the brightness and RUWE cuts, requires a radial velocity, and applies loose limits in parallax and latitude. The final brightness, RUWE and parallax error cuts therefore remove no more stars.
+
+Tier 2 stars in each height window, with the minimums from decision 0002:
+
+| Height (pc) | High-α (minimum 10,000) | Low-α (minimum 2,000) |
+|---|---|---|
+| −800 | 855 | 2,297 |
+| −400 | 1,274 | 15,188 |
+| +400 | 1,283 | 20,059 |
+| +800 | 1,051 | 3,483 |
+
+**There are too few high-α stars** in every window, by a factor of 8 to 12. Low-α stars pass in every window. The cuts stay as they are.
+
+With the formula in decision 0002, the expected random error in acceleration is 20 to 23% for high-α stars, instead of the planned 7 to 8%. It is 1.5 to 3.6% for low-α stars. These figures leave out errors in the dispersion and all systematic errors.
+
+In Tier 1, high-α stars number 564 to 806 in each window. Low-α stars pass at ±400 pc (4,417 to 5,020) and fail at ±800 pc (1,118 to 1,516).
+
+## What this does not show
+
+* The counts are not corrected for stars missed by any of the catalogues, or for dust. The difference between north and south may come from either
+* The share of stars in the wrong population has not been measured here. That is issue #18
