@@ -48,6 +48,7 @@ This takes a few seconds. It saves a chart, `toy_reference.png`, in the `results
 * [The question](docs/project/question.md), with the scientific background
 * [Stages and decisions](docs/study/stages.md)
 * [Planned work](https://github.com/Joe-Heffer/dualgrav/issues)
+* [How to contribute](CONTRIBUTING.md)
 * [Instructions for coding agents](AGENTS.md)
 
 ## Use of AI
