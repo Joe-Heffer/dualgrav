@@ -10,10 +10,12 @@ A short list of the papers that matter most here. The full reading list is under
 
 Each summary says what the paper did and found, why it matters here, and what to check before quoting it.
 
+* [Oort (1932)](oort-1932.md)
 * [Banik, Widrow and Dodelson (2017)](banik-widrow-dodelson-2017.md)
 
 ## Comparing populations
 
+* [Oort (1932)](https://scixplorer.org/abs/1932BAN.....6..249O): measured the vertical force separately from groups of stars with different luminosities
 * [Banik, Widrow and Dodelson (2017)](https://doi.org/10.1093/mnras/stw2603): proposed using disagreement between populations to reveal disequilibrium
 * Bovy and Rix (2013), ApJ 779, 115: an earlier use of several populations to measure gravity
 * [Zhang et al. (2013)](https://arxiv.org/abs/1209.0256): an earlier use of several populations, with one shared potential
