@@ -76,6 +76,10 @@ uv run --group docs mkdocs build --strict
 * Personal data, such as contact details, correspondence or notes about contacting people. Citations of published papers are fine
 * PDFs, survey data, generated results or `context/`
 
+## Commits
+
+* A commit made with AI help names the tool in a `Co-Authored-By` line. See `docs/specs/ai-use.md`
+
 ## Writing style
 
 * Plain British English and short sentences

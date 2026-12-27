@@ -73,6 +73,7 @@ nav:
           - Development slice: specs/development-slice.md
           - First-pass sample: specs/first-pass-sample.md
           - References: specs/references.md
+          - Use of AI: specs/ai-use.md
           - Convergence: specs/convergence.md
           - Jeans estimator: specs/jeans-estimator.md
 
