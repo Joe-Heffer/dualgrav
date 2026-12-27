@@ -4,6 +4,8 @@
 
 When stellar populations disagree about the Milky Way’s gravity, how much of the disagreement is caused by disequilibrium, and how much of the true error does it miss?
 
+The purpose is to calibrate the comparison between populations in simulations, and publish how much error it catches and misses. Stages 0 and 1 are the core. Gaia maps, joint fits and dark matter estimates are possible follow-ups. Put work that the main paper needs first. See [Purpose](docs/project/question.md#purpose).
+
 The research is defined by `docs/project/question.md`, `docs/project/theory.md` and the pages in `docs/study/`. Propose changes to them, and do not edit them without being asked. Planned work is in GitHub issues. Do not add a roadmap file.
 
 ## Commands
@@ -49,6 +51,8 @@ uv run --group docs mkdocs build --strict
 * `docs/literature/`: summaries of key papers, one per file, indexed in `README.md`. Read the summary before relying on a paper
 * `archive/`: original scripts. Never change them
 * `docs/methods/` and `docs/code/`: how the project works now, one page per topic. Edit a page in place when a choice changes, in the same pull request as the code. Do not add numbered decision records
+* `docs/methods/claims.md`: each claim, its assumptions and what checks it. Update it when a claim or a check changes
+* `tests/test_symbolic.py`: computer algebra checks of the theory. Each needs a false version that must fail
 * `docs/results/`: what has been found
 * Each fact has one home in `docs/`. Link to it, and do not repeat it
 * `mkdocs.yml`: the documentation site, built from `docs/`. Add new pages to its `nav`
