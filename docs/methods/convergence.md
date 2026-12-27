@@ -68,13 +68,17 @@ Bold values are over the limit.
 ### Leapfrog
 
 * **Fixed potential:** the observed order is 1.98 to 2.07 for every set of steps from 2 to 0.0625 Myr. No other error took over
-* **Self-gravity:** it is second order for the longer steps. The median order is 2.0 for steps of 4 to 1 Myr and of 2 to 0.5 Myr, and 1.9 for 1 to 0.25 Myr, where some cases fall to 1.6. For steps of 0.5 to 0.125 Myr it is 1.3, with a range of 0.4 to 1.8. The changes there are only about 0.0002, so another small error takes over. Its source was not tested
+* **Self-gravity:** it is second order for the longer steps. The median order is 2.0 for steps of 4 to 1 Myr and of 2 to 0.5 Myr, and 1.9 for 1 to 0.25 Myr, where some cases fall to 1.6. For steps of 0.5 to 0.125 Myr it is 1.3, with a range of 0.4 to 1.8. The changes there are only about 0.0002, so another small error takes over. A follow-up diagnostic on the breathing kick to 300 Myr (`dz` = 2 pc, `n_v` = 2,401) shows that particle noise sampled by the height table is the cause: for `dt` of 0.5 to 0.125 Myr, the median order falls from 1.837 (range 1.775 to 1.866, median fine change 0.000052 km/s/Myr) at 5 pc and 400,000 particles to 1.681 (1.525 to 1.814, median fine change 0.000061) at 2.5 pc and 400,000 particles. Raising the count to 1,600,000 particles per population restores second order: median 1.988 (1.900 to 2.038, median fine change 0.000044) at 5 pc, and 1.970 (1.864 to 2.012, median fine change 0.000045) at 2.5 pc. For `dt` of 1 to 0.25 Myr, all four configurations stay between 1.912 and 2.021 (median 1.948 to 1.999)
 
 ### Proposed settings for 300 to 600 Myr
 
-By the rules above, halve the velocity step to 0.2 pc/Myr (`n_v` = 2401) and keep the other defaults. The largest change from the velocity step is then 0.0005. This set was not tested against a run with every setting finer.
+By the rules above, halve the velocity step to 0.2 pc/Myr (`n_v` = 2,401) and keep the other defaults.
 
-The defaults have not been changed. Do not quote self-gravity results after 300 Myr to better than about 0.003 km/s/Myr with them. That figure is the largest change seen from one setting. It is not an upper bound on the error.
+* **Combined check against 2× finer settings:** compared with `dt` = 0.25 Myr, `dz` = 1 pc, `n_v` = 4,801, a 2.5 pc height table and 800,000 particles per population, the proposed settings pass the 0.002 km/s/Myr limit in every case (0 of 324 over the limit). The largest change is 0.000534 km/s/Myr over 0 to 300 Myr and 0.001020 km/s/Myr over 300 to 600 Myr (uniform 0.001020, breathing 0.000753, mixed 0.000795). The default settings also pass on the mixed kick (0.000387 over 0 to 300 Myr, 0.000953 over 300 to 600 Myr vs 2× finer; 0.000877 vs the proposed settings)
+* **Particles at a 2.5 pc height table:** holding `dt` = 0.5 Myr, `dz` = 2 pc and `n_v` = 2,401 fixed with a height table twice as fine, 400,000 particles per population passes against 1,600,000 in every case (0 of 324 over the limit). The largest change is 0.000195 km/s/Myr over 0 to 300 Myr and 0.000770 over 300 to 600 Myr (uniform 0.000770, breathing 0.000684, mixed 0.000714). For 800,000 vs 1,600,000, the largest change is 0.000103 over 0 to 300 Myr and 0.000471 over 300 to 600 Myr (uniform 0.000465, breathing 0.000471, mixed 0.000414)
+* **Run time and memory:** for one breathing kick from 0 to 600 Myr (`t_output` = 4 Myr) in a single process, the default settings take 70.1 s (32.7 s evolve, 37.4 s follow, 171.5 MB peak traced memory). The proposed settings take 95.9 s (31.1 s evolve, 64.8 s follow, 320.8 MB peak traced memory)
+
+The defaults in `src/dualgrav/selfgravity.py` have not been changed. Do not quote self-gravity results after 300 Myr to better than about 0.003 km/s/Myr with them. That figure is the largest change seen from one setting. It is not an upper bound on the error.
 
 ### How the particles are placed
 
@@ -96,16 +100,17 @@ The default ranges are too short for a population of 50 km/s. It needs a table t
 ### What this does not show
 
 * Only the settings above were varied. The largest velocity was not, but it is now checked in every run
-* The mixed kick was not tested
-* The heights and kick strength were those listed above. Later times, stronger kicks or colder populations wind up more tightly and may need finer settings
+* Particle counts above 1,600,000 per population were not run at the 2.5 pc height table, because 400,000 already passes well below the limit with equal-mass particles. The particle check also used `dt` = 0.5 Myr, `dz` = 2 pc and `n_v` = 2,401 rather than 2× finer values for those settings
+* The leapfrog order diagnostic covered the breathing kick to 300 Myr only
+* The heights and kick strength were those listed above. Later times, stronger kicks or colder populations wind up more tightly and may need finer settings. Self-gravity past 600 Myr is not yet tested ([#93](https://github.com/Joe-Heffer/dualgrav/issues/93))
 
-*Run at commit `2a261f4` with `scripts/convergence_table.py`, and no random numbers.*
+*Initial table run at commit `2a261f4` with `scripts/convergence_table.py`. Follow-up checks for 300 to 600 Myr run with `scripts/self_gravity_convergence.py` from base commit `cadc42f` (script uncommitted at run time). Neither used random numbers.*
 
-**What changed after the limit was set:** the second Jeans form was added to the package and so to the test, before any convergence result had been seen. The tests in `tests/test_convergence.py` repeat the fixed-potential check, and the self-gravity check up to 100 Myr.
+**What changed after the limit was set:** the second Jeans form was added to the package and so to the test, before any convergence result had been seen. The tests in `tests/test_convergence.py` repeat the fixed-potential check, the self-gravity default check up to 100 Myr for uniform and breathing kicks, and the proposed `n_v` = 2,401 self-gravity check up to 100 Myr for the mixed kick.
 
 ## Late times, 600 to 1,500 Myr (fixed potential)
 
-The same protocol and [unchanged limit](#the-limit) of **0.002 km/s/Myr** were run to 1,500 Myr in the fixed potential, using windows of 0 to 100, 100 to 300, 300 to 600, 600 to 900, 900 to 1,200 and 1,200 to 1,500 Myr. Self-gravity from 600 to 1,500 Myr remains blocked by [#59](https://github.com/Joe-Heffer/dualgrav/issues/59).
+The same protocol and [unchanged limit](#the-limit) of **0.002 km/s/Myr** were run to 1,500 Myr in the fixed potential, using windows of 0 to 100, 100 to 300, 300 to 600, 600 to 900, 900 to 1,200 and 1,200 to 1,500 Myr. Self-gravity convergence from 300 to 600 Myr is now verified above; self-gravity from 600 to 1,500 Myr remains to be measured under [#93](https://github.com/Joe-Heffer/dualgrav/issues/93).
 
 Two things differ from the protocol above. The height and velocity steps have an extra level, 8 times finer than the default. The Jeans estimators are also judged on their own, as well as with least squares. The record does not say whether these were chosen before any late result had been seen. The verdict for all estimators together follows the original rule.
 
@@ -145,7 +150,7 @@ Both proposals were checked directly against a run twice as fine on every settin
 
 ### What this does not show
 
-* **No self-gravity.** This covers the fixed potential only. Self-gravity to 1.5 Gyr depends on [#59](https://github.com/Joe-Heffer/dualgrav/issues/59)
+* **No self-gravity.** This covers the fixed potential only. Self-gravity from 600 to 1,500 Myr remains to be measured under [#93](https://github.com/Joe-Heffer/dualgrav/issues/93)
 * **Fixed kick and heights.** Stronger kicks, colder stars or different heights wind more tightly and may need finer steps than those above
 * **`v_max` was not varied.** Only `dt`, `dz` and the velocity step were tested
 

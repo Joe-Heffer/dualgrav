@@ -19,6 +19,7 @@ uv run pytest
 uv run python scripts/toy_reference_table.py
 uv run python scripts/self_gravity_table.py
 uv run python scripts/convergence_table.py
+uv run python scripts/self_gravity_convergence.py
 uv run python scripts/late_convergence.py
 uv run python scripts/forcing_table.py
 uv run python scripts/forcing_search.py

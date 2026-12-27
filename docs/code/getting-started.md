@@ -47,6 +47,14 @@ This takes about 12 minutes on four cores. It repeats both models with coarser a
 * `convergence_order.csv`: how fast the error falls as the time step is halved
 * `convergence.json`: parameters, random seed, git commit and package versions
 
+To check self-gravity convergence between 300 and 600 Myr (including the mixed kick, particle counts at a 2.5 pc height table, leapfrog order diagnostics, and single-process timing):
+
+```sh
+uv run python scripts/self_gravity_convergence.py
+```
+
+Pass `--stage proposed`, `particles`, `order` or `timing` to run one check at a time. It writes `self_gravity_convergence_proposed.csv`, `self_gravity_convergence_particles.csv`, `self_gravity_convergence_order.csv`, `self_gravity_convergence_timing.csv` and `self_gravity_convergence.json` to `results/`.
+
 To extend the fixed-potential check to 1.5 Gyr and measure phase mixing:
 
 ```sh

@@ -9,7 +9,7 @@ from dataclasses import replace
 import numpy as np
 import pytest
 
-from dualgrav.disturbances import breathing_kick, uniform_kick
+from dualgrav.disturbances import breathing_kick, mixed_kick, uniform_kick
 from dualgrav.estimators import ESTIMATORS, acceleration_error
 from dualgrav.metrics import TIME_WINDOWS, observed_order, windowed_rms
 from dualgrav.populations import COLD_SIGMA_KMS, HOT_SIGMA_KMS
@@ -24,7 +24,9 @@ from dualgrav.simulation import Grid, simulate
 
 LIMIT = 0.002  # km/s/Myr
 HEIGHTS = (400.0, 800.0)
+SELF_GRAVITY_HEIGHTS = (-800.0, -400.0, 400.0, 800.0)
 KICKS = {"uniform": uniform_kick(), "breathing": breathing_kick()}
+SELF_GRAVITY_KICKS = {**KICKS, "mixed": mixed_kick()}
 
 
 def errors(snapshots, truth):
@@ -83,6 +85,27 @@ def test_self_gravity_defaults_are_converged_at_first(kick):
         for numbers in ((grid, table, 400_000), (finer(grid), fine_table, 800_000))
     )
     change = errors(default.snapshots, default.true_acceleration) - errors(
+        fine.snapshots, fine.true_acceleration
+    )
+    times = np.arange(len(change)) * grid.t_output
+    assert windowed_rms(change, times, (0, 100)).max() < LIMIT
+
+
+def test_self_gravity_proposed_mixed_kick_converged_at_first():
+    """The proposed n_v=2401 settings pass the limit on the mixed kick to 100 Myr."""
+    grid = replace(SELF_GRAVITY_GRID, n_v=2401, t_max=100.0)
+    table = Table()
+    fine_table = Table(table.z_max, 2 * table.n_z - 1)
+    proposed, fine = (
+        simulate_self_gravitating(
+            SelfGravitatingDisc(),
+            SELF_GRAVITY_KICKS["mixed"],
+            SELF_GRAVITY_HEIGHTS,
+            *numbers,
+        )
+        for numbers in ((grid, table, 400_000), (finer(grid), fine_table, 800_000))
+    )
+    change = errors(proposed.snapshots, proposed.true_acceleration) - errors(
         fine.snapshots, fine.true_acceleration
     )
     times = np.arange(len(change)) * grid.t_output
