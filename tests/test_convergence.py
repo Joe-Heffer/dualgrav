@@ -1,0 +1,89 @@
+"""A fast version of scripts/convergence_table.py.
+
+The limit is fixed in docs/specs/convergence.md. Never loosen it here. The full
+script covers later times and more levels for the self-gravitating disc.
+"""
+
+from dataclasses import replace
+
+import numpy as np
+import pytest
+
+from dualgrav.disturbances import breathing_kick, uniform_kick
+from dualgrav.estimators import ESTIMATORS, acceleration_error
+from dualgrav.metrics import TIME_WINDOWS, observed_order, windowed_rms
+from dualgrav.populations import COLD_SIGMA_KMS, HOT_SIGMA_KMS
+from dualgrav.potentials import DiscHaloPotential
+from dualgrav.selfgravity import (
+    SELF_GRAVITY_GRID,
+    SelfGravitatingDisc,
+    Table,
+    simulate_self_gravitating,
+)
+from dualgrav.simulation import Grid, simulate
+
+LIMIT = 0.002  # km/s/Myr
+HEIGHTS = (400.0, 800.0)
+KICKS = {"uniform": uniform_kick(), "breathing": breathing_kick()}
+
+
+def errors(snapshots, truth):
+    """Return cold and hot errors and their difference, for every estimator."""
+    result = []
+    for estimator in ESTIMATORS:
+        cold, hot = (
+            acceleration_error(snapshots[sigma], truth, estimator)
+            for sigma in (COLD_SIGMA_KMS, HOT_SIGMA_KMS)
+        )
+        result += [cold, hot, cold - hot]
+    return np.stack(result, axis=1)
+
+
+def fixed(kick, grid):
+    """Return errors in the fixed potential."""
+    potential = DiscHaloPotential()
+    snapshots = {
+        sigma: simulate(sigma, KICKS[kick], potential, HEIGHTS, grid)
+        for sigma in (COLD_SIGMA_KMS, HOT_SIGMA_KMS)
+    }
+    return errors(snapshots, potential.acceleration(HEIGHTS))
+
+
+def finer(grid):
+    """Halve every step of a grid."""
+    return replace(grid, dt=grid.dt / 2, dz=grid.dz / 2, n_v=2 * grid.n_v - 1)
+
+
+@pytest.mark.parametrize("kick", KICKS)
+def test_fixed_potential_defaults_are_converged(kick):
+    """This covers every window up to 600 Myr."""
+    grid = Grid()
+    change = fixed(kick, grid) - fixed(kick, finer(grid))
+    times = np.arange(len(change)) * grid.t_output
+    for window in TIME_WINDOWS:
+        assert windowed_rms(change, times, window).max() < LIMIT
+
+
+@pytest.mark.parametrize("kick", KICKS)
+def test_leapfrog_is_second_order_after_a_kick(kick):
+    results = [fixed(kick, Grid(dt=dt))[1:] for dt in (1.0, 0.5, 0.25)]
+    order = observed_order(*results)
+    assert order.min() > 1.8
+    assert order.max() < 2.2
+
+
+@pytest.mark.parametrize("kick", KICKS)
+def test_self_gravity_defaults_are_converged_at_first(kick):
+    """This stops at 100 Myr to save time. The defaults fail after 300 Myr."""
+    grid = replace(SELF_GRAVITY_GRID, t_max=100.0)
+    table = Table()
+    fine_table = Table(table.z_max, 2 * table.n_z - 1)
+    default, fine = (
+        simulate_self_gravitating(SelfGravitatingDisc(), KICKS[kick], HEIGHTS, *numbers)
+        for numbers in ((grid, table, 400_000), (finer(grid), fine_table, 800_000))
+    )
+    change = errors(default.snapshots, default.true_acceleration) - errors(
+        fine.snapshots, fine.true_acceleration
+    )
+    times = np.arange(len(change)) * grid.t_output
+    assert windowed_rms(change, times, (0, 100)).max() < LIMIT
