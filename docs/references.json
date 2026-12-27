@@ -4424,6 +4424,36 @@
     "issue": "6"
   },
   {
+    "id": "doi:10.1146/annurev-astro-081915-023441",
+    "title": "The Galaxy in Context: Structural, Kinematic, and Integrated Properties",
+    "author": [
+      {
+        "given": "Joss",
+        "family": "Bland-Hawthorn"
+      },
+      {
+        "given": "Ortwin",
+        "family": "Gerhard"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2016,
+          9,
+          19
+        ]
+      ]
+    },
+    "type": "article-journal",
+    "DOI": "10.1146/annurev-astro-081915-023441",
+    "URL": "https://doi.org/10.1146/annurev-astro-081915-023441",
+    "container-title": "Annual Review of Astronomy and Astrophysics",
+    "volume": "54",
+    "issue": "1",
+    "page": "529-596"
+  },
+  {
     "id": "doi:10.82444/warw.33598123",
     "title": "Different traces give different gravitational mass distributions",
     "author": [
