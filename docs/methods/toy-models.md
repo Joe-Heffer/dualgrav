@@ -46,10 +46,10 @@ The density of stars f(z, v, t) stays constant along each orbit. To find it at a
 
 The two populations supply the disc’s gravity, with equal surface densities. When the stars move, the mid-plane moves with them. Only the halo is fixed.
 
-1. Weighted particles move forwards in their own gravity, and the acceleration is stored at every step
+1. Particles of equal mass move forwards in their own gravity, and the acceleration is stored at every step
 2. Orbits are traced back through the stored acceleration, as in model 1
 
-The particles are placed evenly and not at random, so the run needs no random seed.
+The particles are placed by a fixed rule and not at random, so the run needs no random seed. An even lattice of points is turned into heights and velocities by inverting the cumulative distributions of the steady state. Every particle has a partner on the other side of the plane, moving the other way.
 
 ## Continuing force
 

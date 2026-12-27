@@ -41,15 +41,15 @@ RMS values at 400 pc north of the plane, 100 to 300 Myr after the kick. The last
 
 | Estimator | Kick | Cold error | Hot error | Cold–hot difference | Hot error, two-sided |
 |---|---|---|---|---|---|
-| Least squares | Uniform | 0.071 | 0.071 | 0.001 | under 0.001 |
+| Least squares | Uniform | 0.071 | 0.071 | under 0.001 | under 0.001 |
 | Least squares | Breathing | 0.156 | 0.048 | 0.136 | 0.048 |
 | Least squares | Mixed | 0.096 | 0.035 | 0.087 | 0.024 |
-| Jeans | Uniform | 0.071 | 0.071 | 0.001 | under 0.001 |
+| Jeans | Uniform | 0.071 | 0.071 | under 0.001 | under 0.001 |
 | Jeans | Breathing | 0.171 | 0.053 | 0.155 | 0.053 |
-| Jeans | Mixed | 0.105 | 0.042 | 0.092 | 0.025 |
-| Jeans $\langle v^2\rangle$ | Uniform | 0.188 | 0.088 | 0.120 | 0.034 |
+| Jeans | Mixed | 0.105 | 0.041 | 0.092 | 0.025 |
+| Jeans $\langle v^2\rangle$ | Uniform | 0.187 | 0.087 | 0.120 | 0.034 |
 | Jeans $\langle v^2\rangle$ | Breathing | 0.175 | 0.052 | 0.158 | 0.052 |
-| Jeans $\langle v^2\rangle$ | Mixed | 0.121 | 0.043 | 0.104 | 0.028 |
+| Jeans $\langle v^2\rangle$ | Mixed | 0.120 | 0.043 | 0.104 | 0.028 |
 
 ![Error against time with self-gravity after uniform, breathing and mixed kicks. After the uniform kick the cold and hot errors coincide and their difference stays at zero](../figures/self_gravity_errors.png)
 
@@ -62,7 +62,7 @@ RMS values at 400 pc north of the plane, 100 to 300 Myr after the kick. The last
 
 With no kick, every value is below 0.001. After a uniform or breathing kick, finer settings change the errors by less than 0.002 up to 300 Myr. The mixed kick was not checked. See [numerical convergence](../methods/convergence.md#results).
 
-*Run at commit `0670dc5` with the default settings of `scripts/self_gravity_table.py`: 400,000 particles per population, and no random numbers. The script also writes the south side, the 0 to 100 Myr window and the full parameters.*
+*Run at commit `2a261f4` with the default settings of `scripts/self_gravity_table.py`: 400,000 particles per population, and no random numbers. The script also writes the south side, the 0 to 100 Myr window and the full parameters.*
 
 ## Continuing force
 
