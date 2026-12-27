@@ -1,0 +1,103 @@
+"""Checks on the cuts, the parallax correction and the chemical split."""
+
+import numpy as np
+import pytest
+
+from dualgrav.sample import (
+    SUN_HEIGHT_PC,
+    DividingLine,
+    cut_masks,
+    density_minimum,
+    fit_dividing_line,
+    galactic_position,
+    parallax_zero_point,
+)
+
+
+def test_zero_point_matches_the_official_package():
+    # Values from gaiadr3-zeropoint 0.1.0, in mas.
+    result = parallax_zero_point(
+        np.array([9.0, 12.5, 12.0]),
+        np.array([1.35, 1.45, np.nan]),
+        np.array([np.nan, np.nan, 1.40]),
+        np.array([60.0, 30.0, -20.0]),
+        np.array([31, 31, 95]),
+    )
+    assert result == pytest.approx([-0.027152, -0.015299, -0.014813], abs=1e-6)
+
+
+def test_zero_point_is_missing_outside_its_range():
+    result = parallax_zero_point(
+        np.array([5.0, 12.0, 12.0]),
+        np.array([1.45, 1.95, 1.45]),
+        np.full(3, np.nan),
+        np.zeros(3),
+        np.array([31, 31, 3]),
+    )
+    assert np.isnan(result).all()
+
+
+def test_position_in_simple_directions():
+    distance, height = galactic_position(
+        np.array([1.0, 2.0, 1.0]), np.array([0.0, 90.0, -30.0])
+    )
+    assert distance == pytest.approx([1000, 0, 1000 * np.sqrt(3) / 2], abs=1e-9)
+    assert height == pytest.approx(
+        [SUN_HEIGHT_PC, 500 + SUN_HEIGHT_PC, -500 + SUN_HEIGHT_PC]
+    )
+
+
+def test_each_cut_rejects_only_its_own_star():
+    good = {
+        "l_deg": 90.0,
+        "planar_distance": 1000.0,
+        "height": -400.0,
+        "g_rvs": 11.0,
+        "parallax": 1.0,
+        "parallax_error": 0.02,
+        "ruwe": 1.0,
+    }
+    bad = {
+        "longitude": {"l_deg": 120.0},
+        "distance": {"planar_distance": 2100.0},
+        "height": {"height": 150.0},
+        "brightness": {"g_rvs": 13.5},
+        "parallax_error": {"parallax_error": 0.11},
+        "ruwe": {"ruwe": 1.5},
+    }
+    stars = [good, *(good | change for change in bad.values())]
+    masks = cut_masks(**{name: np.array([s[name] for s in stars]) for name in good})
+    assert list(masks) == list(bad)
+    for index, name in enumerate(bad, start=1):
+        assert np.flatnonzero(~masks[name]).tolist() == [index]
+
+
+def test_split_leaves_out_the_gap_and_is_level_outside_the_range():
+    line = DividingLine(0.1, -0.1, (-0.5, 0.0))
+    assert line.alpha(np.array([-1.0, -0.5, 0.0, 0.4])) == pytest.approx(
+        [0.15, 0.15, 0.1, 0.1]
+    )
+    high, low = line.split(np.zeros(4), np.array([0.13, 0.12, 0.08, 0.07]))
+    assert high.tolist() == [True, False, False, False]
+    assert low.tolist() == [False, False, False, True]
+
+
+def test_minimum_lies_midway_between_equal_peaks():
+    rng = np.random.default_rng(1)
+    alpha = np.concatenate([rng.normal(mean, 0.02, 100_000) for mean in (0.05, 0.25)])
+    assert density_minimum(alpha) == pytest.approx(0.15, abs=0.01)
+
+
+def test_one_population_has_no_minimum():
+    assert density_minimum(np.random.default_rng(1).normal(0.1, 0.03, 100_000)) is None
+
+
+def test_fit_recovers_a_known_line():
+    rng = np.random.default_rng(1)
+    metallicity = rng.uniform(-0.8, 0.0, 400_000)
+    offset = rng.choice([-0.08, 0.08], metallicity.size)
+    alpha = 0.12 - 0.1 * metallicity + offset + rng.normal(0, 0.02, metallicity.size)
+    line, points = fit_dividing_line(metallicity, alpha, np.linspace(-0.8, 0.0, 9))
+    assert len(points) == 8
+    assert line.intercept == pytest.approx(0.12, abs=0.01)
+    assert line.slope == pytest.approx(-0.1, abs=0.02)
