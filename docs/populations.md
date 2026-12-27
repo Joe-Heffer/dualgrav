@@ -10,7 +10,7 @@ The project compares estimates of gravity from two groups of stars. The groups a
 
 ![A chain of cuts from all Gaia stars to two populations, beside the fixed dividing line in chemistry and a bar chart showing about 81% low-α, 10% high-α and 10% in the gap](figures/explain_selection.png)
 
-The cuts are set by the [development slice decision](decisions/0002-development-slice.md). The fetch, the line and the counts are in the [first-pass sample decision](decisions/0003-first-pass-sample.md). The figure copies its counts from that record and reads no survey data. Red clump stars are a kind of giant with a narrow range of true brightness.
+The cuts, the fetch, the line and the counts are in the [first-pass sample specification](specs/first-pass-sample.md). The figure copies its counts from that page and reads no survey data. Red clump stars are a kind of giant with a narrow range of true brightness.
 
 Alpha elements include magnesium, silicon and calcium. [α/M] measures their abundance relative to other metals, on a logarithmic scale in units called dex. Stars in the Milky Way fall into a high-α group and a low-α group. A star’s chemistry stays nearly fixed over its life, so it does not depend on how the star is moving now. Splitting by velocity or orbit would build in a difference between the groups.
 

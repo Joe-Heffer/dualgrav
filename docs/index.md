@@ -12,7 +12,7 @@ Most methods for measuring the Galaxy’s gravity assume that its stars are in a
 
 The first model follows a cold (12 km/s) and a hot (25 km/s) population in a fixed potential after a sudden kick. It measures the error in two steady-state estimates of vertical acceleration: a least-squares fit and the Jeans equation.
 
-In the second model, the two populations supply the disc’s gravity. The [first-pass sample](decisions/0003-first-pass-sample.md) records the star counts.
+In the second model, the two populations supply the disc’s gravity. The [first-pass sample](specs/first-pass-sample.md) records the star counts.
 
 ## What the results do not show
 
@@ -28,5 +28,6 @@ In the second model, the two populations supply the disc’s gravity. The [first
 * [Figures](figures.md): the development slice and the toy model
 * [The two populations](populations.md): how they are chosen
 * [Project plan](plan.md): the source of truth
+* [Specifications](specs/index.md): the current choices and the reasons for them
 * [Code reference](reference/index.md): the `dualgrav` package
 * [Planned work](https://github.com/Joe-Heffer/dualgrav/issues)

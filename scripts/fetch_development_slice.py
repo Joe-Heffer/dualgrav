@@ -3,7 +3,7 @@
 The red clump and AspGap catalogues are all-sky files that cannot be filtered
 before transfer. This script streams them and keeps only rows with Galactic
 longitude 60° to 120°. Rows outside the slice are dropped in memory and are
-never written. See docs/decisions/0003-first-pass-sample.md.
+never written. See docs/specs/first-pass-sample.md.
 
 No radial velocity or proper motion is requested from any source, because the
 line that divides the populations must be fixed first.

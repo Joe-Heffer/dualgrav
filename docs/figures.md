@@ -6,7 +6,7 @@
 
 ![The development slice seen from above, covering Galactic longitude 60° to 120°, and from the side, showing the sampled heights on each side of the plane](figures/explain_slice.png)
 
-The analysis is built on this part of the sky only. The rest is kept for the final result. The limits come from the [development slice decision](decisions/0002-development-slice.md). No stars are plotted.
+The analysis is built on this part of the sky only. The rest is kept for the final result. The limits come from the [development slice](specs/development-slice.md) and [first-pass sample](specs/first-pass-sample.md) specifications. No stars are plotted.
 
 ## The two populations
 
