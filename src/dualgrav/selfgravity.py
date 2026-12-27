@@ -7,7 +7,7 @@ fixed.
 
 The calculation has two stages:
 
-1. Weighted particles move forwards in their own gravity, and the acceleration is
+1. Particles of equal mass move forwards in their own gravity, and the acceleration is
    stored at every step. In one dimension it depends only on the difference in
    mass above and below each height, so it is much less noisy than the density.
 2. Orbits are traced back through the stored acceleration, as in
@@ -33,6 +33,12 @@ SELF_GRAVITY_GRID = Grid(n_v=1201, dt=0.5, t_output=4.0)
 """Default numerical settings. Coarser than ``Grid()``, because every output time
 needs its own backwards run when the potential changes."""
 
+EDGE_LIMIT = 1e-4
+"""Largest density at the ends of a height table, as a fraction of its peak. It is
+also the largest fraction of the mass that may reach the ends during a run. A disc
+of 53 M⊙/pc² that loses this much changes its pull by 0.00015 km/s/Myr, well below
+the limit in docs/methods/convergence.md."""
+
 
 @dataclass(frozen=True)
 class Table:
@@ -40,6 +46,7 @@ class Table:
 
     Attributes:
         z_max: Largest height in pc. Nearly all the disc's mass must lie inside.
+            A ``ValueError`` is raised if it does not. See ``EDGE_LIMIT``.
         n_z: Number of heights. Must be odd, so that the plane is included. A
             finer table follows particle noise more closely, which adds error.
     """
@@ -135,6 +142,19 @@ class EquilibriumPotential:
         )
 
 
+def _check_reach(sigma_kms: float, potential: EquilibriumPotential) -> None:
+    """Reject a height table that cuts off part of a population."""
+    z_max = potential.table.z_max
+    sigma = sigma_kms * KMS_TO_PC_PER_MYR
+    edge = np.exp(-potential.potential(z_max) / sigma**2)
+    if edge > EDGE_LIMIT:
+        raise ValueError(
+            f"the height table ends at {z_max:g} pc, where the density of the "
+            f"{sigma_kms:g} km/s population is still {edge:.1e} of its peak. The "
+            f"limit is {EDGE_LIMIT:g}. Use a larger Table.z_max"
+        )
+
+
 @dataclass(frozen=True)
 class SelfGravitatingDisc:
     """Isothermal populations that together supply the disc's gravity.
@@ -159,6 +179,9 @@ class SelfGravitatingDisc:
 
         A steady isothermal population has density ∝ exp(-Φ/σ²), and Φ depends on
         the density. The two are updated in turn until they agree.
+
+        Raises:
+            ValueError: If the table is too short to hold every population.
         """
         table = table or Table()
         z, step = table.heights, table.spacing
@@ -180,7 +203,10 @@ class SelfGravitatingDisc:
             # Half steps stop the disc from alternating between thick and thin.
             disc_potential = (disc_potential + updated) / 2
             if change < 1e-10 * mean_square:
-                return EquilibriumPotential(table, disc, updated, self.halo_density)
+                result = EquilibriumPotential(table, disc, updated, self.halo_density)
+                for sigma_kms in self.sigmas_kms:
+                    _check_reach(sigma_kms, result)
+                return result
         raise RuntimeError("the equilibrium did not converge")
 
 
@@ -212,35 +238,46 @@ class GravityHistory:
         return total
 
 
+def _quantiles(
+    x: NDArray[np.float64], density: NDArray[np.float64], share: NDArray[np.float64]
+) -> NDArray[np.float64]:
+    """Return the points that have the given shares of a distribution below them."""
+    cumulative = np.concatenate([[0.0], np.cumsum((density[1:] + density[:-1]) / 2)])
+    return np.interp(share, cumulative / cumulative[-1], x)
+
+
 def _particles(
     sigma_kms: float,
     surface_density: float,
     potential: EquilibriumPotential,
     n_particles: int,
 ) -> tuple[NDArray[np.float64], NDArray[np.float64], NDArray[np.float64]]:
-    """Place weighted particles evenly over phase space, with no random numbers.
+    """Place particles of equal mass in the steady state, with no random numbers.
 
-    Each row of constant velocity is shifted by a different fraction of the height
-    step, so particles do not line up in layers. Every particle has a partner at
-    (-z, -v), so the disc starts exactly symmetric.
+    In an isothermal population, height and velocity are independent. Evenly spaced
+    points in a unit square are therefore turned into heights and velocities by
+    inverting the two cumulative distributions. The points form a golden-ratio
+    lattice, which leaves no large gaps. Every particle has a partner at (-z, -v),
+    so the disc starts exactly symmetric.
 
     Returns:
         Heights in pc, velocities in pc/Myr and surface densities in M⊙/pc².
     """
+    _check_reach(sigma_kms, potential)
     sigma = sigma_kms * KMS_TO_PC_PER_MYR
-    reach = 5.5  # in units of σ. The density there is below 1e-6 of its peak
+    pairs = round(n_particles / 2)
+    row = np.arange(pairs) + 0.5
+    # Only cover heights that hold stars, so that the fine grid is not wasted.
     heights = potential.table.heights
-    inside = potential.potential(heights) < (reach * sigma) ** 2 / 2
-    z_max = heights[inside].max()
-    n_z = round(np.sqrt(n_particles))
-    n_v = round(n_particles / n_z / 2)
-    row = np.arange(n_v)
-    shift = (row * (np.sqrt(5) - 1) / 2) % 1
-    z = (((np.arange(n_z) + shift[:, None]) / n_z * 2 - 1) * z_max).ravel()
-    v = np.repeat((row + 0.5) / n_v * reach * sigma, n_z)
-    weight = isothermal(z, v, sigma_kms, potential)
-    weight *= surface_density / (2 * weight.sum())
-    return np.append(z, -z), np.append(v, -v), np.append(weight, weight)
+    inside = potential.potential(heights) < 40 * sigma**2
+    z_grid = np.linspace(-1, 1, 40_001) * heights[inside].max()
+    v_grid = np.linspace(0, 9 * sigma, 40_001)
+    z_density = np.exp(-potential.potential(z_grid) / sigma**2)
+    v_density = np.exp(-(v_grid**2) / (2 * sigma**2))
+    z = _quantiles(z_grid, z_density, row / pairs)
+    v = _quantiles(v_grid, v_density, row * (np.sqrt(5) - 1) / 2 % 1)
+    weight = np.full(2 * pairs, surface_density / (2 * pairs))
+    return np.append(z, -z), np.append(v, -v), weight
 
 
 def evolve(
@@ -263,6 +300,9 @@ def evolve(
         n_particles: Approximate number of particles per population.
         forcing: Extra acceleration from outside the disc, from t = 0 onwards. The
             disc's own gravity responds to it.
+
+    Raises:
+        ValueError: If the table is too short for the disc, at the start or later.
     """
     table = table or Table()
     equilibrium = disc.equilibrium(table)
@@ -272,6 +312,7 @@ def evolve(
     ]
     z, v, weight = (np.concatenate(parts) for parts in zip(*populations, strict=True))
     v += kick(z)
+    total = weight.sum()
     history = np.empty((n_steps + 1, table.n_z))
     for step in range(n_steps + 1):
         if step > 0:
@@ -281,6 +322,15 @@ def evolve(
         upper = np.bincount(index, weight * fraction, table.n_z)
         mass = np.bincount(index, weight, table.n_z) - upper
         mass[1:] += upper[:-1]
+        # Stars past the ends are counted there. That is exact for the pull on
+        # stars inside, but wrong for the stars that have left.
+        lost = (mass[0] + mass[-1]) / total
+        if lost > EDGE_LIMIT:
+            raise ValueError(
+                f"{lost:.1e} of the disc's mass reached the ends of the height table "
+                f"at {table.z_max:g} pc after {step * dt:g} Myr. The limit is "
+                f"{EDGE_LIMIT:g}. Use a larger Table.z_max"
+            )
         gravity = history[step] = disc_acceleration(mass)
         lower = gravity[index]
         acceleration = lower + fraction * (gravity[index + 1] - lower)
