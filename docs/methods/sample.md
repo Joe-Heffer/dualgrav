@@ -52,6 +52,8 @@ These were set before any data were downloaded.
 
 The height windows are 200 pc either side of 400 and 800 pc.
 
+**Change of code for the zero point.** The correction now comes from the [`gaiadr3-zeropoint`](https://pypi.org/project/gaiadr3-zeropoint/) package, and no longer from our own copy of its tables. This was changed after the counts below and the first accelerations had been seen. The coefficients and the calibrated range are the same. The package rounds to 10⁻⁶ mas, so values differ by about 5 × 10⁻⁷ mas at most. The counts below were made with the old code and have not been remade.
+
 **If there are too few stars,** report the larger errors. Do not move the cuts.
 
 ### Reasons for the cuts

@@ -5,7 +5,7 @@
 The project grows in layers inside one repository. Later work needs to vary the potential, the dispersion and the height, and must depend only on tested code.
 
 * Keep one installable package in `src/dualgrav/`, with a module for each part of the model. Add layers as new modules
-* Use `uv`, `ruff`, `mypy` and `pytest`, with `numpy` and `matplotlib` as the only runtime dependencies
+* Use `uv`, `ruff`, `mypy` and `pytest`, with `numpy`, `matplotlib` and `gaiadr3-zeropoint` as the only runtime dependencies
 * Use Hypothesis, a development dependency, to test exact rules on generated inputs. Fix its choices, so that CI repeats the same run
 * `mypy` checks `src/`, `scripts/` and `docs_hooks/` for interface mistakes. It does not check units or physics
 * `tests/test_repo_checks.py` checks repository conventions, Lean module imports and theorem names, documentation navigation and code-reference coverage, `archive/` immutability, the development-slice constant, provenance metadata keys, and script CLI `--help` output
