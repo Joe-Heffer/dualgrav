@@ -44,6 +44,7 @@ nav:
           - Overview: literature/README.md
           - Oort (1932): literature/oort-1932.md
           - Banik et al. (2017): literature/banik-widrow-dodelson-2017.md
+          - Sivertsson et al. (2018): literature/sivertsson-et-al-2018.md
           - Widmark et al. (2021): literature/widmark-de-salas-monari-2021.md
   - Methods:
       - Toy models: models.md
