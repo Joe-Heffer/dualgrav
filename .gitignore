@@ -21,3 +21,6 @@ __pycache__/
 # Built documentation site
 /site/
 .cache/
+
+# Hypothesis
+.hypothesis/
