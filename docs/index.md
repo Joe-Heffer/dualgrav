@@ -23,6 +23,7 @@ The model follows a cold (12 km/s) and a hot (25 km/s) population in a fixed pot
 ## Find out more
 
 * [Getting started](getting-started.md): install and run the toy model
+* [Figures](figures.md): the development slice and the toy model
 * [Project plan](plan.md): the source of truth
 * [Code reference](reference/index.md): the `dualgrav` package
 * [Planned work](https://github.com/Joe-Heffer/dualgrav/issues)

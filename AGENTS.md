@@ -34,6 +34,7 @@ uv run --group docs mkdocs build --strict
 * `src/dualgrav/metrics.py`: RMS errors in time windows
 * `src/dualgrav/provenance.py`: run metadata
 * `scripts/`: runs that write to `results/`
+* `docs_hooks/`: draws the figures when the site is built
 * `archive/`: original scripts. Never change them
 * `docs/decisions/`: decision records
 * `mkdocs.yml`: the documentation site, built from `docs/`. Add new pages to its `nav`

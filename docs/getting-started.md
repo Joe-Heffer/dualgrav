@@ -43,6 +43,8 @@ It uses no survey data, and writes:
 * `explain_toy.png`: simulated stars after a breathing kick, and the error in each population over time
 * `explain_figures.json`: parameters, git commit and package versions
 
+The [figures page](figures.md) shows both.
+
 ## Checks
 
 ```sh

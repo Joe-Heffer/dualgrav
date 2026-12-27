@@ -33,12 +33,16 @@ theme:
 nav:
   - Home: index.md
   - Getting started: getting-started.md
+  - Figures: figures.md
   - Project plan: plan.md
   - Decisions:
       - Repository structure: decisions/0001-repository-structure.md
       - Development slice: decisions/0002-development-slice.md
   - Literature: literature/README.md
   - Code reference: reference/index.md
+
+hooks:
+  - docs_hooks/figures.py
 
 markdown_extensions:
   - admonition
