@@ -40,7 +40,9 @@ nav:
       - The problem: background.md
       - Theory: theory.md
       - Glossary: glossary.md
-      - Literature: literature/README.md
+      - Literature:
+          - Overview: literature/README.md
+          - Banik et al. (2017): literature/banik-widrow-dodelson-2017.md
   - Methods:
       - Toy models: models.md
       - Estimators and error measures: estimators.md

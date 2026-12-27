@@ -6,6 +6,12 @@ A short list of the papers that matter most here. The full reading list is under
 
     Many of the literature figures in the plan came from automated extraction. Check them against the papers before quoting them.
 
+## Summaries
+
+Each summary says what the paper did and found, why it matters here, and what to check before quoting it.
+
+* [Banik, Widrow and Dodelson (2017)](banik-widrow-dodelson-2017.md)
+
 ## Comparing populations
 
 * [Banik, Widrow and Dodelson (2017)](https://arxiv.org/abs/1608.03338): proposed using disagreement between populations to reveal disequilibrium
@@ -32,6 +38,15 @@ A short list of the papers that matter most here. The full reading list is under
 * [Deep Potential on Gaia DR3](https://arxiv.org/abs/2507.03742): an acceleration map made with normalising flows
 * [ClearPotential](https://arxiv.org/abs/2512.09989): a map made with red clump stars
 * [Donlon, Widrow and Chakrabarti (2026)](https://arxiv.org/abs/2511.15865v2): mean density from pulsar accelerations. The published version is [doi:10.1103/3g5b-cq14](https://doi.org/10.1103/3g5b-cq14)
+
+## Adding a summary
+
+* Put one paper in one file in `docs/literature/`. Name it after the authors and year of publication, such as `bovy-rix-2013.md`. For four or more authors, use `firstauthor-et-al-2019.md`
+* Keep the folder flat. A paper can bear on several topics, so this page does the grouping
+* Use the headings in the existing summaries
+* Write the summary in your own words, and keep the paper’s claims apart from this project’s reading of them
+* Say which version of the paper was read
+* Add it to the list above and to `nav` in `mkdocs.yml`
 
 ## Copies of papers
 
