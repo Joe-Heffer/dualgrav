@@ -8,6 +8,9 @@ project studies.
 The density ``f`` has axes (..., offset, velocity), where the three offsets are
 z - dz, z and z + dz. Its overall scale does not matter. Results are in pc/Myr².
 
+``jeans_from_stars`` works on a list of stars instead. ``window_average`` gives the
+noise-free value to compare it with.
+
 Compare populations using the same estimator, because the error depends on both.
 """
 
@@ -90,3 +93,81 @@ def acceleration_error(
     """
     estimate = ESTIMATORS[estimator](snapshots.f, snapshots.velocities, snapshots.dz)
     return (estimate - true_acceleration) / KMS_TO_PC_PER_MYR
+
+
+def _window(
+    z: NDArray[np.float64], height: float, half_width: float
+) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
+    """Return the window K = 1 - x² and dK/dz, where x = (z - height)/half_width.
+
+    Both are zero outside the window, where |x| > 1.
+    """
+    x = (z - height) / half_width
+    inside = np.abs(x) < 1
+    return np.where(inside, 1 - x**2, 0.0), np.where(inside, -2 * x / half_width, 0.0)
+
+
+def jeans_from_stars(
+    z: NDArray[np.float64], v: NDArray[np.float64], height: float, half_width: float
+) -> tuple[float, float]:
+    """Apply the vertical Jeans equation to a list of stars.
+
+    The stars near one height give a noisy density, and its gradient is noisier
+    still. Multiplying the Jeans equation by a smooth window K(z) and integrating
+    by parts moves the gradient on to K, which is known exactly:
+
+        a = ∫ K ∂(ν⟨v²⟩)/∂z dz / ∫ K ν dz = -Σ v² K'(z) / Σ K(z)
+
+    The result is the average of the ``jeans`` estimate over the window, weighted
+    by K and the number of stars.
+
+    Args:
+        z: Heights in pc.
+        v: Vertical velocities in pc/Myr.
+        height: Centre of the window in pc.
+        half_width: Distance in pc from the centre to the edge of the window.
+
+    Returns:
+        The acceleration and its standard error, in pc/Myr². The error covers
+        sampling noise only. It assumes independent stars and needs many in the
+        window. It does not cover disequilibrium.
+    """
+    z, v = np.asarray(z, dtype=float), np.asarray(v, dtype=float)
+    inside = np.abs(z - height) < half_width
+    if np.count_nonzero(inside) < 2:
+        raise ValueError(f"fewer than two stars within {half_width} pc of {height} pc")
+    kernel, slope = _window(z[inside], height, half_width)
+    pull = -(v[inside] ** 2) * slope
+    estimate = pull.sum() / kernel.sum()
+    # First-order error of a ratio of sums. Stars outside the window add zero.
+    error = np.sqrt(np.sum((pull - estimate * kernel) ** 2)) / kernel.sum()
+    return float(estimate), float(error)
+
+
+def window_average(
+    values: NDArray[np.float64], snapshots: Snapshots, height: float, half_width: float
+) -> NDArray[np.float64]:
+    """Average over the same window as ``jeans_from_stars``, without noise.
+
+    Average the ``jeans`` estimate to get the value that ``jeans_from_stars``
+    approaches for many stars. Average the true acceleration to get the value that
+    it should have found.
+
+    Args:
+        values: Values by (time, height), or by height alone.
+        snapshots: Simulated population. Its heights must be evenly spaced and
+            cover the window, including both edges.
+        height: Centre of the window in pc.
+        half_width: Distance in pc from the centre to the edge of the window.
+
+    Returns:
+        One average for each snapshot time.
+    """
+    heights = snapshots.heights
+    if not np.allclose(np.diff(heights), heights[1] - heights[0]):
+        raise ValueError("snapshot heights must be evenly spaced")
+    if heights[0] > height - half_width or heights[-1] < height + half_width:
+        raise ValueError("snapshot heights do not cover the window")
+    kernel, _ = _window(heights, height, half_width)
+    weight = kernel * snapshots.f[..., 1, :].sum(axis=-1)
+    return (weight * values).sum(axis=-1) / weight.sum(axis=-1)
