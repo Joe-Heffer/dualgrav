@@ -54,3 +54,5 @@ These choices were fixed on 27 December 2026, before any velocity of a real star
 ### Added after the result
 
 The density part and the counts by height were added to the output after the [first real result](../first-pass.md) had been seen. They are exploratory. No choice, cut or estimate above has changed.
+
+When the draft was reviewed, four more one-off checks were made on the +400 pc window: the fastest stars, the loss of stars needed to explain the result, stars without AspGap chemistry, and three ranges of longitude. The longitude ranges were also tried in the other windows. These checks are exploratory too, and changed no choice, cut or estimate.
