@@ -120,3 +120,72 @@ def test_mock_mixture_has_the_shares_of_the_smooth_model():
     np.testing.assert_allclose(
         smooth_steady(in_range, at_plane=False), smooth_steady(shares, at_plane=True)
     )
+
+
+def test_one_window_matches_jeans_from_stars_with_noise_variance():
+    rng = np.random.default_rng(11)
+    stars = draw_isothermal(20_000, 19.0, POTENTIAL, rng)
+    sigma_err = rng.uniform(4.0, 12.0, stars.z.size) * KMS_TO_PC_PER_MYR
+    v_obs = stars.v + rng.normal(0.0, sigma_err)
+    noise_var = sigma_err**2
+
+    strength, error = jeans_strength(
+        stars.z, v_obs, POTENTIAL, 400, 200, sides=[1], noise_variance=noise_var
+    )
+    kernel, _ = _window(stars.z, 400, 200)
+    truth = (kernel * POTENTIAL.acceleration(stars.z)).sum() / kernel.sum()
+    estimate, quoted = jeans_from_stars(
+        stars.z, v_obs, 400, 200, noise_variance=noise_var
+    )
+    assert strength * truth == pytest.approx(estimate, rel=1e-9)
+    assert error * abs(truth) == pytest.approx(quoted, rel=0.02)
+
+    # Zero noise variance matches the default (None).
+    zeros = np.zeros_like(stars.v)
+    base_fit = fit_isothermal(stars.z, v_obs, [POTENTIAL], RANGE)
+    zero_fit = fit_isothermal(stars.z, v_obs, [POTENTIAL], RANGE, noise_variance=zeros)
+    np.testing.assert_allclose(zero_fit.strengths, base_fit.strengths, rtol=1e-12)
+    np.testing.assert_allclose(zero_fit.covariance, base_fit.covariance, rtol=1e-12)
+    assert jeans_strength(
+        stars.z, v_obs, POTENTIAL, 700, 500, noise_variance=zeros
+    ) == pytest.approx(jeans_strength(stars.z, v_obs, POTENTIAL, 700, 500), rel=1e-12)
+
+
+def test_noise_variance_removes_bias_and_matches_scatter():
+    sigma_kms, n_repeats = 19.0, 400
+    rng = np.random.default_rng(12)
+    corrected_fit, uncorrected_fit = [], []
+    corrected_wide, uncorrected_wide = [], []
+    for _ in range(n_repeats):
+        stars = draw_isothermal(4000, sigma_kms, POTENTIAL, rng)
+        sigma_err = rng.uniform(5.0, 11.0, stars.z.size) * KMS_TO_PC_PER_MYR
+        v_obs = stars.v + rng.normal(0.0, sigma_err)
+        noise_var = sigma_err**2
+
+        fit_c = fit_isothermal(
+            stars.z, v_obs, [POTENTIAL], RANGE, noise_variance=noise_var
+        )
+        fit_u = fit_isothermal(stars.z, v_obs, [POTENTIAL], RANGE)
+        wide_c = jeans_strength(
+            stars.z, v_obs, POTENTIAL, 700, 500, noise_variance=noise_var
+        )
+        wide_u = jeans_strength(stars.z, v_obs, POTENTIAL, 700, 500)
+
+        corrected_fit.append((fit_c.strengths[0], fit_c.covariance[0, 0] ** 0.5))
+        uncorrected_fit.append(fit_u.strengths[0])
+        corrected_wide.append(wide_c)
+        uncorrected_wide.append(wide_u[0])
+
+    # Uncorrected estimates are biased upward by ~E[sigma_err^2] / sigma^2 (~19%).
+    expected_inflation = (11.0**3 - 5.0**3) / (3 * (11.0 - 5.0)) / sigma_kms**2
+    assert np.mean(uncorrected_fit) == pytest.approx(1.0 + expected_inflation, rel=0.05)
+    assert np.mean(uncorrected_wide) == pytest.approx(
+        1.0 + expected_inflation, rel=0.08
+    )
+
+    for rows in (np.array(corrected_fit), np.array(corrected_wide)):
+        estimates, quoted = rows.T
+        assert abs(estimates.mean() - 1.0) < 4 * estimates.std(ddof=1) / np.sqrt(
+            n_repeats
+        )
+        assert estimates.std(ddof=1) == pytest.approx(quoted.mean(), rel=0.12)
