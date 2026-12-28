@@ -57,3 +57,19 @@ The working target is about 0.9% in each population’s acceleration, for a $3\s
 Stage 1 tests this in more realistic cases.
 
 The Deep Potential authors report gradient variations of about 20% between training runs. Averaging many runs and combining locations will help, but only with the random part. This is a main technical risk.
+
+### Statistical-power shortfall and deferral
+
+Measured counts and mock tests show that red clump stars inside the first-pass volume cannot reach the 1% target:
+
+* **Sample-size wall.** The [full-height fit results](../results/full-height-fit.md) show that even the Cramér–Rao-optimal single-scale isothermal fit needs 111,000 high-α stars for a 1% error on the population difference, against an estimated 25,600 to 30,000 outside the development slice. That gives an error of about 1.9 to 2.1% (about 6% at $3\sigma$) before dust, tilt or selection
+* **No gain from DR4 in the same volume.** The [count audit](../results/count-audit.md#where-stars-are-lost) and [DR4 checks](../results/errors-and-selection.md#star-counts-in-gaia-dr4) show that DR3 already has radial velocities for nearly every giant in that volume, and extending to $G_\text{RVS} = 14$ adds almost no red clump stars there
+* **Estimator limits.** The isothermal fit fails bias checks by 7.5 to 9.5% under rising dispersion and population mixing. Any unbiased non-isothermal full-height estimator (such as a multi-isothermal distribution function or smooth spline Jeans model) has a variance at least as large as the isothermal Cramér–Rao bound; Wide Jeans already needs 268,000 high-α stars for 1%, and windowed `jeans_central` needs 3.6 to 4.1 million
+
+**Decision.** Do not prototype a non-isothermal full-height Jeans estimator or benchmark broader DR4 tracer classes now. Stages 0 and 1 are the [core of the project](../project/question.md#purpose), and Stages 3 to 5 are follow-ups gated on the [Stage 1 decision rules](stages.md#stage-1-decision). If Stage 1 passes and real-data stages go ahead, choose between:
+
+* **Upper limits with red clump stars,** scoping Stages 3 and 5 to upper limits or strong (~6% or larger) differences
+* **Broader DR4 tracers or a larger volume,** using denser classes such as all red giant branch stars, subgiants, or main-sequence and turnoff stars (as in [Sivertsson et al. (2018)](https://arxiv.org/abs/1708.07836), [Schutz et al. (2018)](https://arxiv.org/abs/1711.03103) and [Deep Potential on Gaia DR3](https://arxiv.org/abs/2507.03742)), or combining multiple patches, paired with a non-isothermal full-height estimator or 6D normalising flows ([Green, Ting and Kamdar (2023)](https://arxiv.org/abs/2205.02244))
+
+This change was made after seeing the first-pass results, the count audit, the DR4 development-slice counts and the full-height fit results.
+
