@@ -9,6 +9,7 @@ import sys
 import tempfile
 from itertools import chain
 from pathlib import Path
+from typing import Any
 
 from mkdocs.structure.files import File
 
@@ -40,10 +41,10 @@ OUTPUTS = {
         "toy_reference.json",
     ),
 }
-_output = None
+_output: tempfile.TemporaryDirectory[str] | None = None
 
 
-def on_files(files, config):
+def on_files(files: Any, config: Any) -> Any:
     """Run the figure scripts and add what they write under `figures/`."""
     global _output
     if _output is None:

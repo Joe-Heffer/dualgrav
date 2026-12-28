@@ -47,7 +47,7 @@ def test_wanted_stars_change_the_aspgap_request():
 
 
 def test_retry_after_a_cut_off_response(monkeypatch):
-    monkeypatch.setattr(fetch.time, "sleep", lambda seconds: None)
+    monkeypatch.setattr(fetch.time, "sleep", lambda _seconds: None)
     calls = []
 
     def action() -> str:

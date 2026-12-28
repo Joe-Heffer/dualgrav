@@ -49,12 +49,13 @@ extend-exclude = ["archive", "context"]
 
 [tool.ruff.lint]
 select = [
-    "A", "B", "BLE", "C4", "C90", "D", "DTZ", "E", "ERA", "F", "FLY", "FURB",
-    "I", "ISC", "NPY", "PERF", "PGH", "PIE", "PL", "PT", "PTH", "RET", "RUF",
-    "S", "SIM", "T10", "TID", "UP", "W",
+    "A", "ARG", "B", "BLE", "C4", "C90", "D", "DTZ", "E", "ERA", "F", "FLY", "FURB",
+    "G", "I", "ISC", "LOG", "NPY", "PERF", "PGH", "PIE", "PL", "PT", "PTH", "RET",
+    "RSE", "RUF", "S", "SIM", "SLF", "T10", "T20", "TID", "TRY", "UP", "W",
 ]
 # Physics notation in docstrings uses characters such as σ and ν.
 # Physics functions take many parameters, and use numbers with no useful name.
+# Inline exception messages are standard in this repository.
 ignore = [
     "PLR0913",
     "PLR0917",
@@ -62,6 +63,7 @@ ignore = [
     "RUF001",
     "RUF002",
     "RUF003",
+    "TRY003",
 ]
 
 [tool.ruff.lint.pydocstyle]
@@ -69,8 +71,9 @@ convention = "google"
 
 [tool.ruff.lint.per-file-ignores]
 # S603 and S607: the tests and checks run git and uv from the path on purpose.
-"tests/*" = ["D103", "S101", "S603", "S607"]
-".claude/hooks/*" = ["S603", "S607"]
+"tests/*" = ["D103", "S101", "S603", "S607", "T20"]
+".claude/hooks/*" = ["S603", "S607", "T20"]
+"scripts/*" = ["T20"]
 "scripts/check.py" = ["S603"]
 # Each fetches a fixed https address. The XML is the reply from arXiv.
 "scripts/fetch_development_slice.py" = ["S310"]
@@ -88,14 +91,24 @@ max-complexity = 12
 files = ["src", "scripts", "docs_hooks", ".claude/hooks"]
 mypy_path = ["scripts"]
 check_untyped_defs = true
+disallow_untyped_defs = true
 warn_unused_ignores = true
+warn_unused_configs = true
 warn_redundant_casts = true
 strict_equality = true
 disallow_incomplete_defs = true
-enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool"]
+no_implicit_reexport = true
+extra_checks = true
+enable_error_code = [
+    "ignore-without-code",
+    "redundant-expr",
+    "truthy-bool",
+    "possibly-undefined",
+    "unused-awaitable",
+]
 
 [[tool.mypy.overrides]]
-module = ["mkdocs", "mkdocs.*", "scipy.*", "zero_point"]
+module = ["mkdocs.*", "scipy.*", "zero_point"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
@@ -149,6 +162,7 @@ known_first_party = [
     "late_convergence",
     "make_mock",
     "select_first_pass_sample",
+    "self_gravity_convergence",
     "self_gravity_figure",
     "self_gravity_table",
     "tilt_table",

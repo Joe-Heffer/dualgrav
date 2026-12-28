@@ -266,8 +266,12 @@ ALLOWED_SUPPRESSIONS: dict[str, int] = {
     "tests/test_selfgravity.py": 1,
 }
 SUPPRESSION = re.compile(
-    r"#\s*(?:noqa|type:\s*ignore|pragma:\s*no\s+cover)"
-    r"|pytest\.(?:mark\.)?(?:skip|skipif|xfail|importorskip)\b"
+    r"#\s*(?:noqa|ruff:\s*noqa|type:\s*ignore"
+    r"|mypy:\s*(?:ignore-errors|disable-error-code)"
+    r"|pragma:\s*no\s+cover|fmt:\s*(?:off|skip))"
+    r"|pytest\.(?:mark\.)?(?:skip|skipif|xfail|importorskip|filterwarnings)\b"
+    r"|warnings\.filterwarnings\(\s*[\"']ignore[\"']"
+    r"|unittest\.(?:skip|skipIf|skipUnless|expectedFailure)\b"
 )
 
 
@@ -289,3 +293,168 @@ def test_runtime_dependencies_are_the_agreed_four():
         re.split(r"[<>=!~\[ ]", item)[0] for item in project["project"]["dependencies"]
     }
     assert names == {"gaiadr3-zeropoint", "matplotlib", "numpy", "scipy"}
+
+
+def test_deptry_known_first_party_matches_scripts():
+    """Every script module name is listed in [tool.deptry].known_first_party."""
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    listed = set(project["tool"]["deptry"]["known_first_party"])
+    expected = {"dualgrav"} | {path.stem for path in (ROOT / "scripts").glob("*.py")}
+    assert listed == expected, (
+        f"deptry mismatch: missing={sorted(expected - listed)}, "
+        f"extra={sorted(listed - expected)}"
+    )
+
+
+def test_agents_md_lists_every_package_module():
+    """Every module in src/dualgrav/ is listed in AGENTS.md, and all listed exist."""
+    agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+    listed = set(re.findall(r"\bsrc/dualgrav/(\w+\.py)\b", agents))
+    actual = {
+        path.name
+        for path in (ROOT / "src" / "dualgrav").glob("*.py")
+        if path.name != "__init__.py"
+    }
+    assert listed == actual, (
+        f"AGENTS.md module mismatch: missing={sorted(actual - listed)}, "
+        f"extra={sorted(listed - actual)}"
+    )
+
+
+NON_EXPERIMENT_SCRIPTS = {"check.py", "update_references.py", "verify_references.py"}
+
+
+def _imported_names(tree: ast.AST, module: str) -> set[str]:
+    names = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and node.module == module:
+            names.update(alias.name for alias in node.names)
+    return names
+
+
+def test_experiment_scripts_use_provenance():
+    """Experiment scripts record provenance directly or via first_pass_jeans.write."""
+    first_pass = ast.parse(
+        (ROOT / "scripts" / "first_pass_jeans.py").read_text(encoding="utf-8")
+    )
+    assert "run_metadata" in _imported_names(first_pass, "dualgrav.provenance")
+    missing = []
+    for script in sorted((ROOT / "scripts").glob("*.py")):
+        if script.name in NON_EXPERIMENT_SCRIPTS:
+            continue
+        tree = ast.parse(script.read_text(encoding="utf-8"), filename=str(script))
+        uses_direct = "run_metadata" in _imported_names(tree, "dualgrav.provenance")
+        uses_writer = "write" in _imported_names(tree, "first_pass_jeans")
+        if not (uses_direct or uses_writer):
+            missing.append(script.name)
+    assert missing == [], f"scripts missing run_metadata provenance: {missing}"
+
+
+def _decorator_is_deterministic_settings(decorator: ast.expr) -> bool:
+    if isinstance(decorator, ast.Name) and decorator.id == "fixed_inputs":
+        return True
+    if not isinstance(decorator, ast.Call):
+        return False
+    func = decorator.func
+    is_settings = (isinstance(func, ast.Name) and func.id == "settings") or (
+        isinstance(func, ast.Attribute) and func.attr == "settings"
+    )
+    if not is_settings:
+        return False
+    return any(
+        kw.arg == "derandomize"
+        and isinstance(kw.value, ast.Constant)
+        and kw.value.value is True
+        for kw in decorator.keywords
+    )
+
+
+def _decorator_is_given(decorator: ast.expr) -> bool:
+    if not isinstance(decorator, ast.Call):
+        return False
+    func = decorator.func
+    return (isinstance(func, ast.Name) and func.id == "given") or (
+        isinstance(func, ast.Attribute) and func.attr == "given"
+    )
+
+
+def test_hypothesis_tests_are_deterministic():
+    """Every Hypothesis @given test must use fixed_inputs or derandomize=True."""
+    nondeterministic = []
+    for path in sorted((ROOT / "tests").glob("test_*.py")):
+        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.FunctionDef):
+                continue
+            has_given = any(_decorator_is_given(d) for d in node.decorator_list)
+            has_fixed = any(
+                _decorator_is_deterministic_settings(d) for d in node.decorator_list
+            )
+            if has_given and not has_fixed:
+                nondeterministic.append(f"{path.relative_to(ROOT)}:{node.name}")
+    assert nondeterministic == [], (
+        f"Hypothesis tests without derandomize=True: {nondeterministic}"
+    )
+
+
+def _generated_figure_names() -> set[str]:
+    """Read generated output names from docs_hooks/figures.py."""
+    source = (ROOT / "docs_hooks" / "figures.py").read_text(encoding="utf-8")
+    tree = ast.parse(source, filename="docs_hooks/figures.py")
+    outputs_node: ast.Dict | None = None
+    for stmt in tree.body:
+        if (
+            isinstance(stmt, ast.Assign)
+            and any(isinstance(t, ast.Name) and t.id == "OUTPUTS" for t in stmt.targets)
+            and isinstance(stmt.value, ast.Dict)
+        ):
+            outputs_node = stmt.value
+            break
+    assert outputs_node is not None, "OUTPUTS dict not found in docs_hooks/figures.py"
+    names: set[str] = set()
+    for value in outputs_node.values:
+        if not isinstance(value, (ast.Tuple, ast.List)):
+            continue
+        for elt in value.elts:
+            if isinstance(elt, ast.Constant) and isinstance(elt.value, str):
+                names.add(elt.value)
+    return names
+
+
+def test_internal_markdown_links_exist():
+    """Every relative non-image Markdown link resolves to a file or figure."""
+    md_files = [
+        ROOT / name
+        for name in ("README.md", "CONTRIBUTING.md", "AGENTS.md", "lean/README.md")
+    ] + sorted((ROOT / "docs").rglob("*.md"))
+    link_pattern = re.compile(r"(?<!!)\[[^\]]*\]\(([^)\s]+)\)")
+    generated_figures = {
+        (ROOT / "docs" / "figures" / name).resolve()
+        for name in _generated_figure_names()
+    }
+    broken = []
+    for md_file in md_files:
+        text = re.sub(
+            r"```.*?```", "", md_file.read_text(encoding="utf-8"), flags=re.DOTALL
+        )
+        for match in link_pattern.finditer(text):
+            target = match.group(1)
+            if target.startswith(("http://", "https://", "mailto:", "#")):
+                continue
+            path_part = target.split("#", 1)[0]
+            if not path_part:
+                continue
+            resolved = (md_file.parent / path_part).resolve()
+            if not resolved.exists() and resolved not in generated_figures:
+                broken.append(f"{md_file.relative_to(ROOT)} -> {target}")
+    assert broken == [], f"broken internal Markdown links: {broken}"
+
+
+def test_no_roadmap_file():
+    """Planned work lives in GitHub issues, not a roadmap file. See AGENTS.md."""
+    candidates = [
+        path.relative_to(ROOT).as_posix()
+        for path in (*ROOT.iterdir(), *(ROOT / "docs").rglob("*"))
+        if path.is_file() and "roadmap" in path.name.lower()
+    ]
+    assert candidates == [], f"roadmap files are not allowed: {candidates}"

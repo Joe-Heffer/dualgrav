@@ -155,6 +155,7 @@ def rows_for(case: Case, default: tuple, finer: tuple | None) -> Iterator[dict]:
         # The smooth part leaves out the spiral, so its pull counts as error.
         for name in ("cold", "hot"):
             series[f"{name}_error_smooth"] = series[f"{name}_error"] + pull
+        changes: dict[str, NDArray] | None = None
         if finer is not None:
             changes = {
                 name: errors[estimator, name] - finer[2][estimator, name]
@@ -181,7 +182,7 @@ def rows_for(case: Case, default: tuple, finer: tuple | None) -> Iterator[dict]:
                     ),
                     4,
                 )
-                if finer is not None:
+                if changes is not None:
                     change = max(
                         windowed_rms(values, times, window)[i]
                         for values in changes.values()

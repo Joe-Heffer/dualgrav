@@ -150,6 +150,7 @@ def main() -> None:
     potential, grid = DiscHaloPotential(), Grid()
     truth = potential.acceleration(HEIGHTS)
     errors: Errors = {}
+    times = np.empty(0)
     for kick_name, kick in KICKS.items():
         for population, sigma in POPULATIONS.items():
             snapshots = simulate(sigma, kick, potential, HEIGHTS, grid)
