@@ -5162,6 +5162,47 @@
     "URL": "https://arxiv.org/abs/2407.07149"
   },
   {
+    "id": "arXiv:2501.03409",
+    "title": "Empirical Modeling of Magnetic Braking in Millisecond Pulsars to Measure the Local Dark Matter Density and Effects of Orbiting Satellite Galaxies",
+    "author": [
+      {
+        "family": "Donlon",
+        "given": "Thomas"
+      },
+      {
+        "family": "Chakrabarti",
+        "given": "Sukanya"
+      },
+      {
+        "family": "Vanderwaal",
+        "given": "Sophia"
+      },
+      {
+        "family": "Widrow",
+        "given": "Lawrence M."
+      },
+      {
+        "family": "Ransom",
+        "given": "Scott"
+      },
+      {
+        "family": "Ramirez-Ruiz",
+        "given": "Enrico"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2025
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2501.03409",
+    "URL": "https://arxiv.org/abs/2501.03409"
+  },
+  {
     "id": "arXiv:2504.18014",
     "title": "The Kinematic Signature of the Warp and Waves in the Milky Way Disk",
     "author": [

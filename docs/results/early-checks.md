@@ -124,6 +124,23 @@ A 1D test compared a normal fit, where the density is known, with a conditional 
 
 The package [reproduces the first point](estimator-checks.md#the-early-figures) at 100 to 300 Myr, with a time between snapshots that was found afterwards.
 
+## Li and Widrow (2021) cold and hot fits
+
+`scripts/li_widrow_force_check.py` reproduces the vertical force curves from Tables 2 and 3 of Li and Widrow (2021), [arXiv:2101.07080](https://arxiv.org/abs/2101.07080), using `KuijkenGilmorePotential.from_frequencies`. The full-sample Table 2 fit gives $F_z = 1307.5$, $1930.3$ and $2454.8$ (km/s)²/kpc at 0.5, 1.0 and 1.5 kpc (published: $1294 \pm 16$, $1914 \pm 35$ and $2438^{+102}_{-114}$) and a midplane density of 0.0666 $M_\odot$/pc³ (published: $0.067^{+0.004}_{-0.003}$).
+
+Parameter covariances are not published, so the table reports both an uncorrelated linear 1σ error on cold minus hot and a worst-case correlation envelope over $|\rho_{ij}| \le 1$.
+
+| Height (pc) | Full ((km/s)²/kpc) | Cold | Hot | (Cold − hot) / hot | Cold − hot (km/s/Myr) | Uncorr. 1σ ((km/s)²/kpc) | Envelope 1σ |
+|---|---|---|---|---|---|---|---|
+| 200 | 684.6 | 749.4 | 604.8 | +23.9% | +0.148 | 123.7 | 270.9 |
+| 400 | 1140.4 | 1108.3 | 1103.6 | +0.4% | +0.005 | 215.9 | 490.0 |
+| 500 | 1307.5 | 1253.5 | 1302.1 | −3.7% | −0.050 | 253.6 | 582.0 |
+| 800 | 1704.0 | 1658.3 | 1730.5 | −4.2% | −0.074 | 360.3 | 822.4 |
+| 1000 | 1930.3 | 1919.7 | 1921.6 | −0.1% | −0.002 | 427.8 | 958.8 |
+| 1500 | 2454.8 | 2565.5 | 2240.7 | +14.5% | +0.332 | 586.7 | 1246.4 |
+
+The central values match the +24% difference at 200 pc and agreement within 5% at 800 pc quoted in [Prior work](../project/prior-work.md). The parameter uncertainties are large without the published covariance matrix, so this check confirms the published curve shapes rather than their significance.
+
 ## Scripts and notes behind these results
 
 The project draws on scripts and notes from an earlier folder. Only two of the scripts are in this repository so far. Results that rest on the others cannot yet be reproduced from their original code.
@@ -140,7 +157,7 @@ The project draws on scripts and notes from an earlier folder. Only two of the s
 | `driven-disturbance-check.py` | Errors under a continuing spiral-like force | No, but its table is [partly reproduced](toy-models.md#continuing-force) |
 | `north-south-averaging-checks.py` | Averaging the two sides of the plane, with and without self-gravity | No, but its figures are reproduced [except one](toy-models.md#the-mixed-kick-figure) |
 | `conditional-method-check.py` | Fits with the density left free, and two populations with shared selection | No, but the breathing figures for a free density are [reproduced](estimator-checks.md#the-early-figures) with a different time between snapshots |
-| `li-widrow-force-check.py` | Accelerations from the published cold and hot fits | No |
+| `li-widrow-force-check.py` | Accelerations from the published cold and hot fits | No, but reproduced from Table 3 of Li and Widrow (2021), [arXiv:2101.07080](https://arxiv.org/abs/2101.07080), in `scripts/li_widrow_force_check.py` |
 | `observed-breathing-check.py` | Errors and population differences for weak breathing and realistic dispersions | No, but its table is [reproduced](toy-models.md#weak-breathing-and-close-populations) |
 | `dr4-velocity-error-check.py` | False population differences from Gaia DR4 velocity errors | No |
 

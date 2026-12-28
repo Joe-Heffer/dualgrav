@@ -53,6 +53,7 @@ nav:
       - Numerical convergence: methods/convergence.md
       - Uniqueness proofs: methods/uniqueness.md
       - Rigid motion proof: methods/rigid-motion.md
+      - Pulsar detectability: methods/pulsar-detectability.md
       - Claims and checks: methods/claims.md
   - Results:
       - Toy models: results/toy-models.md

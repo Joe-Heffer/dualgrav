@@ -775,3 +775,24 @@ def test_moments_of_a_breathing_mode_in_a_uniform_halo():
     assert is_zero(mean(height * speed) - epsilon * s**2 * sp.sin(gamma) / omega)
     assert not is_zero(mean(speed**2) - s**2 * (1 - swing))
     assert not is_zero(mean(height**2) - s**2 / omega**2 * (1 + swing))
+
+
+def test_kuijken_gilmore_from_frequencies_matches_li_widrow():
+    """Li and Widrow (2021) Eq. (10) and (14) match Kuijken-Gilmore form.
+
+    The false version omits the √(1 + z²/D²) factor in the disc force.
+    """
+    w1, w2, d_scale, grav = sp.symbols("w1 w2 D G", positive=True)
+    psi = w1**2 * d_scale * (sp.sqrt(z**2 + d_scale**2) - d_scale) + w2**2 * z**2 / 2
+    pull = -sp.diff(psi, z)
+    expected = -(w1**2 / sp.sqrt(1 + z**2 / d_scale**2) + w2**2) * z
+    wrong = -(w1**2 + w2**2) * z
+    assert is_zero(pull - expected)
+    assert not is_zero(pull - wrong)
+
+    sigma = w1**2 * d_scale / (2 * sp.pi * grav)
+    rho = w2**2 / (4 * sp.pi * grav)
+    kg_psi = (
+        2 * sp.pi * grav * (sigma * (sp.sqrt(z**2 + d_scale**2) - d_scale) + rho * z**2)
+    )
+    assert is_zero(kg_psi - psi)

@@ -34,6 +34,8 @@ uv run python scripts/audit_counts.py
 uv run python scripts/explain_figures.py
 uv run python scripts/animation_data.py
 uv run python scripts/self_gravity_figure.py
+uv run python scripts/li_widrow_force_check.py
+uv run python scripts/pulsar_detectability.py
 uv run python scripts/update_references.py
 uv run python scripts/verify_references.py
 uv run --group docs mkdocs build --strict
@@ -58,6 +60,7 @@ uv run --group docs mkdocs build --strict
 * `src/dualgrav/simulation.py`: combines the above into snapshots of f(z, v, t)
 * `src/dualgrav/selfgravity.py`: disc that moves in its own gravity, and its snapshots
 * `src/dualgrav/mock.py`: random star samples from the same model, and Gaia-like measurements of them
+* `src/dualgrav/pulsars.py`: published pulsar timing constraints and shared-error detectability
 * `src/dualgrav/kinematics.py`: vertical and radial velocities from Gaia measurements
 * `src/dualgrav/sample.py`: cuts and chemical split for the red clump sample
 * `src/dualgrav/counts.py`: smooth models of star counts against height, and weighted estimates
