@@ -420,6 +420,8 @@ class Stage1RunSpec:
 # Stage 1 decision rules (#89, #122), from docs/study/stages.md. The reasons, and
 # what had been seen when each was set, are in docs/methods/stage1-design.md.
 MODEL9_SIGMA_KMS = 19.0
+# Always reported beside model 9, from docs/study/comparisons.md.
+REFERENCE_SIGMA_KMS = 25.0
 # The measured split of the low-alpha red clump stars at 400 pc. Reasons are in
 # docs/methods/stage1-design.md.
 PRIMARY_PAIR_KMS: tuple[float, float] = (16.0, 21.0)

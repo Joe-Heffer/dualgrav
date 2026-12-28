@@ -19,7 +19,7 @@ This page defines the calibration metrics, the baseline-population selection rul
 **Left to do before the `v0.2.0` release.** The release freezes the scripts, and the held-out runs are made once.
 
 * **Decide on model 3 and on 800 pc.** The study design asks for a population at each height, and a separate choice for model 3. [The rule has been applied only once](#model-3-and-model-9-population-selection-rule), at 400 pc for the two-sided average
-* **Add the last measures that the study design asks for.** The held-out script does not yet summarise the 25 km/s reference, give the error reduction by type of disturbance, or save one-sided estimates for model 3
+* **Try the held-out settings with the [model 8 windows](#comparison-with-model-8) and the [other reports](#other-reports-beside-the-decision).** Both have been run at coarse settings only
 * **Finish the human checks** in [#168](https://github.com/Joe-Heffer/dualgrav/issues/168)
 
 Then follow the [steps to unlock](#steps-to-unlock). Work on [real data](../study/stages.md#stage-3-gaia-dr3) does not wait for this, but it stays inside the development slice.
@@ -50,6 +50,8 @@ A third revision fixed the remaining rules:
 * **The details of the [comparison with model 8](#comparison-with-model-8)** were written before its first run. The margin was not changed afterwards
 * **The noise in the [windowed difference](#noise-in-the-difference)** was found by that run. The rule had been a flat 5% from 35,000 stars upwards, and assumed 2.1% noise. The three-standard-error floor was then applied at every sample size. The scores at 5% had been seen, and the scores with the floor had not. The floor makes the detection rule harder to pass
 * **The error reduction with noise** was calculated after that. The project owner then decided on 28 December 2026 to keep judging this rule without noise. The training results with and without noise had been seen: 27.6% without, and an error 44% larger with it. The figure with noise is always reported beside the result
+
+* **The [other reports](#other-reports-beside-the-decision)** were added last, after every training result on this page had been seen. They change no rule and no score of the decision
 
 ## 1D run catalogue (`#94`)
 
@@ -186,6 +188,60 @@ Condition 3 [above](#running-self-gravity-to-1500-myr) asks for the rules to be 
 
 *Training results on this page: `scripts/stage1_training_design.py` at commit `d3df0c9`.*
 
+### Other reports beside the decision
+
+The [study design](../study/comparisons.md#measures-of-success) asks for these. None of them can change the verdict. The held-out script makes the same tables, with every factor fitted on training runs.
+
+**By type of disturbance**, for the primary pair with its one factor:
+
+| Disturbance | Cases | RMS error of model 9 | Error reduction | With noise |
+|---|---|---|---|---|
+| Breathing | 910 | 3.9% | 28.1% | −14.0% |
+| Mixed | 768 | 1.9% | 28.0% | −96.7% |
+| Uniform | 342 | 0.6% | 2.0% | −468% |
+| Spiral force | 196 | 1.0% | 7.4% | −257% |
+
+The gain comes from breathing and mixed kicks. With noise, the correction makes the error larger for every type.
+
+**With another error or estimate**, for the primary pair:
+
+| Report | Error reduction | With noise | Cases with `|e| > 10%` | Detection | Verdict on detection |
+|---|---|---|---|---|---|
+| `decision` | 27.6% | −44.4% | 37 | 29.7% | fail |
+| `reference_25kms` | 5.3% | −11.2% | 12 | 8.3% | inconclusive |
+| `raw_form` | 26.8% | −54.0% | 32 | 31.2% | fail |
+| `average_field` | 17.6% | −31.5% | 41 | 26.8% | fail |
+
+* **`reference_25kms`** scores the error of the 25 km/s population. It is less disturbed than the 19 km/s one, so there is less to correct
+* **`raw_form`** uses $\langle v^2\rangle$ in place of the variance, for the difference and for the error. Its noise is taken to be that of the main form, which has not been checked
+* **`average_field`** compares with the field without the spiral’s own force, as [Stage 1](../study/stages.md#stage-1-shared-error) asks. Under self-gravity the disc’s response to the spiral is still included. The RMS error in spiral runs rises from 1.0% to 6.7%, and the error reduction falls below 20%
+
+**Gain over one population.** Each signal corrects model 9 with its own factor. All use the [same window and total stars](#comparison-with-model-8).
+
+| Pair (km/s) | | Difference | Model 8, cold | Model 8, hot | Model 8, combined |
+|---|---|---|---|---|---|
+| 12 and 25 | Without noise | 0.6% | 7.0% | 21.3% | 0.5% |
+| | With noise | −0.2% | 6.0% | −42.0% | 0.0% |
+| 16 and 21 (primary) | Without noise | 0.8% | 2.8% | 4.6% | 0.0% |
+| | With noise | −4.5% | 1.9% | −0.9% | 0.0% |
+| 19 and 37 | Without noise | 30.2% | 0.3% | 29.7% | 22.1% |
+| | With noise | −271% | 0.1% | −247% | −133% |
+
+**In a window, the primary pair’s difference cuts the error by 0.8%, against 27.6% at a point.** The error is that of the pointwise estimate in both cases. A window averages over the phase spiral, so the windowed difference is smaller and follows the error less closely. The decision rules score the pointwise difference, but real stars must be counted in a window. A pass on the error-reduction rule would therefore not show that a measured difference can correct the error. Which windows would keep more of the signal has not been tested.
+
+**Every single population**, as RMS error over the disturbed cases. Model 9 averages the two sides. Model 3 uses one side, and pools north and south here:
+
+| σ (km/s) | Model 9, 400 pc | Model 3, 400 pc | Model 9, 800 pc | Model 3, 800 pc |
+|---|---|---|---|---|
+| 12 | 4.3% | 5.3% | 10.1% | 11.3% |
+| 16 | 2.4% | 3.0% | 5.0% | 5.7% |
+| 19 | 1.6% | 2.2% | 3.5% | 4.1% |
+| 21 | 1.3% | 1.8% | 2.9% | 3.4% |
+| 25 | 0.9% | 1.4% | 2.1% | 2.5% |
+| 37 | 0.3% | 0.9% | 1.1% | 1.5% |
+
+This is error from disequilibrium only. Hotter populations always do better here, because tilt, selection and sampling errors are left out. The [selection rule](#model-3-and-model-9-population-selection-rule) adds them.
+
 ### Case counts per breathing-gradient bin (`#94`)
 
 Gradients $|\partial u / \partial z|$ are fitted linearly across $|z| \le 800$ pc on the colder population. These counts are for the cold and hot populations of all pairs.
@@ -319,8 +375,7 @@ With this noise, a flat 5% threshold would break the 5% cap on steady false alar
 
 **What is not yet covered:**
 
-* **One height and one form.** The [study design](../study/comparisons.md#models-3-and-9-the-best-single-population) asks for a choice at each height, and a separate one for model 3. The rule has been applied only at 400 pc, with errors averaged over the two sides, which is the form for model 9. Using 19 km/s at 800 pc or for model 3 is an assumption
-* **The reference in the scripts.** `decision_scores` scores the 19 km/s population only. The held-out script saves the size of the 25 km/s error in its records, but does not summarise it
+* **One height and one form.** The [study design](../study/comparisons.md#models-3-and-9-the-best-single-population) asks for a choice at each height, and a separate one for model 3. The rule has been applied only at 400 pc, with errors averaged over the two sides, which is the form for model 9. The disequilibrium errors for the other choices are now [reported](#other-reports-beside-the-decision), but the choice has not been made. Using 19 km/s at 800 pc or for model 3 is an assumption
 
 ### How the error is estimated
 

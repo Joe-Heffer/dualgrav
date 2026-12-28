@@ -25,6 +25,7 @@ from dualgrav.calibration import (
     MIN_ERROR_REDUCTION,
     MODEL9_SIGMA_KMS,
     PRIMARY_PAIR_KMS,
+    REFERENCE_SIGMA_KMS,
     STAGE1_HEIGHTS_PC,
     STAGE1_PAIRS,
     Stage1RunSpec,
@@ -92,6 +93,8 @@ WINDOW_STEP_PC = 20.0
 MODEL8_VERSIONS = ("model8_cold", "model8_hot", "model8_combined")
 PREDICTORS = ("difference", *MODEL8_VERSIONS)
 ENVELOPE_CAPS = (0.02, 0.05, 0.10, 0.15)
+SIDES = ("two_sided", "north", "south")
+Records = list[dict[str, float | str]]
 
 
 def _make_kick(kind: str, amplitude: float) -> Kick:
@@ -124,6 +127,31 @@ def _two_sided_avg(
     avg_400 = 0.5 * (values[:, idx[400.0]] - values[:, idx[-400.0]])
     avg_800 = 0.5 * (values[:, idx[800.0]] - values[:, idx[-800.0]])
     return avg_400, avg_800
+
+
+def _population_errors(
+    snaps: dict[float, Snapshots], truth: NDArray[np.float64]
+) -> dict[str, NDArray[np.float64]]:
+    """Return the signed fractional error of every population, by side.
+
+    Each estimate is compared with the true acceleration on the same side, or with
+    the average of the two sides. Axes are (time, height), at 400 and 800 pc.
+    """
+    index = {h: i for i, h in enumerate(STAGE1_HEIGHTS_PC)}
+    north = [index[h] for h in WINDOW_CENTRES_PC]
+    south = [index[-h] for h in WINDOW_CENTRES_PC]
+
+    def by_side(values: NDArray[np.float64]) -> dict[str, NDArray[np.float64]]:
+        above, below = values[:, north], values[:, south]
+        return {"two_sided": (above - below) / 2, "north": above, "south": below}
+
+    true = by_side(truth)
+    out: dict[str, NDArray[np.float64]] = {}
+    for sigma, s in snaps.items():
+        estimate = by_side(jeans_central(s.f, s.velocities, s.dz))
+        for side in SIDES:
+            out[f"err_{side}_{int(sigma)}"] = estimate[side] / true[side] - 1.0
+    return out
 
 
 def _measure_gradients(
@@ -488,6 +516,22 @@ def extract_records(
             ),
             STAGE1_HEIGHTS_PC,
         )
+        nine = snaps_map[MODEL9_SIGMA_KMS]
+        raw_nine = np.column_stack(
+            _two_sided_avg(
+                jeans_raw(nine.f, nine.velocities, nine.dz), STAGE1_HEIGHTS_PC
+            )
+        )
+        population_errors = _population_errors(snaps_map, truth)
+        # The field without the spiral's own force, which a steady-state
+        # model may read as disequilibrium or as gravity. Other runs have no such force.
+        smooth_truth = truth
+        if spec.forcing_period_myr is not None:
+            forcing = _make_forcing(
+                spec.amplitude, spec.forcing_period_myr, DiscHaloPotential()
+            )
+            smooth_truth = truth - forcing_history(forcing, z_arr, times)
+        smooth = np.column_stack(_two_sided_avg(smooth_truth, STAGE1_HEIGHTS_PC))
         grads = _measure_gradients(snaps_map[cold], z_arr)
         valid_t = times >= 100.0
         if spec.disturbance_kind != "steady" and np.any(valid_t):
@@ -532,6 +576,20 @@ def extract_records(
                         "disturbance": "/".join(str(part) for part in key),
                         "signed_difference": float((c_h - h_h) / t_h),
                         "signed_err_model9": float((nine_h - t_h) / t_h),
+                        "signed_difference_raw": float((rc_h - rh_h) / t_h),
+                        "signed_err_model9_raw": float(
+                            (raw_nine[i, i_height] - t_h) / t_h
+                        ),
+                        "signed_difference_smooth": float(
+                            (c_h - h_h) / smooth[i, i_height]
+                        ),
+                        "signed_err_model9_smooth": float(
+                            (nine_h - smooth[i, i_height]) / smooth[i, i_height]
+                        ),
+                        **{
+                            name: float(values[i, i_height])
+                            for name, values in population_errors.items()
+                        },
                         **predictors,
                     }
                 )
@@ -784,15 +842,129 @@ def envelope_scores(
     return out
 
 
+def _noisy_error_reduction(
+    signal: NDArray[np.float64],
+    error: NDArray[np.float64],
+    noise: NDArray[np.float64],
+    coefficient: float,
+) -> float:
+    """Return the expected error reduction with sampling noise in the signal."""
+    residual = np.mean((error - coefficient * signal) ** 2 + (coefficient * noise) ** 2)
+    return 1.0 - math.sqrt(float(residual) / float(np.mean(error**2)))
+
+
+def _reduction_by_kind(
+    rows: Records,
+    signal: NDArray[np.float64],
+    error: NDArray[np.float64],
+    noise: NDArray[np.float64],
+    coefficient: float,
+) -> dict[str, dict[str, float | int]]:
+    """Report the error reduction of each kind of disturbance, with one factor."""
+    kinds = np.array([str(r["kind"]) for r in rows])
+    out: dict[str, dict[str, float | int]] = {}
+    for kind in sorted(set(kinds.tolist())):
+        keep = kinds == kind
+        out[kind] = {
+            "n_cases": int(keep.sum()),
+            "rms_error": float(np.sqrt(np.mean(error[keep] ** 2))),
+            "error_reduction": error_reduction(signal[keep], error[keep], coefficient),
+            "error_reduction_with_noise": _noisy_error_reduction(
+                signal[keep], error[keep], noise[keep], coefficient
+            ),
+        }
+    return out
+
+
+def population_scores(
+    records: Records,
+) -> dict[str, dict[str, dict[str, dict[str, float | int]]]]:
+    """Report the error of every single population, for models 3 and 9.
+
+    Keys are the dispersion, the height and the kind of disturbance. Model 9 is the
+    ``two_sided`` error. Model 3 is the error on one side, pooled over both. Cases
+    are those of the primary pair in the detection rule.
+    """
+    cases = _decision_cases(records, _pair_label(PRIMARY_PAIR_KMS))
+    kinds = ("all", *sorted({str(r["kind"]) for r in cases}))
+    out: dict[str, dict[str, dict[str, dict[str, float | int]]]] = {}
+    for sigma in ALL_SIGMAS_KMS:
+        label = str(int(sigma))
+        out[label] = {}
+        for height in ("400", "800"):
+            out[label][height] = {}
+            for kind in kinds:
+                rows = [
+                    r
+                    for r in cases
+                    if r["height_pc"] == height and kind in ("all", r["kind"])
+                ]
+                errors = {side: _column(rows, f"err_{side}_{label}") for side in SIDES}
+                errors["one_sided"] = np.concatenate([errors["north"], errors["south"]])
+                row: dict[str, float | int] = {"n_cases": len(rows)}
+                for name, values in errors.items():
+                    row[f"{name}_rms"] = float(np.sqrt(np.mean(values**2)))
+                    row[f"{name}_max"] = float(np.max(np.abs(values)))
+                out[label][height][kind] = row
+    return out
+
+
+def gain_scores(
+    records: Records, training: dict[str, dict[str, object]] | None = None
+) -> dict[str, dict[str, object]]:
+    """Compare the error recovered by the difference and by model 8.
+
+    Every signal corrects model 9 with its own factor, fitted on training runs.
+    ``training`` is this function's output for those runs. Leave it out to fit on
+    ``records``. All signals use the same window and total number of stars.
+    """
+    out: dict[str, dict[str, object]] = {}
+    for pair in sorted({str(r["pair"]) for r in records}):
+        rows = _decision_cases(records, pair)
+        err = _column(rows, "signed_err_model9")
+        factors: dict[str, float] = {}
+        clean: dict[str, float] = {}
+        noisy: dict[str, float] = {}
+        for name in PREDICTORS:
+            signal = _column(rows, f"window_{name}")
+            if training is None:
+                factors[name] = fit_correction(signal, err)
+            else:
+                fitted = training[pair]["coefficients"]
+                if not isinstance(fitted, dict):
+                    raise TypeError("coefficients must be a mapping.")
+                factors[name] = float(fitted[name])
+            clean[name] = error_reduction(signal, err, factors[name])
+            noisy[name] = _noisy_error_reduction(
+                signal, err, _column(rows, f"window_{name}_error"), factors[name]
+            )
+        out[pair] = {
+            "coefficients": factors,
+            "error_reduction": clean,
+            "error_reduction_with_noise": noisy,
+            "gain_over_model8": {
+                name: clean["difference"] - clean[name] for name in MODEL8_VERSIONS
+            },
+            "gain_over_model8_with_noise": {
+                name: noisy["difference"] - noisy[name] for name in MODEL8_VERSIONS
+            },
+        }
+    return out
+
+
 def decision_scores(
     records: list[dict[str, float | str]],
     coefficients: dict[str, float] | None = None,
+    difference: str = "signed_difference",
+    error: str = "signed_err_model9",
 ) -> dict[str, dict[str, object]]:
     """Score each population pair by the Stage 1 decision rules.
 
-    The error is that of model 9. ``coefficients`` holds the correction factor
-    of each pair fitted on training runs. Leave it out to fit on ``records``,
-    which is right only for training runs.
+    The error is that of model 9, unless ``error`` names another field of the
+    records. Only the default fields give the decision.
+    ``coefficients`` holds the correction factor of each pair fitted on training
+    runs. Leave it out to fit on ``records``, which is right only for training
+    runs.
 
     Differences and errors have no noise. The flagging threshold of each case is
     that of ``DECISION_STARS`` stars, from the standard error of the windowed
@@ -802,22 +974,19 @@ def decision_scores(
     for pair in sorted({str(r["pair"]) for r in records}):
         rows = _decision_cases(records, pair)
         steady = [r for r in records if r["pair"] == pair and r["kind"] == "steady"]
-        diff = np.array([float(r["signed_difference"]) for r in rows])
-        err = np.array([float(r["signed_err_model9"]) for r in rows])
+        diff, err = _column(rows, difference), _column(rows, error)
         coefficient = (
             fit_correction(diff, err) if coefficients is None else coefficients[pair]
         )
         reduction = error_reduction(diff, err, coefficient)
         noise = _column(rows, "window_difference_error")
-        residual = np.mean((err - coefficient * diff) ** 2 + (coefficient * noise) ** 2)
-        noisy_reduction = 1.0 - math.sqrt(float(residual) / float(np.mean(err**2)))
         threshold = np.array([flag_threshold(float(x)) for x in noise])
         steady_noise = _column(steady, "window_difference_error")
         steady_threshold = np.array([flag_threshold(float(x)) for x in steady_noise])
         # The higher of the noise-free rate and the rate expected from star noise.
         steady_rate = max(
             float(np.mean(2.0 * norm.sf(steady_threshold / steady_noise))),
-            float(np.mean(_column(steady, "diff_jeans_central") > steady_threshold)),
+            float(np.mean(np.abs(_column(steady, difference)) > steady_threshold)),
         )
         bins: dict[str, object] = {}
         for label, lo, hi in (("all", 0.0, math.inf), *GRAD_BINS):
@@ -834,7 +1003,7 @@ def decision_scores(
             high = {
                 str(r["disturbance"])
                 for r, keep in zip(rows, mask, strict=True)
-                if keep and abs(float(r["signed_err_model9"])) > ERROR_CUTOFF
+                if keep and abs(float(r[error])) > ERROR_CUTOFF
             }
             bins[label] = {
                 "n_cases": int(mask.sum()),
@@ -860,13 +1029,64 @@ def decision_scores(
             "primary": pair == _pair_label(PRIMARY_PAIR_KMS),
             "coefficient": coefficient,
             "error_reduction": reduction,
-            "error_reduction_with_noise": noisy_reduction,
+            "error_reduction_with_noise": _noisy_error_reduction(
+                diff, err, noise, coefficient
+            ),
+            "error_reduction_by_kind": _reduction_by_kind(
+                rows, diff, err, noise, coefficient
+            ),
             "median_threshold": float(np.median(threshold)),
             "reduction_passes": reduction >= MIN_ERROR_REDUCTION,
             "steady_false_alarm_rate": steady_rate,
             "detection": bins,
         }
     return out
+
+
+def decision_reports(
+    records: Records, coefficients: dict[str, dict[str, float]] | None = None
+) -> dict[str, dict[str, dict[str, object]]]:
+    """Apply the decision rules, and repeat them for each comparison to report.
+
+    Only ``decision`` is the Stage 1 decision. The others leave out late
+    self-gravity, score the 25 km/s reference, use the ⟨v²⟩ form of the Jeans
+    estimate, and compare with the field without the spiral's own force.
+    ``coefficients`` holds the factors fitted on training runs, by report and pair.
+    """
+    reference = f"err_two_sided_{int(REFERENCE_SIGMA_KMS)}"
+    chosen = {
+        "decision": (records, "signed_difference", "signed_err_model9"),
+        "decision_without_late_self_gravity": (
+            without_late_self_gravity(records),
+            "signed_difference",
+            "signed_err_model9",
+        ),
+        "reference_25kms": (records, "signed_difference", reference),
+        "raw_form": (records, "signed_difference_raw", "signed_err_model9_raw"),
+        "average_field": (
+            records,
+            "signed_difference_smooth",
+            "signed_err_model9_smooth",
+        ),
+    }
+    return {
+        name: decision_scores(
+            rows,
+            None if coefficients is None else coefficients[name],
+            difference,
+            error,
+        )
+        for name, (rows, difference, error) in chosen.items()
+    }
+
+
+DECISION_REPORTS = (
+    "decision",
+    "decision_without_late_self_gravity",
+    "reference_25kms",
+    "raw_form",
+    "average_field",
+)
 
 
 def run_training_design(quick: bool = False) -> dict[str, object]:
@@ -899,10 +1119,9 @@ def run_training_design(quick: bool = False) -> dict[str, object]:
             "max_steady_diff_jc": float(np.max(steady_ind)) if steady_ind.size else 0.0,
             "quick": quick,
         },
-        "decision": decision_scores(records),
-        "decision_without_late_self_gravity": decision_scores(
-            without_late_self_gravity(records)
-        ),
+        **decision_reports(records),
+        "population_errors": population_scores(records),
+        "gain_over_model8": gain_scores(records),
         "model8_comparison": model8_scores(records),
         "envelope": envelope_scores(records),
         "rms_ratio": {

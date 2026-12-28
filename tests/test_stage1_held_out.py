@@ -13,14 +13,18 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from stage1_held_out import FROZEN_PATHS, TAG
 from stage1_training_design import (
     ALL_SIGMAS_KMS,
+    DECISION_REPORTS,
     MODEL8_VERSIONS,
     PREDICTORS,
     RunSettings,
     _window_centres,
+    decision_reports,
     decision_scores,
     envelope_scores,
     extract_records,
+    gain_scores,
     model8_scores,
+    population_scores,
     run_configs,
     window_signals,
 )
@@ -155,3 +159,111 @@ def test_reports_from_training_runs():
     envelope = envelope_scores(records)["16v21"]
     assert set(envelope) == {"all", "mixed"}
     assert envelope["all"] == envelope["mixed"]
+
+
+def _made_up_records() -> list[dict[str, float | str]]:
+    """Return records with known errors: the difference is twice each error."""
+    rows: list[dict[str, float | str]] = []
+    for kind, error in (("steady", 0.0), ("uniform", 0.1), ("breathing", -0.2)):
+        for height in ("400", "800"):
+            row: dict[str, float | str] = {
+                "gravity": "fixed",
+                "kind": kind,
+                "pair": "16v21",
+                "height_pc": height,
+                "time_myr": 200.0,
+                "grad_kms_kpc": 1.0,
+                "disturbance": kind,
+                "err_cold": abs(error),
+                "err_hot": abs(error),
+            }
+            for suffix in ("", "_raw", "_smooth"):
+                row[f"signed_difference{suffix}"] = 2 * error
+                row[f"signed_err_model9{suffix}"] = error
+            for sigma in ALL_SIGMAS_KMS:
+                row[f"err_two_sided_{int(sigma)}"] = error / 2
+                row[f"err_north_{int(sigma)}"] = 3 * error
+                row[f"err_south_{int(sigma)}"] = -4 * error
+            for name in PREDICTORS:
+                # Model 8 sees only half of the breathing error.
+                seen = 0.5 if name != "difference" and kind == "breathing" else 1.0
+                row[f"window_{name}"] = seen * error
+                row[f"window_{name}_error"] = 0.01
+            rows.append(row)
+    return rows
+
+
+def test_reports_of_known_errors():
+    records = _made_up_records()
+    reports = decision_reports(records)
+    assert tuple(reports) == DECISION_REPORTS
+    main = reports["decision"]["16v21"]
+    assert main["coefficient"] == pytest.approx(0.5)
+    by_kind = main["error_reduction_by_kind"]
+    assert isinstance(by_kind, dict)
+    assert set(by_kind) == {"uniform", "breathing"}
+    for kind, size in (("uniform", 0.1), ("breathing", 0.2)):
+        assert by_kind[kind]["rms_error"] == pytest.approx(size)
+        assert by_kind[kind]["error_reduction"] == pytest.approx(1.0)
+        # Only the noise is left, which is 0.5 x 0.01.
+        assert by_kind[kind]["error_reduction_with_noise"] == pytest.approx(
+            1 - 0.005 / size
+        )
+    # The 25 km/s errors are half as large, so the fitted factor is too.
+    assert reports["reference_25kms"]["16v21"]["coefficient"] == pytest.approx(0.25)
+    # Factors from training runs are used as given.
+    fixed = decision_reports(records, {n: {"16v21": 0.0} for n in DECISION_REPORTS})
+    assert all(r["16v21"]["error_reduction"] == 0.0 for r in fixed.values())
+
+    row = population_scores(records)["25"]["400"]["uniform"]
+    assert row["n_cases"] == 1
+    assert row["two_sided_rms"] == pytest.approx(0.05)
+    assert row["one_sided_rms"] == pytest.approx(0.1 * np.sqrt((9 + 16) / 2))
+    assert row["one_sided_max"] == pytest.approx(0.4)
+
+    gain = gain_scores(records)["16v21"]
+    reduction, over = gain["error_reduction"], gain["gain_over_model8"]
+    assert isinstance(reduction, dict)
+    assert isinstance(over, dict)
+    assert reduction["difference"] == pytest.approx(1.0)
+    # Least squares by hand: factor 1.5, and residuals of 0.05 and 0.05.
+    assert over["model8_cold"] == pytest.approx(np.sqrt(0.1))
+    assert gain_scores(records, gain_scores(records)) == gain_scores(records)
+
+
+def test_one_sided_and_spiral_force_errors():
+    grid = Grid(n_v=481, dt=0.5, t_max=200.0, t_output=100.0)
+    settings = RunSettings(grid, grid, grid, n_particles=1_000, window_n_v=481)
+    specs = [
+        s
+        for s in filter_runs_by_split(build_stage1_1d_design(), "train")
+        if s.gravity_model == "fixed"
+        and s.pair_sigmas_kms == (16.0, 21.0)
+        and (s.disturbance_kind in ("steady", "breathing", "uniform"))
+        | (s.forcing_period_myr == 150.0)
+    ]
+    records, _ = extract_records(specs, run_configs(specs, settings))
+    kinds = {r["kind"] for r in records}
+    assert kinds == {"steady", "breathing", "uniform", "forcing"}
+    for r in records:
+        two, north, south = (
+            float(r[f"err_{side}_19"]) for side in ("two_sided", "north", "south")
+        )
+        assert two == pytest.approx(float(r["signed_err_model9"]), abs=1e-12)
+        if r["kind"] != "forcing":
+            # The fixed pull is the same on both sides, so the errors average.
+            assert two == pytest.approx((north + south) / 2, abs=1e-9)
+            assert r["signed_err_model9_smooth"] == r["signed_err_model9"]
+        if r["kind"] == "breathing":
+            assert north == pytest.approx(south, abs=1e-6)
+    uniform = [r for r in records if r["kind"] == "uniform"]
+    assert max(abs(float(r["err_north_19"])) for r in uniform) > 2 * max(
+        abs(float(r["signed_err_model9"])) for r in uniform
+    )
+    # The spiral's own force is up to a tenth of the disc's pull.
+    gaps = [
+        abs(float(r["signed_err_model9_smooth"]) - float(r["signed_err_model9"]))
+        for r in records
+        if r["kind"] == "forcing"
+    ]
+    assert 0.0 < max(gaps) < 0.15
