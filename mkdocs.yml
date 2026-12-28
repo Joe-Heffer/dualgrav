@@ -34,6 +34,7 @@ nav:
   - Home: index.md
   - Working draft paper: https://joe-heffer.github.io/dualgrav/paper/
   - The project:
+      - Why it matters: project/why-it-matters.md
       - The question: project/question.md
       - Theory: project/theory.md
       - Prior work: project/prior-work.md

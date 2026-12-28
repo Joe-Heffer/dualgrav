@@ -6,6 +6,8 @@ We can’t see dark matter, but we can see how stars move. Stars near the Sun bo
 
 Most of these estimates assume that the Galaxy has settled into a steady state ([de Salas and Widmark (2021)](https://arxiv.org/abs/2012.11477)). It hasn’t. Something has disturbed the disc, and its stars are still moving in response ([Antoja et al. (2018)](https://arxiv.org/abs/1804.10196)). That can throw the estimates off ([Haines et al. (2019)](https://arxiv.org/abs/1903.00607)), and it is hard to tell by how much.
 
+The puzzle is part of a larger one. Dark matter and dark energy seem to make up about 95% of the Universe, and neither has been identified. This project bears on dark matter only. [Why it matters](project/why-it-matters.md) introduces both.
+
 ## The idea
 
 Take two groups of stars in the same place: a ‘cold’ group with slow vertical motions and a ‘hot’ group with faster ones. Both feel the same gravity, so both should give the same answer. If they disagree, something has gone wrong. The disturbance could be to blame, or the way the stars were selected, or the method itself.
@@ -38,7 +40,7 @@ The main output will be one combined paper covering both the simulation calibrat
 | To find | Read |
 |---|---|
 | The working draft of the paper | [Read it online](https://joe-heffer.github.io/dualgrav/paper/), or as a [PDF](https://joe-heffer.github.io/dualgrav/paper/dualgrav-paper.pdf) or [EPUB](https://joe-heffer.github.io/dualgrav/paper/dualgrav-paper.epub) |
-| What is being asked, and why | [The question](project/question.md), [theory](project/theory.md) and [prior work](project/prior-work.md) |
+| What is being asked, and why | [Why it matters](project/why-it-matters.md), [the question](project/question.md), [theory](project/theory.md) and [prior work](project/prior-work.md) |
 | What will be done | [Stages and decisions](study/stages.md), [models and measures](study/comparisons.md), [false signals](study/false-signals.md) and [data](study/data.md) |
 | How the work is done now | [Toy models](methods/toy-models.md), [estimators](methods/estimators.md) and the [sample of real stars](methods/sample.md) |
 | What has been found | [Toy model results](results/toy-models.md), a [first pass on real stars](results/first-pass.md) and the [limitations](results/limitations.md) |
