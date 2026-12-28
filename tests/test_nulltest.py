@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 
 from dualgrav.estimators import isothermal_window_truth, jeans_from_stars
-from dualgrav.mock import draw_isothermal
+from dualgrav.mock import MeasurementErrors, draw_isothermal
 from dualgrav.nulltest import (
     EARTH_SPEED_KMS,
     BinaryModel,
@@ -192,11 +192,12 @@ def test_shared_measurements_do_not_change_the_estimates():
 
 def test_binaries_add_their_share_of_the_pull(pool, clean):
     """Extra spread that is the same at all heights raises the pull by s²/σ²."""
-    found = null_test_2.estimate(null_test_2.Case(binaries=True), pool)
+    found = null_test_2.estimate(null_test_2.Case(binaries=(0.0, 1.0)), pool)
     v = pool.binary_v["high_alpha"] / KMS_TO_PC_PER_MYR
     share = velocity_error_share(v, 37.0)
     change = found[1] / clean[1] - 1
     assert share > 0
+    np.testing.assert_allclose(found[0], clean[0], rtol=1e-12)
     # Noise from the cross term 2 v u, for the stars in one window.
     inside = np.abs(np.abs(pool.z[pool.is_high]) - 800.0) < 200.0
     noise = 2 * np.sqrt(share) * 14 / np.sqrt(inside.sum() * 0.2)
@@ -254,26 +255,59 @@ def test_unmatched_radii_lower_the_low_alpha_pull(pool, clean):
     assert abs(matched.mean()) < abs(apart.mean())
 
 
-def test_allowance_ignores_cases_outside_the_threshold():
-    rows = [
-        {
-            "case": name,
-            "height_pc": height,
-            "false_difference_pct": value,
-            "added_difference_se": "0.5",
-            "in_threshold": used,
-        }
-        for height in null_test_2.WINDOW_CENTRES_PC
-        for name, value, used in (
-            ("small", "1.0", True),
-            ("large", "-3.0", True),
-            ("stress", "9.0", False),
+def results_adding(sizes):
+    """Results in which each named case adds a share of the low-α pull."""
+    truth = null_test_2.true_pulls()
+    pulls = np.repeat(truth[None], len(null_test_2.CASES), axis=0)
+    for name, size in sizes.items():
+        pulls[list(null_test_2.CASES).index(name), 0] += size / 100 * truth[0]
+    signs = -np.sign(null_test_2.WINDOW_CENTRES_PC)
+    return signs * np.repeat(pulls[None], 3, axis=0)
+
+
+def test_allowance_adds_sizes_whatever_their_signs():
+    """Opposite effects must not cancel, and versions of one effect count once."""
+    baseline = np.abs(null_test_2.baseline_difference())
+    sizes = {
+        "selection_left": 2.0,
+        "binaries": -1.0,
+        "zero_point_plus": 3.0,
+        "zero_point_minus": -4.0,
+        # Not part of the allowance.
+        "selection": 50.0,
+        "distance_errors_at_cut": -50.0,
+    }
+    for k, row in enumerate(null_test_2.allowances(results_adding(sizes))):
+        assert float(row["bias_allowance_pct"]) == pytest.approx(
+            7.0 + baseline[k], abs=1e-3
         )
-    ]
-    for row in null_test_2.allowances(rows):
-        assert row["set_by"] == "large"
-        assert row["bias_allowance_pct"] == "4.000"
         assert row["locked"] is False
+
+
+def test_allowance_uses_a_larger_combined_case():
+    baseline = null_test_2.baseline_difference()
+    rows = null_test_2.allowances(
+        results_adding({"binaries": 1.0, "combined_plus_minus": 9.0})
+    )
+    for k, row in enumerate(rows):
+        assert row["largest_combined_case"] == "combined_plus_minus"
+        assert float(row["bias_allowance_pct"]) == pytest.approx(
+            9.0 + baseline[k], abs=1e-3
+        )
+
+
+def test_understated_errors_scatter_more_than_quoted(pool):
+    """The scatter follows the true errors. The correction sees the quoted ones."""
+    errors = MeasurementErrors(proper_motion=0.5, radial_velocity=20.0)
+    clean_index, clean_seen = null_test_2.measure(null_test_2.Case(), pool)
+    index, seen = null_test_2.measure(
+        null_test_2.Case(errors=errors, astrometry_factor=2.0, velocity_factor=2.0),
+        pool,
+    )
+    # Positions have no errors here, so both cases keep the same stars.
+    np.testing.assert_array_equal(index, clean_index)
+    ratio = np.mean((seen["v"] - clean_seen["v"]) ** 2) / np.mean(seen["noise"])
+    assert abs(ratio - 4.0) < 4 * 4.0 * np.sqrt(4 / index.size)
 
 
 def test_summary_pairs_each_case_with_the_clean_one():

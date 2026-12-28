@@ -70,18 +70,28 @@ SELECTION_LEFT = 0.2
 """Share of ln(share kept) that a correction leaves. A planning value."""
 MIX_GRADIENT_PER_KPC = 0.2
 LOW_LABELLED_HIGH, HIGH_LABELLED_LOW = 0.01, 0.05
-ZERO_POINT_MAS = 0.01
-QUOTED_ERROR_SHARE = 1 / 1.2
-"""Quoted proper motion and radial velocity errors, over the true ones."""
+ZERO_POINT_MAS = 0.015
+"""Zinn (2021), arXiv:2101.07252, for giants brighter than G = 10.8."""
+ASTROMETRY_FACTOR, WORSE_ASTROMETRY_FACTOR = 1.22, 1.30
+"""True parallax and proper motion errors over the quoted ones. Zinn (2021) measured
+the first for parallaxes. El-Badry et al. (2021), arXiv:2101.05282, give the second as
+a usual upper limit for bright stars."""
+VELOCITY_FACTOR = 1.4
+"""The same for radial velocities, from Eq. 1 of Babusiaux et al. (2022),
+arXiv:2206.05989, at G_RVS = 10."""
 BINARIES = BinaryModel(
-    fraction=0.46,
+    # Badenes et al. (2018), arXiv:1711.00660, for giants.
+    fraction=0.35,
     log_period_mean=5.03,
     log_period_spread=2.28,
-    min_period_days=100.0,
+    min_period_days=630.0,
     primary_mass=1.2,
     min_mass_ratio=0.1,
     baseline_days=34 * 365.25 / 12,
 )
+EQUAL_BINARIES = (BINARIES.fraction, BINARIES.fraction)
+"""Share of low-α and of high-α stars with a companion."""
+MORE_HIGH_BINARIES = (BINARIES.fraction, 2 * BINARIES.fraction)
 # Wide enough that 10% parallax errors move stars across both edges.
 DRAWN_PLANAR_RANGE_PC = (300.0, 3000.0)
 NOISE_MULTIPLE = 2.50
@@ -99,25 +109,30 @@ class Case:
         selection: Share of ln(share kept) that is not corrected.
         radius: Whether the pull falls with radius and the mean radii differ.
         matched: Whether low-α stars are weighted to the radii of high-α stars.
-        errors: Random measurement errors.
-        quoted: Quoted proper motion and radial velocity errors over the true ones.
+        errors: Random measurement errors, as quoted.
+        astrometry_factor: True parallax and proper motion errors over quoted ones.
+        velocity_factor: True radial velocity errors over quoted ones.
         zero_point: Error in every parallax, in mas.
-        binaries: Whether stars have unresolved companions.
-        mix: Whether the mix of low-α stars changes with distance.
+        binaries: Share of low-α and of high-α stars with a companion.
+        mix: Extra loss of the colder low-α stars, per kpc from the Sun.
         wrong_labels: Whether some stars are in the wrong population.
-        in_threshold: Whether the case describes the corrected analysis.
+        effect: Name of the corrected effect that the case measures alone. Versions
+            of one effect share a name. Empty if it is not part of the allowance.
+        combined: Whether the case has every corrected effect at once.
     """
 
     selection: float = 0.0
     radius: bool = False
     matched: bool = False
     errors: MeasurementErrors = PERFECT
-    quoted: float = 1.0
+    astrometry_factor: float = 1.0
+    velocity_factor: float = 1.0
     zero_point: float = 0.0
-    binaries: bool = False
-    mix: bool = False
+    binaries: tuple[float, float] = (0.0, 0.0)
+    mix: float = 0.0
     wrong_labels: bool = False
-    in_threshold: bool = True
+    effect: str = ""
+    combined: bool = False
 
 
 COMBINED = Case(
@@ -125,40 +140,56 @@ COMBINED = Case(
     radius=True,
     matched=True,
     errors=MeasurementErrors(parallax=0.02, proper_motion=0.02, radial_velocity=1.5),
-    quoted=QUOTED_ERROR_SHARE,
+    astrometry_factor=ASTROMETRY_FACTOR,
+    velocity_factor=VELOCITY_FACTOR,
     zero_point=ZERO_POINT_MAS,
-    binaries=True,
-    mix=True,
+    binaries=EQUAL_BINARIES,
+    mix=MIX_GRADIENT_PER_KPC,
     wrong_labels=True,
+    combined=True,
 )
+PARALLAX_ERRORS = MeasurementErrors(parallax=0.02)
 CASES = {
     "none": Case(),
-    "selection": Case(selection=1.0, in_threshold=False),
-    "selection_left": Case(selection=SELECTION_LEFT),
-    "radius": Case(radius=True, in_threshold=False),
-    "radius_matched": Case(radius=True, matched=True),
+    "selection": Case(selection=1.0),
+    "selection_left": Case(selection=SELECTION_LEFT, effect="selection"),
+    "radius": Case(radius=True),
+    "radius_matched": Case(radius=True, matched=True, effect="radius"),
     "velocity_errors": Case(
         errors=MeasurementErrors(proper_motion=0.02, radial_velocity=1.5),
-        quoted=QUOTED_ERROR_SHARE,
+        astrometry_factor=ASTROMETRY_FACTOR,
+        velocity_factor=VELOCITY_FACTOR,
+        effect="velocity_errors",
     ),
-    "distance_errors": Case(errors=MeasurementErrors(parallax=0.02)),
-    "distance_errors_at_cut": Case(
-        errors=MeasurementErrors(parallax_fraction=0.1), in_threshold=False
+    "distance_errors": Case(
+        errors=PARALLAX_ERRORS,
+        astrometry_factor=ASTROMETRY_FACTOR,
+        effect="distance_errors",
     ),
-    "distance_errors_truncated": Case(
-        errors=MeasurementErrors(parallax=0.05), in_threshold=False
+    "distance_errors_worse": Case(
+        errors=PARALLAX_ERRORS, astrometry_factor=WORSE_ASTROMETRY_FACTOR
     ),
-    "zero_point_plus": Case(zero_point=ZERO_POINT_MAS),
-    "zero_point_minus": Case(zero_point=-ZERO_POINT_MAS),
-    "binaries": Case(binaries=True),
-    "stellar_mix": Case(mix=True),
-    "wrong_population": Case(wrong_labels=True),
+    "distance_errors_at_cut": Case(errors=MeasurementErrors(parallax_fraction=0.1)),
+    "distance_errors_truncated": Case(errors=MeasurementErrors(parallax=0.05)),
+    "zero_point_plus": Case(zero_point=ZERO_POINT_MAS, effect="zero_point"),
+    "zero_point_minus": Case(zero_point=-ZERO_POINT_MAS, effect="zero_point"),
+    "binaries": Case(binaries=EQUAL_BINARIES, effect="binaries"),
+    "binaries_more_high": Case(binaries=MORE_HIGH_BINARIES, effect="binaries"),
+    "stellar_mix_plus": Case(mix=MIX_GRADIENT_PER_KPC, effect="stellar_mix"),
+    "stellar_mix_minus": Case(mix=-MIX_GRADIENT_PER_KPC, effect="stellar_mix"),
+    "wrong_population": Case(wrong_labels=True, effect="wrong_population"),
     "combined_uncorrected": replace(
-        COMBINED, selection=1.0, matched=False, in_threshold=False
+        COMBINED, selection=1.0, matched=False, combined=False
     ),
-    "combined_plus": COMBINED,
-    "combined_minus": replace(COMBINED, zero_point=-ZERO_POINT_MAS),
+} | {
+    f"combined_{zero_name}_{mix_name}": replace(
+        COMBINED, zero_point=zero * ZERO_POINT_MAS, mix=mix * MIX_GRADIENT_PER_KPC
+    )
+    for zero_name, zero in (("plus", 1), ("minus", -1))
+    for mix_name, mix in (("plus", 1), ("minus", -1))
 }
+"""In a combined case, the first sign is that of the zero point and the second that of
+the stellar mix."""
 
 
 @dataclass(frozen=True)
@@ -167,7 +198,9 @@ class Pool:
 
     Attributes:
         stars: True heights and velocities, by population.
-        binary_v: Velocity from companions in pc/Myr, by population.
+        binary_v: Velocity in pc/Myr that a companion would add, by population.
+        binary_draw: Number from 0 to 1 for each star, by population. The star has a
+            companion if this is below the share that do.
         z: True heights of all stars, low-α first.
         radius: True distances from the Galactic centre.
         distance: True distances from the Sun in pc.
@@ -180,6 +213,7 @@ class Pool:
 
     stars: dict[str, Stars]
     binary_v: dict[str, Array]
+    binary_draw: dict[str, Array]
     z: Array
     radius: Array
     distance: Array
@@ -237,9 +271,14 @@ def draw_pool(seed: np.random.SeedSequence, n_stars: int) -> Pool:
     return Pool(
         stars=stars,
         binary_v={
-            name: binary_velocities_kms(stars[name].z.size, BINARIES, binary_rng)
+            name: binary_velocities_kms(
+                stars[name].z.size, replace(BINARIES, fraction=1.0), binary_rng
+            )
             * KMS_TO_PC_PER_MYR
             for name in POPULATIONS
+        },
+        binary_draw={
+            name: binary_rng.random(stars[name].z.size) for name in POPULATIONS
         },
         z=z,
         radius=motion["radius"],
@@ -273,7 +312,7 @@ def star_weights(case: Case, pool: Pool) -> dict[str, Array]:
         )
     if case.mix:
         coldest = pool.sigma < 1.01 * SIGMA_KMS["low_alpha"][0] * KMS_TO_PC_PER_MYR
-        lost = np.exp(-MIX_GRADIENT_PER_KPC * pool.distance / 1000)
+        lost = np.exp(-case.mix * pool.distance / 1000)
         weights *= np.where(coldest, lost, 1.0)
     to_high = LOW_LABELLED_HIGH if case.wrong_labels else 0.0
     to_low = HIGH_LABELLED_LOW if case.wrong_labels else 0.0
@@ -290,15 +329,31 @@ def measure(case: Case, pool: Pool) -> tuple[NDArray[np.intp], dict[str, Array]]
     heights, velocities, quoted error variances and radii.
     """
     stars = pool.stars
-    if case.binaries:
+    if any(case.binaries):
         stars = {
-            name: Stars(each.z, each.v + pool.binary_v[name])
-            for name, each in stars.items()
+            name: Stars(
+                stars[name].z,
+                stars[name].v
+                + np.where(pool.binary_draw[name] < share, pool.binary_v[name], 0.0),
+            )
+            for name, share in zip(POPULATIONS, case.binaries, strict=True)
         }
-    seen = look(stars, case.errors, pool.seed)
+    factors = {
+        "parallax_error": case.astrometry_factor,
+        "pmra_error": case.astrometry_factor,
+        "pmdec_error": case.astrometry_factor,
+        "radial_velocity_error": case.velocity_factor,
+    }
+    true_errors = MeasurementErrors(
+        parallax=case.errors.parallax * case.astrometry_factor,
+        proper_motion=case.errors.proper_motion * case.astrometry_factor,
+        radial_velocity=case.errors.radial_velocity * case.velocity_factor,
+        parallax_fraction=case.errors.parallax_fraction * case.astrometry_factor,
+    )
+    seen = look(stars, true_errors, pool.seed)
     seen["parallax"] = seen["parallax"] + case.zero_point
-    for name in ("pmra_error", "pmdec_error", "radial_velocity_error"):
-        seen[name] = seen[name] * case.quoted
+    for name, factor in factors.items():
+        seen[name] = seen[name] / factor
     good = seen["parallax_error"] < MAX_PARALLAX_ERROR_FRACTION * seen["parallax"]
     index = np.flatnonzero(good)
     seen = {name: values[index] for name, values in seen.items()}
@@ -383,7 +438,8 @@ def run_repeat(seed: np.random.SeedSequence, n_stars: int) -> Array:
     for name, case in CASES.items():
         key = Case(
             errors=case.errors,
-            quoted=case.quoted,
+            astrometry_factor=case.astrometry_factor,
+            velocity_factor=case.velocity_factor,
             zero_point=case.zero_point,
             binaries=case.binaries,
         )
@@ -416,66 +472,104 @@ def true_pulls() -> Array:
     )
 
 
-def summarise(results: Array) -> list[dict[str, object]]:
-    """Give the false difference in every case and window, as a share of the pull.
+def added_pulls(results: Array) -> Array:
+    """Return what each case adds to each pull, as a percentage of the low-α pull.
 
-    ``added`` is the paired change from the case with no effects. The false
-    difference is the exact difference without effects, plus that change.
+    The change is paired with the case with no effects, on the same stars. That case
+    has nothing to pair with, so it is compared with the exact pull.
+
+    Args:
+        results: Estimates by (repeat, case, population, window).
     """
     # Positive towards the plane.
-    percent = 100 / true_pulls()[0]
     pulls = -np.sign(WINDOW_CENTRES_PC) * results
     truth = true_pulls()
-    baseline = (truth[0] - truth[1]) * percent
-    root = np.sqrt(len(results))
+    clean = list(CASES).index("none")
+    added = pulls - pulls[:, [clean]]
+    added[:, clean] = pulls[:, clean] - truth
+    return 100 * added / truth[0]
+
+
+def baseline_difference() -> Array:
+    """Return the exact difference without effects, in percent, by window."""
+    truth = true_pulls()
+    return 100 * (truth[0] - truth[1]) / truth[0]
+
+
+def mean_and_error(values: Array) -> tuple[Array, Array]:
+    """Average over repeats, and the standard error of the average."""
+    return values.mean(axis=0), values.std(axis=0, ddof=1) / np.sqrt(len(values))
+
+
+def summarise(results: Array) -> list[dict[str, object]]:
+    """Give the false difference in every case and window, as a share of the pull."""
+    added = added_pulls(results)
+    pulls, pull_errors = mean_and_error(added)
+    means, errors = mean_and_error(added[:, :, 0] - added[:, :, 1])
+    baseline = baseline_difference()
     rows: list[dict[str, object]] = []
     for i, (name, case) in enumerate(CASES.items()):
-        # With no effects there is nothing to pair with, so compare with the truth.
-        reference = truth if name == "none" else pulls[:, 0]
-        added = (pulls[:, i] - reference) * percent
-        difference = added[:, 0] - added[:, 1]
         for k, height in enumerate(WINDOW_CENTRES_PC):
             row: dict[str, object] = {"case": name, "height_pc": height}
             for j, population in enumerate(POPULATIONS):
-                values = added[:, j, k]
-                row[f"{population}_added_pct"] = f"{values.mean():.3f}"
-                row[f"{population}_added_se"] = f"{values.std(ddof=1) / root:.3f}"
-            mean = difference[:, k].mean()
-            error = difference[:, k].std(ddof=1) / root
+                row[f"{population}_added_pct"] = f"{pulls[i, j, k]:.3f}"
+                row[f"{population}_added_se"] = f"{pull_errors[i, j, k]:.3f}"
             rows.append(
                 row
                 | {
-                    "added_difference_pct": f"{mean:.3f}",
-                    "added_difference_se": f"{error:.3f}",
+                    "added_difference_pct": f"{means[i, k]:.3f}",
+                    "added_difference_se": f"{errors[i, k]:.3f}",
                     "baseline_difference_pct": f"{baseline[k]:.3f}",
-                    "false_difference_pct": f"{baseline[k] + mean:.3f}",
-                    "in_threshold": case.in_threshold,
+                    "false_difference_pct": f"{baseline[k] + means[i, k]:.3f}",
+                    "effect": case.effect,
+                    "combined": case.combined,
                 }
             )
     return rows
 
 
-def allowances(rows: list[dict[str, object]]) -> list[dict[str, object]]:
-    """Return the allowance for bias, B in docs/methods/null-test-2.md."""
-    result: list[dict[str, object]] = []
-    for height in WINDOW_CENTRES_PC:
-        sizes = {
-            str(row["case"]): abs(float(str(row["false_difference_pct"])))
-            + 2 * float(str(row["added_difference_se"]))
-            for row in rows
-            if row["height_pc"] == height and row["in_threshold"]
-        }
-        largest = max(sizes, key=lambda name: sizes[name])
-        result.append(
+def allowances(results: Array) -> list[dict[str, object]]:
+    """Return the allowance for bias, B in docs/methods/null-test-2.md.
+
+    B is the larger of two sizes, each with two standard errors added. One is the sum
+    of the sizes of all the effects, taking the larger version of each, and of the
+    exact baseline. The other is the largest combined case.
+    """
+    added = added_pulls(results)
+    difference = added[:, :, 0] - added[:, :, 1]
+    means, errors = mean_and_error(difference)
+    baseline = baseline_difference()
+    effects: dict[str, list[int]] = {}
+    for i, case in enumerate(CASES.values()):
+        if case.effect:
+            effects.setdefault(case.effect, []).append(i)
+    together = [i for i, case in enumerate(CASES.values()) if case.combined]
+    names = list(CASES)
+    rows: list[dict[str, object]] = []
+    for k, height in enumerate(WINDOW_CENTRES_PC):
+        chosen = [
+            max(each, key=lambda i: abs(means[i, k])) for each in effects.values()
+        ]
+        # Add up within each repeat, because the effects share their stars.
+        total, total_error = mean_and_error(
+            difference[:, chosen, k] @ np.sign(means[chosen, k])
+        )
+        summed = abs(baseline[k]) + total + 2 * total_error
+        sizes = {i: abs(baseline[k] + means[i, k]) + 2 * errors[i, k] for i in together}
+        largest = max(together, key=lambda i: sizes[i])
+        rows.append(
             {
                 "height_pc": height,
-                "bias_allowance_pct": f"{sizes[largest]:.3f}",
-                "set_by": largest,
+                "bias_allowance_pct": f"{max(summed, sizes[largest]):.3f}",
+                "sum_of_effects_pct": f"{summed:.3f}",
+                "largest_combined_pct": f"{sizes[largest]:.3f}",
+                "largest_combined_case": names[largest],
+                "versions_used": " ".join(names[i] for i in chosen),
                 "noise_multiple": NOISE_MULTIPLE,
                 "locked": False,
             }
         )
-    return result
+    return rows
 
 
 def main() -> None:
@@ -524,7 +618,7 @@ def main() -> None:
     write(args.output_dir / "null_test_2.csv", rows, parameters, args.seed)
     write(
         args.output_dir / "null_test_2_allowance.csv",
-        allowances(rows),
+        allowances(results),
         parameters,
         args.seed,
     )

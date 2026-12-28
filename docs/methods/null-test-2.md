@@ -2,9 +2,9 @@
 
 [Null Test 2](../study/false-signals.md#null-tests) asks how much two populations disagree in a steady Galaxy, once realistic selection and measurement effects are added. This page sets out the mock, for [issue 185](https://github.com/Joe-Heffer/dualgrav/issues/185).
 
-!!! warning "Draft. The thresholds are not locked"
+!!! warning "Provisional. The thresholds are not locked"
 
-    The full run has not been made, and there are no results. The choices marked **to confirm** need the project owner’s agreement first. No survey data were used or downloaded to write this page.
+    The project owner agreed the rule and the inputs on 28 December 2026, before any false difference had been seen. Two inputs are still planning values, so the run is provisional. No survey data were used or downloaded.
 
 ## The mock
 
@@ -21,27 +21,40 @@ Each is added alone, then all together.
 | Case | What is added | Source |
 |---|---|---|
 | `selection` | South of −200 pc, both populations lose stars steadily, to 30% at −1,150 pc. North of +200 pc, high-α stars lose 40% at 200 pc, falling by a factor of e every 200 pc | [Count audit](../results/count-audit.md). The southern loss is its worst case. The northern one was chosen by hand to give gradients like those implied by its dust weights |
-| `selection_left` | The same, with 20% of ln(share kept) left over after a correction | **To confirm.** A planning value. It must be replaced by the error measured in the slice |
+| `selection_left` | The same, with 20% of ln(share kept) left over after a correction | **Planning value.** It must be replaced by the error measured in the slice |
 | `radius` | The pull falls with radius, on the [lengths used before](first-pass-jeans.md#different-mean-radii). Each population is given its measured mean radius in each window | [First pass](../results/first-pass.md#different-mean-radii) |
 | `radius_matched` | The same, with low-α stars weighted to the radii of high-α stars in steps of 100 pc | [Matching in radius](../study/data.md#matching-in-radius) |
-| `velocity_errors` | 0.02 mas/yr and 1.5 km/s, with quoted errors 20% too small | Sizes from the [first-pass mock](first-pass-jeans.md#the-mock). The 20% is assumed. **To confirm** |
-| `distance_errors` | 0.02 mas in parallax | First-pass mock |
+| `velocity_errors` | Quoted errors of 0.02 mas/yr and 1.5 km/s. The true errors are 1.22 and 1.4 times larger | Sizes from the [first-pass mock](first-pass-jeans.md#the-mock), and [factors](#quoted-errors) from the literature |
+| `distance_errors` | A quoted error of 0.02 mas in parallax. The true error is 1.22 times larger | As above |
+| `distance_errors_worse` | The same, with 1.30 | Sensitivity test |
 | `distance_errors_at_cut` | 10% of the parallax for every star, with the 10% cut | Stress test |
 | `distance_errors_truncated` | 0.05 mas, with the 10% cut, which removes distant stars | Stress test |
-| `zero_point_plus`, `zero_point_minus` | All parallaxes wrong by 0.01 mas | Assumed. **To confirm** |
-| `binaries` | Velocities from unresolved companions, as [below](#binaries) | Assumed for giants. **To confirm** |
-| `stellar_mix` | The colder half of the low-α stars is lost at 20% per kpc of distance from the Sun, more than the hotter half | Assumed. **To confirm** |
+| `zero_point_plus`, `zero_point_minus` | All parallaxes wrong by 0.015 mas | [Zinn (2021)](https://arxiv.org/abs/2101.07252), as [below](#zero-point) |
+| `binaries` | Velocities from unresolved companions of 35% of stars, as [below](#binaries) | [Badenes et al. (2018)](https://arxiv.org/abs/1711.00660) |
+| `binaries_more_high` | The same, with companions for 70% of high-α stars | As above |
+| `stellar_mix_plus`, `stellar_mix_minus` | The colder half of the low-α stars is lost at 20% per kpc of distance from the Sun, more or less than the hotter half | **Planning value,** with no outside support. It must be measured in the slice |
 | `wrong_population` | 1% of low-α stars are labelled high-α, and 5% of high-α stars are labelled low-α, at every height | Chosen by hand to be [close to the shares found with APOGEE](#wrong-labels) |
 | `combined_uncorrected` | All of them at realistic size, with `selection` and `radius` | |
-| `combined_plus`, `combined_minus` | All of them, with `selection_left` and `radius_matched`, for each sign of the zero point | |
+| `combined_plus_plus` and three more | All of them, with `selection_left`, `radius_matched` and `binaries`, for each sign of the zero point and then of the stellar mix | |
 
 The two stress tests are not in the combined cases. In the slice, [over 99% of stars](../results/count-audit.md#where-stars-are-lost) have a parallax error below 10%.
 
+### Quoted errors
+
+* **Parallax:** Gaia’s errors for 2,000 giants at G = 9 to 13 are too small by 22 ± 6% ([Zinn (2021)](https://arxiv.org/abs/2101.07252)). [El-Badry et al. (2021)](https://arxiv.org/abs/2101.05282) find up to about 30% for bright, isolated stars
+* **Proper motion:** the same factor is used, because one fit gives both. No direct measurement was found
+* **Radial velocity:** Equation 1 of [Babusiaux et al. (2022)](https://arxiv.org/abs/2206.05989) gives factors of about 1.42, 1.23 and 0.98 at G_RVS = 10, 11 and 12. The mock uses 1.4 for every star. Real stars should use the equation. The [first pass](first-pass-jeans.md) does not yet
+
+### Zero point
+
+[Zinn (2021)](https://arxiv.org/abs/2101.07252) finds that the corrected parallaxes of giants brighter than G of about 10.8 are too large by 0.015 ± 0.003 mas. [Huang et al. (2021)](https://arxiv.org/abs/2101.09691) find that offsets above 0.010 mas remain in some parts of the sky for red clump stars. The mock gives every star the same offset.
+
 ### Binaries
 
-* The share with companions (46%) and the log-normal periods (mean log P = 5.03 with P in days, spread 2.28) are those of nearby Sun-like stars in [Raghavan et al. (2010)](https://arxiv.org/abs/1007.0414)
-* Pairs with periods below 100 days are removed, because the star would have swallowed its companion as a giant. Mass ratios are spread evenly from 0.1 to 1, and the star has 1.2 solar masses. These are assumptions
-* Orbits are circular. Velocities are averaged over 34 months, the length of the Gaia DR3 data
+* **Share and periods:** [Badenes et al. (2018)](https://arxiv.org/abs/1711.00660) find that red clump stars vary in velocity as stars at the tip of the giant branch do. Giants fit a 35% share of stars with companions, with the log-normal periods of [Raghavan et al. (2010)](https://arxiv.org/abs/1007.0414) (mean log P = 5.03 with P in days, spread 2.28) and no short periods
+* **Shortest period:** 630 days, from their critical value of log P = 2.8 at the tip, for a star of one solar mass. Using it for the red clump is our reading
+* **By population:** they find 2 to 3 times more multiple stars below [Fe/H] = −0.5 than above 0. High-α stars are poorer in metals, so one case doubles their share
+* **Assumed:** mass ratios are spread evenly from 0.1 to 1, the star has 1.2 solar masses and orbits are circular. Velocities are averaged over 34 months, the length of the Gaia DR3 data
 * The companion’s light and the RUWE cut are ignored. Both make the effect larger than it should be
 * A companion’s effect on the parallax is left out
 
@@ -58,21 +71,23 @@ Constant rates of 1% and 5% give shares that change with height, because high-α
 
 The APOGEE shares are a best case, because AspGap was trained on APOGEE labels.
 
-## Proposed threshold
+## Threshold
 
-**To confirm.** It must be agreed before the full run.
-
-In each height window, the population difference counts as a detection if
+In each height window, the population difference is **flagged** if
 
 $$
 \lvert \Delta \rvert > B + 2.50\,\sigma_\Delta
 $$
 
-* **$B$ allows for bias.** It is the largest size of the false difference, plus two standard errors, over the cases that describe the corrected analysis. Those are `none`, every single effect except the two stress tests, `selection` and `radius`, and the two combined cases. The largest single effect is included because effects can cancel when combined
+* **$B$ allows for bias.** It is the larger of two sizes, each with two standard errors added:
+    * the sum of the sizes of every corrected effect and of the baseline, whatever their signs. Where an effect has two versions, the larger counts
+    * the largest combined case
+* **Why a sum.** The signs of several effects are not known, so they may cancel in a combined case and add up in the Galaxy. The sum is an upper limit if the effects are small enough to add linearly. The combined cases test that
 * **$\sigma_\Delta$ is the standard error of the difference** in the real sample
-* **2.50** gives a false-alarm rate of 5% over the four windows together, for Gaussian noise
+* **2.50** keeps the false-alarm rate at or below 5% over the four windows together, for Gaussian noise and any bias up to $B$. An exact limit would fall from 2.50 to 2.24 as $B$ grows. The simpler rule is slightly cautious
+* **A flag is not a 3σ detection.** Over four windows that needs 3.40 in place of 2.50
 
-$B$ is a share of the low-α pull in the toy potential. The rule keeps bias and noise apart, so $B$ need not be run again for a larger sample. It does need to be run again if the cuts or the selection model change.
+$B$ is a share of the low-α pull in the toy potential. The rule keeps bias and noise apart, so $B$ need not be run again for a larger sample. It does need to be run again if the cuts or the selection model change. $B$ covers only the effects listed here. Tilt needs its own correction and error.
 
 ## Size of the full run
 
@@ -80,10 +95,10 @@ The default is 200 repeats, each with 400,000 stars in each population. Scaling 
 
 ## What has to happen before the thresholds are locked
 
-1. Agree the choices marked above, and the rule
-2. Model dust and missing XP spectra in the slice, and measure how much of the loss is left after correction. This replaces the 20%
+1. Model dust and missing XP spectra in the slice, and measure how much of the loss is left after correction. This replaces the 20%
+2. Measure how the mix of low-α stars changes with distance
 3. Replace the mean radii with the full measured distributions
-4. Make the full run from a clean commit, and commit the values of $B$
+4. Repeat the run from a clean commit, and commit the values of $B$
 
 ## What this does not test
 
@@ -96,4 +111,4 @@ The default is 200 repeats, each with 400,000 stars in each population. Scaling 
 
 ## What had been seen
 
-All the pages that the table links to had been read, including the first-pass estimates and the [parallax smearing](../results/first-pass.md#what-is-not-yet-trusted) figures. The choices on this page were written before any run of `scripts/null_test_2.py`. The unit tests had been run, and report only whether each check passed. A pilot of 8 repeats with seed 999 was then run at the commit that added this page. Only its run time and standard errors were looked at, and no false difference. The shares in the [table of labels](#wrong-labels) were calculated to check an input.
+All the pages that the table links to had been read, including the first-pass estimates and the [parallax smearing](../results/first-pass.md#what-is-not-yet-trusted) figures. The choices on this page were written before any run of `scripts/null_test_2.py`. The unit tests had been run, and report only whether each check passed. A pilot of 8 repeats with seed 999 was then run at the commit that added this page. Only its run time and standard errors were looked at, and no false difference. The rule and inputs were then revised from the literature, with no false difference seen: $B$ became a sum, understated parallax errors were added, and the zero point, velocity errors and binaries were changed. The earlier version is in commit `e0d2f1c`. The shares in the [table of labels](#wrong-labels) were calculated to check an input.
