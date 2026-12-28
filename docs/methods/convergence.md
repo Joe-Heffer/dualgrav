@@ -177,6 +177,27 @@ Defaults are in bold. The largest `n_v` is a velocity step of 0.025 pc/Myr, as i
 * **Two groups:** all estimators, and the two Jeans forms alone, because the fixed potential needed much finer velocities for least squares
 * **Snapshots are 10 Myr apart,** against 4 Myr by default, to save time. Each window still holds at least 9
 
+### Results of the sweep
+
+**No proposal can be made from this sweep.** Largest change against the finest level from 600 to 1,500 Myr, in km/s/Myr:
+
+| Setting | Default | Change at the default | Coarsest level that passes, all estimators | Jeans only |
+|---|---|---|---|---|
+| Time step | 0.5 Myr | **0.0021** | 0.25 Myr | 0.25 Myr |
+| Height step | 2 pc | **0.0105** | None | None |
+| `n_v` | 1,201 | **0.0420** | 9,601 | 2,401 |
+| Table spacing | 5 pc | **0.0026** | 2.5 pc | 2.5 pc |
+| Table reach | 6,000 pc | under 0.0001 | 6,000 pc | 6,000 pc |
+| Particles | 400,000 | **0.0062** | None | None |
+
+Bold values are over the limit. Even a height step of 0.5 pc changes by 0.0045 against 0.25 pc, and 800,000 particles by 0.0038 against 1,600,000.
+
+*Run with `scripts/self_gravity_late.py --stage sweep` at commit `6a633e9`, with no random numbers.*
+
+### Is it particle noise?
+
+This check was added after seeing the sweep. The estimators divide a difference over the height step by that step, so a finer step follows small ripples more closely. If the ripples come from particle noise in the stored gravity, more particles should shrink the changes. The height step is therefore refined again with 400,000, 1,600,000 and 6,400,000 particles per population, and with 1,600,000 on a 1.25 pc table. It uses the breathing kick, which was the worst case, and `n_v` = 2,401. The limit is unchanged.
+
 ### When mixing starts
 
 The limit above does not say when mixing starts, so this needs its own measure. It was also fixed before the self-gravitating runs. What had been seen was a test with frozen gravity, where the answer is known.

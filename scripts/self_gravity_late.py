@@ -1,12 +1,14 @@
 """Check the self-gravitating disc, and when it starts to mix, to 1.5 Gyr.
 
 Follows docs/methods/convergence.md, with its unchanged limit of 0.002 km/s/Myr.
-There are three stages. Run them in this order:
+The stages run in this order:
 
 1. ``sweep``: change one numerical setting at a time from the defaults
-2. ``proposed``: take the coarsest level of each setting that passes, and check
+2. ``noise``: refine the height step again with more particles and a finer table,
+   to find out why no height step passed the sweep
+3. ``proposed``: take the coarsest level of each setting that passes, and check
    them together against a run twice as fine in everything but the table's reach
-3. ``mixing``: measure how long the phase spiral of each population appears to have
+4. ``mixing``: measure how long the phase spiral of each population appears to have
    been winding, with the disc's gravity moving and with it frozen
 
 Usage: uv run python scripts/self_gravity_late.py --stage STAGE
@@ -134,6 +136,11 @@ LEVELS: dict[str, tuple[float, ...]] = {
 """Values of each setting, from coarsest to finest."""
 
 
+NOISE_DZ = (4.0, 2.0, 1.0, 0.5, 0.25)
+NOISE_GRAVITY = ((400_000, 5.0), (1_600_000, 5.0), (1_600_000, 1.25), (6_400_000, 5.0))
+"""Particles per population and height table spacing in pc, for the noise stage."""
+
+
 def make_history(kick: str, settings: Settings) -> GravityHistory:
     """Run the disc forwards to 1,500 Myr."""
     return evolve(
@@ -195,7 +202,9 @@ def run_history(
     return results
 
 
-def run_cases(cases: set[Settings], workers: int) -> dict[tuple[str, Settings], Errors]:
+def run_cases(
+    cases: set[Settings], workers: int, kicks: tuple[str, ...] = KICKS
+) -> dict[tuple[str, Settings], Errors]:
     """Run every case for every kick, the slowest first."""
     groups: dict[Settings, list[Settings]] = {}
     for case in cases:
@@ -215,7 +224,7 @@ def run_cases(cases: set[Settings], workers: int) -> dict[tuple[str, Settings], 
         futures = {
             pool.submit(run_history, kick, base, tuple(wanted)): (kick, base)
             for base, wanted in ordered
-            for kick in KICKS
+            for kick in kicks
         }
         for done, future in enumerate(as_completed(futures), start=1):
             results.update(future.result())
@@ -229,10 +238,11 @@ def change_rows(
     tested: Settings,
     reference: Settings,
     runs: dict[tuple[str, Settings], Errors],
+    kicks: tuple[str, ...] = KICKS,
 ) -> list[dict]:
     """Return the RMS change between two runs in every case."""
     rows = []
-    for kick in KICKS:
+    for kick in kicks:
         best = runs[kick, reference]
         for (estimator, quantity), values in runs[kick, tested].items():
             times = np.arange(len(values), dtype=float) * T_OUTPUT
@@ -325,6 +335,37 @@ def run_sweep(output_dir: Path, workers: int) -> None:
             summary += summary_rows(label, new)
     write_csv(output_dir / "self_gravity_late_sweep.csv", rows)
     write_csv(output_dir / "self_gravity_late_sweep_summary.csv", summary)
+
+
+def run_noise(output_dir: Path, workers: int) -> None:
+    """Refine the height step for several levels of noise in the stored gravity.
+
+    If finer steps only pick up particle noise, the changes shrink with more
+    particles. This uses the breathing kick, the worst case of the sweep.
+    """
+    kicks = ("breathing",)
+
+    def case(gravity: tuple[int, float], dz: float) -> Settings:
+        return Settings(dz=dz, n_v=2401, n_particles=gravity[0], spacing=gravity[1])
+
+    runs = run_cases(
+        {case(g, dz) for g in NOISE_GRAVITY for dz in NOISE_DZ}, workers, kicks
+    )
+    pairs = [
+        (f"dz_{dz}_vs_{NOISE_DZ[-1]}", g, case(g, dz), case(g, NOISE_DZ[-1]))
+        for g in NOISE_GRAVITY
+        for dz in NOISE_DZ[:-1]
+    ] + [
+        (f"best_gravity_at_dz_{dz}", g, case(g, dz), case(NOISE_GRAVITY[-1], dz))
+        for g in NOISE_GRAVITY[:-1]
+        for dz in NOISE_DZ
+    ]
+    summary = []
+    for name, (n_particles, spacing), tested, reference in pairs:
+        label = {"check": name, "n_particles": n_particles, "spacing_pc": spacing}
+        rows = change_rows(label, tested, reference, runs, kicks)
+        summary += summary_rows(label, rows)
+    write_csv(output_dir / "self_gravity_late_noise_summary.csv", summary)
 
 
 def proposed_settings(output_dir: Path) -> dict[str, Settings]:
@@ -527,7 +568,7 @@ def main() -> None:
     parser.add_argument("--output-dir", type=Path, default=Path("results"))
     parser.add_argument("--workers", type=int, default=os.cpu_count())
     parser.add_argument(
-        "--stage", choices=("sweep", "proposed", "mixing"), required=True
+        "--stage", choices=("sweep", "noise", "proposed", "mixing"), required=True
     )
     arguments = parser.parse_args()
     output_dir = arguments.output_dir
@@ -540,6 +581,8 @@ def main() -> None:
             "disc": asdict(SelfGravitatingDisc()),
             "defaults": asdict(Settings()),
             "levels": LEVELS,
+            "noise_dz_pc": NOISE_DZ,
+            "noise_particles_and_spacing": NOISE_GRAVITY,
             "heights_pc": HEIGHTS,
             "sigma_kms": POPULATIONS,
             "kicks": KICKS,
@@ -557,6 +600,8 @@ def main() -> None:
     extra: dict = {}
     if arguments.stage == "sweep":
         run_sweep(output_dir, arguments.workers)
+    elif arguments.stage == "noise":
+        run_noise(output_dir, arguments.workers)
     elif arguments.stage == "proposed":
         extra = run_proposed(output_dir, arguments.workers)
     else:
