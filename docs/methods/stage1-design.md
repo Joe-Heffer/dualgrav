@@ -1,8 +1,8 @@
 # Stage 1 calibration framework and 1D design
 
-This page defines the calibration metrics, the baseline-population selection rule, and the run-level train/held-out 1D catalog for [Stage 1](../study/stages.md). The code lives in `src/dualgrav/calibration.py`, the training runner in `scripts/stage1_training_design.py` and the locked held-out runner in `scripts/stage1_held_out.py`.
+This page defines the calibration metrics, the baseline-population selection rule and the run-level training and held-out 1D catalogue for [Stage 1](../study/stages.md). The code lives in `src/dualgrav/calibration.py`, the training runner in `scripts/stage1_training_design.py` and the locked held-out runner in `scripts/stage1_held_out.py`.
 
-**Held-out runs have NOT been executed.** They stay locked until human sign-off on [#89](https://github.com/Joe-Heffer/dualgrav/issues/89), [#94](https://github.com/Joe-Heffer/dualgrav/issues/94) and [#122](https://github.com/Joe-Heffer/dualgrav/issues/122), committed edits to `docs/study/`, and a Zenodo `v0.2.0` release. `scripts/stage1_held_out.py` refuses to start unless the tag `v0.2.0` is in the history of `HEAD`, `src/`, `scripts/`, `docs/study/` and `uv.lock` are unchanged since it, and the working tree is clean. The script cannot check that the release is on Zenodo.
+**Held-out runs have not been executed.** They stay locked until human sign-off on [#89](https://github.com/Joe-Heffer/dualgrav/issues/89), [#94](https://github.com/Joe-Heffer/dualgrav/issues/94) and [#122](https://github.com/Joe-Heffer/dualgrav/issues/122), committed edits to `docs/study/`, and a Zenodo `v0.2.0` release. `scripts/stage1_held_out.py` refuses to start unless the tag `v0.2.0` is in the history of `HEAD`, `src/`, `scripts/`, `docs/study/` and `uv.lock` are unchanged since it, and the working tree is clean. The script cannot check that the release is on Zenodo.
 
 ## Disclosure of what has been seen
 
@@ -11,7 +11,7 @@ As required by the project rules, the proposals below were drafted **after** see
 * Early checks in [Early checks](../results/early-checks.md)
 * Toy-model reproductions in [Toy models](../results/toy-models.md)
 * Estimator checks and the velocity test table in [Estimator checks](../results/estimator-checks.md)
-* The **training-only** 1D catalog results reported on this page
+* The **training-only** 1D catalogue results reported on this page
 
 No held-out simulation run, and no survey data outside the 60°–120° development slice, has been viewed.
 
@@ -23,7 +23,7 @@ A later revision changed the design after its first training results had been se
 * **The model 9 choice moved from 16 to 19 km/s** after the first run with the stronger kicks, because the selection rule was applied again to the new training set. The scores at 16 km/s had been seen. With 16 km/s, the 16 and 21 pair passed the detection rule. With 19 km/s it fails
 * **The primary pair changed from 12 and 25 to 16 and 21 km/s** after the training scores of all three pairs against model 9 had been seen. The reasons are [below](#why-16-and-21-kms)
 
-## 1D run catalog (`#94`)
+## 1D run catalogue (`#94`)
 
 `build_stage1_1d_design()` defines **132** deterministic run specifications (**66 train**, **66 held-out**), separated at the run level (never splitting snapshots of the same run across sets) with disjoint non-zero disturbance parameters (the steady runs are identical in both) and disjoint seed ranges (`train`: 1000–1999; `held_out`: 2000–2999).
 
@@ -52,7 +52,7 @@ Across the 66 training runs (times `t ≥ 100` Myr, two-sided averages at 400 an
 
 * Records: **6,372 disturbed**, **504 steady**
 * Largest steady-state `jeans_central` population difference: **0.921%** (reflecting `n_particles = 25,000` in self-gravity)
-* ROC AUC for `|e| > 10%`: **0.980** (cold), **0.857** (hot)
+* Area under the receiver operating characteristic curve (ROC AUC) for `|e| > 10%`: **0.980** (cold), **0.857** (hot)
 
 ### Against model 9
 
@@ -95,7 +95,7 @@ Cold and hot populations, disturbed training records (`n = 6,372`, `n_high = 304
 | 8% | 83.6% | 0.9% | 50.0% | 4.6% |
 | 10% | 68.8% | 0.3% | 36.8% | 3.3% |
 
-Analytical steady-state false-positive rates (folded-normal exceedance with benchmark Jeans difference SE `0.04 √(10,000 / N)`):
+Analytical steady-state false-positive rates (folded-normal exceedance with benchmark Jeans difference standard error `0.04 √(10,000 / N)`):
 
 | Stars $N$ | $T = 2\%$ | $T = 3\%$ | $T = 5\%$ | $T = 10\%$ |
 |---|---|---|---|---|
@@ -104,7 +104,7 @@ Analytical steady-state false-positive rates (folded-normal exceedance with benc
 | 35,000 | 35.0% | 16.1% | 1.9% | 0.0% |
 | 2,500 | 80.3% | 70.8% | 53.2% | 21.1% |
 
-At `N = 2,500` (small real-data bins), a fixed 5% threshold produces a 53.2% steady-state FPR. Thresholds must therefore be quoted as significance ratios (e.g. `> 2σ` or `> 3σ`) alongside absolute fractions when star counts are finite.
+At `N = 2,500` (small real-data bins), a fixed 5% threshold produces a 53.2% steady-state FPR. Thresholds must therefore be quoted as significance ratios (for example `> 2σ` or `> 3σ`) alongside absolute fractions when star counts are finite.
 
 ### Conditional upper envelope (`#122`)
 
@@ -121,7 +121,7 @@ Agreement within 2% keeps 95% of hot errors below 1.3%, yet the worst missed err
 
 ### Model 8 velocity-test benchmark (400 pc fixed potential)
 
-Representative Model 8 (`expected_velocity_test`) signal magnitudes and sampling standard errors (fractional relative to the true 400 pc pull):
+Representative Model 8 (`expected_velocity_test`) signal magnitudes and sampling standard errors (SE), expressed as fractions of the true 400 pc pull:
 
 | Kick | $t$ (Myr) | $\sigma$ (km/s) | `|signal|` | Jeans `|err|` | SE (`350k`) | SE (`35k`) | SE (`2.5k`) |
 |---|---|---|---|---|---|---|---|
@@ -133,7 +133,7 @@ Representative Model 8 (`expected_velocity_test`) signal magnitudes and sampling
 | Breathing 3 km/s | 220 | 12 | 3.3% | 4.1% | 0.73% | 2.31% | 8.64% |
 | Mixed 4 km/s | 220 | 12 | 3.1% | 7.5% | 0.66% | 2.07% | 7.75% |
 
-For the 25 km/s population, Model 8's sampling error at `N = 35k` is **7.5%**, large enough to mask 3%–5% signals, whereas at `N = 350k` for 12 km/s it drops to **0.7%**. The steady-state Jeans error of ~1.0%–1.5% reflects the coarse 5-point Simpson window (`[300, 500]` pc).
+For the 25 km/s population, Model 8’s sampling error at `N = 35k` is **7.5%**, large enough to mask 3%–5% signals. At `N = 350k` for 12 km/s it drops to **0.7%**. The steady-state Jeans error of about 1.0%–1.5% reflects the coarse five-point Simpson window (`[300, 500]` pc).
 
 ## Model 3 and Model 9 population selection rule
 
@@ -196,8 +196,8 @@ The release fixes `src/`, `scripts/`, `docs/study/` and `uv.lock`. Do not change
 
 ## What this does not show
 
-* These numbers come from **training-only 1D simulations** without radial motion, spiral-arm horizontal forces, dust extinction, or parallax errors.
+* These numbers come from **training-only 1D simulations** without radial motion, spiral-arm horizontal forces, dust extinction or parallax errors.
 * The self-gravity training runs use `n_particles = 25,000` (giving a 0.921% steady-state difference floor) and stop at 600 Myr.
 * The held-out script has been run on the training split only, by calling its functions. Its own path through the held-out specifications has not been run.
-* The Model 8 benchmark uses only 4 fixed-potential kicks on a coarse 5-point window; matched full-catalog Model 8 scoring belongs in the locked held-out run.
+* The Model 8 benchmark uses only four fixed-potential kicks on a coarse five-point window; matched full-catalogue Model 8 scoring belongs in the locked held-out run.
 * The Model 3/9 selection rule uses illustrative linear selection and constant-fraction tilt models rather than Gaia-measured systematics.

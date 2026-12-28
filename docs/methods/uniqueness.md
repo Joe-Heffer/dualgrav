@@ -70,7 +70,7 @@ $$
 a = \frac{v}{v - u_0}\,\frac{n'}{n}
 $$
 
-at every $v \neq u_0$. This depends on $v$, so there is none. A pass therefore means “at most one”. Data that no allowed acceleration fits show that an assumption is wrong.
+at every $v \neq u_0$. This depends on $v$, so there is none. A pass therefore means ‘at most one’. Data that no allowed acceleration fits show that an assumption is wrong.
 
 ### If the classes are not linear
 
@@ -155,7 +155,7 @@ Then there is one $Q(x, v)$ on $U$, with continuous first derivatives, such that
 * **When all velocities are covered.** $U = \Omega \times \mathbb{R}^d$ is allowed if $D = \mathbb{R}^d$ and $a$ grows no faster than in proportion to distance, so that $|a(x, t)| \le \alpha + \beta|x|$ for fixed $\alpha$ and $\beta$. No orbit then reaches infinity in a finite time. A disc of finite surface density in a uniform halo meets this limit in one dimension
 * **When only some are covered.** If $U$ is smaller, contours are shared on $U$ only. Theorem 3 holds at each point of $U$. Theorem 2 and its corollary hold if the equations, the rates and $h$ are all restricted to $U$. Nothing is shown about the rest of the snapshot
 * **Self-gravity is covered.** The proof uses only that all populations feel the same $a(x, t)$, whatever produces it
-* **Sudden kicks are covered** if every star at a position gets the same change of velocity, and that change has continuous first derivatives in $x$ on $D$. The “smooth solution” condition then applies between kicks, and each kick carries $f_k$ with the stars. Undoing the kick is one more map in $\psi$
+* **Sudden kicks are covered** if every star at a position gets the same change of velocity, and that change has continuous first derivatives in $x$ on $D$. The ‘smooth solution’ condition then applies between kicks, and each kick carries $f_k$ with the stars. Undoing the kick is one more map in $\psi$
 * **It can fail** if populations start as functions of different quantities, or if stars are born or enter after the disturbance
 
 ## The Lean proof
@@ -176,7 +176,7 @@ Then there is one $Q(x, v)$ on $U$, with continuous first derivatives, such that
 | The lemma on when contours are shared, classes that are not linear, and the two examples | Not covered |
 
 * **Time limit.** One hour, set before work on the Lean proof began. It compiled within the limit
-* **Densities that are not negative.** `steady_passes` does not assume $f_k \ge 0$, because in Lean a finite integral means that $|f_k|$ has one. It takes “has stars” to mean that $f_k \neq 0$ at some velocity. For $f_k \ge 0$ this is the definition above
+* **Densities that are not negative.** `steady_passes` does not assume $f_k \ge 0$, because in Lean a finite integral means that $|f_k|$ has one. It takes ‘has stars’ to mean that $f_k \neq 0$ at some velocity. For $f_k \ge 0$ this is the definition above
 * **Smoothness.** The Lean proof of Theorem 1 does not use smoothness. Smoothness gives the equation its meaning, because Lean gives a slope the value zero where there is none
 * **What a class is.** $B$ and $G$ are any linear spaces of functions. Lean does not require their members to be continuous, or $b$ to be the gradient of a potential, except where a theorem says so
 * **Checking the statements.** Lean shows that each theorem follows from its assumptions. A person still has to compare the statements with this page
@@ -192,7 +192,7 @@ Then there is one $Q(x, v)$ on $U$, with continuous first derivatives, such that
 
 ## Proposed change to the theory page
 
-The theory page defines the research, so it has not been edited. The proposal is to replace its statement of the joint test, from “**The joint test.**” to the displayed condition, with this:
+The theory page defines the research, so it has not been edited. The proposal is to replace its statement of the joint test, from ‘**The joint test.**’ to the displayed condition, with this:
 
 > **The joint test.** Suppose the allowed sets $(g_1, \ldots, g_K)$ form a linear space $G$, and the allowed changes in acceleration form a linear space $B$. In one dimension $B$ is every continuous $b(z)$. In three it is every gradient of a potential. Suppose also that at least one allowed acceleration fits the snapshot. It is unique if and only if no non-zero $b$ in $B$ has
 >
@@ -205,4 +205,4 @@ The theory page defines the research, so it has not been edited. The proposal is
 Two further changes go with it:
 
 * Replace the last sentence of that section, which says that a full proof is needed, with a link to this page
-* Add to the first bullet: “If the change in $Q$ is limited instead of free, one population whose density always varies with $Q$ gives the same result as several.”
+* Add to the first bullet: ‘If the change in $Q$ is limited instead of free, one population whose density always varies with $Q$ gives the same result as several.’

@@ -13,7 +13,7 @@ Questions, bug reports and corrections are welcome. So are small fixes to the co
 
 Set up the project as described in [getting started](docs/code/getting-started.md). Work on a branch and open a pull request against `main`.
 
-Install the git hooks once. They check each commit, and run the tests before a push:
+Install the git hooks once. They check each commit and run the tests before a push:
 
 ```sh
 uv run pre-commit install
@@ -42,4 +42,4 @@ You may use AI tools. You are responsible for what you submit. Name the tool in 
 
 ## Licence
 
-By contributing, you agree that your code is released under the [MIT Licence](LICENSE), and your documentation and figures under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+By contributing, you agree that your code is released under the [MIT Licence](LICENSE) and your documentation and figures under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
