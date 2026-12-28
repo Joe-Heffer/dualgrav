@@ -264,6 +264,70 @@ def conditional_upper_envelope(
     return rows
 
 
+def fit_correction(difference: ArrayLike, error: ArrayLike) -> float:
+    """Return the factor k that makes ``k * difference`` closest to ``error``.
+
+    Least squares through the origin, on signed values. Fit it on training runs
+    only, then score it on held-out runs with ``error_reduction``.
+    """
+    d = np.asarray(difference, dtype=float).ravel()
+    e = np.asarray(error, dtype=float).ravel()
+    if d.shape != e.shape or d.size == 0:
+        raise ValueError("difference and error must be non-empty same shape.")
+    norm_d = float(np.dot(d, d))
+    if norm_d == 0.0:
+        raise ValueError("difference is zero everywhere.")
+    return float(np.dot(d, e)) / norm_d
+
+
+def error_reduction(
+    difference: ArrayLike,
+    error: ArrayLike,
+    coefficient: float,
+) -> float:
+    """Return the fractional cut in RMS error from subtracting ``k * difference``.
+
+    This is "error recovered" in ``docs/study/comparisons.md``. Zero means that
+    the difference adds nothing, and a negative value that it does harm.
+    """
+    d = np.asarray(difference, dtype=float)
+    e = np.asarray(error, dtype=float)
+    if d.shape != e.shape or d.size == 0:
+        raise ValueError("difference and error must be non-empty same shape.")
+    rms = float(np.sqrt(np.mean(np.square(e))))
+    if rms == 0.0:
+        raise ValueError("error has zero RMS.")
+    return 1.0 - float(np.sqrt(np.mean(np.square(e - coefficient * d)))) / rms
+
+
+Verdict = Literal["pass", "fail", "inconclusive"]
+
+
+def detection_verdict(
+    metrics: DetectionMetrics,
+    n_disturbances_high: int,
+    steady_false_alarm_rate: float,
+) -> Verdict:
+    """Judge the detection criterion of the Stage 1 decision (proposed rules).
+
+    The test is inconclusive with fewer than ``MIN_HIGH_CASES`` high-error
+    cases, or if they come from fewer than ``MIN_HIGH_DISTURBANCES`` separate
+    disturbances, because snapshots of one run are not independent.
+    """
+    if metrics.n_high < MIN_HIGH_CASES or n_disturbances_high < MIN_HIGH_DISTURBANCES:
+        return "inconclusive"
+    # With no accurate cases there can be no disturbed false alarm.
+    disturbed_ok = metrics.n_low == 0 or (
+        metrics.false_positive_rate <= MAX_DISTURBED_FALSE_ALARMS
+    )
+    passed = (
+        metrics.detection_rate >= MIN_DETECTION_RATE
+        and disturbed_ok
+        and steady_false_alarm_rate <= MAX_STEADY_FALSE_ALARMS
+    )
+    return "pass" if passed else "fail"
+
+
 @dataclass(frozen=True)
 class PopulationErrorBudget:
     """Quadrature error budget for one candidate baseline population."""
@@ -353,6 +417,21 @@ class Stage1RunSpec:
     seed: int
 
 
+# Proposed Stage 1 decision rules, awaiting sign-off (#89, #122). See
+# docs/methods/stage1-design.md for what had been seen when each was drafted.
+MODEL9_SIGMA_KMS = 16.0
+PRIMARY_PAIR_KMS: tuple[float, float] = (12.0, 25.0)
+FLAG_THRESHOLD = 0.05
+ERROR_CUTOFF = 0.10
+MIN_ERROR_REDUCTION = 0.20
+MIN_DETECTION_RATE = 0.80
+MAX_STEADY_FALSE_ALARMS = 0.05
+MAX_DISTURBED_FALSE_ALARMS = 0.10
+MIN_HIGH_CASES = 30
+MIN_HIGH_DISTURBANCES = 5
+MAX_MILKY_WAY_GRADIENT = 8.0
+DECISION_STARS = 35_000
+
 STAGE1_PAIRS: tuple[tuple[float, float], ...] = (
     (12.0, 25.0),
     (16.0, 21.0),
@@ -410,12 +489,16 @@ def build_stage1_1d_design() -> list[Stage1RunSpec]:
 
     for split in ("train", "held_out"):
         kick_amps: dict[Literal["uniform", "breathing", "mixed"], tuple[float, ...]] = (
-            {"uniform": (2.0, 4.0), "breathing": (1.5, 3.0, 5.0), "mixed": (2.0, 4.0)}
+            {
+                "uniform": (2.0, 4.0),
+                "breathing": (1.5, 3.0, 5.0, 6.0, 8.0, 10.0),
+                "mixed": (2.0, 4.0, 6.0, 8.0, 10.0),
+            }
             if split == "train"
             else {
                 "uniform": (1.5, 3.5, 5.0),
-                "breathing": (1.0, 2.5, 4.0),
-                "mixed": (1.5, 3.0, 5.0),
+                "breathing": (1.0, 2.5, 4.0, 7.0, 9.0),
+                "mixed": (1.5, 3.0, 5.0, 7.0, 9.0),
             }
         )
         periods = (150.0, 300.0, 600.0) if split == "train" else (100.0, 200.0, 450.0)

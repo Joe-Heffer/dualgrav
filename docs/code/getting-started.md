@@ -263,6 +263,14 @@ uv run python scripts/stage1_training_design.py
 
 Runs only the `train` split of `dualgrav.calibration.build_stage1_1d_design`. Held-out runs remain locked until human review of #89, #94 and #122 and a Zenodo v0.2.0 tag. Writes `stage1_training_design/stage1_training_design.json` (see [Stage 1 design](../methods/stage1-design.md)).
 
+## Stage 1 held-out runs
+
+```sh
+uv run python scripts/stage1_held_out.py
+```
+
+Refuses to start unless the tag `v0.2.0` is in the history of `HEAD`, `src/`, `scripts/`, `docs/study/` and `uv.lock` are unchanged since it, and the working tree is clean. Run it once. Writes `stage1_held_out/stage1_held_out.json`.
+
 ## Diagrams for this site
 
 ```sh

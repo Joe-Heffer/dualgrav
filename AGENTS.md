@@ -41,6 +41,7 @@ uv run python scripts/li_widrow_force_check.py
 uv run python scripts/pulsar_detectability.py
 uv run python scripts/h3_joint_test.py
 uv run python scripts/stage1_training_design.py
+uv run python scripts/stage1_held_out.py
 uv run python scripts/update_references.py
 uv run python scripts/verify_references.py
 uv run --group docs mkdocs build --strict

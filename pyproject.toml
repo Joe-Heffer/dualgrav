@@ -176,6 +176,7 @@ known_first_party = [
     "self_gravity_figure",
     "self_gravity_late",
     "self_gravity_table",
+    "stage1_held_out",
     "stage1_training_design",
     "tilt_table",
     "toy_reference_table",
