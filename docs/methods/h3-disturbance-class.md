@@ -1,0 +1,107 @@
+# H3 disturbance classes and the joint uniqueness test
+
+Under Theorem 1 of [Uniqueness proofs](uniqueness.md), a linear disturbance class $G$ allows a false acceleration $b(z)$ on populations $(f_1, \dots, f_K)$ if and only if
+
+$$
+(b\,\partial_v f_1, \dots, b\,\partial_v f_K) \in G.
+$$
+
+If the tuple lies outside $G$, the joint test passes algebraically. In practice, with finite data and noisy snapshots, what also matters is the **false-acceleration absorption fraction**:
+
+$$
+A(b; G) = \frac{\lVert \Pi_G y \rVert_W^2}{\lVert y \rVert_W^2} \in [0, 1], \qquad y = (b\,\partial_v f_1, \dots, b\,\partial_v f_K),
+$$
+
+where $\Pi_G$ is the weighted orthogonal projection onto $G$. An absorption of 100% means a disturbance in $G$ can mimic $b$ exactly; a small absorption means $b$ leaves a clear residual.
+
+The calculations live in `src/dualgrav/jointtest.py` and run from `scripts/h3_joint_test.py`.
+
+## Five candidate disturbance classes
+
+### C1: Shared-contour class
+
+Each population has rate $g_k = F_k'(Q)\,h(z, v)$ for a free function $h(z, v)$. By Theorem 2 of [Uniqueness proofs](uniqueness.md), this absorbs 100% of any false acceleration $b(z)$, regardless of how many populations are added.
+
+### C2: Parity-restricted class under $(z, v) \mapsto (-z, -v)$
+
+For even steady-state densities $f_k(-z, -v) = f_k(z, v)$:
+
+* A midplane-odd false acceleration $b(-z) = -b(z)$ (such as a halo-density or disc-surface-density error) produces an **inversion-even** vector $b\,\partial_v f_k$.
+* A constant (midplane-even) false acceleration $b(z) = \text{const}$ (a bending offset) produces an **inversion-odd** vector $b\,\partial_v f_k$.
+
+| False acceleration | Even-class absorption (breathing) | Odd-class absorption (bending) |
+|---|---|---|
+| Linear halo $b(z) \propto z$ | 100.00% | 0.00% |
+| Disc sheet $b(z) \propto \tanh(z/h)$ | 100.00% | 0.00% |
+| Constant bend $b(z) = \text{const}$ | 0.00% | 100.00% |
+
+Pure bending ($G_\text{odd}$) passes Theorem 1 exactly against symmetric potential errors, explaining why averaging the two sides of the plane removes bending. Parity alone gives no uniqueness against breathing ($G_\text{even}$).
+
+### C3a: Polynomial-Hermite velocity basis
+
+Using probabilists' Hermite polynomials $z^p\,\mathrm{He}_n(v/\sigma_k)\,f_k(z, v)$ on a Gaussian pair ($\sigma = 12, 25$ km/s, $b(z) \propto z$):
+
+| Variant | Dimension | Unweighted $L^2$ absorption | Principal angle |
+|---|---|---|---|
+| $n \in \{1,2,3\}$, $p \in \{0,1\}$, free per population | 12 | 100.00% | 0.00° |
+| $n \in \{1,2,3\}$, $p \in \{0,1\}$, shared coefficient | 6 | 96.56% | 10.70° |
+| $n \in \{2,3,4\}$, $p \in \{0,1\}$, free per population | 12 | 59.79% | 39.35° |
+
+Because $\partial_v f_k = -(1/\sigma_k)\,\mathrm{He}_1(v/\sigma_k)\,f_k$, allowing $n = 1$ freely per population fails completely. Restricting to $n \ge 2$ passes Theorem 1 algebraically (linearly independent of $\mathrm{He}_1 f_k$, and orthogonal under Poisson $1/f$ weighting), though it still overlaps with $\mathrm{He}_1 f_k$ under unweighted $L^2$ because $\mathrm{He}_3$ is odd in $v$. Moreover, every mode with $n \ge 2$ has $\int v g_k\,dv = 0$, so it cannot represent the main Jeans disequilibrium error $-\partial u_k/\partial t$.
+
+### C3b: Shared-parameter linearised response subspace (proposed H3 class)
+
+Let $G = \operatorname{span}\{\Phi_1, \dots, \Phi_M\}$, where each basis element $\Phi_m = (\partial_t f_1^{(m)}, \dots, \partial_t f_K^{(m)})$ is a multi-population rate field from a small-amplitude kick or forcing response (or an SVD mode of a training bank of such responses), with coefficients **shared** across populations.
+
+On a fixed `DiscHaloPotential` grid ($n_z = 33$, $n_v = 121$, $|z| \le 800$ pc, $|v| \le 130$ pc/Myr), using 18 response snapshots from uniform, breathing and mixed kicks (1 km/s) at $t \in \{100, 150, 200, 300, 400, 600\}$ Myr:
+
+| Populations | Modes $M$ | $b(z) \propto z$ absorption | Angle | $b(z) \propto \tanh(z/h)$ absorption | Angle |
+|---|---|---|---|---|---|
+| Cold only (12 km/s) | 1 | 0.00% | 89.73° | 0.00% | 89.71° |
+| Cold only | 2 | 0.05% | 88.75° | 0.06% | 88.65° |
+| Cold only | 4 | 2.55% | 80.80° | 1.68% | 82.55° |
+| Cold only | 8 | 40.24% | 50.63° | 42.19% | 49.49° |
+| Cold only | 12 | 65.40% | 36.03° | 68.98% | 33.85° |
+| Cold + hot (12, 25 km/s) | 1 | 0.01% | 89.59° | 0.00% | 89.79° |
+| Cold + hot | 2 | 0.01% | 89.59° | 0.00% | 89.77° |
+| Cold + hot | 4 | 0.10% | 88.16° | 0.00% | 89.60° |
+| Cold + hot | 8 | 0.53% | 85.84° | 0.02% | 89.16° |
+| Cold + hot | 12 | 4.15% | 78.24° | 1.38% | 83.26° |
+
+In the fixed potential, adding the hot population reduces false-acceleration absorption sharply — at $M = 12$, from 65.40% to 4.15% for $b(z) \propto z$ and from 68.98% to 1.38% for $b(z) \propto \tanh(z/h)$.
+
+#### Self-gravitating check
+
+On a smaller 6-sample self-gravitating bank (breathing and mixed 2 km/s kicks at $t \in \{100, 200, 300\}$ Myr, without uniform kicks, $n_\text{particles} = 40{,}000$):
+
+| Populations | Modes $M$ | $b(z) \propto z$ absorption | Angle |
+|---|---|---|---|
+| Cold only | 1 | 0.33% | 86.69° |
+| Cold only | 2 | 0.34% | 86.66° |
+| Cold only | 4 | 0.96% | 84.36° |
+| Cold only | 6 | 2.19% | 81.49° |
+| Cold + hot | 1 | 1.77% | 82.36° |
+| Cold + hot | 2 | 1.90% | 82.08° |
+| Cold + hot | 4 | 18.87% | 64.25° |
+| Cold + hot | 6 | 18.91% | 64.23° |
+
+With only breathing and mixed kicks over 100 to 300 Myr, two-population absorption rises to 18.91% (still well below 100%, so Theorem 1 still passes) and exceeds the single-population value for this small bank because the hot population's smoother response aligns more closely with $b(z)\,\partial_v f_\text{hot}$. Stage 4 should therefore measure absorption on the exact target simulation family and weighting used for inference.
+
+### C4: Nonlinear winding phase spiral
+
+A spiral family parametrised freely by age $\tau$ and phase $\phi_0$ is **nonlinear**, so Theorem 1 does not apply directly. As an illustrative local check, the 2D tangent space of a 2 km/s breathing kick at $t = 200$ Myr (rate and derivative with respect to age) absorbs only 0.15% of $b(z) \propto z$. Global uniqueness would require checking pairwise differences across the whole $(\tau, \phi_0)$ manifold.
+
+## Proposed addition to the study design
+
+For human approval in [#90](https://github.com/Joe-Heffer/dualgrav/issues/90) (do not edit `docs/study/` until approved):
+
+* Adopt **C3b** — a finite-dimensional, shared-parameter linearised response subspace (constructed via SVD of a training bank of kick and forcing responses, with amplitudes shared across populations) — as the H3 disturbance class for Stage 4.
+* Report both the Theorem 1 rank check and the numerical false-acceleration absorption fraction $A(b; G)$ under the inference weighting (e.g. Poisson $1/f$ or fixed quadrature), separately for 1 population and for all populations combined.
+* Treat a disturbance class as **failing** the pre-inference uniqueness screen if $A(b; G)$ approaches 1 (for example above 0.90) for any physically relevant trial error $b(z)$ (halo density, disc surface density, scale height).
+
+## What this does not show
+
+* These tests use noiseless 1D phase-space densities on a moderate grid ($33 \times 121$); finite Gaia star counts and measurement errors will broaden the effective principal angles.
+* C3b assumes real disturbances are well approximated by a linear combination of the training bank's modes. A perturbation outside that span causes model-mismatch bias rather than subspace degeneracy.
+* The unweighted $L^2$ inner product used here differs from the Poisson $1/f$ weighting of likelihood fits; absorption fractions depend on the chosen weight.
+* The self-gravity check uses only 6 snapshots over 100 to 300 Myr and 40,000 particles per population, so it is illustrative rather than converged.
