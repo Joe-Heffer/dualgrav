@@ -17,18 +17,20 @@ public theorem beats_both_only_if_opposite_signs
     e₁ * e₂ < 0 := by
   let wf : Fin 2 → ℝ := Fin.cases w fun _ => 1 - w
   let ef : Fin 2 → ℝ := Fin.cases e₁ fun _ => e₂
+  have hwf0 : wf 0 = w := rfl
+  have hwf1 : wf 1 = 1 - w := rfl
+  have hef0 : ef 0 = e₁ := rfl
+  have hef1 : ef 1 = e₂ := rfl
   have hwf : ∀ k, 0 ≤ wf k := by
     intro k
     fin_cases k
     · exact hw0
     · exact sub_nonneg.mpr hw1
   have hsum : ∑ k, wf k = 1 := by
-    rw [Fin.sum_univ_two]
-    dsimp [wf]
+    rw [Fin.sum_univ_two, hwf0, hwf1]
     ring
   have havg : ∑ l, wf l * ef l = w * e₁ + (1 - w) * e₂ := by
-    rw [Fin.sum_univ_two]
-    rfl
+    rw [Fin.sum_univ_two, hwf0, hwf1, hef0, hef1]
   have hbeat : ∀ k, 0 < wf k → |∑ l, wf l * ef l| < |ef k| := by
     intro k _
     rw [havg]
@@ -37,10 +39,10 @@ public theorem beats_both_only_if_opposite_signs
     · exact h2
   obtain ⟨i, j, -, -, hei, hej⟩ :=
     Dualgrav.SharedFit.opposite_signs_of_beats_all wf ef hwf hsum hbeat
-  fin_cases i <;> fin_cases j <;> dsimp [ef] at hei hej
-  · linarith
-  · exact mul_neg_of_neg_of_pos hei hej
-  · exact mul_neg_of_pos_of_neg hej hei
-  · linarith
+  fin_cases i <;> fin_cases j
+  · have h' : e₁ < 0 ∧ 0 < e₁ := ⟨hei, hej⟩; linarith
+  · have h' : e₁ < 0 ∧ 0 < e₂ := ⟨hei, hej⟩; exact mul_neg_of_neg_of_pos h'.1 h'.2
+  · have h' : e₂ < 0 ∧ 0 < e₁ := ⟨hei, hej⟩; exact mul_neg_of_pos_of_neg h'.2 h'.1
+  · have h' : e₂ < 0 ∧ 0 < e₂ := ⟨hei, hej⟩; linarith
 
 end Dualgrav.WeightedAverage

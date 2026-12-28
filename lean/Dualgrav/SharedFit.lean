@@ -315,26 +315,26 @@ theorem opposite_signs_not_sufficient :
   let c : Fin 2 → Unit → ℝ := fun _ _ => 1
   let s : Fin 2 → Unit → ℝ := fun _ _ => 1
   let g : Fin 2 → Unit → ℝ := fun k _ => Fin.cases (-4 : ℝ) (fun _ => 1) k
-  have hg0 : ∀ j, g 0 j = -4 := fun _ => rfl
-  have hg1 : ∀ j, g 1 j = 1 := fun _ => rfl
+  have hc : ∀ k j, 0 ≤ c k j := fun _ _ => zero_le_one
+  have hg0 : ∀ j : Unit, g 0 j = -4 := fun _ => rfl
+  have hg1 : ∀ j : Unit, g 1 j = 1 := fun _ => rfl
   have hstr : ∀ k, strength (c k) (s k) = 1 := fun _ => by
     simp only [strength, Fintype.sum_unique, c, s]; norm_num
   have hans0 : answer (c 0) (g 0) (s 0) = 4 := by
-    rw [answer, hstr]; simp only [Fintype.sum_unique, c, s, hg0]; norm_num
+    rw [answer, hstr 0, Fintype.sum_unique, hg0]; dsimp [c, s]; norm_num
   have hans1 : answer (c 1) (g 1) (s 1) = -1 := by
-    rw [answer, hstr]; simp only [Fintype.sum_unique, c, s, hg1]; norm_num
+    rw [answer, hstr 1, Fintype.sum_unique, hg1]; dsimp [c, s]; norm_num
   have hsum_pos : 0 < ∑ k, strength (c k) (s k) := by
-    simp only [Fin.sum_univ_two, hstr]; norm_num
-  refine ⟨c, g, s, (3 : ℝ) / 2, 0, fun _ _ => zero_le_one, hsum_pos, ?_, ?_, ?_, ?_, ?_,
-    ⟨1, ?_, ?_⟩⟩
-  · rw [minimises_iff (fun _ _ => zero_le_one) g s hsum_pos]
-    simp only [sharedAnswer, share, Fin.sum_univ_two, hstr, hans0, hans1]
+    rw [Fin.sum_univ_two, hstr 0, hstr 1]; norm_num
+  refine ⟨c, g, s, (3 : ℝ) / 2, 0, hc, hsum_pos, ?_, ?_, ?_, ?_, ?_, ⟨1, ?_, ?_⟩⟩
+  · rw [minimises_iff hc g s hsum_pos, sharedAnswer, Fin.sum_univ_two, share, share,
+      Fin.sum_univ_two, hstr 0, hstr 1, hans0, hans1]
     norm_num
-  · rw [hstr]; exact zero_lt_one
-  · rw [hstr]; exact zero_lt_one
+  · rw [hstr 0]; norm_num
+  · rw [hstr 1]; norm_num
   · rw [hans1]; norm_num
   · rw [hans0]; norm_num
-  · rw [hstr]; exact zero_lt_one
+  · rw [hstr 1]; norm_num
   · rw [hans1]; norm_num
 
 end Dualgrav.SharedFit
