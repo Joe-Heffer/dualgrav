@@ -246,7 +246,7 @@ def _run_all_configs(
         dz=2.0,
         dt=2.0 if quick else 1.0,
         t_max=200.0 if quick else 1500.0,
-        t_output=40.0,
+        t_output=50.0,
     )
     n_particles = 15_000 if quick else 25_000
 
