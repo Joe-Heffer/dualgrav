@@ -1,5 +1,59 @@
 [
   {
+    "id": "arXiv:0909.3019",
+    "title": "Structure and Kinematics of the Stellar Halos and Thick Disks of the Milky Way Based on Calibration Stars from SDSS DR7",
+    "author": [
+      {
+        "family": "Carollo",
+        "given": "Daniela"
+      },
+      {
+        "family": "Beers",
+        "given": "Timothy C."
+      },
+      {
+        "family": "Chiba",
+        "given": "Masashi"
+      },
+      {
+        "family": "Norris",
+        "given": "John E."
+      },
+      {
+        "family": "Freeman",
+        "given": "Ken C."
+      },
+      {
+        "family": "Lee",
+        "given": "Young Sun"
+      },
+      {
+        "family": "Ivezic",
+        "given": "Zeljko"
+      },
+      {
+        "family": "Rockosi",
+        "given": "Constance M."
+      },
+      {
+        "family": "Yanny",
+        "given": "Brian"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2009
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:0909.3019",
+    "URL": "https://arxiv.org/abs/0909.3019",
+    "DOI": "10.1088/0004-637X/712/1/692"
+  },
+  {
     "id": "arXiv:0912.3693",
     "title": "Local Kinematics and the Local Standard of Rest",
     "author": [
@@ -1263,6 +1317,32 @@
     "number": "arXiv:1805.12449",
     "URL": "https://arxiv.org/abs/1805.12449",
     "DOI": "10.1093/mnras/sty2114"
+  },
+  {
+    "id": "arXiv:1806.02324",
+    "title": "Isochrone ages for ~3 million stars with the second Gaia data release",
+    "author": [
+      {
+        "family": "Sanders",
+        "given": "Jason L."
+      },
+      {
+        "family": "Das",
+        "given": "Payel"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2018
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:1806.02324",
+    "URL": "https://arxiv.org/abs/1806.02324",
+    "DOI": "10.1093/mnras/sty2490"
   },
   {
     "id": "arXiv:1808.05603",

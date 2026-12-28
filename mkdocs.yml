@@ -72,6 +72,7 @@ nav:
       - Literature:
           - Overview: literature/README.md
           - Oort (1932): literature/oort-1932.md
+          - Büdenbender et al. (2015): literature/budenbender-et-al-2015.md
           - Banik et al. (2017): literature/banik-widrow-dodelson-2017.md
           - Sivertsson et al. (2018): literature/sivertsson-et-al-2018.md
           - Haines et al. (2019): literature/haines-et-al-2019.md

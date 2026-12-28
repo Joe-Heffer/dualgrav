@@ -4,7 +4,7 @@
 
     Kept as supplied, apart from this note. Entry 46, Kipper et al. (2021), cites Banik only for vertical motions, but the paper matters more than that suggests. See [Fitting a disequilibrium term](../../project/prior-work.md#fitting-a-disequilibrium-term). Entry 33, Chequers et al. (2018), is a 3D simulation with thin and thick discs.
 
-INSPIRE (i), Semantic Scholar (s), OpenAlex (o). ADS not searched. "Use" summarises the citing sentence, not the whole paper.
+INSPIRE (i), Semantic Scholar (s), OpenAlex (o). ADS/SciXplorer checked 28 December 2026 via manual BibTeX export (`2017MNRAS.464.3775B`, 39 entries): all 39 are already in this table. Three arXiv entries here are absent from the ADS export (`arXiv:1905.11944`, `arXiv:2104.12312`, `arXiv:2606.31042`), along with the theses/books. OpenAlex count for Banik remained 45, INSPIRE remained 26. "Use" summarises the citing sentence, not the whole paper.
 
 | # | Year | First author | Title | ID | Index | Use of Banik |
 |---|---|---|---|---|---|---|
