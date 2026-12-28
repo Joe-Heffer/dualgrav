@@ -96,14 +96,14 @@ Scaled from the 5,114 in the slice, with no data downloaded.
 
 With 30,000 stars, the one-scale fit would have an error of 1.9% on the difference, so $3\sigma$ needs a difference of about 6%. Dust towards the Galactic centre is likely to be thicker than in the slice, and would lower these counts.
 
-Gaia DR4 may not help much inside the same volume. The [count audit](count-audit.md#where-stars-are-lost) found that nearly every giant there already has a radial velocity in DR3. More stars would have to come from a larger volume, or from a wider choice of star types. Neither was tested.
+Gaia DR4 may not help much inside the same volume. The [count audit](count-audit.md#where-stars-are-lost) found that nearly every giant there already has a radial velocity in DR3. More stars would have to come from a larger volume, or from a wider choice of star types. Both were [counted later](flexible-fit.md#other-stars-in-gaia-dr4).
 
 ## What this does not show
 
 * The mocks have one dimension, perfect measurements and no missing stars. Tilt, dust and selection would add errors to every estimator
 * The best case uses the true shape of the potential, which is not known for the Galaxy
 * The shares in the mixtures and in the wrong population are assumptions
-* A fit that allows several dispersions in each population was not tried. It would remove some of the bias, and have larger random errors
+* A fit that allows several dispersions in each population was not tried here. It was [tested later](flexible-fit.md)
 * Combining many locations was not tried
 
 ## What had been seen
