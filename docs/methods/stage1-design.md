@@ -23,10 +23,11 @@ A later revision changed the design after its first training results had been se
 * **The model 9 choice moved from 16 to 19 km/s** after the first run with the stronger kicks, because the selection rule was applied again to the new training set. The scores at 16 km/s had been seen. With 16 km/s, the 16 and 21 pair passed the detection rule. With 19 km/s it fails
 * **The primary pair changed from 12 and 25 to 16 and 21 km/s** after the training scores of all three pairs against model 9 had been seen. The reasons are [below](#why-16-and-21-kms)
 * **Four strong kicks were added to the held-out split** after the training scores had been seen. The reasons are [below](#extra-held-out-kicks)
+* **Two spiral-force periods were added to the training split, and a separate stress test was added,** also after the training scores had been seen. The reasons are [below](#spiral-forces-close-to-resonance)
 
 ## 1D run catalogue (`#94`)
 
-`build_stage1_1d_design()` defines **144** deterministic run specifications (**66 train**, **78 held-out**), separated at the run level (never splitting snapshots of the same run across sets) with disjoint non-zero disturbance parameters (the steady runs are identical in both) and disjoint seed ranges (`train`: 1000–1999; `held_out`: 2000–2999).
+`build_stage1_1d_design()` defines **150** deterministic run specifications (**72 train**, **78 held-out**), separated at the run level (never splitting snapshots of the same run across sets) with disjoint non-zero disturbance parameters (the steady runs are identical in both) and disjoint seed ranges (`train`: 1000–1999; `held_out`: 2000–2999).
 
 Every run evaluates three population pairs `(12, 25)`, `(16, 21)` and `(19, 37)` km/s at signed heights `±400` and `±800` pc (averaged antisymmetrically over north and south for Model 9 comparisons).
 
@@ -36,20 +37,20 @@ Every run evaluates three population pairs `(12, 25)`, `(16, 21)` and `(19, 37)`
 | Fixed | Uniform kick | `2.0, 4.0` km/s | `1.5, 3.5, 5.0` km/s | 1,500 |
 | Fixed | Breathing kick | `1.5, 3.0, 5.0, 6.0, 8.0, 10.0` km/s | `1.0, 2.5, 4.0, 5.5, 7.0, 8.5, 9.0` km/s | 1,500 |
 | Fixed | Mixed kick | `2.0, 4.0, 6.0, 8.0, 10.0` km/s | `1.5, 3.0, 5.0, 7.0, 8.5, 9.0, 9.5` km/s | 1,500 |
-| Fixed | Spiral forcing (`0.10 × F_disc`) | periods `150, 300, 600` Myr | periods `100, 200, 450` Myr | 1,500 |
+| Fixed | Spiral forcing (`0.10 × F_disc`) | periods `110, 130, 150, 300, 600` Myr | periods `100, 200, 450` Myr | 1,500 |
 | Self-gravity | Steady | amplitude `0` | amplitude `0` | 1,500 |
 | Self-gravity | Uniform / breathing / mixed | `2.0` km/s | `3.0` km/s | 1,500 |
 | Self-gravity | Spiral forcing (`0.10 × F_disc`) | period `300` Myr | period `200` Myr | 600 |
 
-Each pair repeats the same physical runs, so one split holds far fewer separate disturbances than specifications. The held-out split has 24 disturbed ones: in the fixed potential, 17 kicks and 3 forcing periods, and with self-gravity, 3 kicks and 1 forcing period.
+Each pair repeats the same physical runs, so one split holds far fewer separate disturbances than specifications. The held-out split has 24 disturbed ones: in the fixed potential, 17 kicks and 3 forcing periods, and with self-gravity, 3 kicks and 1 forcing period. The [stress test](#spiral-forces-close-to-resonance) is not part of this catalogue.
 
 Steady and single-kick runs with self-gravity go to 1,500 Myr [under conditions](#running-self-gravity-to-1500-myr). Those with a spiral force stop at 600 Myr.
 
-The training script uses coarse settings. The held-out script uses `HELD_OUT_SETTINGS`: the default grid in the fixed potential, and the [candidate settings](convergence.md#a-candidate-for-600-to-1500-myr) with self-gravity (`dt` = 0.25 Myr, `dz` = 1 pc, `n_v` = 9,601, a 2.5 pc table and 1,600,000 particles). These follow [Numerical convergence](convergence.md), for the Jeans estimators. The convergence runs used kicks of 5 km/s and did not include forcing, so the 6 to 10 km/s kicks and forced self-gravity runs have not been checked.
+The training script uses coarse settings. The held-out script uses `HELD_OUT_SETTINGS`: the default grid for kicks in the fixed potential, a [finer one](#numerical-accuracy) for spiral forces there, and the [candidate settings](convergence.md#a-candidate-for-600-to-1500-myr) with self-gravity (`dt` = 0.25 Myr, `dz` = 1 pc, `n_v` = 9,601, a 2.5 pc table and 1,600,000 particles). These follow [Numerical convergence](convergence.md), for the Jeans estimators. Those convergence runs used kicks of 5 km/s and did not include forcing, so the 6 to 10 km/s kicks and forced self-gravity runs have not been checked.
 
 ### Catalogue choices and rejected alternatives (`#94`)
 
-The catalogue is fixed at the 144 runs above, and no more are added before the held-out runs. These choices were written down after the training results on this page had been seen. No held-out run has been made.
+The catalogue is fixed at the 150 runs above, and no more are added before the held-out runs. These choices were written down after the training results on this page had been seen. No held-out run has been made.
 
 **Choices kept:**
 
@@ -61,16 +62,16 @@ The catalogue is fixed at the 144 runs above, and no more are added before the h
 
 * **Kicks above 10 km/s.** A 5 km/s breathing kick [starts at 10 km/s/kpc](../results/early-checks.md), so a 10 km/s one starts at about 20, far above the limit. In the 12 km/s population it is still above 8 at 180 Myr. Stronger kicks would also move further from the convergence checks, and 10 km/s is already close to the dispersion of that population
 * **Times before 100 Myr.** Estimates of the age of the Milky Way’s disturbance [run from about 300 Myr to 1.2 Gyr](../study/data.md#precision-needed). Earlier snapshots would add large errors from a disturbance younger than the evidence suggests
-* **A spiral force of 20% of the disc’s pull.** The [review of spiral arms](../literature/spiral-arms.md#should-our-disturbance-choices-change) suggested this as an option, because 10% is about half the Local Arm’s estimated strength. The study design matches the force to observed breathing instead. At 10%, the fixed-potential run with a 150 Myr period already reaches 1.5 to 1.6 km/s/kpc, inside the range of Ghosh et al. The slower ones reach only 0.3 to 0.6, so a stronger slow force is not ruled out. It is left for a later test. The one late change to the catalogue, the [extra held-out kicks](#extra-held-out-kicks), was limited to what the detection rule needs
+* **A spiral force of 20% of the disc’s pull.** The [review of spiral arms](../literature/spiral-arms.md#should-our-disturbance-choices-change) suggested this as an option, because 10% is about half the Local Arm’s estimated strength. The study design matches the force to observed breathing instead. At 10%, the fixed-potential run with a 150 Myr period already reaches 1.5 to 1.6 km/s/kpc, inside the range of Ghosh et al. The slower ones reach only 0.3 to 0.6, so a stronger slow force is not ruled out. A 20% force with short periods is used in the [stress test](#spiral-forces-close-to-resonance), outside the decision
 
 **What this leaves uncovered:**
 
-* **The primary pair has no training case above 5 km/s/kpc.** The gradient is measured in the colder population of each pair. All 14 cases from 5 to 8 belong to the 12 and 25 km/s pair, and come from 3 kicks. The largest gradient for the primary pair is 3.6. The strongest held-out breathing kick is weaker, at 9 km/s against 10, so that bin will probably be empty there too. Stage 1 could then say nothing about the primary pair at 5 to 8 km/s/kpc, not even the largest error
+* **The primary pair has no training case above 5 km/s/kpc.** The gradient is measured in the colder population of each pair. All 14 cases from 5 to 8 belong to the 12 and 25 km/s pair, and come from 3 kicks. The largest gradient for the primary pair is 3.6. The strongest held-out breathing kick is weaker, at 9 km/s against 10, so that bin will probably be empty there too. For this bin, Stage 1 can report the primary pair only from the [stress test](#spiral-forces-close-to-resonance)
 * **The held-out detection test may still be inconclusive.** The [extra kicks](#extra-held-out-kicks) make this less likely. The estimate behind them is rough, because snapshots of one run are not independent
-* **No spiral-force run tests detection.** Their largest model 9 error in training is 6.4%, below the 10% that counts
+* **Few spiral-force cases test detection.** At 10% of the disc’s pull, only the 110 and 130 Myr periods give training errors above 10%, and only 3 cases for the primary pair
 * **Old disturbances with both self-gravity and a spiral force** are not covered after 600 Myr
 
-*The counts by disturbance and the largest values here come from the records of `scripts/stage1_training_design.py`, run at commit `f64afbb`. It gives the same scores as the tables below.*
+*The counts by disturbance and the largest values here come from the records of `scripts/stage1_training_design.py`, run at commit `f64afbb`, before the 110 and 130 Myr periods were added. These add 3 more cases above 10% for the primary pair.*
 
 ### Extra held-out kicks
 
@@ -94,6 +95,48 @@ Straight lines between these counts suggest about 22 held-out cases from the thr
 * **The strengths were not chosen blind.** They were chosen to give the detection test enough cases, and not to make it pass. The primary pair fails that test in training
 * **They change the mix of disturbances.** Strong kicks now have more weight in every score that pools the held-out runs, including the error reduction. The share of cases above 10% does not estimate how common such errors are in the Galaxy
 * **Some strengths are close together,** such as 8.5 and 9 km/s. They count as separate disturbances under the rule, but give similar results
+
+### Spiral forces close to resonance
+
+**The project owner decided on 28 December 2026 to make two changes:** add 10% spiral forces with periods of 110 and 130 Myr to the training split, and add a separate stress test with a 20% force.
+
+**Why the training periods.** The errors grow quickly as the period gets shorter, which looks like a resonance with the stars’ own vertical motion. The shortest training period was 150 Myr, while the held-out split has one at 100 Myr. Its error could therefore exceed 10% with nothing like it in training.
+
+**Why the stress test.** Kicks fade too soon to hold the primary pair at 5 to 8 km/s/kpc. A 20% force does it repeatedly. `build_stage1_stress_design()` defines five periods in each split, for all three pairs, in the fixed potential:
+
+| Split | Periods (Myr) | Force | Duration (Myr) |
+|---|---|---|---|
+| Train | `110, 115, 120, 125, 130` | `0.20 × F_disc` | 900 |
+| Held-out | `108, 113, 118, 123, 128` | `0.20 × F_disc` | 900 |
+
+**It is never part of the Stage 1 decision.** It is scored apart, with the correction factors from the main training runs and no verdict. It is an extreme case:
+
+* The strength is close to one [estimate for the Local Arm](../literature/spiral-arms.md#relevance-to-this-project), which itself assumes a steady state
+* The periods are short. That page gives about 190 Myr for four arms and 380 Myr for two, at a pattern speed of 20 km/s/kpc
+* The potential is fixed. Self-gravity could move or weaken the resonance, and this has not been tested
+* The held-out periods lie close to the training ones, so this does not test other kinds of disturbance
+
+**What had been seen.** The training results, and exploratory runs of the primary pair: kicks of 8 to 20 km/s, 10% forces with periods of 80 and 110 to 140 Myr, and 20% forces with periods of 80 to 150 Myr. No held-out run had been made. The first 20% runs used a coarse grid and gave errors of up to 140%. Those values cannot be trusted, because the grid was too coarse for late times.
+
+#### Numerical accuracy
+
+`scripts/stage1_forcing_convergence.py` compares each set of forced settings with a finer grid, for `jeans_central` in the 16, 19 and 21 km/s populations. The [limit](convergence.md#the-limit) is 0.002 km/s/Myr. Largest change:
+
+| Settings | Force | Period (Myr) | Compared up to (Myr) | Change (km/s/Myr) |
+|---|---|---|---|---|
+| Training | 10% | 110 | 1,500 | 0.0004 |
+| Held-out | 10% | 95 | 1,500 | 0.0009 |
+| Held-out | 10% | 105 | 1,500 | under 0.0001 |
+| Stress test | 20% | 110 | 900 | 0.0006 |
+| Stress test | 20% | 130 | 900 | 0.0019 |
+
+* **All are within the limit,** the last one narrowly. Snapshots were compared every 100 Myr, or every 50 for the stress test
+* **The earlier settings were not.** At 10% and 110 Myr, the coarse training grid differed by 0.042 from the held-out one. The earlier held-out grid changed by 0.0038 at 95 Myr. Both were made finer
+* **The held-out period of 100 Myr was not run.** Its accuracy is judged from the periods on either side
+* **The stress test stops at 900 Myr,** because later times need much finer velocities
+* **Closer to resonance it fails.** At 10% and 80 Myr, the results to 1,500 Myr did not converge with the earlier held-out grid. No run uses that period
+
+*Run at commit `6787d87`, with no random numbers. The figures for the earlier settings come from exploratory runs that were not saved.*
 
 ### Running self-gravity to 1,500 Myr
 
@@ -120,13 +163,15 @@ Straight lines between these counts suggest about 22 held-out cases from the thr
 
 ## Training-only results
 
-Across the 66 training runs (times `t ≥ 100` Myr, two-sided averages at 400 and 800 pc), with the coarse settings:
+Across the 72 training runs (times `t ≥ 100` Myr, two-sided averages at 400 and 800 pc), with the coarse settings:
 
-* Records: **6,648 disturbed**, **600 steady**
+* Records: **6,996 disturbed**, **600 steady**
 * Largest steady-state `jeans_central` population difference: **2.59%**, with self-gravity. It is 0.86% up to 600 Myr, 1.64% from 600 to 1,200 Myr, and 2.59% after that. The coarse settings of these runs, such as `n_particles = 25,000`, are the likely cause. **Late self-gravity results at these settings are only a trial**
-* Area under the receiver operating characteristic curve (ROC AUC) for `|e| > 10%`: **0.982** (cold), **0.859** (hot)
+* Area under the receiver operating characteristic curve (ROC AUC) for `|e| > 10%`: **0.972** (cold), **0.811** (hot)
 
 These results replace those of a version whose self-gravity runs all stopped at 600 Myr, with snapshots every 40 Myr. They are now every 50 Myr, which divides both durations. The earlier results had been seen. No decision rule was changed
+
+They also include the 110 and 130 Myr [spiral forces](#spiral-forces-close-to-resonance), and a finer grid for all forced runs in the fixed potential. Before that, the primary pair had an error reduction of 27.6% and a detection rate of 67.6%, and the 12 and 25 km/s pair had 21.7% and 78.8%
 
 ### Against model 9
 
@@ -134,13 +179,14 @@ This is what the decision rules score. Model 9 is the 19 km/s population average
 
 | Pair (km/s) | Error reduction | Cases with `|e| > 10%` | Detection at 5% | Disturbed false alarms | Verdict on detection |
 |---|---|---|---|---|---|
-| 12 and 25 | 21.7% | 33 of 2,210 | 78.8% | 15.5% | fail |
-| 16 and 21 (primary) | 27.6% | 37 of 2,216 | 67.6% | 2.4% | fail |
-| 19 and 37 | 69.4% | 37 of 2,216 | 100% | 2.5% | pass |
+| 12 and 25 | 19.2% | 36 of 2,326 | 75.0% | 15.4% | fail |
+| 16 and 21 (primary) | 24.9% | 40 of 2,332 | 65.0% | 2.3% | fail |
+| 19 and 37 | 57.8% | 40 of 2,332 | 92.5% | 2.5% | pass |
 
-* The primary pair passes the error-reduction rule by 7.6 percentage points and fails the detection rule. Either rule is enough to continue
+* The primary pair passes the error-reduction rule by 4.9 percentage points and fails the detection rule. Either rule is enough to continue
+* The 12 and 25 km/s pair now just misses the error-reduction rule. It passed by 1.7 points before the short periods were added. It does not decide Stage 1
 * The 19 and 37 pair contains the model 9 population itself, so its difference is tied to the error by construction. Do not treat its scores as evidence that it is the better test
-* Every breathing bin of the primary pair with any cases is inconclusive, with 5 to 16 high-error cases. The 5 to 8 km/s/kpc bin [has none](#catalogue-choices-and-rejected-alternatives-94)
+* Every breathing bin of the primary pair with any cases is inconclusive, with 6 to 18 high-error cases. The 5 to 8 km/s/kpc bin [has none](#catalogue-choices-and-rejected-alternatives-94)
 * An earlier version of the held-out settings, with self-gravity to 600 Myr, gave error reductions of 21.0%, 26.8% and 67.2% on the training runs, and the same verdicts over all gradients. This has not been repeated with the present settings, which take hours
 
 ### With and without late self-gravity
@@ -149,13 +195,27 @@ Condition 3 [above](#running-self-gravity-to-1500-myr) asks for the rules to be 
 
 | Pair (km/s) | Error reduction | Cases with `|e| > 10%` | Detection at 5% | Disturbed false alarms | Verdict on detection |
 |---|---|---|---|---|---|
-| 12 and 25 | 21.8% | 33 of 2,168 | 78.8% | 15.8% | fail |
-| 16 and 21 (primary) | 27.7% | 37 of 2,174 | 67.6% | 2.5% | fail |
-| 19 and 37 | 69.7% | 37 of 2,174 | 100% | 2.6% | pass |
+| 12 and 25 | 19.3% | 36 of 2,284 | 75.0% | 15.7% | fail |
+| 16 and 21 (primary) | 25.0% | 40 of 2,290 | 65.0% | 2.4% | fail |
+| 19 and 37 | 57.9% | 40 of 2,290 | 92.5% | 2.6% | pass |
 
 **No verdict changes.** None of the late records has an error above 10%. These are training runs at coarse settings, so the check must be repeated on the held-out runs. The held-out script does this.
 
-*Training results on this page: `scripts/stage1_training_design.py` at commit `305b1c7`.*
+*Training results on this page: `scripts/stage1_training_design.py` at commit `6787d87`.*
+
+### Spiral-force stress test
+
+These runs are [not part of the decision](#spiral-forces-close-to-resonance), so they have no verdict. The error is that of model 9.
+
+| Pair (km/s) | Error reduction | Cases with `|e| > 10%` | Detection at 5% | Disturbed false alarms | Largest error |
+|---|---|---|---|---|---|
+| 12 and 25 | 11.5% | 142 of 410 | 74.6% | 47.8% | 47% |
+| 16 and 21 (primary) | 18.4% | 142 of 410 | 46.5% | 14.6% | 47% |
+| 19 and 37 | 36.3% | 142 of 410 | 66.2% | 33.2% | 47% |
+
+* **At 5 to 8 km/s/kpc, the primary pair has 48 cases.** The largest error is 28%. Of these, 16 are above 10%, from 4 periods, and the 5% flag catches 9 of them. That is too few for a verdict under the Stage 1 rules
+* **The primary pair misses over half of the large errors.** Under sustained forcing close to resonance, agreement between these two populations is weak evidence of a small error
+* **A large error does not need a large gradient at the same moment.** Errors reach 45% below 1 km/s/kpc, as the breathing reverses
 
 ### Case counts per breathing-gradient bin (`#94`)
 
@@ -163,9 +223,9 @@ Gradients $|\partial u / \partial z|$ are fitted linearly across $|z| \le 800$ p
 
 | Gradient bin (km/s/kpc) | Total records | Cold `|e| > 10%` | Hot `|e| > 10%` | 95% Wilson width (at 80% det., cold) |
 |---|---|---|---|---|
-| 0 to 1 | 6,108 | 145 | 5 | 0.129 |
-| 1 to 2 | 388 | 83 | 15 | 0.172 |
-| 2 to 5 | 132 | 57 | 11 | 0.202 |
+| 0 to 1 | 6,270 | 151 | 7 | 0.127 |
+| 1 to 2 | 522 | 84 | 15 | 0.170 |
+| 2 to 5 | 184 | 61 | 14 | 0.197 |
 | 5 to 8 | 14 | 12 | 4 | 0.401 |
 | > 8 | 6 | 5 | 3 | 0.588 |
 
@@ -173,15 +233,15 @@ The stronger kicks did not fill the 5 to 8 bin. A kick leaves that gradient only
 
 ### Detection rate and false-positive rates (`#89`, `#122`)
 
-Cold and hot populations, disturbed training records (`n = 6,648`, `n_high = 302` cold, `38` hot):
+Cold and hot populations, disturbed training records (`n = 6,996`, `n_high = 313` cold, `43` hot):
 
 | Threshold $T$ | Cold det. rate (`|e| > 10%`) | Disturbed-but-accurate FPR (cold) | Hot det. rate (`|e| > 10%`) | Disturbed-but-accurate FPR (hot) |
 |---|---|---|---|---|
-| 2% | 97.0% | 15.9% | 76.3% | 19.2% |
-| 3% | 96.4% | 9.4% | 73.7% | 13.0% |
-| 5% | 94.0% | 4.0% | 63.2% | 7.8% |
-| 8% | 84.1% | 0.9% | 50.0% | 4.4% |
-| 10% | 68.9% | 0.3% | 36.8% | 3.2% |
+| 2% | 95.8% | 16.4% | 72.1% | 19.6% |
+| 3% | 94.6% | 9.6% | 67.4% | 13.1% |
+| 5% | 92.0% | 4.0% | 58.1% | 7.7% |
+| 8% | 81.5% | 0.9% | 44.2% | 4.2% |
+| 10% | 66.8% | 0.3% | 32.6% | 3.1% |
 
 Analytical steady-state false-positive rates (folded-normal exceedance with benchmark Jeans difference standard error `0.04 √(10,000 / N)`):
 
@@ -200,12 +260,12 @@ When populations agree within $X\%$, the true error on disturbed training record
 
 | Cap $X$ | Cases below | Cold $Y_{90}$ | Cold $Y_{95}$ | Cold $Y_{\max}$ | Hot $Y_{90}$ | Hot $Y_{95}$ | Hot $Y_{\max}$ |
 |---|---|---|---|---|---|---|---|
-| 2% | 5,347 (80.4%) | 1.8% | 2.3% | 28.0% | 0.9% | 1.3% | 28.7% |
-| 5% | 6,110 (91.9%) | 3.0% | 4.1% | 28.0% | 1.1% | 1.7% | 28.7% |
-| 10% | 6,424 (96.6%) | 4.0% | 6.3% | 37.1% | 1.2% | 2.0% | 28.7% |
-| 15% | 6,527 (98.2%) | 4.4% | 7.2% | 37.1% | 1.3% | 2.2% | 28.7% |
+| 2% | 5,599 (80.0%) | 2.0% | 2.6% | 28.0% | 1.1% | 1.9% | 28.7% |
+| 5% | 6,438 (92.0%) | 3.2% | 4.5% | 28.0% | 1.4% | 2.5% | 28.7% |
+| 10% | 6,768 (96.7%) | 4.3% | 6.5% | 37.1% | 1.6% | 2.9% | 28.7% |
+| 15% | 6,874 (98.3%) | 4.7% | 7.4% | 37.1% | 1.6% | 3.1% | 28.7% |
 
-Agreement within 2% keeps 95% of hot errors below 1.3%, yet the worst missed error reaches **28.7%**. This table is for the cold and hot populations. It has not been made for model 9.
+Agreement within 2% keeps 95% of hot errors below 1.9%, yet the worst missed error reaches **28.7%**. This table is for the cold and hot populations. It has not been made for model 9.
 
 ### Model 8 velocity-test benchmark (400 pc fixed potential)
 
@@ -227,22 +287,22 @@ For the 25 km/s population, Model 8’s sampling error at `N = 35k` is **7.5%**,
 
 `population_error_budget()` combines four fractional error terms in quadrature at 400 pc (`N = 35,000` stars):
 
-* **Disequilibrium RMS** measured from the disturbed training runs: 4.34% (12 km/s), 2.42% (16 km/s), 1.64% (19 km/s), 1.30% (21 km/s), 0.89% (25 km/s), 0.34% (37 km/s).
+* **Disequilibrium RMS** measured from the disturbed training runs: 4.26% (12 km/s), 2.42% (16 km/s), 1.67% (19 km/s), 1.37% (21 km/s), 1.00% (25 km/s), 0.65% (37 km/s).
 * **Tilt residual** using `dualgrav.tilt.aligned_cross_term` with $\sigma_R = 2\sigma_z$, $R_\odot = 8{,}200$ pc, $h_\nu = h_C = 2{,}500$ pc, scaled by the uncorrected fraction `tilt_fraction`.
 * **Selection error** growing linearly above 15 km/s at `selection_slope_per_10kms` per 10 km/s.
 * **Sampling error** `0.02 × (σ / 12) × √(10,000 / N)`.
 
 | `tilt_fraction` | Selection slope (/ 10 km/s) | Chosen $\sigma$ (km/s) | Chosen total RMS | Fixed 25 km/s RMS |
 |---|---|---|---|---|
-| 0.0 | 0.00 | 21.0 | 2.28% | 2.40% |
-| 0.0 | 0.02 | 19.0 | 2.49% | 3.12% |
-| 0.0 | 0.05 | 16.0 | 2.86% | 5.55% |
-| 0.1 | 0.00 | 21.0 | 2.30% | 2.43% |
-| 0.1 | 0.02 | 19.0 | 2.50% | 3.15% |
-| 0.3 | 0.00 | 21.0 | 2.44% | 2.70% |
-| 0.3 | 0.02 | 19.0 | 2.59% | 3.36% |
-| 0.5 | 0.00 | 19.0 | 2.64% | 3.16% |
-| 0.5 | 0.05 | 16.0 | 2.98% | 5.92% |
+| 0.0 | 0.00 | 21.0 | 2.32% | 2.44% |
+| 0.0 | 0.02 | 19.0 | 2.51% | 3.16% |
+| 0.0 | 0.05 | 16.0 | 2.85% | 5.56% |
+| 0.1 | 0.00 | 21.0 | 2.33% | 2.48% |
+| 0.1 | 0.02 | 19.0 | 2.52% | 3.18% |
+| 0.3 | 0.00 | 21.0 | 2.48% | 2.74% |
+| 0.3 | 0.02 | 19.0 | 2.61% | 3.39% |
+| 0.5 | 0.00 | 19.0 | 2.66% | 3.20% |
+| 0.5 | 0.05 | 16.0 | 2.98% | 5.94% |
 
 The choice runs from **16 to 21 km/s** with the assumed tilt and selection, and depends on the mix of kicks in the training set. At the nominal values (`tilt_fraction = 0.30`, slope 0.02) it is **19 km/s**. Report the fixed **25 km/s** population alongside it in every comparison.
 
@@ -259,7 +319,7 @@ The rules are in [Stage 1 decision](../study/stages.md#stage-1-decision). `decis
 What counts against it:
 
 * **It was chosen after its training scores were seen.** It was not chosen blind
-* **It does not make Stage 1 harder to pass.** It fails the detection rule on training runs, where 12 and 25 also fails. It passes the error-reduction rule by a wider margin than 12 and 25 does (27.6% against 21.7%)
+* **It does not make Stage 1 harder to pass.** It fails the detection rule on training runs, where 12 and 25 also fails. It passes the error-reduction rule by a wider margin than 12 and 25 does (24.9% against 19.2%)
 * **It exists near the plane only.** At 800 pc the two halves do not differ in dispersion, but the decision pools 400 and 800 pc. The 800 pc cases therefore rest on a pair that the data do not supply
 * **The dispersions depend on the catalogue** ([data page](../study/data.md#velocity-dispersion))
 
@@ -267,7 +327,7 @@ What counts against it:
 
 * **The false-alarm limit.** The earlier plan had one limit of 5%. The 10% limit on disturbed cases is looser
 * **The minimum case count.** At 30 cases and 80% detection, the 95% Wilson interval is 0.63 to 0.90, so a pass does not show that the rate is above 80%. Snapshots of one run are not independent, so the interval is too narrow. The 5-disturbance rule limits this, and is a judgement
-* **Close to the minimum.** The primary pair has 37 training cases above 10%, from 6 disturbances. The held-out split has [extra kicks](#extra-held-out-kicks) for this reason, but its test may still be inconclusive
+* **Close to the minimum.** The primary pair has 40 training cases above 10%, from 8 disturbances. The held-out split has [extra kicks](#extra-held-out-kicks) for this reason, but its test may still be inconclusive
 * **Model 3 and 9.** Use `population_error_budget` at `tilt_fraction = 0.30` and a selection slope of 0.02 per 10 km/s, and redo it with measured values in Stage 3
 
 ### Changing a choice

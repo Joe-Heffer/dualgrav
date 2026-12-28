@@ -263,6 +263,14 @@ uv run python scripts/stage1_training_design.py
 
 Runs only the `train` split of `dualgrav.calibration.build_stage1_1d_design`. Held-out runs remain locked until human review of #89, #94 and #122 and a Zenodo v0.2.0 tag. Writes `stage1_training_design/stage1_training_design.json` (see [Stage 1 design](../methods/stage1-design.md)).
 
+## Stage 1 spiral-force accuracy
+
+```sh
+uv run python scripts/stage1_forcing_convergence.py
+```
+
+Compares the settings of the forced runs with finer grids, using no held-out parameter. Takes about two minutes. Writes `stage1_forcing_convergence/stage1_forcing_convergence.json` (see [Stage 1 design](../methods/stage1-design.md#numerical-accuracy)).
+
 ## Stage 1 held-out runs
 
 ```sh
