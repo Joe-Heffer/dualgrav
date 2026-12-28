@@ -12,6 +12,7 @@ import argparse
 import csv
 import json
 import os
+from collections.abc import Callable, Sequence
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict, replace
 from functools import partial
@@ -95,6 +96,9 @@ WRONG_SHAPES = tuple(
     for scale in WRONG_SCALE_HEIGHTS
     for name in (MAIN, "fit_disc_halo", "jeans_wide")
 )
+
+
+Estimate = Callable[..., dict[str, NDArray]]
 
 
 def height_grid(step: float = HEIGHT_STEP) -> NDArray[np.float64]:
@@ -192,9 +196,11 @@ def all_estimates(
     return result
 
 
-def smooth_steady(shares: dict[float, float], at_plane: bool) -> NDArray:
+def smooth_steady(
+    shares: dict[float, float], at_plane: bool, step: float = HEIGHT_STEP
+) -> NDArray:
     """Return a steady population on the grid, as weights that add up to 1."""
-    z, v = np.meshgrid(height_grid(), FIXED_GRID.velocities, indexing="ij")
+    z, v = np.meshgrid(height_grid(step), FIXED_GRID.velocities, indexing="ij")
     total = np.zeros_like(z)
     for sigma, share in shares.items():
         f = isothermal(z, v, sigma, POTENTIAL)
@@ -224,9 +230,9 @@ def steady_cases() -> dict[str, dict[str, tuple[dict[float, float], bool]]]:
     return cases
 
 
-def grid_points() -> tuple[NDArray, NDArray]:
+def grid_points(step: float = HEIGHT_STEP) -> tuple[NDArray, NDArray]:
     """Return the height and velocity of every point of the smooth model."""
-    z, v = np.meshgrid(height_grid(), FIXED_GRID.velocities, indexing="ij")
+    z, v = np.meshgrid(height_grid(step), FIXED_GRID.velocities, indexing="ij")
     return z.ravel(), v.ravel()
 
 
@@ -291,15 +297,21 @@ def one_mock(
     return np.array([found[name] for name in ESTIMATORS])
 
 
-def fixed_kick(name: str) -> tuple[NDArray, NDArray]:
+def fixed_kick(
+    name: str,
+    grid: Grid = FIXED_GRID,
+    estimate: Estimate = all_estimates,
+    names: Sequence[str] = ESTIMATORS,
+) -> tuple[NDArray, NDArray]:
     """Follow both populations after a kick, without noise, in the fixed potential.
 
     Returns:
         Times in Myr, and estimates as multiples of the truth, with axes (time,
         population, estimator, height).
     """
-    z, v = grid_points()
-    grid = FIXED_GRID
+    z, v = (
+        x.ravel() for x in np.meshgrid(height_grid(), grid.velocities, indexing="ij")
+    )
     n_outputs = round(grid.t_max / grid.t_output)
     every = round(grid.t_output / grid.dt)
     rows: list[list[list[NDArray]]] = []
@@ -307,13 +319,16 @@ def fixed_kick(name: str) -> tuple[NDArray, NDArray]:
         rows.append([])
         for sigma in SIGMAS.values():
             f = isothermal(z0, v0 - KICKS[name](z0), sigma, POTENTIAL)
-            found = all_estimates(z, v, POTENTIAL, f)
-            rows[-1].append([found[k][:, 0] for k in ESTIMATORS])
+            found = estimate(z, v, POTENTIAL, f)
+            rows[-1].append([found[k][:, 0] for k in names])
     return np.arange(n_outputs + 1) * grid.t_output, np.array(rows)
 
 
 def self_gravity_kick(
-    name: str | None, grid: Grid = SELF_GRAVITY_GRID
+    name: str | None,
+    grid: Grid = SELF_GRAVITY_GRID,
+    estimate: Estimate = all_estimates,
+    names: Sequence[str] = ESTIMATORS,
 ) -> tuple[NDArray, NDArray]:
     """Do the same in a disc that moves in its own gravity.
 
@@ -333,8 +348,8 @@ def self_gravity_kick(
         rows.append([])
         for sigma in SIGMAS.values():
             f = run.snapshots[sigma].f[i].ravel()
-            found = all_estimates(z.ravel(), v.ravel(), start, f)
-            rows[-1].append([found[k][:, 0] for k in ESTIMATORS])
+            found = estimate(z.ravel(), v.ravel(), start, f)
+            rows[-1].append([found[k][:, 0] for k in names])
     return next(iter(run.snapshots.values())).times, np.array(rows)
 
 

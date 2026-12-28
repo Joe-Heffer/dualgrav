@@ -14,12 +14,14 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 import numpy as np
+from numpy.polynomial import legendre
 from numpy.typing import NDArray
-from scipy.optimize import minimize_scalar, root
+from scipy.optimize import brentq, minimize_scalar, nnls, root
 from scipy.special import logsumexp, softmax
 
 from dualgrav.estimators import _window
 from dualgrav.potentials import KuijkenGilmorePotential, Potential
+from dualgrav.units import KMS_TO_PC_PER_MYR
 
 
 @dataclass(frozen=True)
@@ -214,6 +216,221 @@ def jeans_strength(
         errors.append(np.sqrt(w @ (pulls - strength * patterns) ** 2) / abs(total))
     # The two sides share no stars, so their errors are independent.
     return float(np.mean(strengths)), float(np.linalg.norm(errors) / len(errors))
+
+
+def _mixture_shares(
+    density: NDArray[np.float64], share: NDArray[np.float64], start: NDArray[np.float64]
+) -> NDArray[np.float64]:
+    """Find the most likely shares of known densities, none of them negative.
+
+    The loss is convex, so Newton's method finds a minimum. Each step solves the local
+    quadratic with every share at or above zero.
+
+    Args:
+        density: Density of each part at each star, with axes (star, part).
+        share: Weight of each star. Adds up to one.
+        start: First guess at the shares.
+
+    Raises:
+        RuntimeError: If the steps do not settle.
+    """
+
+    def loss(x: NDArray[np.float64]) -> float:
+        return float(x.sum() - share @ np.log(density @ x))
+
+    x, value = start, loss(start)
+    for _ in range(100):
+        pull = share / (density @ x)
+        slope = 1 - pull @ density
+        curve = (density * (pull**2 / share)[:, None]).T @ density
+        curve[np.diag_indices_from(curve)] += 1e-10 * np.trace(curve)
+        root_curve = np.linalg.cholesky(curve)
+        wanted = np.linalg.solve(root_curve, curve @ x - slope)
+        step = nnls(root_curve.T, wanted)[0] - x
+        # Neighbouring parts are nearly alike, so their shares are poorly known. The
+        # gain that is left is not, and it says when to stop.
+        if -(slope @ step) < 1e-13:
+            return x / x.sum()
+        size = 1.0
+        while (new := loss(x + size * step)) > value + 1e-4 * size * (slope @ step):
+            size /= 2
+            if size < 1e-10:
+                # The loss is flat to rounding.
+                return x / x.sum()
+        x, value = x + size * step, new
+    raise RuntimeError("the shares of the mixture did not settle")
+
+
+MIXTURE_SIGMAS_KMS = tuple(float(s) for s in np.geomspace(8.0, 80.0, 35))
+"""Dispersions of the parts in ``fit_mixture``. Each is 1.07 times the last.
+
+With steps of 1.23, a population between two of them is up to 3% wrong."""
+
+
+def fit_mixture(
+    z: NDArray[np.float64],
+    v: NDArray[np.float64],
+    potential: Potential,
+    height_range: tuple[float, float],
+    weights: NDArray[np.float64] | None = None,
+    noise_variance: NDArray[np.float64] | None = None,
+    sigmas_kms: Sequence[float] = MIXTURE_SIGMAS_KMS,
+) -> tuple[float, float]:
+    """Find the strength of a known potential from a mixture of isothermal parts.
+
+    Every part is steady in the same potential, so any mixture is steady too. The
+    dispersions are fixed, and the share of each part is fitted, along with the
+    strength. A population whose dispersion rises with height can then be described,
+    which ``fit_isothermal`` cannot do.
+
+    Both sides of the plane are used. As in ``fit_isothermal``, losing the same share
+    of stars at every height on one side has no effect on the densities, and the mean
+    velocity is a straight line in height.
+
+    Args:
+        z: Heights in pc. Stars outside the range are ignored.
+        v: Vertical velocities in pc/Myr.
+        potential: Potential whose strength is found.
+        height_range: Smallest and largest distance from the plane in pc.
+        weights: Number of stars that each entry stands for. The default is one.
+        noise_variance: Variance of the measurement error in each velocity, in
+            (pc/Myr)². It widens each part. The default is no error.
+        sigmas_kms: Dispersions of the parts in km/s.
+
+    Returns:
+        The strength and its standard error. The error is from the curvature of the
+        likelihood, with the shares fitted again at each strength. It takes the model
+        to be right.
+    """
+    low, high = height_range
+    distance = np.abs(z)
+    w = np.ones_like(z) if weights is None else weights
+    inside = (distance > low) & (distance < high) & (w > 0)
+    z, v, distance, w = z[inside], v[inside], distance[inside], w[inside]
+    total = w.sum()
+    share = w / total
+
+    variance = (np.asarray(sigmas_kms) * KMS_TO_PC_PER_MYR) ** 2
+    noise = 0.0 if noise_variance is None else np.asarray(noise_variance)[inside, None]
+    spread = variance + noise
+    squares = _residuals(z, v, w) ** 2
+    velocity_part = -squares[:, None] / (2 * spread) - np.log(spread) / 2
+    step = (high - low) / 1000
+    grid = np.arange(low + step / 2, high, step)
+    zero = potential.potential(low)
+    phi = (potential.potential(distance) - zero)[:, None] / variance
+    phi_grid = (potential.potential(grid) - zero)[:, None] / variance
+    shares = np.full(variance.size, 1 / variance.size)
+
+    def slope(strength: float) -> float:
+        """Slope of the mean log likelihood, with the best shares."""
+        nonlocal shares
+        # The slope through the shares is zero, because they are at their best.
+        exponent = -strength * phi_grid
+        log_size = logsumexp(exponent, axis=0)
+        mean = (phi_grid * np.exp(exponent - log_size)).sum(axis=0)
+        log_density = velocity_part - strength * phi - log_size
+        log_density -= log_density.max(axis=1, keepdims=True)
+        density = np.exp(log_density)
+        # Shares of zero can stay there, so each fit starts with a little of each.
+        shares = _mixture_shares(density, share, 0.99 * shares + 0.01 / shares.size)
+        parts = density * shares
+        chance = parts / parts.sum(axis=1, keepdims=True)
+        return float(share @ ((mean - phi) * chance).sum(axis=1))
+
+    best = float(brentq(slope, 0.2, 4.0, xtol=1e-6))
+    change = 0.01
+    curvature = (slope(best - change) - slope(best + change)) / (2 * change)
+    return best, float(1 / np.sqrt(total * curvature))
+
+
+def _legendre_slopes(x: NDArray[np.float64], order: int) -> NDArray[np.float64]:
+    """Return the derivative of each Legendre polynomial, with axes (x, order)."""
+    return np.column_stack(
+        [legendre.legval(x, legendre.legder(c)) for c in np.eye(order + 1)]
+    )
+
+
+def jeans_smooth(
+    z: NDArray[np.float64],
+    v: NDArray[np.float64],
+    potential: Potential,
+    height_range: tuple[float, float],
+    orders: tuple[int, int],
+    weights: NDArray[np.float64] | None = None,
+    noise_variance: NDArray[np.float64] | None = None,
+) -> tuple[float, float]:
+    """Find the strength of a known potential from smooth density and dispersion.
+
+    On each side of the plane, ln ν and σ² are polynomials in height, fitted by
+    maximum likelihood and by least squares. The vertical Jeans equation then gives
+    A a(z) = dσ²/dz + σ² dlnν/dz, and A is the least-squares fit of a(z) to that over
+    the stars. The two sides count equally, as in ``jeans_strength``.
+
+    Unlike ``jeans_strength``, stars near the ends of the range keep their full
+    weight. The price is a bias if the polynomials do not have the right shape.
+
+    Args:
+        z: Heights in pc. Stars outside the range are ignored.
+        v: Vertical velocities in pc/Myr.
+        potential: Potential whose strength is found.
+        height_range: Smallest and largest distance from the plane in pc.
+        orders: Order of the polynomial for ln ν, and for σ².
+        weights: Number of stars that each entry stands for. The default is one.
+        noise_variance: Variance of the measurement error in each velocity, in
+            (pc/Myr)². It is subtracted, because errors add to ⟨v²⟩.
+
+    Returns:
+        The strength and its standard error from sampling noise.
+    """
+    low, high = height_range
+    middle, half = (low + high) / 2, (high - low) / 2
+    step = 2 / 4000
+    grid = np.arange(-1 + step / 2, 1, step)
+    density_order, variance_order = orders
+    # Legendre polynomials keep the fits well conditioned. The constant in ln ν has
+    # no effect, so it is left out.
+    keep = np.eye(density_order + 1)[1:]
+    phi = np.array([legendre.legval(grid, c) for c in keep])
+    all_weights = np.ones_like(z) if weights is None else weights
+    strengths, errors = [], []
+    for side in (-1, 1):
+        inside = (side * z > low) & (side * z < high)
+        w = all_weights[inside]
+        total = w.sum()
+        x = (side * z[inside] - middle) / half
+        squares = _residuals(x, v[inside], w) ** 2
+        if noise_variance is not None:
+            squares = squares - np.asarray(noise_variance, dtype=float)[inside]
+
+        shape = legendre.legvander(x, density_order)[:, 1:]
+        mean = w @ shape / total
+        exponents, curvature = _density_exponents(mean, phi)
+        rise = legendre.legvander(x, variance_order)
+        gram = (rise * w[:, None]).T @ rise / total
+        coefficients = np.linalg.solve(gram, (w * squares) @ rise / total)
+
+        rise_slope = _legendre_slopes(x, variance_order) / half
+        shape_slope = _legendre_slopes(x, density_order) / half
+        variance = rise @ coefficients
+        density_slope = -shape_slope[:, 1:] @ exponents
+        # Gravity seen from the plane outwards, which is negative.
+        a = side * potential.acceleration(z[inside])
+        pull = rise_slope @ coefficients + variance * density_slope
+        size = w @ a**2
+        strength = (w * a) @ pull / size
+
+        # Effect of each star on A: directly, through σ² and through the density.
+        by_variance = (w * a) @ (rise_slope + rise * density_slope[:, None])
+        by_density = -(w * a * variance) @ shape_slope[:, 1:]
+        effect = a * (pull - strength * a)
+        effect += (squares - variance) * (
+            rise @ np.linalg.solve(gram, by_variance) / total
+        )
+        effect -= (shape - mean) @ np.linalg.solve(curvature, by_density) / total
+        strengths.append(strength)
+        errors.append(np.sqrt(w @ effect**2) / size)
+    return float(np.mean(strengths)), float(np.linalg.norm(errors) / 2)
 
 
 def _fit_strengths(

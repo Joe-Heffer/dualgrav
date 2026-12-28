@@ -8,7 +8,12 @@ import pytest
 
 from dualgrav.dynamics import leapfrog
 from dualgrav.estimators import _window, jeans_from_stars
-from dualgrav.fullheight import fit_isothermal, jeans_strength
+from dualgrav.fullheight import (
+    fit_isothermal,
+    fit_mixture,
+    jeans_smooth,
+    jeans_strength,
+)
 from dualgrav.mock import draw_isothermal
 from dualgrav.populations import isothermal
 from dualgrav.potentials import DiscHaloPotential
@@ -17,6 +22,7 @@ from dualgrav.units import KMS_TO_PC_PER_MYR
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 from full_height_table import in_range_shares, outside_slice, smooth_steady
+from tracer_counts import summary
 
 POTENTIAL = DiscHaloPotential()
 DISC = DiscHaloPotential(halo_density=0.0)
@@ -25,10 +31,10 @@ RANGE = (200.0, 1200.0)
 SIGMAS = [19.0, 37.0]
 
 
-def smooth(*sigmas):
+def smooth(*sigmas, step=10.0, n_v=601):
     """Return a steady model on a grid, as heights, velocities and weights."""
-    side = np.arange(205.0, 1200.0, 10.0)
-    z, v = np.meshgrid(np.append(-side, side), np.linspace(-240, 240, 601))
+    side = np.arange(200.0 + step / 2, 1200.0, step)
+    z, v = np.meshgrid(np.append(-side, side), np.linspace(-240, 240, n_v))
     f = sum(isothermal(z, v, sigma, POTENTIAL) for sigma in sigmas)
     return z.ravel(), v.ravel(), f.ravel()
 
@@ -231,3 +237,87 @@ def test_noise_variance_removes_bias_and_matches_scatter():
             n_repeats
         )
         assert estimates.std(ddof=1) == pytest.approx(quoted.mean(), rel=0.12)
+
+
+def test_flexible_estimates_recover_steady_potentials():
+    """Isothermal and mixed populations. Limits allow for the shape of each model."""
+    for sigmas in ([19.0], [37.0], [16.0, 40.0]):
+        # A coarse height step biases the slopes of high-order polynomials.
+        z, v, f = smooth(*sigmas, step=2.5, n_v=151)
+        kept = f > 1e-9 * f.max()
+        z, v, f = z[kept], v[kept], f[kept] / f.max()
+        assert fit_mixture(z, v, POTENTIAL, RANGE, f)[0] == pytest.approx(1, abs=5e-3)
+        smoothed, _ = jeans_smooth(z, v, POTENTIAL, RANGE, (7, 6), f)
+        assert smoothed == pytest.approx(1, abs=5e-3)
+    # The false version: one dispersion cannot describe the last population.
+    assert abs(fit_isothermal(z, v, [POTENTIAL], RANGE, f).strengths[0] - 1) > 0.02
+
+
+def test_flexible_estimates_scale_with_the_potential():
+    # Twice the assumed pull must give half the strength.
+    stars = draw_isothermal(8000, 25.0, POTENTIAL, np.random.default_rng(5))
+    double = DiscHaloPotential(2 * POTENTIAL.surface_density, 250.0, 0.0168)
+    for estimate in (
+        lambda p: fit_mixture(stars.z, stars.v, p, RANGE),
+        lambda p: jeans_smooth(stars.z, stars.v, p, RANGE, (2, 1)),
+    ):
+        one, two = np.array(estimate(POTENTIAL)), np.array(estimate(double))
+        # The mixture's strength is found to about 1e-6, and its error from a step.
+        assert two[0] == pytest.approx(one[0] / 2, rel=1e-5)
+        assert two[1] == pytest.approx(one[1] / 2, rel=0.02)
+
+
+def test_flexible_error_bars_match_the_scatter_with_and_without_noise():
+    rng = np.random.default_rng(6)
+    n_repeats, results = 200, []
+    for _ in range(n_repeats):
+        stars = draw_isothermal(3000, 25.0, POTENTIAL, rng)
+        sigma_err = rng.uniform(5.0, 11.0, stars.z.size) * KMS_TO_PC_PER_MYR
+        v = stars.v + rng.normal(0.0, sigma_err)
+        results.append(
+            [
+                fit_mixture(stars.z, v, POTENTIAL, RANGE, noise_variance=sigma_err**2),
+                jeans_smooth(
+                    stars.z, v, POTENTIAL, RANGE, (2, 1), noise_variance=sigma_err**2
+                ),
+            ]
+        )
+    # The polynomials are not exact for this population, so allow for their bias.
+    z, v, f = smooth(25.0)
+    expected = [1.0, jeans_smooth(z, v, POTENTIAL, RANGE, (2, 1), f)[0]]
+    for (estimates, quoted), truth in zip(
+        np.array(results).transpose(1, 2, 0), expected, strict=True
+    ):
+        # The scatter of 200 repeats is known to about 5%.
+        assert estimates.std(ddof=1) == pytest.approx(quoted.mean(), rel=0.2)
+        offset = 4 * estimates.std() / np.sqrt(n_repeats) + 5e-3
+        assert abs(estimates.mean() - truth) < offset
+
+
+def test_tracer_summary_counts_both_sides_and_respects_limits():
+    def row(kind, height, distance, bright, stars):
+        return {
+            "kind": kind,
+            "height_from_pc": height,
+            "planar_distance_from_pc": distance,
+            "g_rvs_from": bright,
+            "stars": stars,
+        }
+
+    rows = [
+        row("clump", 200, 500, 0, 100),  # 200 to 300 pc north
+        row("clump", -300, 500, 0, 10),  # 200 to 300 pc south
+        row("clump", -200, 500, 0, 7),  # 100 to 200 pc south, so left out
+        row("giant", 200, 2000, 13, 1000),
+        row("clump", 200, 0, 0, 5),  # too near
+    ]
+    found = {
+        (r["stars_used"], r["planar_distance_to_pc"], r["g_rvs_limit"]): r
+        for r in summary(rows, {200: 0.1})
+    }
+    near = found["red_clump", 2000.0, 13]
+    assert near["stars_in_slice"] == 110
+    assert near["high_alpha_in_slice"] == 11
+    assert near["high_alpha_outside"] == 55
+    assert found["giants", 3000.0, 13]["stars_in_slice"] == 110
+    assert found["giants", 3000.0, 14]["stars_in_slice"] == 1110
