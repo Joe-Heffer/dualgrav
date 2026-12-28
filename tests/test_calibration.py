@@ -15,6 +15,7 @@ from dualgrav.calibration import (
     STAGE1_PAIRS,
     breathing_gradient_kms_kpc,
     build_stage1_1d_design,
+    build_stage1_stress_design,
     choose_baseline_population,
     conditional_upper_envelope,
     detection_metrics,
@@ -29,7 +30,12 @@ from dualgrav.units import KMS_TO_PC_PER_MYR
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 from stage1_held_out import HELD_OUT_SETTINGS
-from stage1_training_design import TRAINING_SETTINGS, without_late_self_gravity
+from stage1_training_design import (
+    STRESS_SETTINGS,
+    TRAINING_SETTINGS,
+    stress_scores,
+    without_late_self_gravity,
+)
 
 
 def test_breathing_gradient_recovers_linear_flow():
@@ -203,6 +209,52 @@ def test_stage1_1d_design_disjoint_and_guarded():
     expected_kinds = {"steady", "uniform", "breathing", "mixed", "forcing"}
     assert {s.disturbance_kind for s in train} == expected_kinds
     assert {s.disturbance_kind for s in held} == expected_kinds
+
+
+def test_stress_test_is_apart_from_the_decision():
+    main = build_stage1_1d_design()
+    stress = build_stage1_stress_design()
+    assert {s.run_id for s in main}.isdisjoint({s.run_id for s in stress})
+    assert {s.seed for s in main}.isdisjoint({s.seed for s in stress})
+    assert max(s.amplitude for s in main if s.disturbance_kind == "forcing") < min(
+        s.amplitude for s in stress
+    )
+    assert {s.duration_myr for s in stress} == {STRESS_SETTINGS.forced.t_max}
+    with pytest.raises(RuntimeError, match="locked"):
+        filter_runs_by_split(stress, "held_out")
+    train = {s.forcing_period_myr for s in filter_runs_by_split(stress, "train")}
+    held = {
+        s.forcing_period_myr
+        for s in filter_runs_by_split(stress, "held_out", allow_held_out=True)
+    }
+    assert train.isdisjoint(held)
+    assert min(len(train), len(held)) >= MIN_HIGH_DISTURBANCES
+
+
+def test_stress_scores_have_no_verdict():
+    base: dict[str, float | str] = {
+        "pair": "16v21",
+        "kind": "forcing",
+        "disturbance": "a",
+        "diff_jeans_central": 0.1,
+        "signed_difference": 0.1,
+        "signed_err_model9": 0.2,
+    }
+    steady = {**base, "kind": "steady", "grad_kms_kpc": 0.0}
+    records = [
+        {**base, "grad_kms_kpc": 6.0},
+        {**base, "grad_kms_kpc": 9.0},
+        steady,
+    ]
+    row = stress_scores(records, {"16v21": 2.0})["16v21"]
+    # The correction 2 x 0.1 removes the error of 0.2 exactly.
+    assert row["error_reduction"] == pytest.approx(1.0)
+    assert row["n_cases_above_gradient_limit"] == 1
+    detection = row["detection"]
+    assert isinstance(detection, dict)
+    assert detection["5_to_8"]["n_high"] == 1
+    assert "verdict" not in detection["5_to_8"]
+    assert "reduction_passes" not in row
 
 
 def test_held_out_has_enough_strong_kicks():

@@ -507,7 +507,11 @@ def build_stage1_1d_design() -> list[Stage1RunSpec]:
                 "mixed": (1.5, 3.0, 5.0, 7.0, 8.5, 9.0, 9.5),
             }
         )
-        periods = (150.0, 300.0, 600.0) if split == "train" else (100.0, 200.0, 450.0)
+        periods = (
+            (110.0, 130.0, 150.0, 300.0, 600.0)
+            if split == "train"
+            else (100.0, 200.0, 450.0)
+        )
 
         for gravity in ("fixed", "self_gravity"):
             for pair in STAGE1_PAIRS:
@@ -532,6 +536,49 @@ def build_stage1_1d_design() -> list[Stage1RunSpec]:
                     add(split, gravity, "forcing", 0.10, sg_per, pair)
 
     return specs
+
+
+STRESS_AMPLITUDE = 0.20
+"""Peak spiral force of the stress test, as a share of the disc's pull."""
+
+STRESS_DURATION_MYR = 900.0
+"""Later times need much finer velocities. See docs/methods/stage1-design.md."""
+
+
+def build_stage1_stress_design() -> list[Stage1RunSpec]:
+    """Build the spiral-force stress test, which is scored apart from Stage 1.
+
+    A spiral-like force of 20% of the disc's pull, with periods of 108 to 130 Myr,
+    keeps the breathing gradient of the primary pair near 5 to 8 km/s/kpc. No run in
+    ``build_stage1_1d_design`` does that. These runs never enter the Stage 1
+    decision. See docs/methods/stage1-design.md.
+    """
+    periods: dict[Literal["train", "held_out"], tuple[float, ...]] = {
+        "train": (110.0, 115.0, 120.0, 125.0, 130.0),
+        "held_out": (108.0, 113.0, 118.0, 123.0, 128.0),
+    }
+    first_seed = {"train": 1500, "held_out": 2500}
+    return [
+        Stage1RunSpec(
+            run_id=(
+                f"stress_{split}_fixed_forcing_a{STRESS_AMPLITUDE:g}"
+                f"_p{int(period)}_{int(pair[0])}v{int(pair[1])}"
+            ),
+            split=split,
+            gravity_model="fixed",
+            disturbance_kind="forcing",
+            amplitude=STRESS_AMPLITUDE,
+            forcing_period_myr=period,
+            duration_myr=STRESS_DURATION_MYR,
+            pair_sigmas_kms=pair,
+            heights_pc=STAGE1_HEIGHTS_PC,
+            seed=first_seed[split] + i,
+        )
+        for split, split_periods in periods.items()
+        for i, (pair, period) in enumerate(
+            (pair, period) for pair in STAGE1_PAIRS for period in split_periods
+        )
+    ]
 
 
 def filter_runs_by_split(

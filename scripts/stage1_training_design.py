@@ -27,9 +27,11 @@ from dualgrav.calibration import (
     MODEL9_SIGMA_KMS,
     PRIMARY_PAIR_KMS,
     STAGE1_HEIGHTS_PC,
+    STRESS_DURATION_MYR,
     Stage1RunSpec,
     breathing_gradient_kms_kpc,
     build_stage1_1d_design,
+    build_stage1_stress_design,
     choose_baseline_population,
     conditional_upper_envelope,
     detection_metrics,
@@ -239,12 +241,21 @@ class RunSettings:
     table_spacing_pc: float = 10.0
 
 
-# Coarse and fast, for exploring the design.
+# Coarse and fast, for exploring the design. Forced runs near 110 Myr need the finer
+# time and velocity steps.
 TRAINING_SETTINGS = RunSettings(
     fixed=Grid(n_v=601, dt=1.0, t_max=1500.0, t_output=20.0),
-    forced=Grid(n_v=481, dt=1.0, t_max=1500.0, t_output=50.0),
+    forced=Grid(n_v=1201, dt=0.5, t_max=1500.0, t_output=50.0),
     self_gravity=Grid(n_v=481, dt=1.0, t_max=1500.0, t_output=50.0),
     n_particles=25_000,
+)
+# For both halves of the stress test. The stronger force speeds stars up, so the
+# velocity grid is wider. scripts/stage1_forcing_convergence.py checks the accuracy.
+STRESS_SETTINGS = replace(
+    TRAINING_SETTINGS,
+    forced=Grid(
+        v_max=360.0, n_v=3601, dz=0.5, dt=0.5, t_max=STRESS_DURATION_MYR, t_output=20.0
+    ),
 )
 QUICK_SETTINGS = RunSettings(
     fixed=Grid(n_v=481, dt=2.0, t_max=600.0, t_output=40.0),
@@ -614,6 +625,45 @@ def decision_scores(
     return out
 
 
+def stress_scores(
+    records: list[dict[str, float | str]], coefficients: dict[str, float]
+) -> dict[str, dict[str, object]]:
+    """Describe the stress test, using correction factors from the main training runs.
+
+    There is no verdict, because the stress test is not part of the Stage 1 decision.
+    """
+    out: dict[str, dict[str, object]] = {}
+    for pair, row in decision_scores(records, coefficients).items():
+        bins = row["detection"]
+        if not isinstance(bins, dict):
+            raise TypeError("Unexpected score structure.")
+        out[pair] = {
+            "coefficient": row["coefficient"],
+            "error_reduction": row["error_reduction"],
+            "n_cases_above_gradient_limit": sum(
+                r["pair"] == pair and float(r["grad_kms_kpc"]) > MAX_MILKY_WAY_GRADIENT
+                for r in records
+            ),
+            "detection": {
+                label: {k: v for k, v in scores.items() if k != "verdict"}
+                for label, scores in bins.items()
+            },
+        }
+    return out
+
+
+def fitted_coefficients(decision: dict[str, dict[str, object]]) -> dict[str, float]:
+    """Return the correction factor of each pair."""
+    return {pair: float(str(row["coefficient"])) for pair, row in decision.items()}
+
+
+def _training_stress(decision: dict[str, dict[str, object]]) -> dict[str, object]:
+    """Run the training half of the stress test."""
+    specs = filter_runs_by_split(build_stage1_stress_design(), "train")
+    records, _ = extract_records(specs, run_configs(specs, STRESS_SETTINGS))
+    return dict(stress_scores(records, fitted_coefficients(decision)))
+
+
 def run_training_design(quick: bool = False) -> dict[str, object]:
     """Execute training-only 1D Stage 1 design runs and summarise metrics."""
     all_specs = build_stage1_1d_design()
@@ -631,6 +681,7 @@ def run_training_design(quick: bool = False) -> dict[str, object]:
     grads_all = np.array([float(r["grad_kms_kpc"]) for r in disturbed])
     steady_ind = np.array([float(r["diff_jeans_central"]) for r in steady])
 
+    decision = decision_scores(records)
     thresholds = (0.02, 0.03, 0.05, 0.08, 0.10)
     pot = DiscHaloPotential()
 
@@ -644,7 +695,8 @@ def run_training_design(quick: bool = False) -> dict[str, object]:
             "max_steady_diff_jc": float(np.max(steady_ind)) if steady_ind.size else 0.0,
             "quick": quick,
         },
-        "decision": decision_scores(records),
+        "decision": decision,
+        "stress_test": {} if quick else _training_stress(decision),
         "decision_without_late_self_gravity": decision_scores(
             without_late_self_gravity(records)
         ),
@@ -717,6 +769,9 @@ def _print_summary(result: dict[str, object]) -> None:
 
     print("\nProposed decision rules, against model 9:")
     print(json.dumps(result["decision"], indent=1))
+
+    print("\nSpiral-force stress test, not part of the decision:")
+    print(json.dumps(result["stress_test"], indent=1))
 
     gbins = result["gradient_bins"]
     if isinstance(gbins, list):
