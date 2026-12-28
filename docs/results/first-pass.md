@@ -101,6 +101,7 @@ Low-α stars in the sample are further from the Galactic centre than high-α sta
 | +400 | 8,349 | 8,098 | 251 ± 11 | −0.136 ± 0.026 | −9.2 ± 1.7% |
 | +800 | 8,355 | 8,148 | 208 ± 16 | −0.140 ± 0.028 | −7.7 ± 1.5% |
 
+* **This table is older than the present method.** It takes the whole pull to fall on 2.6 kpc. The [method](../methods/first-pass-jeans.md#different-mean-radii) now lets the halo’s part fall more slowly, which will make these differences smaller. The table has not been remade yet
 * **This is larger than the 1% guessed before it was measured,** and larger than the differences of a few per cent that the study looks for.
 * **It is far below the present noise,** which is 0.61 to 0.79.
 * **It has the opposite sign to the gap at +400 pc,** so it does not explain it.
