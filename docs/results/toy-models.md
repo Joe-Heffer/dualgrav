@@ -119,7 +119,7 @@ A 2 km/s breathing kick, with self-gravity, against the [early table](early-chec
 
 The [numerical settings](../methods/convergence.md#proposed-settings-for-300-to-600-myr) were checked for 12 and 25 km/s stars and a stronger kick, and not again for the other dispersions.
 
-*Run at commit `09006ff` with the default settings of `scripts/realistic_breathing.py`. No random numbers.*
+*Run at commit `f51d20d` with the default settings of `scripts/realistic_breathing.py`. No random numbers.*
 
 ## Recovering gravity from mock stars
 
