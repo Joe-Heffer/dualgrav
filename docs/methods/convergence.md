@@ -102,7 +102,7 @@ The default ranges are too short for a population of 50 km/s. It needs a table t
 * Only the settings above were varied. The largest velocity was not, but it is now checked in every run
 * Particle counts above 1,600,000 per population were not run at the 2.5 pc height table, because 400,000 already passes well below the limit with equal-mass particles. The particle check also used `dt` = 0.5 Myr, `dz` = 2 pc and `n_v` = 2,401 rather than 2× finer values for those settings
 * The leapfrog order diagnostic covered the breathing kick to 300 Myr only
-* The heights and kick strength were those listed above. Later times, stronger kicks or colder populations wind up more tightly and may need finer settings. Self-gravity past 600 Myr is not yet tested ([#93](https://github.com/Joe-Heffer/dualgrav/issues/93))
+* The heights and kick strength were those listed above. Later times, stronger kicks or colder populations wind up more tightly and may need finer settings. Self-gravity past 600 Myr is covered [below](#late-times-600-to-1500-myr-self-gravity)
 
 *Initial table run at commit `2a261f4` with `scripts/convergence_table.py`. Follow-up checks for 300 to 600 Myr run with `scripts/self_gravity_convergence.py` from base commit `cadc42f` (script uncommitted at run time). Neither used random numbers.*
 
@@ -110,7 +110,7 @@ The default ranges are too short for a population of 50 km/s. It needs a table t
 
 ## Late times, 600 to 1,500 Myr (fixed potential)
 
-The same protocol and [unchanged limit](#the-limit) of **0.002 km/s/Myr** were run to 1,500 Myr in the fixed potential, using windows of 0 to 100, 100 to 300, 300 to 600, 600 to 900, 900 to 1,200 and 1,200 to 1,500 Myr. Self-gravity convergence from 300 to 600 Myr is now verified above; self-gravity from 600 to 1,500 Myr remains to be measured under [#93](https://github.com/Joe-Heffer/dualgrav/issues/93).
+The same protocol and [unchanged limit](#the-limit) of **0.002 km/s/Myr** were run to 1,500 Myr in the fixed potential, using windows of 0 to 100, 100 to 300, 300 to 600, 600 to 900, 900 to 1,200 and 1,200 to 1,500 Myr. Self-gravity is covered [separately](#late-times-600-to-1500-myr-self-gravity).
 
 Two things differ from the protocol above. The height and velocity steps have an extra level, 8 times finer than the default. The Jeans estimators are also judged on their own, as well as with least squares. The record does not say whether these were chosen before any late result had been seen. The verdict for all estimators together follows the original rule.
 
@@ -150,7 +150,7 @@ Both proposals were checked directly against a run twice as fine on every settin
 
 ### What this does not show
 
-* **No self-gravity.** This covers the fixed potential only. Self-gravity from 600 to 1,500 Myr remains to be measured under [#93](https://github.com/Joe-Heffer/dualgrav/issues/93)
+* **No self-gravity.** This covers the fixed potential only. Self-gravity has [its own check](#late-times-600-to-1500-myr-self-gravity)
 * **Fixed kick and heights.** Stronger kicks, colder stars or different heights wind more tightly and may need finer steps than those above
 * **`v_max` was not varied.** Only `dt`, `dz` and the velocity step were tested
 
@@ -216,6 +216,25 @@ Largest change from 600 to 1,500 Myr when the height step goes from 1 or 0.5 to 
 ### A candidate for 600 to 1,500 Myr
 
 No rule set beforehand picks these settings, because the sweep had no passing height step. They were chosen after seeing the results above, and before being run together: `dt` = 0.25 Myr, `dz` = 1 pc, `n_v` = 9,601, a 2.5 pc table and 1,600,000 particles per population. They pass only if they agree with a run twice as fine in everything but the table’s reach, within the unchanged limit. If they fail, the largest change is reported as the accuracy reached, and no other candidate is tried here.
+
+### Result of the candidate check
+
+**The candidate fails after 600 Myr. The accuracy reached is 0.0026 km/s/Myr,** against the limit of 0.002. Largest change against the run twice as fine, in km/s/Myr:
+
+| Estimators | 0 to 600 Myr | 600 to 1,500 Myr | Cases over the limit after 600 Myr |
+|---|---|---|---|
+| All | 0.0003 | **0.0026** | 8 of 324 |
+| Jeans only | 0.0003 | **0.0026** | 8 of 216 |
+
+* **All the failures are in one corner:** both Jeans forms, the breathing kick, 800 pc on both sides of the plane, and 1,200 to 1,500 Myr. They are in the cold error and the cold–hot difference
+* **The worst change is in the cold error,** whose RMS there is 0.055 km/s/Myr
+* **Least squares stays below the limit,** with at most 0.0009 after 600 Myr. The rule for all estimators together still fails
+* **Up to 600 Myr the candidate passes**
+* **Run time and memory:** one breathing kick to 1,500 Myr in a single process took 1,579 s (688 s evolve, 890 s follow), with 1,483 MB peak traced memory. The whole check, six runs on four cores and this timing, took about two and a half hours
+
+No other candidate is tried here, as fixed above. The defaults are unchanged. Do not quote self-gravity results from 600 to 1,500 Myr to better than about 0.003 km/s/Myr with these settings. This is the difference from one finer run, and is not an upper bound on the error.
+
+*Run with `scripts/self_gravity_late.py --stage proposed` at commit `db78e1e`, with no random numbers.*
 
 ### When mixing starts
 
