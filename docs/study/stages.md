@@ -1,6 +1,6 @@
 # Stages and decisions
 
-The [purpose](../project/question.md#purpose) is to calibrate the population comparison. Stages 0 and 1 do that, and are the core of the project. Stage 2 applies the result to published disagreements. Stages 3 to 5 are possible follow-ups, and the project can be complete without them.
+The [purpose](../project/question.md#purpose) is to calibrate the population comparison in simulations and apply it to real Gaia data. Stages 0, 1, 2, 3 (Jeans) and 5 are the core of the project. Normalising flows (the flow branch of Stage 3) and Stage 4 (the joint fit) are conditional follow-ups.
 
 ## The stages
 
@@ -9,11 +9,13 @@ Each stage ends with a rule for continuing. Thresholds are fixed before the runs
 | Stage | Role | Question | If the rule is not met |
 |---|---|---|---|
 | 0 | Core | Is the work still new? | Not set |
-| 1 | Core | How much error does the population difference capture? | Stop, and publish how much error the test can miss |
-| 2 | Second | What causes the published disagreements? | No separate rule |
-| 3 | Follow-up | Do flows on Gaia DR3 show a difference above the null tests? | Publish an upper limit, if it is tight enough to be useful |
+| 1 | Core | How much error does the population difference capture? | Do not move to normalising flows or Stage 4; still complete the Jeans-based real Gaia analyses (Stages 2, 3 and 5) and report how much error the test can miss alongside the Gaia results or upper limits |
+| 2 | Core | What causes the published disagreements? | No separate rule |
+| 3 | Core (Jeans); flow branch conditional on Stage 1 | Does Gaia DR3 show a population difference above the null tests? | Report an upper limit, whatever its size |
 | 4 | Follow-up | Can a joint fit beat the best single population? | Use the difference as a diagnostic only |
-| 5 | Follow-up | What does Gaia DR4 say about local dark matter? | Final stage |
+| 5 | Core | What does Gaia DR4 say about population differences and local dark matter? | Final stage |
+
+Real Gaia preparation (selection and dust modelling, Null Tests 1 and 2, non-isothermal estimator testing, radial matching and DR4 tracer choice) runs in parallel with Stage 1, strictly inside the [development slice](../methods/sample.md#the-development-slice) (l = 60° to 120°). The remaining 300° of longitude stays untouched until the analysis choices and null-test thresholds are committed. The Stage 1 decision rule gates only normalising flows and Stage 4.
 
 ## Stage 0: novelty
 
@@ -35,7 +37,7 @@ Use Jeans estimates throughout for the population comparison. Judge every thresh
 ### Set up the 1D runs
 
 * Reproduce the Banik et al. result with a self-gravitating 1D disc, using their dispersions of 20, 35 and 50 km/s. In their example at 1.1 kpc, a breathing mode gives an error of about 10% and a difference of only about 5%, so check how often the test misses breathing modes
-* Follow the populations for 1.5 Gyr in the fixed potential, covering the likely age of the Milky Way’s disturbance. Runs with self-gravity stop at 600 Myr, because [later times have not converged](../methods/convergence.md#late-times-600-to-1500-myr-self-gravity), so they do not cover that whole age
+* Follow the populations for 1.5 Gyr, covering the likely age of the Milky Way’s disturbance. With self-gravity, this applies to steady and single-kick runs, under the [conditions on the design page](../methods/stage1-design.md#running-self-gravity-to-1500-myr). Results from 1,200 to 1,500 Myr are reported separately, because they miss the limit on numerical error. Self-gravity runs with a spiral force stop at 600 Myr
 * Run each case with and without self-gravity, and measure whether the hot and cold populations start mixing at different times
 * Run pairs of 12 and 25, 16 and 21, and 19 and 37 km/s, at heights of 400 and 800 pc. The last two are close to the [measured pairs](data.md#velocity-dispersion) at 400 pc. At 800 pc the measured low-α dispersion is 22 km/s, which no pair covers
 
@@ -77,11 +79,13 @@ Model 9 is the 19 km/s population. Disturbed cases are those at 100 Myr or later
 
 The detection test is inconclusive with fewer than 30 cases above 10%, or if they come from fewer than 5 separate disturbances. Apply this overall and at each breathing strength. Where it is inconclusive, report the largest error that breathing of that size allows.
 
-**Keep two populations only if** they also beat model 8 on held-out 3D runs, by at least 0.05 in ROC AUC, or 10 percentage points in detection rate at a false-alarm rate of 5%, with the same total number of stars (H6). The [design page](../methods/stage1-design.md#comparison-with-model-8) defines the cases, the noise and the versions of model 8. Report the matched-$N$ comparison with model 8 on held-out 1D runs as a benchmark, not a stop gate, because 1D lacks radial–vertical tilt and 3D phase-space dilution. If model 8 does as well in 3D and meets either threshold, continue with the single-population test and rewrite the research question around it.
+**Keep two populations only if** they also beat model 8 on held-out 3D runs, by at least 0.05 in ROC AUC, or 10 percentage points in detection rate at a false-alarm rate of 5%, with the same total number of stars (H6). The [design page](../methods/stage1-design.md#comparison-with-model-8) defines the cases, the noise and the versions of model 8. Report the matched-$N$ comparison with model 8 on held-out 1D runs as a benchmark, not a stop gate, because 1D lacks radial–vertical tilt and 3D phase-space dilution. If model 8 does as well in 3D and meets either threshold, continue with the single-population test and rewrite the research question around it. Stages 3 and 5 then use model 8 as the main test, with its own thresholds from null tests 1 and 2, and report the population difference beside it. If the 3D runs are not finished when the real-data choices are locked, lock both tests and report both.
 
-**Otherwise stop**, and write up how much error a tracer comparison can miss.
+**Otherwise do not move to normalising flows or Stage 4.** Still complete the Jeans-based real Gaia analyses in Stages 2, 3 and 5 using the Stage 1 calibration, and report how much error a tracer comparison can miss alongside the Gaia results or upper limits.
 
 ## Stage 2: published disagreements
+
+The development-slice rule applies here too. Work on mocks and from published tables and fits can start now. Anything that needs survey stars outside l = 60° to 120°, such as reproducing Cheng et al. from the stars, waits until the choices for [Stage 3](#stage-3-gaia-dr3) and [Stage 5](#stage-5-gaia-dr4) are locked.
 
 * Reproduce the Cheng et al. thin and thick disc result, with both the differential and the integral forms. Vary the tilt term separately within each form
 * Reproduce the Sivertsson et al. (2018) result with and without tilt. The disagreement appears only with tilt, so test whether the tilt model causes it
@@ -91,9 +95,25 @@ The detection test is inconclusive with fewer than 30 cases above 10%, or if the
 * Test this budget first on mocks where the size of each cause is known
 * Compare what remains with the range of differences seen in Stage 1
 
-## Stage 3: flows on Gaia DR3
+## Stage 3: Gaia DR3
 
-### 2D flow test
+### Gaia DR3 Jeans analysis and null tests
+
+This is core work. Preparation runs in parallel with Stage 1, strictly inside the [development slice](../methods/sample.md#the-development-slice) (l = 60° to 120°). Do not query or download Gaia data outside the slice until all analysis choices and the thresholds from null tests 1 and 2 are committed.
+
+* Model dust, catalogue selection, missing XP spectra, parallax-inversion bias (including the 10% parallax-error cut), tilt and mean-radius matching inside the development slice
+* Resolve the high-α statistical-power shortfall by testing non-isothermal full-height Jeans estimators and higher-density tracers for Gaia DR3 and DR4
+* Run null tests 1 and 2 (see [Null tests](false-signals.md#null-tests)), adding each systematic separately and then together, to fix the false-alarm thresholds for real data
+* Lock the sample cuts, tracer class, selection model, estimator and thresholds before leaving the slice. Lock them for DR4 at the same time, because DR4 covers the same sky and many of the same stars
+* Run the locked Jeans comparison on the remaining 300° of Gaia DR3 (excluding l = 60° to 120°), with random splits of the same stars to measure scatter
+* Compare the population difference against the random-split scatter and the thresholds from null tests 1 and 2, or report an upper limit if no difference exceeds them
+* Report the limit whatever its size, beside the [working target](data.md#precision-needed) and the smallest difference that the sample could have detected. The [precision estimate](../results/full-height-fit.md) suggests that red clump stars alone will miss the target
+
+### Normalising flows on Gaia DR3 (conditional on Stage 1)
+
+Run this branch only if the [Stage 1 decision](#stage-1-decision) allows moving to normalising flows.
+
+#### 2D flow test
 
 Do this before any 3D work.
 
@@ -105,7 +125,7 @@ Do this before any 3D work.
 
 **Continue to 3D if** the difference in bias between the populations is smaller than the disequilibrium signal, or can be measured and removed.
 
-### Gaia DR3 data
+#### 3D flow maps on Gaia DR3
 
 * Reproduce a published acceleration map
 * Measure how scatter falls with more training runs and more stars
@@ -127,12 +147,15 @@ Do this before any 3D work.
 
 ## Stage 5: Gaia DR4
 
-* Fix the analysis choices, then run on DR4
+This is core work. It runs outside the [development slice](../methods/sample.md#the-development-slice) (excluding l = 60° to 120°) using the estimator validated in Stage 3: Jeans by default, plus normalising flows if Stage 1 and the 2D flow test passed.
+
+* Run on DR4 with the choices locked before the Stage 3 run. If one has to change after the DR3 result has been seen, say so, and report the DR4 result as exploratory
+* Do not treat DR4 as an independent confirmation of DR3, because the two share many stars
 * Compare with the pulsar accelerations
 * Calculate the range of accelerations allowed by a limit on $\partial f_k/\partial t$. Take the limit from simulations matched to observed breathing, and fix it before using the real data
 * Recalculate local dark matter density with the added uncertainty, as a range and a best value. Let the slope of the rotation curve vary: a change from −1.7 to −4.6 km/s/kpc shifts the density by about 0.003 M⊙/pc³
 
-See [Publication](#publication) for the papers.
+See [Publication](#publication) for the paper plan.
 
 ## First pass
 
@@ -146,24 +169,25 @@ The first pass does not model selection properly and supports no claim about gra
 2. Estimators: Jeans and pointwise methods
 3. Errors and selection: noise, tilt and incompleteness
 4. Experiments: the Stage 1 comparisons
-5. Extensions: 3D simulations, flows and the full Gaia data
+5. Extensions: 3D simulations, normalising flows and the Stage 4 joint fit
 
-A data layer runs alongside these from the start. Each layer has tests, and later work depends only on tested parts.
+A core real-data track runs in parallel with these from the start: the Gaia DR3 and DR4 sample, selection and dust modelling, null tests, Stage 2 attribution, and full-sky runs outside the development slice once choices are locked. Each layer has tests, and later work depends only on tested parts.
 
 ## Outputs
 
-The [question page](../project/question.md#outputs) lists the outputs that complete the project. Later stages could add:
+The [question page](../project/question.md#outputs) lists the core outputs that complete the project, including the documented Gaia sample, selection functions and real-data population-difference estimates (or upper limits). Conditional follow-ups could add:
 
-* A documented star sample with population labels and selection functions
-* Maps of where populations disagree, once the method has passed its tests
-* New observations, such as spectra to check velocities or abundances. Choose targets after Stage 2 shows which error matters most. Check existing survey archives first
+* Normalising-flow maps of where populations disagree, if Stage 1 and the 2D flow test pass
+* A joint fit that allows for disequilibrium (Stage 4), if it passes the false-acceleration check
+* New observations, such as spectra to check velocities or abundances. Choose targets after Stage 2 and Gaia DR4 show which error matters most. Check existing survey archives first
 
 ## Publication
 
-* The main paper comes after Stage 1. It can include Stage 2 if that is ready, but does not wait for it. Include the uniqueness argument as a short theory section
-* A second paper is possible after Stage 5
-* Release the code and simulated data with the main paper, and any trained models with later work
-* Preprint, then a journal such as MNRAS or Physical Review D
+* One combined main paper covers both the simulation calibration (Stage 1, with the uniqueness argument as a short theory section) and the real Gaia DR3 and DR4 analysis (Stages 2, 3 and 5)
+* Working drafts in `paper/paper.md` track progress toward that paper
+* Stage 4, if it passes its false-acceleration check, can join the main paper or appear as a follow-up
+* Release the code, simulated data and real-data analysis pipeline with the main paper, plus any trained flow models if flows are included
+* Release an early version as a preprint after Stage 1, without waiting for the Gaia results. Then submit the combined paper to a journal such as MNRAS or Physical Review D
 
 ## Risks
 
@@ -173,8 +197,8 @@ The numbered models are defined under [Models to compare](comparisons.md#models-
 |---|---|
 | Populations share most of the error | Tested first, in Stage 1, with a phase-spiral fit as a further check. A negative result is publishable |
 | Phase-spiral fits work only where the spiral is clean | Set the selection rule before fitting, and report the fraction of regions rejected |
-| Training scatter hides the effect | Jeans estimates first. Scatter measured in Stage 3 before the main result |
-| Flow bias differs between populations | 2D flow test at the start of Stage 3 |
+| Training scatter hides the effect (Stage 3 flow branch) | Jeans estimates are the primary real-data method. Measure flow scatter before any flow result |
+| Flow bias differs between populations (Stage 3 flow branch) | 2D flow test at the start of the Stage 3 flow branch |
 | Tilt or selection looks like disequilibrium | Stage 2, null test 2, matched samples and limits on the selection gradient |
 | Velocity errors or a changing mix of stars look like a population difference | Correct for errors, use a complete absolute magnitude range, and measure each effect in null test 2 |
 | No gain over the best single population | Models 3 and 9 are required baselines |
@@ -183,5 +207,5 @@ The numbered models are defined under [Models to compare](comparisons.md#models-
 | The best population in simulations is not the best in the Galaxy | Fix the choice before using real data. Report the 25 km/s reference and the spread between dispersions |
 | A second population adds nothing to a velocity test on one | Model 8 is a required baseline, and Stage 1 compares contour shapes in 3D. If there is no gain, switch to the single-population test |
 | Real breathing is too weak, or real populations too alike, to give a detectable difference | Test 1 to 8 km/s/kpc and realistic dispersions in Stage 1, use greater heights, and combine locations |
-| Another group publishes first. The ClearPotential group has already suggested comparing subpopulations | Release a preprint after Stage 1 or 2 |
+| Another group publishes first. The ClearPotential group has already suggested comparing subpopulations | Release the Stage 1 calibration as a preprint when it is done, as an early version of the combined paper |
 | The novelty search missed a paper | Check the citation lists in NASA ADS, and repeat the search before submitting |

@@ -116,8 +116,9 @@ v \neq 0$, their pointwise estimates $a_{\mathrm{est}}(z, v)$ coincide
 exactly, with or without self-gravity. Differences between populations then
 arise solely from how each weights velocity. Extending the single-population
 uniqueness analysis of @arXiv:2106.05981, constrain the time derivatives $g_k
-= \partial f_k/\partial t$ to a linear class $G$. The acceleration is unique
-if and only if no non-zero function $b(z, v)$ satisfies $(b\,\partial
+= \partial f_k/\partial t$ to a linear class $G$. Suppose that at least one
+acceleration fits the snapshot with rates in $G$. It is unique if and only if
+no non-zero continuous function of height $b(z)$ satisfies $(b\,\partial
 f_1/\partial v, \ldots, b\,\partial f_K/\partial v) \in G$. When populations
 share contours in $Q$, changing $\partial Q/\partial t$ absorbs any shift in
 $a$ for any number of populations. Likewise, a pointwise shared-potential
@@ -387,14 +388,17 @@ crosses the 50%, 25% and 10% peak thresholds two to four times earlier.
 
 With self-gravity (`scripts/self_gravity_late.py`), two findings stand out:
 
-* **Late-time error convergence (600--1,500 Myr) remains open.** In a parameter
+* **Late-time errors (600--1,500 Myr) narrowly miss the limit.** In a parameter
   sweep over time step, height step, velocity grid, table spacing and particle
   count, no tested height step or particle count met the $0.002$ km/s/Myr
   limit across $600$--$1{,}500$ Myr. Raising the particle count to $6.4 \times
   10^6$ per population cuts the $1$ pc against $0.25$ pc height-step change
   from $0.0043$ to $0.0019$ km/s/Myr. Particle noise accounts for much of the
   discrepancy, though a residual of about $0.0020$ km/s/Myr at $0.5$ pc
-  remains unexplained (issue #93).
+  remains unexplained. One set of finer settings, chosen in advance, was then
+  compared with a run twice as fine after three $5$ km/s kicks. All three pass up
+  to $1{,}200$ Myr. The breathing kick reaches $0.0026$ km/s/Myr from $1{,}200$ to
+  $1{,}500$ Myr, about 5% of the error itself, and the others pass.
 * **Self-gravity shifts the apparent spiral winding start by 58 Myr.** Fitting
   the phase-spiral winding age over $300$--$1{,}500$ Myr with frozen gravity
   extrapolates cleanly to $0$ Myr for both populations (growth $1.000$ Myr/Myr).
@@ -456,43 +460,54 @@ against two-population `jeans_central`:
 
 To calibrate detection rates, false-positive rates and conditional error
 envelopes without overfitting, `dualgrav.calibration` defines a deterministic
-**102-run one-dimensional catalogue** (**48 training**, **54 held-out**). Runs
+**132-run one-dimensional catalogue** (**66 training**, **66 held-out**). Runs
 are split strictly at the run level with disjoint parameters and random seeds.
 **Held-out runs have not been executed.** They stay locked behind a runtime
-guard pending human sign-off on thresholds and catalogue updates (issues #89,
-#94, #122, #167 and #168).
+guard pending human sign-off (issues #89, #94, #122, #167 and #168).
 
-We ran only the 48 training runs (`scripts/stage1_training_design.py`, $t \ge
-100$ Myr, two-sided averages at $400$ and $800$ pc, giving $3{,}816$ disturbed
-and $504$ steady records). Three design findings follow:
+We ran only the 66 training runs (`scripts/stage1_training_design.py`, $t \ge
+100$ Myr, two-sided averages at $400$ and $800$ pc, giving $6{,}648$ disturbed
+and $600$ steady records). Runs in the fixed potential last 1,500 Myr. Steady and
+single-kick runs with self-gravity also last 1,500 Myr, although the settings
+planned for the held-out runs narrowly miss our limit on numerical error after
+1,200 Myr. Self-gravity runs with a spiral force stop at 600 Myr. Four design
+findings follow:
 
 * **Receiver operating characteristic (ROC) and conditional upper envelope.**
   For detecting true errors $|e| > 10\%$ with `jeans_central`, the area under
-  the ROC curve is $0.987$ for cold errors and $0.880$ for hot errors. When
-  populations agree within $X = 2\%$ (88.4% of disturbed training records), 95%
-  of cold errors stay below $1.9\%$ and 95% of hot errors stay below $1.1\%$.
-  Yet the worst missed error still reaches **12.4% (cold) and 13.2% (hot)**
+  the ROC curve is $0.982$ for cold errors and $0.859$ for hot errors. When
+  populations agree within $X = 2\%$ (80.4% of disturbed training records), 95%
+  of cold errors stay below $2.3\%$ and 95% of hot errors stay below $1.3\%$.
+  Yet the worst missed error still reaches **28.0% (cold) and 28.7% (hot)**
   from shared errors (Table 5).
-* **Finite-sample false-positive rate and design gap.** At $N = 2{,}500$ stars,
+* **Decision rules on training runs.** For the primary pair, 16 and 21 km/s,
+  subtracting the scaled population difference cuts the RMS error of the 19 km/s
+  population by 27.6%, against a required 20%. A flag at
+  three standard errors of the difference, about 12% with 35,000 stars, detects
+  29.7% of its 37 errors above 10%, against a required 80%. The first rule passes
+  and the second fails. Leaving out self-gravity after 1,200 Myr changes neither
+  verdict. The first rule is judged without sampling noise. With the noise of
+  35,000 stars, the same correction increases the RMS error by 44%. The held-out runs will decide.
+* **Finite-sample false-positive rate and rare cases.** At $N = 2{,}500$ stars,
   a fixed 5% flagging threshold gives a 53.2% analytical steady-state
   false-positive rate. Thresholds must combine absolute fractions with
-  significance ratios (for example $\max(5\%, 3\sigma_{\mathrm{noise}})$). No
-  training records fall in the $5$--$8$ km/s/kpc breathing-gradient bin, and
-  only three hot records exceed $|e| > 10\%$. Stronger breathing kicks
-  ($6$--$10$ km/s) should be added before locking the held-out catalogue.
+  significance ratios (for example $\max(5\%, 3\sigma_{\mathrm{noise}})$). The
+  catalogue includes breathing kicks of up to $10$ km/s, but strong cases stay
+  rare. Only 14 training records fall in the $5$--$8$ km/s/kpc
+  breathing-gradient bin, and 38 hot records exceed $|e| > 10\%$.
 * **Baseline population selection.** Combining training disequilibrium RMS with
   illustrative tilt, linear selection and $N = 35{,}000$ sampling noise selects
-  **16 km/s** (total RMS $1.9\%$--$2.2\%$) over the fixed 25 km/s reference
-  ($2.3\%$--$5.9\%$) across nearly the entire systematic grid.
+  **16 to 21 km/s**, depending on the size of the selection error. The total RMS
+  is $2.3\%$--$3.0\%$, against $2.4\%$--$5.9\%$ for the 25 km/s reference.
 
-: Table 5. Conditional upper envelope of true acceleration errors ($Y_{90}$, $Y_{95}$, $Y_{\max}$) on the 3,816 disturbed 1D training records when `jeans_central` populations agree within $X\%$. **Training split only; held-out runs are locked.** {#tab:stage1-env}
+: Table 5. Conditional upper envelope of true acceleration errors ($Y_{90}$, $Y_{95}$, $Y_{\max}$) on the 6,648 disturbed 1D training records when `jeans_central` populations agree within $X\%$. **Training split only; held-out runs are locked.** {#tab:stage1-env}
 
 | Agreement cap $X$ | Cases below $X$ | Cold $Y_{90}$ | Cold $Y_{95}$ | Cold $Y_{\max}$ | Hot $Y_{90}$ | Hot $Y_{95}$ | Hot $Y_{\max}$ |
 |---|---|---:|---:|---:|---:|---:|---:|
-| $2\%$ | 3,375 (88.4%) | 1.5% | 1.9% | 12.4% | 0.6% | 1.1% | 13.2% |
-| $5\%$ | 3,680 (96.4%) | 2.3% | 3.3% | 14.7% | 0.8% | 1.3% | 13.2% |
-| $10\%$ | 3,781 (99.1%) | 2.7% | 4.2% | 17.6% | 0.8% | 1.4% | 13.2% |
-| $15\%$ | 3,801 (99.6%) | 2.8% | 4.5% | 17.6% | 0.9% | 1.5% | 13.2% |
+| $2\%$ | 5,347 (80.4%) | 1.8% | 2.3% | 28.0% | 0.9% | 1.3% | 28.7% |
+| $5\%$ | 6,110 (91.9%) | 3.0% | 4.1% | 28.0% | 1.1% | 1.7% | 28.7% |
+| $10\%$ | 6,424 (96.6%) | 4.0% | 6.3% | 37.1% | 1.2% | 2.0% | 28.7% |
+| $15\%$ | 6,527 (98.2%) | 4.4% | 7.2% | 37.1% | 1.3% | 2.2% | 28.7% |
 
 # Independent benchmarks: pulsar timing and literature curves
 
@@ -703,12 +718,11 @@ main limitations are:
   responsive dark matter halo and star formation after a disturbance. Exact
   rigid-body cancellation of uniform kicks requires one dimension and a uniform
   halo.
-* **Open simulation and calibration steps.** Self-gravity numerical convergence
-  from $600$ to $1{,}500$ Myr remains open (issue #93). The 54 one-dimensional
-  held-out runs stay locked pending human sign-off on thresholds, stronger
-  breathing amplitudes and the baseline population selection rule (issues #89,
-  #94, #122, #167 and #168). Three-dimensional held-out simulations have not
-  yet been run.
+* **Open simulation and calibration steps.** Self-gravity results
+  from $1{,}200$ to $1{,}500$ Myr miss our limit on numerical error after a
+  breathing kick. The 66 one-dimensional held-out runs stay locked pending human
+  sign-off (issues #89, #94, #122, #167 and #168). Three-dimensional held-out
+  simulations have not yet been run.
 * **Incomplete verification review.** Formal Lean 4 proofs and SymPy checks
   pass automated CI, but an independent domain specialist has not yet reviewed
   them (issues #96 and #139). Literature checks of Amirov (2001) and Neshchadim
@@ -720,10 +734,13 @@ main limitations are:
   sky or in Gaia DR4 (issue #119).
 
 Next steps are tracked in GitHub issues. They include human sign-off on the
-calibration checklist (#168) to unlock the held-out runs, late-time
-self-gravity convergence (#93), specialist review of the formal proofs (#96 and
+calibration checklist (#168) to unlock the held-out runs, specialist review of the formal proofs (#96 and
 #139), extending the calibration to three-dimensional simulations, and testing
 higher-density Gaia DR4 tracers and non-isothermal full-height models (#119).
+The analysis of real Gaia DR3 and DR4 data runs in parallel with the simulation
+calibration, and will form part of the same paper. It covers dust and selection
+modelling, null tests 1 and 2, and the causes of published disagreements. Runs
+outside the development slice start only once the analysis choices are locked.
 
 ## Use of AI and reproducibility
 

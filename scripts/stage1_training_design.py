@@ -287,10 +287,10 @@ def _run_fixed_unforced(
 
 
 def _run_parallel_worker(
-    task: tuple[ConfigKey, Grid, int, int],
+    task: tuple[ConfigKey, Grid, int, float, int],
 ) -> tuple[ConfigKey, ConfigOutput]:
     """Run one forced fixed-potential or self-gravity config in a worker."""
-    key, grid, n_particles, window_n_v = task
+    key, grid, n_particles, spacing, window_n_v = task
     window_grid = _window_grid(grid, window_n_v)
     gravity, kind, amp, period = key
     pot = DiscHaloPotential()
@@ -339,7 +339,7 @@ def _run_parallel_worker(
     )
     kick = _make_kick(kind, amp)
     forcing_sg = _make_forcing(amp, period, pot) if period is not None else None
-    table = Table(z_max=8500.0, n_z=1701)
+    table = Table(z_max=8500.0, n_z=round(17_000.0 / spacing) + 1)
     n_steps = round(grid.t_max / grid.dt)
     history = evolve(disc, kick, grid.dt, n_steps, table, n_particles, forcing_sg)
     res = follow_populations(disc, kick, history, STAGE1_HEIGHTS_PC, grid)
@@ -364,13 +364,14 @@ class RunSettings:
     self_gravity: Grid
     n_particles: int
     window_n_v: int
+    table_spacing_pc: float = 10.0
 
 
 # Coarse and fast, for exploring the design.
 TRAINING_SETTINGS = RunSettings(
     fixed=Grid(n_v=601, dt=1.0, t_max=1500.0, t_output=20.0),
     forced=Grid(n_v=481, dt=1.0, t_max=1500.0, t_output=50.0),
-    self_gravity=Grid(n_v=481, dt=1.0, t_max=600.0, t_output=40.0),
+    self_gravity=Grid(n_v=481, dt=1.0, t_max=1500.0, t_output=50.0),
     n_particles=25_000,
     window_n_v=481,
 )
@@ -392,6 +393,7 @@ def run_configs(
     pot = DiscHaloPotential()
 
     unique_keys: list[ConfigKey] = []
+    durations: dict[ConfigKey, float] = {}
     for spec in specs:
         key: ConfigKey = (
             spec.gravity_model,
@@ -401,18 +403,28 @@ def run_configs(
         )
         if key not in unique_keys:
             unique_keys.append(key)
+            durations[key] = spec.duration_myr
 
     unforced_keys = [k for k in unique_keys if k[0] == "fixed" and k[1] != "forcing"]
     cache = _run_fixed_unforced(unforced_keys, pot, settings.fixed, settings.window_n_v)
 
-    tasks: list[tuple[ConfigKey, Grid, int, int]] = []
+    tasks: list[tuple[ConfigKey, Grid, int, float, int]] = []
     for key in unique_keys:
         if key in cache:
             continue
         if quick and key[0] == "self_gravity" and key[1] not in ("steady", "breathing"):
             continue
         grid = settings.forced if key[0] == "fixed" else settings.self_gravity
-        tasks.append((key, grid, settings.n_particles, settings.window_n_v))
+        grid = replace(grid, t_max=min(grid.t_max, durations[key]))
+        tasks.append(
+            (
+                key,
+                grid,
+                settings.n_particles,
+                settings.table_spacing_pc,
+                settings.window_n_v,
+            )
+        )
 
     if tasks:
         max_workers = min(4, os.cpu_count() or 1, len(tasks))
@@ -529,6 +541,27 @@ def extract_records(
         for sig, vals in diseq_acc.items()
     }
     return records, diseq_by_sigma
+
+
+LATE_SELF_GRAVITY_MYR = 1200.0
+"""Self-gravity misses the limit on numerical error from this time."""
+
+
+def without_late_self_gravity(
+    records: list[dict[str, float | str]],
+) -> list[dict[str, float | str]]:
+    """Leave out self-gravity records from 1,200 Myr.
+
+    The decision to run self-gravity past its limit on numerical error asks for the
+    Stage 1 rules to be applied with and without them. See
+    docs/methods/stage1-design.md.
+    """
+    return [
+        r
+        for r in records
+        if r["gravity"] != "self_gravity"
+        or float(r["time_myr"]) < LATE_SELF_GRAVITY_MYR
+    ]
 
 
 def _summarise_gradient_bins(
@@ -867,6 +900,9 @@ def run_training_design(quick: bool = False) -> dict[str, object]:
             "quick": quick,
         },
         "decision": decision_scores(records),
+        "decision_without_late_self_gravity": decision_scores(
+            without_late_self_gravity(records)
+        ),
         "model8_comparison": model8_scores(records),
         "envelope": envelope_scores(records),
         "rms_ratio": {

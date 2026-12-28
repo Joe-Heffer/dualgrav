@@ -1,5 +1,6 @@
 """Tests for the held-out lock, the Stage 1 decision rules and their reports."""
 
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -49,7 +50,12 @@ def _git(root: Path, *args: str) -> None:
     )
 
 
-def test_lock_opens_only_at_an_unchanged_tag(tmp_path: Path):
+def test_lock_opens_only_at_an_unchanged_tag(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    # A git hook sets these, and they would point git at the project itself.
+    for name in [name for name in os.environ if name.startswith("GIT_")]:
+        monkeypatch.delenv(name)
     _git(tmp_path, "init")
     (tmp_path / "src").mkdir()
     code = tmp_path / "src" / "a.py"

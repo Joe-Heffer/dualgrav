@@ -4,8 +4,8 @@ The data the full study needs. The sample used so far is described under [method
 
 ## Data
 
-* **Gaia DR3** for development, because published maps exist to compare with
-* **Gaia DR4**, released on 2 December 2026, for the main result. It has 84.7 million valid radial velocities, against more than 33 million in DR3. One study found 78.0 million with full 6D data and a positive corrected parallax ([arXiv:2612.25759](https://arxiv.org/abs/2612.25759)). Many of the extra stars are faint, with larger velocity errors, so the usable gain will be smaller
+* **Gaia DR3** for development inside the slice, and for the [Stage 3](stages.md#stage-3-gaia-dr3) comparison outside it. Published maps exist to compare with
+* **Gaia DR4**, released on 2 December 2026, for the [Stage 5](stages.md#stage-5-gaia-dr4) comparison and the local dark matter range. It has 84.7 million valid radial velocities, against more than 33 million in DR3. One study found 78.0 million with full 6D data and a positive corrected parallax ([arXiv:2612.25759](https://arxiv.org/abs/2612.25759)). Many of the extra stars are faint, with larger velocity errors, so the usable gain will be smaller
 * **Spectroscopic surveys** such as APOGEE and GALAH for chemical abundances, and to check Gaia’s own. APOGEE observes separate fields, which would create false spatial gradients if used directly in a flow. Gaia’s abundance samples have selection effects too
 * **Pulsar accelerations**, as a check that does not assume a steady state. The latest sample has 26 binary pulsar measurements, and 50 in total once spin data are added and outliers removed. The binary measurements are the more direct
 * **Simulated galaxies** with known accelerations, such as Auriga and FIRE-2, including disturbed examples

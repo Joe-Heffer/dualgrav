@@ -1,6 +1,9 @@
 """Tests for Stage 1 calibration metrics, selection rule, and run design."""
 
 import math
+import sys
+from dataclasses import replace
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -29,6 +32,11 @@ from dualgrav.calibration import (
     wilson_interval,
 )
 from dualgrav.units import KMS_TO_PC_PER_MYR
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+
+from stage1_held_out import HELD_OUT_SETTINGS
+from stage1_training_design import TRAINING_SETTINGS, without_late_self_gravity
 
 
 def test_breathing_gradient_recovers_linear_flow():
@@ -186,6 +194,13 @@ def test_stage1_1d_design_disjoint_and_guarded():
     assert held
     assert all(s.split == "held_out" for s in held)
 
+    # Self-gravity with a continuing force has no accuracy check after 600 Myr.
+    for spec in specs:
+        unchecked = spec.gravity_model == "self_gravity" and (
+            spec.disturbance_kind == "forcing"
+        )
+        assert spec.duration_myr == (600.0 if unchecked else 1500.0)
+
     train_seeds = {s.seed for s in train}
     held_seeds = {s.seed for s in held}
     assert train_seeds.isdisjoint(held_seeds)
@@ -289,3 +304,27 @@ def test_model8_margin_uses_the_best_version():
     assert not beats_model8(NoisyScore(0.84, 0.69), versions)
     with pytest.raises(ValueError, match="non-empty"):
         beats_model8(NoisyScore(1.0, 1.0), [])
+
+
+def test_only_late_self_gravity_is_left_out():
+    records: list[dict[str, float | str]] = [
+        {"gravity": "fixed", "time_myr": 1400.0},
+        {"gravity": "self_gravity", "time_myr": 1160.0},
+        {"gravity": "self_gravity", "time_myr": 1200.0},
+    ]
+    assert without_late_self_gravity(records) == records[:2]
+
+
+def test_run_settings_cover_every_duration():
+    """No run in the catalogue may stop early, or miss its last snapshot."""
+    for settings_used in (TRAINING_SETTINGS, HELD_OUT_SETTINGS):
+        for spec in build_stage1_1d_design():
+            if spec.gravity_model == "self_gravity":
+                grid = settings_used.self_gravity
+            elif spec.disturbance_kind == "forcing":
+                grid = settings_used.forced
+            else:
+                grid = settings_used.fixed
+            assert grid.t_max >= spec.duration_myr
+            # Raises if the snapshots do not divide the duration.
+            replace(grid, t_max=spec.duration_myr)
