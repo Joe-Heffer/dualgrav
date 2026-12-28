@@ -20,6 +20,7 @@ uv run python scripts/self_gravity_table.py
 uv run python scripts/convergence_table.py
 uv run python scripts/self_gravity_convergence.py
 uv run python scripts/late_convergence.py
+uv run python scripts/self_gravity_late.py --stage sweep
 uv run python scripts/forcing_table.py
 uv run python scripts/forcing_search.py
 uv run python scripts/realistic_breathing.py

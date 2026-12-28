@@ -155,3 +155,76 @@ Both proposals were checked directly against a run twice as fine on every settin
 * **`v_max` was not varied.** Only `dt`, `dz` and the velocity step were tested
 
 *Run with `scripts/late_convergence.py --workers 2` from base commit `9c1e035` (script uncommitted at run time), with no random numbers. A second run, at commit `63d6acd`, gave the same changes and orders.*
+
+## Late times, 600 to 1,500 Myr (self-gravity)
+
+This section was written before any self-gravitating run past 600 Myr. The [limit](#the-limit), the cases and [the rules](#the-rules) are the same as above, with the mixed kick added. The time windows are those of the fixed potential.
+
+**What is varied**, one setting at a time from the defaults:
+
+| Setting | Levels, coarsest to finest |
+|---|---|
+| Time step (Myr) | 2, 1, **0.5**, 0.25, 0.125 |
+| Height step (pc) | 8, 4, **2**, 1, 0.5, 0.25 |
+| `n_v` | 601, **1,201**, 2,401, 4,801, 9,601, 19,201 |
+| Height table spacing (pc) | 10, **5**, 2.5, 1.25 |
+| Height table reach (pc) | **6,000**, 12,000 |
+| Particles per population | 100,000, 200,000, **400,000**, 800,000, 1,600,000 |
+
+Defaults are in bold. The largest `n_v` is a velocity step of 0.025 pc/Myr, as in the fixed potential.
+
+* **Proposed settings:** the coarsest level of each setting that passes against the finest in every window. They are then checked together against a run twice as fine in everything but the table’s reach. If that check fails, the accuracy reached is stated
+* **Two groups:** all estimators, and the two Jeans forms alone, because the fixed potential needed much finer velocities for least squares
+* **Snapshots are 10 Myr apart,** against 4 Myr by default, to save time. Each window still holds at least 9
+
+### Results of the sweep
+
+**No proposal can be made from this sweep.** Largest change against the finest level from 600 to 1,500 Myr, in km/s/Myr:
+
+| Setting | Default | Change at the default | Coarsest level that passes, all estimators | Jeans only |
+|---|---|---|---|---|
+| Time step | 0.5 Myr | **0.0021** | 0.25 Myr | 0.25 Myr |
+| Height step | 2 pc | **0.0105** | None | None |
+| `n_v` | 1,201 | **0.0420** | 9,601 | 2,401 |
+| Table spacing | 5 pc | **0.0026** | 2.5 pc | 2.5 pc |
+| Table reach | 6,000 pc | under 0.0001 | 6,000 pc | 6,000 pc |
+| Particles | 400,000 | **0.0062** | None | None |
+
+Bold values are over the limit. Even a height step of 0.5 pc changes by 0.0045 against 0.25 pc, and 800,000 particles by 0.0038 against 1,600,000.
+
+*Run with `scripts/self_gravity_late.py --stage sweep` at commit `6a633e9`, with no random numbers.*
+
+### Is it particle noise?
+
+This check was added after seeing the sweep. The estimators divide a difference over the height step by that step, so a finer step follows small ripples more closely. If the ripples come from particle noise in the stored gravity, more particles should shrink the changes. The height step is therefore refined again with 400,000, 1,600,000 and 6,400,000 particles per population, and with 1,600,000 on a 1.25 pc table. It uses the breathing kick, which was the worst case, and `n_v` = 2,401. The limit is unchanged.
+
+Largest change from 600 to 1,500 Myr when the height step goes from 1 or 0.5 to 0.25 pc, for all estimators, in km/s/Myr:
+
+| Particles per population | Table spacing (pc) | From 1 pc | From 0.5 pc |
+|---|---|---|---|
+| 400,000 | 5 | **0.0043** | **0.0029** |
+| 1,600,000 | 1.25 | **0.0052** | **0.0036** |
+| 1,600,000 | 5 | **0.0025** | 0.00199 |
+| 6,400,000 | 5 | 0.0019 | 0.00197 |
+
+* **Noise explains much of it.** The changes fall with more particles, and rise on a finer table, which has fewer particles in each cell
+* **It does not explain all of it.** Going from 1,600,000 to 6,400,000 particles barely changes the last column. The cause of the rest is not known
+* **More particles help only up to a point.** At a height step of 1 pc, 1,600,000 particles pass against 6,400,000, with a change of 0.0018. At 0.5 pc they fail, with 0.0023
+
+*Run with `scripts/self_gravity_late.py --stage noise` at commit `deca33d`, with no random numbers.*
+
+### A candidate for 600 to 1,500 Myr
+
+No rule set beforehand picks these settings, because the sweep had no passing height step. They were chosen after seeing the results above, and before being run together: `dt` = 0.25 Myr, `dz` = 1 pc, `n_v` = 9,601, a 2.5 pc table and 1,600,000 particles per population. They pass only if they agree with a run twice as fine in everything but the table’s reach, within the unchanged limit. If they fail, the largest change is reported as the accuracy reached, and no other candidate is tried here.
+
+### When mixing starts
+
+The limit above does not say when mixing starts, so this needs its own measure. It was also fixed before the self-gravitating runs. What had been seen was a test with frozen gravity, where the answer is known.
+
+* **Winding age.** Stars are sorted by the energy and orbital phase that they would have in the steady disc. In a fixed potential the phase of the disturbance at each energy turns at the orbital frequency $\Omega$, so the slope of phase against $\Omega$ is the time since the kick. `winding_age` in `src/dualgrav/mixing.py` measures this slope over the central 68% of each population, ranked by energy
+* **Start of mixing.** A straight line is fitted to the age from 300 to 1,500 Myr. The start is where the line crosses zero. An age counts if the phases lie within 0.5 radians (RMS) of a straight line. If the age grows at under 0.1 Myr per Myr, the disc is not winding and has no start
+* **With and without self-gravity.** The second case uses the same disc and kick, with the gravity frozen at its steady state. This changes one thing only. The fixed potential of the [toy model](toy-models.md) has a different disc
+* **Rule.** Two populations start at different times if their starts differ by over 10 Myr, and by more than either start moves with settings twice as fine
+* **Settings.** Those [proposed for 300 to 600 Myr](#proposed-settings-for-300-to-600-myr), against a run twice as fine. The plan was to use settings from the sweep, but it gave none. This was changed before any winding age had been measured with self-gravity
+* **Same energies.** Each age is also measured for one population at the energies of the other. Both start as functions of the same energy, so they [share contours](uniqueness.md#when-contours-are-shared), and theory says that they should then wind almost together
+* **Test with frozen gravity.** Up to 1,500 Myr with the default time step, the age is within 0.5 Myr of the true time for each population at its own energies, and within 2.5 Myr at the energies of the other
