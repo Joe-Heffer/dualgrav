@@ -84,6 +84,20 @@ The [early check](../results/early-checks.md#continuing-disturbance-check) used 
 * **If figures do not match,** other windows, phases and estimators may be tried to find the cause. These are labelled as tried afterwards, and do not count as a match
 * **Numerical check:** every setting is made twice as fine together. The change must stay below the [limit](convergence.md#the-limit) of 0.002 km/s/Myr, by the method used there
 
+## Realistic breathing
+
+The [early check](../results/early-checks.md#realistic-breathing-strengths-and-dispersions) gave the population difference for a weaker kick and closer pairs of populations, with self-gravity. Its script is lost. These choices were written down before the first comparison run.
+
+* **Kick:** breathing, 2 km/s, with the same shape as the 5 km/s kick
+* **Gravity, main case:** the disc of model 2, with 12 and 25 km/s stars. The other populations are tracers, which move with the disc and add no gravity. The early page does not say this. It is assumed because the page describes one model with more dispersions
+* **Gravity, second case:** each pair supplies the gravity, with 26.5 M⊙/pc² each. The 12 and 25 km/s pair is then the same as in the main case
+* **Estimator:** least squares, as in the other early checks. Both Jeans forms are reported beside it
+* **Share:** the RMS cold–hot difference, divided by the RMS true acceleration in the same time window
+* **Breathing gradient:** the RMS over time of $u/z$, where $u$ is the mean vertical velocity. It is found at 400 and 800 pc for 12 and 25 km/s stars, 100 to 300 Myr after the kick. The smallest and largest are compared with the early range of 0.5 to 2.0 km/s/kpc
+* **A match** for a share is a difference below 0.002 km/s/Myr as a share of the true acceleration, plus 0.05 percentage points for rounding. For a gradient it is 0.05 km/s/kpc
+* **If figures do not match,** the second case and the other estimators may explain why. They do not count as a match
+* **Numerical settings:** those [proposed for 300 to 600 Myr](convergence.md#proposed-settings-for-300-to-600-myr), with a velocity step of 0.2 pc/Myr. A run with no kick gives the numerical error at both heights up to 600 Myr
+
 ## Mock star samples
 
 A survey gives a finite list of stars. The mocks imitate this by drawing stars at random from model 1, kicking them and moving them along their orbits. They have sampling noise, but no measurement errors or selection effects. They test the code that will be used on real stars.

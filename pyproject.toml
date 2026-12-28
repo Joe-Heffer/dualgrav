@@ -162,6 +162,7 @@ known_first_party = [
     "late_convergence",
     "make_mock",
     "parallax_smearing_table",
+    "realistic_breathing",
     "select_first_pass_sample",
     "self_gravity_convergence",
     "self_gravity_figure",
