@@ -447,7 +447,10 @@ def build_stage1_1d_design() -> list[Stage1RunSpec]:
 
     Amplitudes are in km/s for impulsive kicks and in km/s/Myr for continuing
     spiral-like forcing. Fixed-potential runs extend to 1,500 Myr; self-gravity
-    runs stop at 600 Myr pending #93 (extended self-gravity convergence).
+    runs do too, except with spiral-like forcing. Those stop at 600 Myr, because
+    their numerical accuracy after that has not been measured. From 1,200 to
+    1,500 Myr, self-gravity misses the limit on numerical error, so report those
+    times apart (see docs/methods/stage1-design.md).
     Train and held-out runs use strictly disjoint parameters and seed ranges
     (train: 1000–1999; held-out: 2000–2999).
     """
@@ -470,7 +473,8 @@ def build_stage1_1d_design() -> list[Stage1RunSpec]:
         else:
             seed = held_seed
             held_seed += 1
-        duration = 1500.0 if gravity == "fixed" else 600.0
+        unchecked = gravity == "self_gravity" and kind == "forcing"
+        duration = 600.0 if unchecked else 1500.0
         p_tag = f"{int(pair[0])}v{int(pair[1])}"
         per_tag = f"_p{int(period)}" if period is not None else ""
         run_id = f"{split}_{gravity}_{kind}_a{amplitude:g}{per_tag}_{p_tag}"
