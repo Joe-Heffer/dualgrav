@@ -198,6 +198,25 @@ Bold values are over the limit. Even a height step of 0.5 pc changes by 0.0045 a
 
 This check was added after seeing the sweep. The estimators divide a difference over the height step by that step, so a finer step follows small ripples more closely. If the ripples come from particle noise in the stored gravity, more particles should shrink the changes. The height step is therefore refined again with 400,000, 1,600,000 and 6,400,000 particles per population, and with 1,600,000 on a 1.25 pc table. It uses the breathing kick, which was the worst case, and `n_v` = 2,401. The limit is unchanged.
 
+Largest change from 600 to 1,500 Myr when the height step goes from 1 or 0.5 to 0.25 pc, for all estimators, in km/s/Myr:
+
+| Particles per population | Table spacing (pc) | From 1 pc | From 0.5 pc |
+|---|---|---|---|
+| 400,000 | 5 | **0.0043** | **0.0029** |
+| 1,600,000 | 1.25 | **0.0052** | **0.0036** |
+| 1,600,000 | 5 | **0.0025** | 0.00199 |
+| 6,400,000 | 5 | 0.0019 | 0.00197 |
+
+* **Noise explains much of it.** The changes fall with more particles, and rise on a finer table, which has fewer particles in each cell
+* **It does not explain all of it.** Going from 1,600,000 to 6,400,000 particles barely changes the last column. The cause of the rest is not known
+* **More particles help only up to a point.** At a height step of 1 pc, 1,600,000 particles pass against 6,400,000, with a change of 0.0018. At 0.5 pc they fail, with 0.0023
+
+*Run with `scripts/self_gravity_late.py --stage noise` at commit `deca33d`, with no random numbers.*
+
+### A candidate for 600 to 1,500 Myr
+
+No rule set beforehand picks these settings, because the sweep had no passing height step. They were chosen after seeing the results above, and before being run together: `dt` = 0.25 Myr, `dz` = 1 pc, `n_v` = 9,601, a 2.5 pc table and 1,600,000 particles per population. They pass only if they agree with a run twice as fine in everything but the table’s reach, within the unchanged limit. If they fail, the largest change is reported as the accuracy reached, and no other candidate is tried here.
+
 ### When mixing starts
 
 The limit above does not say when mixing starts, so this needs its own measure. It was also fixed before the self-gravitating runs. What had been seen was a test with frozen gravity, where the answer is known.
@@ -206,5 +225,6 @@ The limit above does not say when mixing starts, so this needs its own measure. 
 * **Start of mixing.** A straight line is fitted to the age from 300 to 1,500 Myr. The start is where the line crosses zero. An age counts if the phases lie within 0.5 radians (RMS) of a straight line. If the age grows at under 0.1 Myr per Myr, the disc is not winding and has no start
 * **With and without self-gravity.** The second case uses the same disc and kick, with the gravity frozen at its steady state. This changes one thing only. The fixed potential of the [toy model](toy-models.md) has a different disc
 * **Rule.** Two populations start at different times if their starts differ by over 10 Myr, and by more than either start moves with settings twice as fine
+* **Settings.** Those [proposed for 300 to 600 Myr](#proposed-settings-for-300-to-600-myr), against a run twice as fine. The plan was to use settings from the sweep, but it gave none. This was changed before any winding age had been measured with self-gravity
 * **Same energies.** Each age is also measured for one population at the energies of the other. Both start as functions of the same energy, so they [share contours](uniqueness.md#when-contours-are-shared), and theory says that they should then wind almost together
 * **Test with frozen gravity.** Up to 1,500 Myr with the default time step, the age is within 0.5 Myr of the true time for each population at its own energies, and within 2.5 Myr at the energies of the other

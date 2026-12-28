@@ -63,10 +63,11 @@ uv run python scripts/late_convergence.py
 
 This takes about 4 minutes on two cores. It writes `late_convergence.csv`, `late_convergence_summary.csv`, `late_convergence_order.csv`, `late_errors.csv`, `late_mixing.csv` and `late_convergence.json` to `results/`.
 
-To do the same with self-gravity, run three stages in this order:
+To do the same with self-gravity, run four stages in this order:
 
 ```sh
 uv run python scripts/self_gravity_late.py --stage sweep
+uv run python scripts/self_gravity_late.py --stage noise
 uv run python scripts/self_gravity_late.py --stage proposed
 uv run python scripts/self_gravity_late.py --stage mixing
 ```

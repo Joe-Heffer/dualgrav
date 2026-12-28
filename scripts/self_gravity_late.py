@@ -6,8 +6,8 @@ The stages run in this order:
 1. ``sweep``: change one numerical setting at a time from the defaults
 2. ``noise``: refine the height step again with more particles and a finer table,
    to find out why no height step passed the sweep
-3. ``proposed``: take the coarsest level of each setting that passes, and check
-   them together against a run twice as fine in everything but the table's reach
+3. ``proposed``: check a candidate, chosen from the first two stages, against a
+   run twice as fine in everything but the table's reach
 4. ``mixing``: measure how long the phase spiral of each population appears to have
    been winding, with the disc's gravity moving and with it frozen
 
@@ -15,7 +15,6 @@ Usage: uv run python scripts/self_gravity_late.py --stage STAGE
 """
 
 import argparse
-import csv
 import json
 import os
 import time
@@ -135,6 +134,12 @@ LEVELS: dict[str, tuple[float, ...]] = {
 }
 """Values of each setting, from coarsest to finest."""
 
+
+CANDIDATE = Settings(dt=0.25, dz=1.0, n_v=9601, spacing=2.5, n_particles=1_600_000)
+"""Settings to check together. Chosen from the sweep and noise stages."""
+
+MIXING = Settings(n_v=2401)
+"""Settings for the start of mixing: those proposed for 300 to 600 Myr."""
 
 NOISE_DZ = (4.0, 2.0, 1.0, 0.5, 0.25)
 NOISE_GRAVITY = ((400_000, 5.0), (1_600_000, 5.0), (1_600_000, 1.25), (6_400_000, 5.0))
@@ -368,34 +373,6 @@ def run_noise(output_dir: Path, workers: int) -> None:
     write_csv(output_dir / "self_gravity_late_noise_summary.csv", summary)
 
 
-def proposed_settings(output_dir: Path) -> dict[str, Settings]:
-    """Return the coarsest passing level of each setting, by estimator group."""
-    path = output_dir / "self_gravity_late_sweep_summary.csv"
-    with path.open(encoding="utf-8") as file:
-        rows = list(csv.DictReader(file))
-    proposed = {}
-    for group in ESTIMATOR_GROUPS:
-        chosen = {}
-        for setting, levels in LEVELS.items():
-            for level in levels[:-1]:
-                matching = [
-                    row["passes"] == "True"
-                    for row in rows
-                    if row["setting"] == setting
-                    and float(row["level"]) == level
-                    and row["estimators"] == group
-                ]
-                if all(matching):
-                    chosen[setting] = level
-                    break
-            else:
-                print(f"No tested level of {setting} passes for {group}")
-                break
-        else:
-            proposed[group] = make_settings(chosen)
-    return proposed
-
-
 def benchmark(settings: Settings) -> dict:
     """Time one breathing kick in a single process, with its peak traced memory."""
     tracemalloc.start()
@@ -414,24 +391,18 @@ def benchmark(settings: Settings) -> dict:
 
 
 def run_proposed(output_dir: Path, workers: int) -> dict:
-    """Check the proposed settings together, and time them."""
-    proposed = proposed_settings(output_dir)
-    cases = {c for s in proposed.values() for c in (s, s.finer())}
-    runs = run_cases(cases, workers)
-    rows, summary = [], []
-    for group, settings in proposed.items():
-        label: dict[str, object] = {"proposal": group}
-        new = change_rows(label, settings, settings.finer(), runs)
-        rows += new
-        summary += summary_rows(label, new)
-    write_csv(output_dir / "self_gravity_late_proposed.csv", rows)
-    write_csv(output_dir / "self_gravity_late_proposed_summary.csv", summary)
+    """Check the candidate against a run twice as fine, and time it."""
+    reference = CANDIDATE.finer()
     with ProcessPoolExecutor(1) as pool:
-        timings = {g: pool.submit(benchmark, s).result() for g, s in proposed.items()}
-    return {
-        "proposed": {g: asdict(s) for g, s in proposed.items()},
-        "timings": timings,
-    }
+        timing = pool.submit(benchmark, CANDIDATE)
+        runs = run_cases({CANDIDATE, reference}, workers)
+        rows = change_rows({}, CANDIDATE, reference, runs)
+        write_csv(output_dir / "self_gravity_late_proposed.csv", rows)
+        write_csv(
+            output_dir / "self_gravity_late_proposed_summary.csv",
+            summary_rows({}, rows),
+        )
+        return {"candidate": asdict(CANDIDATE), "timing": timing.result()}
 
 
 def ages(
@@ -543,9 +514,7 @@ def mixing_case(
 
 def run_mixing(output_dir: Path, workers: int) -> dict:
     """Measure the start of mixing with moving and frozen gravity."""
-    # Ages do not use the velocity grid, and decay times use a Jeans estimator.
-    settings = proposed_settings(output_dir)["jeans"]
-    options = {"proposed": settings, "finer": settings.finer()}
+    options = {"proposed": MIXING, "finer": MIXING.finer()}
     cases = [
         (kick, gravity, label, value)
         for label, value in reversed(options.items())
