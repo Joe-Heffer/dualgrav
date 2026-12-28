@@ -46,7 +46,7 @@ For least squares, “exactly Gaussian” matters. If the velocities are skewed 
 | Claim | Check |
 |---|---|
 | The shared-potential fit is a weighted average of the single-population answers | Symbolic, for two populations at one height, each at two velocities, and a squared loss with any positive weights. Lean proof in `lean/Dualgrav/SharedFit.lean`, for any number of populations and velocities, under the [assumptions below](#the-shared-potential-fit) |
-| It beats every population only if two of their errors have opposite signs | Symbolic, for two populations at one point. Lean proof in `lean/Dualgrav/SharedFit.lean`, for any number of populations. `lean/Dualgrav/WeightedAverage.lean` has the case of two errors and $0 < w < 1$ |
+| It beats every population only if two of their errors have opposite signs | Symbolic, for two populations at one point. Lean proof in `lean/Dualgrav/SharedFit.lean` (necessary condition and counterexample for the converse), for any number of populations. `lean/Dualgrav/WeightedAverage.lean` derives the two-error case for $0 \le w \le 1$ from `SharedFit` |
 | The cold population gets 90% or 81% of the weight | Symbolic integral over a Gaussian, then arithmetic for 12 and 25 km/s |
 | With Deep Potential’s loss, the joint answer at one height is always one of the pointwise estimates | Symbolic, that each term is concave between them. Numerical, against a fine scan, in `test_losses.py`. It covers the first term of the loss only |
 | For Gaussian populations that each give one answer, the cold answer wins above 0.48 cold stars per hot star if $\alpha$ is small | Symbolic, for both forms of the loss. [Larger $\alpha$](../results/estimator-checks.md#gaussian-populations) is numerical |
@@ -64,11 +64,12 @@ $$
 
 The factor $c_{kj}$ can be 1, $1/f_k$, or either of these times a weight chosen for each population. Let $D_k = \sum_j c_{kj}\,s_{kj}^2$.
 
-* **The answer.** If some $D_k > 0$, the loss has exactly one minimum. It is the average of the single-population answers with weights $D_k/\sum_l D_l$. These are not negative and add up to 1
+* **The answer.** If $D_k > 0$, population $k$’s own loss has a unique minimum at its closed-form answer (`loss_minimises_iff`). If some $D_k > 0$, the shared loss has exactly one minimum (`minimises_iff`), equal to the average of any single-population minimisers with weights $D_k/\sum_l D_l$ (`minimises_sharedLoss_eq_weighted_average`). These weights are not negative and add up to 1
+* **Pointwise decomposition and error formula.** Each single-population answer is a convex combination of the pointwise estimates $-g_{kj}/s_{kj}$ over velocities with $c_{kj}\,s_{kj}^2 > 0$ (`answer_eq_sum_pointwise` and `answer_eq_sum_pointwise_pos`). If the residuals $r_j = \partial f/\partial t$ satisfy the discrete one-dimensional Boltzmann equation $r_j + g_j + a_\text{true}\,s_j = 0$, the error is $\sum_j c_j r_j s_j / D$ (`answer_error`)
 * **Where $\partial f_k/\partial v$ is zero.** Velocities where it is zero add nothing to $D_k$. If $D_k = 0$, population $k$ has no answer of its own, and its weight is zero. If every $D_k = 0$, all accelerations fit equally well
-* **Beating every population.** If the shared error is smaller in size than the error of every population with $D_k > 0$, one of those errors is negative and another is positive. Opposite signs do not guarantee this
+* **Beating every population.** If the shared error is smaller in size than the error of every population with $D_k > 0$, one of those errors is negative and another is positive (`beats_all_only_if_opposite_signs`). Opposite signs do not guarantee this, as shown by the counterexample `opposite_signs_not_sufficient`
 
-The proof does not cover an RMS error over several times, an integral over velocity in place of a sum, or Deep Potential’s loss. It has not yet been compared with the written claim by a person.
+The proof assumes fixed gradients $g_{kj}$ and $s_{kj}$ (flows fitted separately from the potential) and an unconstrained scalar acceleration at one height. A parametric or regularised potential couples heights, so model 4 no longer decomposes height by height. The proof does not cover an RMS error over several times, an integral over velocity in place of a sum, or Deep Potential’s loss. It has not yet been compared with the written claim by a person.
 
 ## Code and results
 
