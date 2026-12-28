@@ -59,7 +59,7 @@ The [continuing force](../methods/toy-models.md#continuing-force) uses a sinusoi
 The study design in `docs/study/stages.md` should **not** be edited without agreement. The main recommendation is modest:
 
 * **Keep** the existing 100 to 600 Myr continuing-force runs and the 3D spiral arm run. They still bracket rigid density-wave crossing periods and cover the essential 3D physics.
-* **Propose adding (optional, before locking Stage 1):**
+* **Propose adding (optional, before locking Stage 1).** The stronger force was [left out of the Stage 1 runs](../methods/stage1-design.md#catalogue-choices-and-rejected-alternatives-94):
   * A **higher-amplitude** continuing-force check (20% of the disc’s pull, alongside the current 10%) to bracket the Widmark and Naik (2024) Local Arm estimate.
   * A **single transient pulse** (grow and decay over ~100 to 300 Myr, rather than repeating indefinitely) to imitate a co-rotating, short-lived arm in 1D.
   * When describing the 3D spiral run, explicitly note whether the arms are self-excited, bar-driven or tidally induced, and keep checking the vertical breathing amplitude and arm–interarm density contrast against observations.
