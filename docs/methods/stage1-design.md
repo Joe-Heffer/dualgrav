@@ -28,7 +28,7 @@ A third revision locked the remaining rules:
 * **The $3\sigma_\text{noise}$ floor, the model 8 margin and the use of 1D as a benchmark only** were fixed after the training tables on this page had been seen. These include the 53.2% steady false-alarm rate at 2,500 stars and the small [model 8 table](#model-8-velocity-test-benchmark-400-pc-fixed-potential)
 * **The details of the [comparison with model 8](#comparison-with-model-8)** were written before its first run. The margin was not changed afterwards
 * **The noise in the [windowed difference](#noise-in-the-difference)** was found by that run. The rule had been a flat 5% from 35,000 stars upwards, and assumed 2.1% noise. The three-standard-error floor was then applied at every sample size. The scores at 5% had been seen, and the scores with the floor had not. The floor makes the detection rule harder to pass
-* **The error reduction with noise** was calculated after that. The rule on error reduction was not changed, and is judged without noise
+* **The error reduction with noise** was calculated after that. The project owner then decided on 28 December 2026 to keep judging this rule without noise. The training results with and without noise had been seen: 27.6% without, and an error 44% larger with it. The figure with noise is always reported beside the result
 
 ## 1D run catalogue (`#94`)
 
