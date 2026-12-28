@@ -447,7 +447,7 @@ def build_stage1_1d_design() -> list[Stage1RunSpec]:
 
     Amplitudes are in km/s for impulsive kicks and in km/s/Myr for continuing
     spiral-like forcing. Fixed-potential runs extend to 1,500 Myr; self-gravity
-    runs stop at 600 Myr pending #93 (extended self-gravity convergence).
+    runs stop at 600 Myr (the converged window; late times are tracked in #93).
     Train and held-out runs use strictly disjoint parameters and seed ranges
     (train: 1000–1999; held-out: 2000–2999).
     """
