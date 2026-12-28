@@ -127,7 +127,7 @@ This was tested with the noise-free method, in the fixed potential and in a self
 
 With no kick, the numerical error is about 0.002.
 
-The self-gravitating model in this repository reproduces the self-gravitating rows, except the mixed-kick difference of 0.074. It gives 0.087 north and 0.070 south. The [cause is unknown](https://github.com/Joe-Heffer/dualgrav/issues/24).
+The self-gravitating model in this repository reproduces the self-gravitating rows, except the [mixed-kick difference of 0.074](#the-mixed-kick-figure).
 
 * **With self-gravity, the population difference misses a uniform kick completely.** The disc bobs through the halo as a rigid body, so both populations have the same error. There is a [proof](../methods/rigid-motion.md), not yet checked by a person. The large differences after uniform kicks in the earlier tables come from leaving out self-gravity.
 * **This error does not affect density.** It is the same at every height, so it drops out of the gradient of the acceleration.
@@ -140,6 +140,41 @@ Limits:
 * Exact cancellation needs a uniform halo and one dimension. Real bends vary across the disc, so some population difference could return
 * Averaging discards any true north–south difference in gravity. Donlon, Widrow and Chakrabarti (2026) report a possible one, with large uncertainties
 * Selection errors that are the same on both sides do not cancel. Incompleteness with distance is an example
+
+### The mixed-kick figure
+
+The table gives a cold–hot difference of 0.074 after a mixed kick. The model gives 0.087 north and 0.070 south, with least squares. The script behind the table, `north-south-averaging-checks.py`, was not found, so the cause cannot be checked.
+
+**The figure probably shows the cold error averaged over the two sides.** That is 0.074 in this model, to the nearest 0.001 or so. Every other figure in the row matches, so the kick is probably the same. This is a guess, made after seeing the values.
+
+Other versions of the difference do not give 0.074:
+
+| Quantity, least squares | RMS |
+|---|---|
+| Difference, north | 0.087 |
+| Difference, south | 0.069 to 0.070 |
+| Difference, both sides together | 0.078 |
+| Difference, two-sided average | 0.066 |
+| Difference between the cold and hot RMS errors | 0.061 (north), 0.040 (south) |
+| **Cold error, two-sided average** | **0.074** |
+
+Use 0.087 north and 0.070 south. The old figure stays in the table above as a record of the early check.
+
+## How far the spiral winds
+
+`winding_turns` in `src/dualgrav/mixing.py` estimates how tightly the phase spiral has wound up. Stars with low energy go round faster. The number of turns is how far a fast star has pulled ahead of a slow one, in full cycles. The two stars mark the edges of the central 68% of the population, ranked by frequency.
+
+In the fixed potential:
+
+| Dispersion (km/s) | Turns after 500 Myr | Early figure |
+|---|---|---|
+| 12 | 0.82 | 0.8 |
+| 18 | 1.51 | 1.5 |
+| 25 | 2.04 | 2.0 |
+
+* **The definition was found by search.** The early figures, used [in the study design](../study/comparisons.md#model-7-the-phase-spiral-fit), came from `phase-winding-check.py`, which is lost. About 30 definitions were tried, and this was the only one to match all three figures to one decimal place
+* **It is not the same as the turns [below](#frequency-spread-and-envelope-decay).** Those use the standard deviation of the frequency, which gives 0.4 and 0.9 turns after 500 Myr for the whole cold and hot populations
+* **It ignores self-gravity,** which delays winding in other work ([Asano and Antoja (2026)](https://arxiv.org/abs/2510.11801))
 
 ## Late times and phase mixing (fixed potential)
 

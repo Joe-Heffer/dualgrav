@@ -263,7 +263,6 @@ def test_scripts_compile_and_cli_help_works():
 # here, so that it shows up in review. Say why next to the suppression itself.
 ALLOWED_SUPPRESSIONS: dict[str, int] = {
     "tests/test_repo_checks.py": 1,
-    "tests/test_selfgravity.py": 1,
 }
 SUPPRESSION = re.compile(
     r"#\s*(?:noqa|type:\s*ignore|pragma:\s*no\s+cover)"

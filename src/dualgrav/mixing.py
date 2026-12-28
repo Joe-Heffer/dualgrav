@@ -92,6 +92,22 @@ def vertical_frequency(
     return 2.0 * np.pi / vertical_period(energy, potential, n_points=n_points)
 
 
+def _population_frequencies(
+    sigma_kms: float, potential: Potential, n_grid: int, reach: float
+) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
+    """Return Ω(E) on a grid of rising energy, and the share of stars at each point.
+
+    The weight T(E) exp(-E/σ²) dE counts the stars of a steady isothermal
+    population. With E = (u σ)² / 2, dE = σ² u du, which resolves low-energy orbits.
+    The grid covers u from 0 to ``reach``, so it stops at v = reach × σ.
+    """
+    u = (np.arange(n_grid) + 0.5) * reach / n_grid
+    omega = vertical_frequency(
+        0.5 * (u * sigma_kms * KMS_TO_PC_PER_MYR) ** 2, potential
+    )
+    return omega, u * np.exp(-0.5 * u**2) / omega
+
+
 def frequency_spread(
     sigma_kms: float,
     potential: Potential,
@@ -125,20 +141,48 @@ def frequency_spread(
         v = (np.arange(n_grid) + 0.5) * dv
         energy = 0.5 * v**2 + float(potential.potential(height))
         weight = np.exp(-0.5 * (v / sigma) ** 2)
+        omega = vertical_frequency(energy, potential)
     else:
-        # Parameterise E = (u σ)² / 2 for u in (0, 6], so dE = σ² u du and the
-        # cutoff matches v = 6σ while resolving low-energy orbits cleanly.
-        du = 6.0 / n_grid
-        u = (np.arange(n_grid) + 0.5) * du
-        energy = 0.5 * (u * sigma) ** 2
-        period = vertical_period(energy, potential)
-        weight = period * np.exp(-0.5 * u**2) * u
-
-    omega = vertical_frequency(energy, potential)
+        omega, weight = _population_frequencies(sigma_kms, potential, n_grid, reach=6.0)
     weight = weight / weight.sum()
     mean_omega = float(weight @ omega)
     variance = float(weight @ (omega - mean_omega) ** 2)
     return mean_omega, float(np.sqrt(max(variance, 0.0)))
+
+
+def winding_turns(
+    sigma_kms: float,
+    potential: Potential,
+    time: float,
+    shares: tuple[float, float] = (0.16, 0.84),
+    n_grid: int = 2000,
+) -> float:
+    """Return how many turns the phase spiral has made after a time in Myr.
+
+    Stars with less vertical energy go round faster, so they pull ahead of the
+    others. The number of turns is the lead, in full cycles, of a fast star over a
+    slow one. By default these are at the edges of the central 68% of a steady
+    isothermal population, ranked by frequency.
+
+    This ignores self-gravity, which can delay the winding.
+
+    Args:
+        sigma_kms: Velocity dispersion in km/s.
+        potential: Fixed potential with Φ(0) = 0.
+        time: Time since the disturbance in Myr.
+        shares: Shares of the stars, ranked by energy, that mark the fast and the
+            slow star.
+        n_grid: Number of midpoint grid points in energy.
+    """
+    if sigma_kms <= 0:
+        raise ValueError("sigma_kms must be positive")
+    if not 0 < shares[0] < shares[1] < 1:
+        raise ValueError("shares must increase, between 0 and 1")
+    omega, weight = _population_frequencies(sigma_kms, potential, n_grid, reach=8.0)
+    # The share below the middle of each cell holds half of that cell.
+    below = (np.cumsum(weight) - weight / 2) / weight.sum()
+    fast, slow = np.interp(shares, below, omega)
+    return float((fast - slow) * time / (2 * np.pi))
 
 
 def mean_velocity(snapshots: Snapshots) -> NDArray[np.float64]:

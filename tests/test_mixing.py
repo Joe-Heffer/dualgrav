@@ -2,6 +2,7 @@
 
 import numpy as np
 import pytest
+from scipy.stats import chi
 
 from dualgrav.disturbances import no_kick, uniform_kick
 from dualgrav.dynamics import leapfrog
@@ -13,6 +14,7 @@ from dualgrav.mixing import (
     turning_point,
     vertical_frequency,
     vertical_period,
+    winding_turns,
 )
 from dualgrav.potentials import DiscHaloPotential
 from dualgrav.simulation import Grid, simulate
@@ -163,3 +165,37 @@ def test_decay_time_behaviour():
 
     with pytest.raises(ValueError, match="strictly between"):
         decay_time(exp_env, times, 1.0)
+
+
+def test_nothing_winds_up_in_a_uniform_halo():
+    """Every orbit there has the same frequency."""
+    assert winding_turns(25.0, HALO, 500.0) == pytest.approx(0.0, abs=1e-9)
+
+
+def test_winding_in_a_thin_sheet_matches_the_exact_answer():
+    """With constant pull g, Ω = πg/(2v₀), where v₀ is the speed at the plane.
+
+    The number of stars with each v₀ is proportional to v₀² exp(-v₀²/2σ²), which is
+    a chi distribution with three degrees of freedom.
+    """
+    sigma, time = 25.0, 500.0
+    pull = 2 * np.pi * G * THIN_SHEET.surface_density
+    for shares in ((0.16, 0.84), (0.25, 0.75)):
+        speed = chi(3).ppf(shares) * sigma * KMS_TO_PC_PER_MYR
+        fast, slow = np.pi * pull / (2 * speed)
+        assert winding_turns(sigma, THIN_SHEET, time, shares) == pytest.approx(
+            (fast - slow) * time / (2 * np.pi), rel=1e-3
+        )
+
+
+@pytest.mark.parametrize(("sigma", "turns"), [(12.0, 0.8), (18.0, 1.5), (25.0, 2.0)])
+def test_winding_matches_the_study_design(sigma, turns):
+    """Figures after 500 Myr quoted in docs/study/comparisons.md, to one decimal."""
+    assert winding_turns(sigma, POTENTIAL, 500.0) == pytest.approx(turns, abs=0.05)
+
+
+def test_winding_rejects_bad_input():
+    with pytest.raises(ValueError, match="sigma_kms"):
+        winding_turns(0.0, POTENTIAL, 500.0)
+    with pytest.raises(ValueError, match="shares"):
+        winding_turns(12.0, POTENTIAL, 500.0, (0.9, 0.1))
