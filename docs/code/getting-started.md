@@ -188,6 +188,31 @@ This writes `first_pass_mock.csv` and `first_pass_mock.json`.
 
 Download only the [development slice](../methods/sample.md#the-development-slice) until the analysis choices are fixed.
 
+## Errors and selection
+
+```sh
+uv run python scripts/errors_table.py
+```
+
+This needs no data and takes about ten seconds on four cores. It writes `errors_baseline.csv`, the total error for each dispersion, and `errors_ports.csv`, the package’s values beside early figures. The [method](../methods/errors-and-selection.md) lists the choices.
+
+For real stars, after the first three commands under [Sample of real stars](#sample-of-real-stars):
+
+```sh
+uv run python scripts/fetch_development_slice.py --dr4
+uv run python scripts/fetch_development_slice.py --apogee
+uv run python scripts/errors_table.py --real
+uv run python scripts/purity_table.py
+```
+
+The DR4 download can take half an hour. The other commands take under a minute each. They write these files to `results/`:
+
+* `errors_dr3.csv` and `errors_dr4.csv`: velocity errors and the false differences that they cause
+* `errors_dr4_counts.csv` and `errors_dr4_magnitudes.csv`: star counts in DR4
+* `errors_populations.csv`: counts and dispersions of each population
+* `purity_leakage.csv`: stars that APOGEE puts in another population
+* `purity_heights.csv` and `purity_tiers.csv`: ages and star types, and Tier 1 against Tier 2
+
 ## Full-height fit
 
 ```sh

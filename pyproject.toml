@@ -137,7 +137,7 @@ type = "layers"
 containers = ["dualgrav"]
 exhaustive = true
 layers = [
-    "counts | fullheight | losses | tilt | mixing | mock | selfgravity | orbitphase | velocitytest",
+    "counts | fullheight | losses | tilt | mixing | mock | selfgravity | orbitphase | systematics | velocitytest",
     "estimators | sample",
     "simulation",
     "disturbances | dynamics | populations",
@@ -155,6 +155,7 @@ known_first_party = [
     "check",
     "convergence_table",
     "diagnostic_checks",
+    "errors_table",
     "explain_figures",
     "fetch_development_slice",
     "first_pass_jeans",
@@ -164,6 +165,7 @@ known_first_party = [
     "late_convergence",
     "make_mock",
     "parallax_smearing_table",
+    "purity_table",
     "realistic_breathing",
     "select_first_pass_sample",
     "self_gravity_convergence",

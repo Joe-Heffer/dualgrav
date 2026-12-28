@@ -10,13 +10,16 @@ that divides the populations had to be fixed first. With --velocities, the scrip
 fetches only those, for the same Gaia stars. See docs/methods/first-pass-jeans.md.
 With --parent, it fetches giants near the red clump whatever their quality, to show
 where the sample loses stars. See docs/results/count-audit.md.
+With --dr4, it fetches bright giants near the red clump from Gaia DR4, and counts of
+DR4 stars by magnitude. With --apogee, it fetches APOGEE DR17 chemistry, masses and
+ages. Both archives filter by longitude. See docs/methods/errors-and-selection.md.
 
 Each stage saves its output and a .request.json file that says what was asked for.
 A later run reuses the output if the request is the same, and stops if it is not.
 So a failed run can be repeated, and a changed query cannot reuse old rows.
 
-Usage: uv run python scripts/fetch_development_slice.py [--velocities | --parent]
-           [--data-dir data]
+Usage: uv run python scripts/fetch_development_slice.py [--velocities | --parent |
+           --dr4 | --apogee] [--data-dir data]
 """
 
 import argparse
@@ -28,6 +31,7 @@ import json
 import time
 import urllib.parse
 import urllib.request
+from collections import Counter
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -91,6 +95,8 @@ ASPGAP_COLUMNS = {
 
 GAIA_URL = "https://gea.esac.esa.int/tap-server/tap/async"
 GAIA_STEP_DEG = 10
+# The archive stops wider queries on the DR4 table.
+GAIA_DR4_STEP_DEG = 2
 GAIA_TIMEOUT_S = 1_500
 # The archive silently returns 50,000 rows if no limit is given.
 GAIA_MAX_ROWS = 3_000_000
@@ -125,6 +131,42 @@ WHERE l >= {low} AND l < {high} AND ABS(b) > 5
   AND phot_g_mean_mag < 16 AND bp_rp > 1
   AND phot_g_mean_mag - 1.9 * bp_rp + 5 * LOG10(ABS(parallax)) - 10
     BETWEEN -2.15 AND -1.42"""
+
+# The same limits in DR4, down to the faintest magnitude in docs/study/data.md.
+GAIA_DR4_COLUMNS = (
+    "source_id, ra, dec, l, b, parallax, parallax_error, tentative_parallax_bias, "
+    "pmra, pmra_error, pmdec, pmdec_error, radial_velocity, radial_velocity_error, "
+    "parallax_pmra_corr, parallax_pmdec_corr, pmra_pmdec_corr, phot_g_mean_mag, "
+    "bp_rp, grvs_mag, teff, logg, ruwe"
+)
+GAIA_DR4_QUERY = """\
+SELECT {columns}
+FROM gaiadr4.gaia_source
+WHERE l >= {low} AND l < {high}
+  AND parallax > 0 AND bp_rp > 1
+  AND grvs_mag < 14 AND radial_velocity IS NOT NULL
+  AND teff BETWEEN 3500 AND 6500
+  AND phot_g_mean_mag - 1.9 * bp_rp + 5 * LOG10(ABS(parallax)) - 10
+    BETWEEN -2.15 AND -1.42"""
+GAIA_DR4_COUNT_QUERY = """\
+SELECT FLOOR(2 * grvs_mag) AS half_magnitudes, COUNT(*) AS stars
+FROM gaiadr4.gaia_source
+WHERE l >= {low} AND l < {high} AND radial_velocity IS NOT NULL
+  AND teff BETWEEN 3500 AND 6500 AND grvs_mag < 14
+GROUP BY half_magnitudes"""
+
+APOGEE_URL = "https://skyserver.sdss.org/dr17/SkyServerWS/SearchTools/SqlSearch"
+APOGEE_STEP_DEG = 2
+# EXTRATARG = 0 keeps one spectrum of each star. Bit 23 of ASPCAPFLAG is STAR_BAD.
+APOGEE_QUERY = """\
+SELECT s.gaiaedr3_source_id AS source_id, s.snr, a.teff, a.logg, a.fe_h, a.m_h,
+  a.alpha_m, a.aspcapflag, d.mass, d.mass_err, d.age, d.bitmask
+FROM apogeeStar AS s
+JOIN aspcapStar AS a ON a.apstar_id = s.apstar_id
+LEFT JOIN apogeeDistMass AS d ON d.apstar_id = s.apstar_id
+WHERE s.glon >= {low} AND s.glon < {high} AND s.extratarg = 0
+  AND s.gaiaedr3_source_id > 0"""
+APOGEE_MAX_ROWS = 100_000
 
 
 def parse_number(text: str) -> float:
@@ -273,11 +315,13 @@ def run_gaia_query(query: str) -> str:
     return get(f"{job}/results/result")
 
 
-def fetch_gaia(columns: str, query: str = GAIA_QUERY) -> np.ndarray:
-    """Return Gaia DR3 columns for the stars in the slice that match a query."""
+def fetch_gaia(
+    columns: str, query: str = GAIA_QUERY, step: int = GAIA_STEP_DEG
+) -> np.ndarray:
+    """Return Gaia columns for the stars in the slice that match a query."""
 
     def fetch(low: int) -> tuple[list[str], list[tuple[float, ...]]]:
-        limits = {"low": low, "high": low + GAIA_STEP_DEG}
+        limits = {"low": low, "high": low + step}
         count_query = query.format(columns="COUNT(*) AS n", **limits)
         expected = int(run_gaia_query(count_query).split()[1])
         reader = csv.reader(
@@ -294,10 +338,70 @@ def fetch_gaia(columns: str, query: str = GAIA_QUERY) -> np.ndarray:
 
     low, high = (int(limit) for limit in LONGITUDE_RANGE)
     with ThreadPoolExecutor(3) as pool:
-        parts = list(pool.map(fetch, range(low, high, GAIA_STEP_DEG)))
+        parts = list(pool.map(fetch, range(low, high, step)))
     names = parts[0][0]
     rows = [row for _, part in parts for row in part]
     dtype = [(name, "i8" if name == "source_id" else "f8") for name in names]
+    return np.array(rows, dtype)
+
+
+def fetch_dr4_counts() -> np.ndarray:
+    """Count DR4 stars in the slice in steps of half a magnitude in G_RVS."""
+
+    def fetch(low: int) -> dict[int, int]:
+        text = run_gaia_query(
+            GAIA_DR4_COUNT_QUERY.format(low=low, high=low + GAIA_DR4_STEP_DEG)
+        )
+        rows = list(csv.reader(io.StringIO(text)))[1:]
+        return {round(float(step)): int(stars) for step, stars in rows}
+
+    low, high = (int(limit) for limit in LONGITUDE_RANGE)
+    totals: Counter[int] = Counter()
+    with ThreadPoolExecutor(3) as pool:
+        for counts in pool.map(fetch, range(low, high, GAIA_DR4_STEP_DEG)):
+            totals.update(counts)
+    return np.array(
+        [(step / 2, stars) for step, stars in sorted(totals.items())],
+        [("brightest_g_rvs", "f8"), ("stars", "i8")],
+    )
+
+
+def fetch_apogee() -> np.ndarray:
+    """Return APOGEE stars in the slice, one row for each."""
+
+    def fetch(low: int) -> list[list[str]]:
+        query = APOGEE_QUERY.format(low=low, high=low + APOGEE_STEP_DEG)
+        form = urllib.parse.urlencode({"cmd": query, "format": "csv"})
+
+        def action() -> str:
+            with urllib.request.urlopen(f"{APOGEE_URL}?{form}", timeout=300) as reply:
+                return reply.read().decode()
+
+        # The first line names the table.
+        rows = list(csv.reader(io.StringIO(retry(action))))[1:]
+        if len(rows) < 2 or rows[0][0] != "source_id" or len(rows) > APOGEE_MAX_ROWS:
+            raise RuntimeError(
+                f"Unexpected reply from APOGEE at l = {low}°: {rows[:2]}"
+            )
+        return rows
+
+    low, high = (int(limit) for limit in LONGITUDE_RANGE)
+    with ThreadPoolExecutor(3) as pool:
+        parts = list(pool.map(fetch, range(low, high, APOGEE_STEP_DEG)))
+    dtype = [
+        (name, "i8" if name in {"source_id", "aspcapflag", "bitmask"} else "f8")
+        for name in parts[0][0]
+    ]
+    rows = [
+        tuple(
+            int(value or -1)
+            if kind == "i8"
+            else parse_number("" if value == "null" else value)
+            for value, (_, kind) in zip(row, dtype, strict=True)
+        )
+        for part in parts
+        for row in part[1:]
+    ]
     return np.array(rows, dtype)
 
 
@@ -371,6 +475,8 @@ def main() -> None:
     extra = parser.add_mutually_exclusive_group()
     extra.add_argument("--velocities", action="store_true")
     extra.add_argument("--parent", action="store_true")
+    extra.add_argument("--dr4", action="store_true")
+    extra.add_argument("--apogee", action="store_true")
     parser.add_argument("--data-dir", type=Path, default=Path("data"))
     args = parser.parse_args()
     args.data_dir.mkdir(parents=True, exist_ok=True)
@@ -390,6 +496,31 @@ def main() -> None:
         record.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
         print(f"Wrote {record}")
 
+    if args.dr4:
+        rows = stage(
+            "dr4",
+            gaia_request(GAIA_DR4_COLUMNS, GAIA_DR4_QUERY),
+            lambda: fetch_gaia(GAIA_DR4_COLUMNS, GAIA_DR4_QUERY, GAIA_DR4_STEP_DEG),
+        )
+        stage(
+            "dr4_counts",
+            gaia_request("", GAIA_DR4_COUNT_QUERY),
+            fetch_dr4_counts,
+        )
+        write_record("slice_dr4_record", {"rows_kept": int(rows.size)})
+        return
+    if args.apogee:
+        rows = stage(
+            "apogee",
+            {
+                "url": APOGEE_URL,
+                "query": APOGEE_QUERY,
+                "longitude_range_deg": LONGITUDE_RANGE,
+            },
+            fetch_apogee,
+        )
+        write_record("slice_apogee_record", {"rows_kept": int(rows.size)})
+        return
     if args.velocities:
         rows = stage(
             "velocities",
