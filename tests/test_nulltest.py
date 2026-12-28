@@ -181,6 +181,15 @@ def test_case_without_effects_finds_the_truth(pool, clean):
             assert abs(pull - truth[j, k]) < 4 * error / KMS_TO_PC_PER_MYR
 
 
+def test_shared_measurements_do_not_change_the_estimates():
+    """A repeat reuses measurements. Each case must match a run on its own."""
+    seed = np.random.SeedSequence(5)
+    together = null_test_2.run_repeat(seed, 20_000)
+    pool = null_test_2.draw_pool(np.random.SeedSequence(5), 20_000)
+    alone = [null_test_2.estimate(case, pool) for case in null_test_2.CASES.values()]
+    np.testing.assert_array_equal(together, alone)
+
+
 def test_binaries_add_their_share_of_the_pull(pool, clean):
     """Extra spread that is the same at all heights raises the pull by s²/σ²."""
     found = null_test_2.estimate(null_test_2.Case(binaries=True), pool)

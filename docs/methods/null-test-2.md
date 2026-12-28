@@ -74,6 +74,10 @@ $$
 
 $B$ is a share of the low-α pull in the toy potential. The rule keeps bias and noise apart, so $B$ need not be run again for a larger sample. It does need to be run again if the cuts or the selection model change.
 
+## Size of the full run
+
+The default is 200 repeats, each with 400,000 stars in each population. Scaling from the pilot, the standard error on the false difference is then at most about 0.6% of the pull in the cases that set $B$. This is small beside $\sigma_\Delta$, which was [40 to 50% of the pull](../results/first-pass.md) in the first pass. Two standard errors are included in $B$, so a shorter run tends to raise the threshold.
+
 ## What has to happen before the thresholds are locked
 
 1. Agree the choices marked above, and the rule
@@ -92,4 +96,4 @@ $B$ is a share of the low-α pull in the toy potential. The rule keeps bias and 
 
 ## What had been seen
 
-All the pages that the table links to had been read, including the first-pass estimates and the [parallax smearing](../results/first-pass.md#what-is-not-yet-trusted) figures. The choices on this page were written before any run of `scripts/null_test_2.py`. The unit tests had been run, and report only whether each check passed. The shares in the [table of labels](#wrong-labels) were calculated to check an input.
+All the pages that the table links to had been read, including the first-pass estimates and the [parallax smearing](../results/first-pass.md#what-is-not-yet-trusted) figures. The choices on this page were written before any run of `scripts/null_test_2.py`. The unit tests had been run, and report only whether each check passed. A pilot of 8 repeats with seed 999 was then run at the commit that added this page. Only its run time and standard errors were looked at, and no false difference. The shares in the [table of labels](#wrong-labels) were calculated to check an input.

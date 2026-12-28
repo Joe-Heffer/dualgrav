@@ -340,9 +340,16 @@ def match_low_to_high(
     }
 
 
-def estimate(case: Case, pool: Pool) -> Array:
-    """Estimate every window, by (population, window), in km/s/Myr."""
-    index, seen = measure(case, pool)
+def estimate(
+    case: Case,
+    pool: Pool,
+    measured: tuple[NDArray[np.intp], dict[str, Array]] | None = None,
+) -> Array:
+    """Estimate every window, by (population, window), in km/s/Myr.
+
+    ``measured`` is the result of ``measure``, if it is already known.
+    """
+    index, seen = measure(case, pool) if measured is None else measured
     everywhere = star_weights(case, pool)
     out = np.empty((len(POPULATIONS), len(WINDOW_CENTRES_PC)))
     for k, height in enumerate(WINDOW_CENTRES_PC):
@@ -371,7 +378,21 @@ def estimate(case: Case, pool: Pool) -> Array:
 def run_repeat(seed: np.random.SeedSequence, n_stars: int) -> Array:
     """Run every case on one draw of stars, by (case, population, window)."""
     pool = draw_pool(seed, n_stars)
-    return np.array([estimate(case, pool) for case in CASES.values()])
+    # Cases that differ only in their weights see the same stars.
+    alike: dict[Case, list[str]] = {}
+    for name, case in CASES.items():
+        key = Case(
+            errors=case.errors,
+            quoted=case.quoted,
+            zero_point=case.zero_point,
+            binaries=case.binaries,
+        )
+        alike.setdefault(key, []).append(name)
+    found: dict[str, Array] = {}
+    for key, names in alike.items():
+        measured = measure(key, pool)
+        found |= {name: estimate(CASES[name], pool, measured) for name in names}
+    return np.array([found[name] for name in CASES])
 
 
 def true_pulls() -> Array:
