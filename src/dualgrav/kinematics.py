@@ -128,6 +128,48 @@ def vertical_velocity(
     return radial_velocity * away + across + SUN_VERTICAL_VELOCITY_KMS
 
 
+def vertical_velocity_variance_parts(
+    ra_deg: NDArray[np.float64],
+    dec_deg: NDArray[np.float64],
+    parallax: NDArray[np.float64],
+    pmra: NDArray[np.float64],
+    pmdec: NDArray[np.float64],
+    parallax_error: NDArray[np.float64],
+    pmra_error: NDArray[np.float64],
+    pmdec_error: NDArray[np.float64],
+    radial_velocity_error: NDArray[np.float64],
+    parallax_pmra_corr: NDArray[np.float64] | float = 0.0,
+    parallax_pmdec_corr: NDArray[np.float64] | float = 0.0,
+    pmra_pmdec_corr: NDArray[np.float64] | float = 0.0,
+) -> dict[str, NDArray[np.float64]]:
+    """Split ``vertical_velocity_variance`` by its source, in (km/s)².
+
+    The arguments are those of ``vertical_velocity_variance``.
+
+    Returns:
+        ``radial_velocity``, ``proper_motion`` and ``parallax`` are the variances if
+        the errors were independent. ``correlations`` is what Gaia's correlations
+        add, and can be negative. The four sum to the total.
+    """
+    away, along_ra, along_dec = _normal_components(ra_deg, dec_deg)
+    scale = MAS_PER_YEAR_TO_KMS / parallax
+    across = scale * (pmra * along_ra + pmdec * along_dec)
+    # Change in velocity when each measurement is wrong by one standard error.
+    from_parallax = -across * parallax_error / parallax
+    from_pmra = scale * along_ra * pmra_error
+    from_pmdec = scale * along_dec * pmdec_error
+    return {
+        "radial_velocity": (away * radial_velocity_error) ** 2,
+        "proper_motion": from_pmra**2 + from_pmdec**2,
+        "parallax": from_parallax**2,
+        "correlations": (
+            2 * parallax_pmra_corr * from_parallax * from_pmra
+            + 2 * parallax_pmdec_corr * from_parallax * from_pmdec
+            + 2 * pmra_pmdec_corr * from_pmra * from_pmdec
+        ),
+    }
+
+
 def vertical_velocity_variance(
     ra_deg: NDArray[np.float64],
     dec_deg: NDArray[np.float64],
@@ -148,21 +190,25 @@ def vertical_velocity_variance(
     and in the zero point. The last three arguments are Gaia's correlations between
     the errors, from -1 to 1. Without them the errors are treated as independent.
     """
-    away, along_ra, along_dec = _normal_components(ra_deg, dec_deg)
-    scale = MAS_PER_YEAR_TO_KMS / parallax
-    across = scale * (pmra * along_ra + pmdec * along_dec)
-    # Change in velocity when each measurement is wrong by one standard error.
-    from_parallax = -across * parallax_error / parallax
-    from_pmra = scale * along_ra * pmra_error
-    from_pmdec = scale * along_dec * pmdec_error
+    parts = vertical_velocity_variance_parts(
+        ra_deg,
+        dec_deg,
+        parallax,
+        pmra,
+        pmdec,
+        parallax_error,
+        pmra_error,
+        pmdec_error,
+        radial_velocity_error,
+        parallax_pmra_corr,
+        parallax_pmdec_corr,
+        pmra_pmdec_corr,
+    )
     return (
-        (away * radial_velocity_error) ** 2
-        + from_pmra**2
-        + from_pmdec**2
-        + from_parallax**2
-        + 2 * parallax_pmra_corr * from_parallax * from_pmra
-        + 2 * parallax_pmdec_corr * from_parallax * from_pmdec
-        + 2 * pmra_pmdec_corr * from_pmra * from_pmdec
+        parts["radial_velocity"]
+        + parts["proper_motion"]
+        + parts["parallax"]
+        + parts["correlations"]
     )
 
 

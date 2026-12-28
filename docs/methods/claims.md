@@ -52,7 +52,7 @@ For least squares, “exactly Gaussian” matters. If the velocities are skewed 
 | For Gaussian populations that each give one answer, the cold answer wins above 0.48 cold stars per hot star if $\alpha$ is small | Symbolic, for both forms of the loss. [Larger $\alpha$](../results/estimator-checks.md#gaussian-populations) is numerical |
 | The slow stars have 35% of the Jeans estimate in the velocity test | Symbolic integral over a Gaussian |
 | $1.30\,a_\text{cold} - 0.30\,a_\text{hot}$ removes shared selection | Arithmetic, from the selection formula above |
-| A 10% per kpc selection gradient adds 0.015 (cold) and 0.064 (hot) | Arithmetic, from the same formula |
+| A 10% per kpc selection gradient adds 0.015 (cold) and 0.064 (hot) | Arithmetic, from the same formula. Numerical, in `test_systematics.py` |
 
 ### The shared-potential fit
 

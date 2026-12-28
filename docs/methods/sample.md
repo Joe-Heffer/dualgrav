@@ -158,13 +158,10 @@ In Tier 1, high-α stars number 564 to 806 in each window. Low-α stars pass at 
 
 * The first pass cannot detect the differences of 3 to 5% that the [study design](../study/data.md#precision-needed) expects at 100 to 300 Myr for a chemical split
 * The counts are not corrected for stars missed by any of the catalogues, or for dust. The [count audit](../results/count-audit.md) shows that both matter
-* The share of stars in the wrong population has not been measured here. That is issue #18
+* The [share of stars in the wrong population](../results/errors-and-selection.md#stars-in-the-wrong-population) is a best case, because AspGap was trained on APOGEE
 
 ## Checks to make
 
-These are tracked in issues #18 and #19.
+The [checks on purity](../results/errors-and-selection.md#purity-of-the-sample) are done. One is left, in issue #19:
 
-* Whether the share of missing or wrong stars in Tier 2 varies with height
-* Whether younger giants enter the sample as impurities
-* How many stars AspGap puts in the wrong population
 * The ages of primary red clump stars, against a paper

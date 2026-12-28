@@ -30,6 +30,8 @@ uv run python scripts/tilt_table.py
 uv run python scripts/full_height_table.py
 uv run python scripts/velocity_test_table.py
 uv run python scripts/diagnostic_checks.py
+uv run python scripts/errors_table.py
+uv run python scripts/purity_table.py
 uv run python scripts/audit_counts.py
 uv run python scripts/explain_figures.py
 uv run python scripts/animation_data.py
@@ -72,6 +74,7 @@ uv run --group docs mkdocs build --strict
 * `src/dualgrav/losses.py`: steady-state fits with other losses, including Deep Potential’s
 * `src/dualgrav/fullheight.py`: estimates that use a wide range of heights at once
 * `src/dualgrav/tilt.py`: size of the tilt term and of the difference in mean radius
+* `src/dualgrav/systematics.py`: sizes of selection, smoothing and velocity error effects
 * `src/dualgrav/metrics.py`: RMS errors in time windows
 * `src/dualgrav/mixing.py`: orbital frequencies, phase winding and envelope decay
 * `src/dualgrav/calibration.py`: Stage 1 calibration metrics, baseline selection and locked 1D run catalog

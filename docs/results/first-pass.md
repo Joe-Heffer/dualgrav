@@ -152,7 +152,7 @@ Each estimate came within its own standard error of the truth in 65 to 75% of mo
 
 1. **Missing stars.** No correction is made for stars missed by Gaia or the red clump catalogue, or for dust. The [audit](count-audit.md) found losses of both kinds that change with height. A given loss with height affects high-α stars about four times as much, because the false acceleration grows as $\sigma^2$.
 2. **The high-α numbers.** There are 8 to 12 times fewer stars than planned.
-3. **Stars in the wrong population.** The share is [not measured](https://github.com/Joe-Heffer/dualgrav/issues/18), and may change with height.
+3. **Stars in the wrong population.** The share is [small, but may change with height](errors-and-selection.md#stars-in-the-wrong-population).
 4. **Impurity in the red clump sample,** especially in Tier 2.
 5. **The error bars.** They cover sampling noise only.
 6. **One dimension.** Tilt, which couples radial and vertical motion, is left out ([Büdenbender et al. (2015)](https://arxiv.org/abs/1407.4808)). So are changes across the 1.5 kpc width of the sample. Both are [well below the noise here](#effects-left-out), but as large as the differences sought.
