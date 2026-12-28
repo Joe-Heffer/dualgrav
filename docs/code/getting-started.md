@@ -211,6 +211,14 @@ uv run python scripts/li_widrow_force_check.py
 
 Both finish in a few seconds and need no survey data. The first writes `pulsar_detectability/pulsar_detectability.json` and reports the smallest shared error detectable from published pulsar timing constraints (see [Pulsar detectability](../methods/pulsar-detectability.md)). The second writes `li_widrow_force_check/li_widrow_force_check.json` and reproduces the published force curves in Tables 2 and 3 of Li and Widrow (2021).
 
+## H3 joint uniqueness test
+
+```sh
+uv run python scripts/h3_joint_test.py
+```
+
+Pass `--quick` for a faster fixed-potential-only run. Writes `h3_joint_test/h3_joint_test.json` and measures how much of a false acceleration each candidate H3 disturbance class absorbs (see [H3 disturbance classes](../methods/h3-disturbance-class.md)).
+
 ## Diagrams for this site
 
 ```sh

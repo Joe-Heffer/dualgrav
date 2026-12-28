@@ -796,3 +796,47 @@ def test_kuijken_gilmore_from_frequencies_matches_li_widrow():
         2 * sp.pi * grav * (sigma * (sp.sqrt(z**2 + d_scale**2) - d_scale) + rho * z**2)
     )
     assert is_zero(kg_psi - psi)
+
+
+def test_parity_of_false_acceleration():
+    """For even f(z, v) and odd b(z), b ∂f/∂v is even under (z, v) -> (-z, -v).
+
+    The false version takes a constant (even) b, which produces an odd field.
+    """
+    h_scale = sp.symbols("h", positive=True)
+    f = sp.exp(-((z / h_scale) ** 2) - (v / s) ** 2)
+    b_odd = z
+    b_even = sp.Integer(1)
+
+    target_odd = b_odd * sp.diff(f, v)
+    target_even = b_even * sp.diff(f, v)
+    inverted_odd = target_odd.subs({z: -z, v: -v})
+    inverted_even = target_even.subs({z: -z, v: -v})
+
+    assert is_zero(inverted_odd - target_odd)
+    assert not is_zero(inverted_odd + target_odd)
+    assert is_zero(inverted_even + target_even)
+
+
+def test_linked_maxwellian_mode_uniqueness():
+    """A linked mode (c₁ b ∂f₁/∂v, c₂ b ∂f₂/∂v) misses (b ∂f₁/∂v, b ∂f₂/∂v) if c₁ ≠ c₂.
+
+    With c₁ = c₂ (contrasting false version), the null space contains b ≠ 0.
+    """
+    s1, s2 = sp.symbols("s1 s2", positive=True)
+    alpha, b = sp.symbols("alpha b", real=True)
+    c1, c2 = sp.symbols("c1 c2", real=True)
+    df1 = sp.diff(sp.exp(-(v**2) / (2 * s1**2)), v)
+    df2 = sp.diff(sp.exp(-(v**2) / (2 * s2**2)), v)
+
+    eq1 = (b - alpha * c1) * df1
+    eq2 = (b - alpha * c2) * df2
+    sol_unequal = sp.solve(
+        [eq1.subs({c1: 1, c2: 2}), eq2.subs({c1: 1, c2: 2})], [b, alpha], dict=True
+    )
+    sol_equal = sp.solve(
+        [eq1.subs({c1: 1, c2: 1}), eq2.subs({c1: 1, c2: 1})], [b, alpha], dict=True
+    )
+
+    assert sol_unequal == [{b: 0, alpha: 0}]
+    assert sol_equal == [{b: alpha}]

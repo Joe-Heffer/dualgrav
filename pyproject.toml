@@ -137,7 +137,7 @@ type = "layers"
 containers = ["dualgrav"]
 exhaustive = true
 layers = [
-    "counts | fullheight | losses | tilt | mixing | mock | pulsars | selfgravity | orbitphase | velocitytest",
+    "counts | fullheight | jointtest | losses | tilt | mixing | mock | pulsars | selfgravity | orbitphase | velocitytest",
     "estimators | sample",
     "simulation",
     "disturbances | dynamics | populations",
@@ -161,6 +161,7 @@ known_first_party = [
     "forcing_search",
     "forcing_table",
     "full_height_table",
+    "h3_joint_test",
     "late_convergence",
     "li_widrow_force_check",
     "make_mock",
