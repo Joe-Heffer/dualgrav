@@ -44,4 +44,6 @@ These pages are built from the docstrings in `src/dualgrav/`. Heights are in pc 
 
 ::: dualgrav.mixing
 
+::: dualgrav.calibration
+
 ::: dualgrav.provenance

@@ -219,6 +219,14 @@ uv run python scripts/h3_joint_test.py
 
 Pass `--quick` for a faster fixed-potential-only run. Writes `h3_joint_test/h3_joint_test.json` and measures how much of a false acceleration each candidate H3 disturbance class absorbs (see [H3 disturbance classes](../methods/h3-disturbance-class.md)).
 
+## Stage 1 training-only design
+
+```sh
+uv run python scripts/stage1_training_design.py
+```
+
+Runs only the `train` split of `dualgrav.calibration.build_stage1_1d_design`. Held-out runs remain locked until human review of #89, #94 and #122 and a Zenodo v0.2.0 tag. Writes `stage1_training_design/stage1_training_design.json` (see [Stage 1 design](../methods/stage1-design.md)).
+
 ## Diagrams for this site
 
 ```sh

@@ -137,6 +137,7 @@ type = "layers"
 containers = ["dualgrav"]
 exhaustive = true
 layers = [
+    "calibration",
     "counts | fullheight | jointtest | losses | tilt | mixing | mock | pulsars | selfgravity | orbitphase | velocitytest",
     "estimators | sample",
     "simulation",
@@ -172,6 +173,7 @@ known_first_party = [
     "self_gravity_convergence",
     "self_gravity_figure",
     "self_gravity_table",
+    "stage1_training_design",
     "tilt_table",
     "toy_reference_table",
     "update_references",

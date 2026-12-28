@@ -1,0 +1,463 @@
+"""Stage 1 calibration metrics, baseline selection, and 1D run design.
+
+Provides the scoring metrics defined in ``docs/study/comparisons.md``, the
+Model 3 / Model 9 population selection rule, and the deterministic run-level
+train/held-out 1D simulation catalog for Stage 1. A hard guard prevents
+running held-out specifications unless explicitly unlocked after human review.
+"""
+
+import math
+from collections.abc import Sequence
+from dataclasses import dataclass
+from typing import Literal
+
+import numpy as np
+from numpy.typing import ArrayLike, NDArray
+from scipy.stats import norm
+
+from dualgrav.tilt import aligned_cross_term
+from dualgrav.units import KMS_TO_PC_PER_MYR
+
+
+def breathing_gradient_kms_kpc(
+    f: NDArray[np.float64],
+    z: NDArray[np.float64],
+    v: NDArray[np.float64],
+    z_max_pc: float = 800.0,
+) -> float:
+    """Measure the linear breathing gradient ∂u/∂z in km/s/kpc.
+
+    Computes the density-weighted mean vertical velocity u(z) at each height
+    with ``|z| <= z_max_pc`` and fits ``u(z) ≈ γ z`` by density-weighted least
+    squares through the origin.
+
+    Args:
+        f: Phase-space density array of shape ``(n_z, n_v)``.
+        z: Heights in pc of length ``n_z``.
+        v: Vertical velocities in pc/Myr of length ``n_v``.
+        z_max_pc: Maximum ``|z|`` in pc included in the fit.
+    """
+    f_arr = np.asarray(f, dtype=float)
+    z_arr = np.asarray(z, dtype=float)
+    v_arr = np.asarray(v, dtype=float)
+    if f_arr.ndim != 2 or f_arr.shape != (z_arr.size, v_arr.size):
+        raise ValueError("f must have shape (z.size, v.size).")
+    mask = (np.abs(z_arr) <= z_max_pc) & (np.abs(z_arr) > 0.0)
+    if not np.any(mask):
+        raise ValueError("No non-zero heights lie within z_max_pc.")
+
+    density = f_arr[mask].sum(axis=-1)
+    flow = (f_arr[mask] * v_arr[None, :]).sum(axis=-1)
+    valid = density > 0.0
+    if not np.any(valid):
+        raise ValueError("Phase-space density is zero within z_max_pc.")
+
+    z_kpc = z_arr[mask][valid] / 1000.0
+    u_kms = (flow[valid] / density[valid]) / KMS_TO_PC_PER_MYR
+    w = density[valid]
+    denom = float(np.sum(w * z_kpc**2))
+    return float(np.sum(w * z_kpc * u_kms) / denom)
+
+
+def rms_error_recovered(disagreement: ArrayLike, true_error: ArrayLike) -> float:
+    """Return the ratio RMS(disagreement) / RMS(true_error).
+
+    Measures what fraction of the RMS true error magnitude is reflected in the
+    population disagreement magnitude.
+    """
+    d = np.asarray(disagreement, dtype=float)
+    e = np.asarray(true_error, dtype=float)
+    if d.shape != e.shape or d.size == 0:
+        raise ValueError("disagreement and true_error must be non-empty same shape.")
+    rms_e = float(np.sqrt(np.mean(np.square(e))))
+    if rms_e == 0.0:
+        raise ValueError("true_error has zero RMS.")
+    rms_d = float(np.sqrt(np.mean(np.square(d))))
+    return rms_d / rms_e
+
+
+def wilson_interval(
+    k: int,
+    n: int,
+    confidence: float = 0.95,
+) -> tuple[float, float]:
+    """Return the Wilson score confidence interval for proportion ``k / n``."""
+    if n < 0 or k < 0 or k > n:
+        raise ValueError("Require 0 <= k <= n.")
+    if not 0.0 < confidence < 1.0:
+        raise ValueError("confidence must lie strictly between 0 and 1.")
+    if n == 0:
+        return (0.0, 1.0)
+    z = float(norm.ppf(0.5 + 0.5 * confidence))
+    p = k / n
+    denom = 1.0 + z**2 / n
+    centre = (p + z**2 / (2.0 * n)) / denom
+    half = z * math.sqrt(p * (1.0 - p) / n + z**2 / (4.0 * n**2)) / denom
+    lo = 0.0 if k == 0 else max(0.0, centre - half)
+    hi = 1.0 if k == n else min(1.0, centre + half)
+    return (lo, hi)
+
+
+@dataclass(frozen=True)
+class DetectionMetrics:
+    """Binary detection rate and false-positive rate with Wilson intervals."""
+
+    threshold: float
+    error_cutoff: float
+    n_total: int
+    n_high: int
+    n_low: int
+    detection_rate: float
+    detection_ci_low: float
+    detection_ci_high: float
+    false_positive_rate: float
+    fpr_ci_low: float
+    fpr_ci_high: float
+
+
+def detection_metrics(
+    indicator: ArrayLike,
+    abs_true_error: ArrayLike,
+    threshold: float,
+    error_cutoff: float = 0.10,
+) -> DetectionMetrics:
+    """Compute detection rate and false-positive rate at a fixed threshold.
+
+    A case is counted as high error when ``abs_true_error > error_cutoff`` and
+    flagged when ``indicator > threshold``.
+
+    Args:
+        indicator: Non-negative disagreement or test statistic per case.
+        abs_true_error: Absolute true fractional error ``|e|`` per case.
+        threshold: Flagging cutoff on ``indicator``.
+        error_cutoff: High-error threshold on ``abs_true_error``.
+    """
+    ind = np.asarray(indicator, dtype=float).ravel()
+    err = np.asarray(abs_true_error, dtype=float).ravel()
+    if ind.shape != err.shape or ind.size == 0:
+        raise ValueError("indicator and abs_true_error must be non-empty same shape.")
+    high = err > error_cutoff
+    low = ~high
+    flagged = ind > threshold
+
+    n_high = int(np.count_nonzero(high))
+    k_high = int(np.count_nonzero(flagged & high))
+    n_low = int(np.count_nonzero(low))
+    k_low = int(np.count_nonzero(flagged & low))
+
+    det_rate = k_high / n_high if n_high > 0 else math.nan
+    fpr = k_low / n_low if n_low > 0 else math.nan
+    det_lo, det_hi = wilson_interval(k_high, n_high)
+    fpr_lo, fpr_hi = wilson_interval(k_low, n_low)
+
+    return DetectionMetrics(
+        threshold=threshold,
+        error_cutoff=error_cutoff,
+        n_total=int(ind.size),
+        n_high=n_high,
+        n_low=n_low,
+        detection_rate=det_rate,
+        detection_ci_low=det_lo,
+        detection_ci_high=det_hi,
+        false_positive_rate=fpr,
+        fpr_ci_low=fpr_lo,
+        fpr_ci_high=fpr_hi,
+    )
+
+
+def roc_curve_and_auc(
+    indicator: ArrayLike,
+    positive_mask: ArrayLike,
+) -> tuple[NDArray[np.float64], NDArray[np.float64], float]:
+    """Compute the empirical ROC curve and exact tie-aware AUC.
+
+    Args:
+        indicator: Scalar score per case (larger means more likely positive).
+        positive_mask: Boolean mask marking true positives.
+
+    Returns:
+        Tuple ``(fpr, tpr, auc)`` with endpoints ``(0, 0)`` and ``(1, 1)``.
+    """
+    scores = np.asarray(indicator, dtype=float).ravel()
+    pos = np.asarray(positive_mask, dtype=bool).ravel()
+    if scores.shape != pos.shape or scores.size == 0:
+        raise ValueError("indicator and positive_mask must be non-empty same shape.")
+    n_pos = int(np.count_nonzero(pos))
+    n_neg = int(pos.size - n_pos)
+    if n_pos == 0 or n_neg == 0:
+        raise ValueError("Both positive and negative classes must be non-empty.")
+
+    order = np.argsort(-scores, kind="mergesort")
+    sorted_scores = scores[order]
+    sorted_pos = pos[order]
+
+    # Collect indices at the end of each tied-score group so ties form diagonals.
+    distinct = np.flatnonzero(np.diff(sorted_scores))
+    stops = np.append(distinct, sorted_scores.size - 1)
+    tps = np.cumsum(sorted_pos)[stops]
+    fps = (stops + 1) - tps
+
+    fpr = np.concatenate(([0.0], fps / n_neg))
+    tpr = np.concatenate(([0.0], tps / n_pos))
+    auc = float(np.trapezoid(tpr, fpr))
+    return fpr, tpr, auc
+
+
+@dataclass(frozen=True)
+class UpperEnvelopeRow:
+    """Distribution of ``|e|`` conditioned on ``indicator <= indicator_cap``."""
+
+    indicator_cap: float
+    n_below: int
+    fraction_below: float
+    median_error: float
+    p90_error: float
+    p95_error: float
+    max_error: float
+
+
+def conditional_upper_envelope(
+    indicator: ArrayLike,
+    abs_true_error: ArrayLike,
+    caps: Sequence[float],
+) -> list[UpperEnvelopeRow]:
+    """Summarise missed errors when ``indicator <= X`` for each cap ``X``.
+
+    Implements the conditional upper-envelope report proposed in #122:
+    when populations agree within X%, the true error is below Y_90 (Y_95) in
+    90% (95%) of cases, and at most Y_max.
+    """
+    ind = np.asarray(indicator, dtype=float).ravel()
+    err = np.asarray(abs_true_error, dtype=float).ravel()
+    if ind.shape != err.shape or ind.size == 0:
+        raise ValueError("indicator and abs_true_error must be non-empty same shape.")
+
+    rows: list[UpperEnvelopeRow] = []
+    n_total = int(ind.size)
+    for cap in caps:
+        subset = err[ind <= cap]
+        n_below = int(subset.size)
+        if n_below == 0:
+            rows.append(
+                UpperEnvelopeRow(
+                    indicator_cap=cap,
+                    n_below=0,
+                    fraction_below=0.0,
+                    median_error=math.nan,
+                    p90_error=math.nan,
+                    p95_error=math.nan,
+                    max_error=math.nan,
+                )
+            )
+            continue
+        rows.append(
+            UpperEnvelopeRow(
+                indicator_cap=cap,
+                n_below=n_below,
+                fraction_below=n_below / n_total,
+                median_error=float(np.percentile(subset, 50)),
+                p90_error=float(np.percentile(subset, 90)),
+                p95_error=float(np.percentile(subset, 95)),
+                max_error=float(np.max(subset)),
+            )
+        )
+    return rows
+
+
+@dataclass(frozen=True)
+class PopulationErrorBudget:
+    """Quadrature error budget for one candidate baseline population."""
+
+    sigma_kms: float
+    disequilibrium_rms: float
+    selection_error: float
+    tilt_error: float
+    sampling_error: float
+    total_rms: float
+
+
+def population_error_budget(
+    sigma_kms: float,
+    disequilibrium_rms: float,
+    z_pc: float,
+    n_stars: int,
+    selection_slope_per_10kms: float = 0.0,
+    tilt_fraction: float = 0.0,
+    solar_radius_pc: float = 8200.0,
+    radial_scale_length_pc: float = 2500.0,
+    true_pull_kms_myr: float = 1.54,
+) -> PopulationErrorBudget:
+    """Combine disequilibrium, selection, tilt and sampling errors in quadrature.
+
+    Uses ``dualgrav.tilt.aligned_cross_term`` to estimate the unmodelled tilt
+    scale assuming ``σ_R = 2 σ_z`` and multiplies by ``tilt_fraction`` (the
+    fraction left uncorrected). Selection error grows linearly above 15 km/s as
+    a simple sensitivity model for dust and volume limits. Sampling error
+    scales as ``0.02 * (σ / 12) * sqrt(10_000 / n_stars)`` as a fractional
+    benchmark at 400 pc. All returned error components are fractional.
+    """
+    if sigma_kms <= 0.0 or n_stars <= 0 or true_pull_kms_myr <= 0.0:
+        raise ValueError("sigma_kms, n_stars and true_pull_kms_myr must be positive.")
+    if disequilibrium_rms < 0.0 or selection_slope_per_10kms < 0.0:
+        raise ValueError("Error terms must be non-negative.")
+    if tilt_fraction < 0.0:
+        raise ValueError("tilt_fraction must be non-negative.")
+
+    selection_err = selection_slope_per_10kms * max(sigma_kms - 15.0, 0.0) / 10.0
+
+    sig_r = 2.0 * sigma_kms
+    cross_kms2 = float(
+        aligned_cross_term(sig_r**2, sigma_kms**2, solar_radius_pc, abs(z_pc))
+    )
+    # Approximate |1/R - 1/h_nu - 1/h_C| with h_nu = h_C = radial_scale_length_pc.
+    geom_factor = abs(1.0 / solar_radius_pc - 2.0 / radial_scale_length_pc)
+    tilt_kms_myr = cross_kms2 * geom_factor * KMS_TO_PC_PER_MYR
+    tilt_err = tilt_fraction * tilt_kms_myr / true_pull_kms_myr
+
+    sampling_err = 0.02 * (sigma_kms / 12.0) * math.sqrt(10_000.0 / n_stars)
+    total = math.sqrt(
+        disequilibrium_rms**2 + selection_err**2 + tilt_err**2 + sampling_err**2
+    )
+    return PopulationErrorBudget(
+        sigma_kms=sigma_kms,
+        disequilibrium_rms=disequilibrium_rms,
+        selection_error=selection_err,
+        tilt_error=tilt_err,
+        sampling_error=sampling_err,
+        total_rms=total,
+    )
+
+
+def choose_baseline_population(
+    budgets: Sequence[PopulationErrorBudget],
+) -> PopulationErrorBudget:
+    """Return the population minimising ``total_rms`` (ties favour cooler σ)."""
+    if not budgets:
+        raise ValueError("budgets must be non-empty.")
+    return min(budgets, key=lambda b: (b.total_rms, b.sigma_kms))
+
+
+@dataclass(frozen=True)
+class Stage1RunSpec:
+    """Specification of one 1D Stage 1 simulation run."""
+
+    run_id: str
+    split: Literal["train", "held_out"]
+    gravity_model: Literal["fixed", "self_gravity"]
+    disturbance_kind: Literal["steady", "uniform", "breathing", "mixed", "forcing"]
+    amplitude: float
+    forcing_period_myr: float | None
+    duration_myr: float
+    pair_sigmas_kms: tuple[float, float]
+    heights_pc: tuple[float, ...]
+    seed: int
+
+
+STAGE1_PAIRS: tuple[tuple[float, float], ...] = (
+    (12.0, 25.0),
+    (16.0, 21.0),
+    (19.0, 37.0),
+)
+STAGE1_HEIGHTS_PC: tuple[float, ...] = (-800.0, -400.0, 400.0, 800.0)
+
+
+def build_stage1_1d_design() -> list[Stage1RunSpec]:
+    """Build the deterministic run-level train/held-out 1D catalog for Stage 1.
+
+    Amplitudes are in km/s for impulsive kicks and in km/s/Myr for continuing
+    spiral-like forcing. Fixed-potential runs extend to 1,500 Myr; self-gravity
+    runs stop at 600 Myr pending #93 (extended self-gravity convergence).
+    Train and held-out runs use strictly disjoint parameters and seed ranges
+    (train: 1000–1999; held-out: 2000–2999).
+    """
+    specs: list[Stage1RunSpec] = []
+    train_seed = 1000
+    held_seed = 2000
+
+    def add(
+        split: Literal["train", "held_out"],
+        gravity: Literal["fixed", "self_gravity"],
+        kind: Literal["steady", "uniform", "breathing", "mixed", "forcing"],
+        amplitude: float,
+        period: float | None,
+        pair: tuple[float, float],
+    ) -> None:
+        nonlocal train_seed, held_seed
+        if split == "train":
+            seed = train_seed
+            train_seed += 1
+        else:
+            seed = held_seed
+            held_seed += 1
+        duration = 1500.0 if gravity == "fixed" else 600.0
+        p_tag = f"{int(pair[0])}v{int(pair[1])}"
+        per_tag = f"_p{int(period)}" if period is not None else ""
+        run_id = f"{split}_{gravity}_{kind}_a{amplitude:g}{per_tag}_{p_tag}"
+        specs.append(
+            Stage1RunSpec(
+                run_id=run_id,
+                split=split,
+                gravity_model=gravity,
+                disturbance_kind=kind,
+                amplitude=amplitude,
+                forcing_period_myr=period,
+                duration_myr=duration,
+                pair_sigmas_kms=pair,
+                heights_pc=STAGE1_HEIGHTS_PC,
+                seed=seed,
+            )
+        )
+
+    for split in ("train", "held_out"):
+        kick_amps: dict[Literal["uniform", "breathing", "mixed"], tuple[float, ...]] = (
+            {"uniform": (2.0, 4.0), "breathing": (1.5, 3.0, 5.0), "mixed": (2.0, 4.0)}
+            if split == "train"
+            else {
+                "uniform": (1.5, 3.5, 5.0),
+                "breathing": (1.0, 2.5, 4.0),
+                "mixed": (1.5, 3.0, 5.0),
+            }
+        )
+        periods = (150.0, 300.0, 600.0) if split == "train" else (100.0, 200.0, 450.0)
+
+        for gravity in ("fixed", "self_gravity"):
+            for pair in STAGE1_PAIRS:
+                add(split, gravity, "steady", 0.0, None, pair)
+                if gravity == "fixed":
+                    for kind, amps in kick_amps.items():
+                        for amp in amps:
+                            add(split, gravity, kind, amp, None, pair)
+                    for per in periods:
+                        add(split, gravity, "forcing", 0.10, per, pair)
+                else:
+                    # Keep self-gravity catalog compact across the three pairs.
+                    sg_kinds: tuple[Literal["uniform", "breathing", "mixed"], ...] = (
+                        "uniform",
+                        "breathing",
+                        "mixed",
+                    )
+                    for sg_kind in sg_kinds:
+                        sg_amp = 2.0 if split == "train" else 3.0
+                        add(split, gravity, sg_kind, sg_amp, None, pair)
+                    sg_per = 300.0 if split == "train" else 200.0
+                    add(split, gravity, "forcing", 0.10, sg_per, pair)
+
+    return specs
+
+
+def filter_runs_by_split(
+    specs: Sequence[Stage1RunSpec],
+    split: Literal["train", "held_out"],
+    allow_held_out: bool = False,
+) -> list[Stage1RunSpec]:
+    """Select runs belonging to ``split``, locking held-out runs by default.
+
+    Raises:
+        RuntimeError: If ``split == "held_out"`` and ``allow_held_out`` is False.
+    """
+    if split == "held_out" and not allow_held_out:
+        raise RuntimeError(
+            "Held-out Stage 1 runs are locked until thresholds (#89, #122) and run "
+            "design (#94) are approved, committed and tagged v0.2.0 on Zenodo."
+        )
+    return [spec for spec in specs if spec.split == split]

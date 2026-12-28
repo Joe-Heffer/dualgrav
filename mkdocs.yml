@@ -55,6 +55,7 @@ nav:
       - H3 disturbance classes: methods/h3-disturbance-class.md
       - Rigid motion proof: methods/rigid-motion.md
       - Pulsar detectability: methods/pulsar-detectability.md
+      - Stage 1 design: methods/stage1-design.md
       - Claims and checks: methods/claims.md
   - Results:
       - Toy models: results/toy-models.md
