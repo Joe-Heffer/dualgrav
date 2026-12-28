@@ -2,10 +2,11 @@
 
 Can an estimate that allows several dispersions, or a wider choice of stars, make the real comparison precise enough? The [method and pass marks](../methods/flexible-fit.md) were fixed first. The estimators were tested on simulated stars. The star counts come from Gaia DR4, in the development slice.
 
-**The new fit removes one large bias, but does not reach the target.** `jeans_central` stays the main estimator.
+**The new fit removes one large bias, but fails five of its six marks.** `jeans_central` stays the main estimator.
 
-* **Mixed dispersions no longer matter.** The mixture fit has a false difference of at most 0.3% there, against 3 to 9.5% for the fit with one scale
+* **Mixed dispersions no longer matter without noise.** The mixture fit has a false difference of at most 0.3% there, against 3 to 9.5% for the fit with one scale
 * **The assumed shape of the potential now limits it.** With a scale height of 400 pc in place of 250, the false difference is up to 4.2%
+* **Noise adds a bias of its own.** For isothermal high-α stars, the mean result moves from −0.4% to −1.5% at the first-pass numbers
 * **It needs as many stars as before.** That is 112,000 high-α stars for a 1% error, or up to 156,000 if the population is a mixture
 * **There may be enough giants, but not enough red clump stars.** Giants to 3 kpc are estimated at 145,000 high-α stars outside the slice. More stars would not reduce the bias from the shape
 
@@ -13,18 +14,34 @@ Can an estimate that allows several dispersions, or a wider choice of stars, mak
 
 | Mark | Limit | Result | Met |
 |---|---|---|---|
-| 1. Largest offset from the noise-free value | 4 standard errors | @@1A@@ | @@1AM@@ |
-| 1. Error bar against scatter | 10% | @@1B@@ | @@1BM@@ |
+| 1. Largest offset from the noise-free value | 4 standard errors | **6.0** | No |
+| 1. Error bar against scatter | 10% | **12%** | No |
 | 2a. False difference, mixed dispersions | 1% | 0.3% | Yes |
 | 2b. False difference, wrong shape | 1% | **4.2%** | No |
 | 3. Error on the difference, five times the stars | 1% | **2.1%** | No |
 | 4. Smallest share of the signal kept | 50% | **47%** | No |
 
+No other estimator passes every mark either. Smooth Jeans, 3 and 2, passes marks 1, 2a and 4.
+
 Mark 3 was [expected to fail](../methods/flexible-fit.md#pass-marks). Mark 4 fails narrowly, as it did for the fit with one scale.
+
+## Bias from noise
+
+Mean strength of the isothermal high-α population in the mocks, against its true value, for the mixture fit. The error on each mean is 0.23% at the first-pass numbers and 0.10% with five times the stars.
+
+| Stars | Without noise | Mean of 400 mocks | Offset in standard errors |
+|---|---|---|---|
+| First pass | −0.4% | −1.5% | −4.8 |
+| Five times | −0.4% | −1.0% | −6.0 |
+
+* **The false difference grows with it.** Low-α stars barely move, so the mean false difference is 1.4% at the first-pass numbers and 0.9% with five times the stars. Mark 2a uses results without noise, so it does not show this
+* **A likely cause is that shares cannot be negative.** Noise can then only widen a population that has one dispersion. This explanation was not tested
+* **The other cases stay within the limit.** The largest offset is 2.8 standard errors, for high-α stars in the wrong population case
+* **The error bars are safe but too large.** In the worst case they are 12% wider than the scatter. In no case are they narrower by more than 3%
 
 ## Bias in a steady state
 
-False low-α minus high-α difference, as a percentage of the true acceleration. Where a cell has two values, they are at 400 and 800 pc.
+False low-α minus high-α difference without noise, as a percentage of the true acceleration. Where a cell has two values, they are at 400 and 800 pc.
 
 | Case | Mixture fit | Smooth Jeans, 2 and 1 | Smooth Jeans, 3 and 2 | Fit, one scale | Wide Jeans |
 |---|---|---|---|---|---|
@@ -89,7 +106,7 @@ Estimated high-α stars outside the slice. This takes the red clump share of hig
 ## What this means for real data
 
 * **A 1% comparison is not shown to be possible.** Star numbers alone might allow it with giants. The shape of the potential would then have to be known, or fitted, well enough to keep its false difference below 1%. That was not tested
-* **With red clump stars to 2 kpc, a realistic error is about 2%.** With 27,000 to 30,000 high-α stars, the mixture fit has a random error of about 2%, so a $3\sigma$ detection needs a difference of about 6%. Bias from the shape is extra
+* **With red clump stars to 2 kpc, a realistic error is about 2%.** With 27,000 to 30,000 high-α stars, the mixture fit has a random error of about 2%, so a $3\sigma$ detection needs a difference of about 6%. Biases from the shape and from noise are extra
 * **A strong and recent kick could give a difference that large.** The 5 km/s breathing kick gives 9% at 100 to 300 Myr, and 2.4% after that
 
 ## What this does not show
