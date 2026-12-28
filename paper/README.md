@@ -54,4 +54,7 @@ When iterating on the text only, reuse the existing figures with:
 
 GitHub Actions builds all three formats automatically in
 [`.github/workflows/paper.yml`](../.github/workflows/paper.yml) and uploads
-them as the `dualgrav-paper` workflow artifact.
+them as the `dualgrav-paper` workflow artifact. Pushes to `main` also build
+and publish them via [`.github/workflows/docs.yml`](../.github/workflows/docs.yml)
+to [GitHub Pages](https://joe-heffer.github.io/dualgrav/paper/) (`index.html`,
+`dualgrav-paper.pdf`, and `dualgrav-paper.epub`).
