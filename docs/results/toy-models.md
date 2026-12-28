@@ -284,9 +284,46 @@ Using a 50 Myr sliding RMS envelope of the `jeans_central` error, the last times
 
 * **Hot stars decay sooner in this fixed potential.** Their local frequency spread is 2.6 to 2.9 times wider than the cold stars’ spread, and their error envelope drops below each threshold 2 to 4 times earlier. These are two populations in one potential, so this does not show that decay time scales with the spread
 * **The `2t50 - t25` measure is rough.** For a delayed pure exponential it recovers the delay, but real envelopes are smoothed over 50 Myr and are not pure exponentials. For `least_squares` after a breathing kick, it is −7 Myr (cold, 400 pc) and −38 Myr (hot, 800 pc)
-* **This does not test self-gravity.** Whether self-gravity delays the start of mixing differently for hot and cold stars remains open under [#93](https://github.com/Joe-Heffer/dualgrav/issues/93) and [#59](https://github.com/Joe-Heffer/dualgrav/issues/59)
+* **This does not test self-gravity.** The [next section](#when-mixing-starts-with-self-gravity) does
 
 *Run with `scripts/late_convergence.py --workers 2` from base commit `9c1e035` (script uncommitted at run time), with no random numbers. A second run, at commit `63d6acd`, gave the same figures.*
+
+## When mixing starts, with self-gravity
+
+How long has the phase spiral been winding, judged by its shape? The [method](../methods/convergence.md#when-mixing-starts) fits a straight line to this age from 300 to 1,500 Myr, and takes the start as the time when the line crosses zero. “Frozen” is the same disc and kick, with the gravity held at its steady state.
+
+| Kick | Gravity | Population | Growth of the age (Myr per Myr) | Start (Myr) |
+|---|---|---|---|---|
+| Breathing | Frozen | Cold | 1.000 | 0 |
+| Breathing | Frozen | Hot | 1.000 | 0 |
+| Breathing | Moving | Cold | 0.997 | −31 |
+| Breathing | Moving | Hot | 0.998 | 27 |
+| Uniform | Frozen | Cold | 1.000 | 0 |
+| Uniform | Frozen | Hot | 1.000 | 0 |
+| Uniform | Moving | Cold | 0.000 | None |
+| Uniform | Moving | Hot | 0.000 | None |
+
+* **After a breathing kick, the starts differ by 58 Myr with self-gravity,** and by under 1 Myr without. By the rule fixed beforehand, the two populations start at different times
+* **The cause is the energies of the stars, and not which population they belong to.** At the energies of the cold population, both start at −31 Myr. At those of the hot population, the starts are 25 and 27 Myr. Theory [predicts this](../methods/uniqueness.md#when-contours-are-shared)
+* **A negative start does not mean winding before the kick.** Self-gravity changes the spiral mostly in the first 300 Myr. Afterwards it winds at almost the same rate as in fixed gravity, but with a lasting offset. The start describes that offset. Dating a spiral from its shape would make this disturbance look 31 Myr too old in cold stars and 27 Myr too young in hot stars
+* **After a uniform kick, nothing winds.** The disc [bobs as a rigid body](../methods/rigid-motion.md), so the age stays near zero
+* **After a mixed kick, the method does not work with self-gravity.** The one-armed pattern does not wind, as for a uniform kick. The two-armed pattern gives no usable age, with phases up to 3.7 radians from a straight line. Orbits are measured about a plane that does not move, so the bobbing probably swamps the winding. This was not tested
+* **Settings twice as fine** move each breathing start by under 0.1 Myr
+
+The error of `jeans_central` also fades a little later at first. Times when its envelope last falls below a share of its peak after a breathing kick, with moving gravity and with frozen gravity in brackets, in Myr:
+
+| Population | Height (pc) | $t_{50}$ | $t_{25}$ | $t_{10}$ |
+|---|---|---|---|---|
+| Cold | 400 | 264 (244) | 401 (396) | 642 (715) |
+| Cold | 800 | 530 (483) | 812 (781) | not reached (1,346) |
+| Hot | 400 | 135 (129) | 190 (165) | 277 (227) |
+| Hot | 800 | 212 (179) | 284 (274) | 474 (465) |
+
+The cold values at 800 pc are not all converged. With the coarser settings $t_{25}$ is 842, and $t_{10}$ is reached at 1,443. The others move by under 1 Myr.
+
+This covers one disc, one kick strength and a halo of uniform density. It does not say how large the offset is in the Galaxy.
+
+*Run with `scripts/self_gravity_late.py --stage mixing` at commit `0912ba9`, using the finer settings. No random numbers.*
 
 ## Not done yet
 
