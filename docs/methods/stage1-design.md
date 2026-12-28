@@ -204,7 +204,7 @@ Condition 3 [above](#running-self-gravity-to-1500-myr) asks for the rules to be 
 
 **No verdict changes.** None of the late records has an error above 10%. These are training runs at coarse settings, so the check must be repeated on the held-out runs. The held-out script does this.
 
-*Training results on this page: `scripts/stage1_training_design.py` at the commit that added the fifth revision.*
+*Training results on this page: `scripts/stage1_training_design.py` at commit `161513d`.*
 
 ### Other reports beside the decision
 
