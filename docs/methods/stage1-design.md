@@ -34,6 +34,23 @@ Every run evaluates three population pairs `(12, 25)`, `(16, 21)` and `(19, 37)`
 
 Self-gravity runs currently stop at 600 Myr pending extended convergence in [#93](https://github.com/Joe-Heffer/dualgrav/issues/93) (open PR #158). For speed during training-design exploration, `scripts/stage1_training_design.py` traces unforced fixed-potential orbits once and uses coarser settings (`n_v = 481–601`, `dt = 1.0`, `n_particles = 25,000` in self-gravity). Final held-out runs must use the converged settings from [Numerical convergence](convergence.md).
 
+### Running self-gravity to 1,500 Myr
+
+**The project owner decided on 28 December 2026 to run self-gravity to 1,500 Myr, on the four conditions below.** This is an exception to the rule that held-out runs use settings that meet the [limit on numerical error](convergence.md#the-limit). The limit stays at 0.002 km/s/Myr, and the settings are reported as missing it.
+
+**Why.** The [study design](../study/stages.md) follows the populations for 1.5 Gyr, the likely age of the disturbance. Stopping at 600 Myr would leave out older disturbances in the model with self-gravity. Fixed-potential runs cannot stand in for them, because self-gravity [changes the result](../results/toy-models.md). At 800 pc the miss is about 0.14% of the pull, against the 10% error that the Stage 1 decision looks for. It is about 5% of the cold population’s error at that time.
+
+**What had been seen.** The convergence results of the [candidate settings](convergence.md#a-candidate-for-600-to-1500-myr) for the uniform and breathing kicks. The largest change was 0.0026 km/s/Myr, for the breathing kick at 800 pc from 1,200 to 1,500 Myr. Every earlier window passed. The result for the mixed kick had not been seen when these conditions were written. No held-out run has been made.
+
+**Conditions:**
+
+1. **Mixed kick.** The runs are extended only if its largest change is below 0.005 km/s/Myr. If it is not, they stop at the end of the last window in which every kick meets the 0.002 limit. The value of 0.005 was a judgement, and not derived from a target
+2. **Written first.** This exception is recorded before any held-out run
+3. **Reported apart.** Results from 1,200 to 1,500 Myr are shown separately. The Stage 1 decision is worked out with and without them, and any change in the outcome is reported
+4. **Spiral forcing.** Its accuracy after 600 Myr has not been measured, because the check covered single kicks only. Those runs stay at 600 Myr until it is
+
+**The alternative** was to stop at 1,200 Myr, where the uniform and breathing kicks meet the limit. It was not chosen, because it falls short of the study design.
+
 ## Training-only results
 
 Across the 48 training runs (times `t ≥ 100` Myr, two-sided averages at 400 and 800 pc):
