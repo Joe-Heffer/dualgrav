@@ -92,16 +92,17 @@ It comes from these measurements. The last two columns give the cross term expec
 
 ### Different mean radii
 
-Low-α stars in the sample are further from the Galactic centre than high-α stars, where the pull is weaker. The last two columns give the difference that this alone would cause.
+Low-α stars in the sample are further from the Galactic centre than high-α stars, where the pull is weaker. The columns for pull and share give the difference that this alone would cause.
 
-| Height (pc) | Low-α mean radius (pc) | High-α mean radius (pc) | Low-α minus high-α (pc) | Difference in pull | Share |
-|---|---|---|---|---|---|
-| −800 | 8,326 | 8,217 | 109 ± 19 | −0.075 ± 0.019 | −4.1 ± 1.0% |
-| −400 | 8,286 | 8,197 | 88 ± 13 | −0.049 ± 0.012 | −3.3 ± 0.8% |
-| +400 | 8,349 | 8,098 | 251 ± 11 | −0.136 ± 0.026 | −9.2 ± 1.7% |
-| +800 | 8,355 | 8,148 | 208 ± 16 | −0.140 ± 0.028 | −7.7 ± 1.5% |
+| Height (pc) | Low-α mean radius (pc) | High-α mean radius (pc) | Low-α minus high-α (pc) | Difference in pull | Share | Offset after matching (pc) | Low-α stars kept |
+|---|---|---|---|---|---|---|---|
+| −800 | 8,325 | 8,218 | 107 ± 19 | −0.066 ± 0.016 | −3.6 ± 0.9% | 1.6 | 93% |
+| −400 | 8,285 | 8,198 | 86 ± 13 | −0.046 ± 0.011 | −3.1 ± 0.7% | 0.5 | 95% |
+| +400 | 8,351 | 8,097 | 254 ± 11 | −0.129 ± 0.023 | −8.8 ± 1.6% | 1.9 | 72% |
+| +800 | 8,356 | 8,147 | 209 ± 16 | −0.127 ± 0.023 | −7.0 ± 1.3% | −0.4 | 79% |
 
-* **This table is older than the present method.** It takes the whole pull to fall on 2.6 kpc. The [method](../methods/first-pass-jeans.md#different-mean-radii) now lets the halo’s part fall more slowly, which will make these differences smaller. The table has not been remade yet
+* **The method changed after this was first measured.** The first table took the whole pull to fall on 2.6 kpc, and gave −4.1, −3.3, −9.2 and −7.7%. The [method](../methods/first-pass-jeans.md#different-mean-radii) now lets the halo’s part fall more slowly. Those numbers had been seen when it was changed. The stars were also downloaded again, which moved the mean radii by up to 2 pc
+* **Matching the radii removes nearly all of the offset.** Low-α stars are weighted to have the radii of the high-α stars. The last column is the effective share of low-α stars left. This table shows only the radii. The pull has not been measured again with the weights
 * **This is larger than the 1% guessed before it was measured,** and larger than the differences of a few per cent that the study looks for.
 * **It is far below the present noise,** which is 0.61 to 0.79.
 * **It has the opposite sign to the gap at +400 pc,** so it does not explain it.
@@ -111,7 +112,7 @@ Low-α stars in the sample are further from the Galactic centre than high-α sta
 
 * **The scale lengths are assumed.** They come from other samples, and red clump stars split by AspGap may differ. The slice cannot test them until missing stars are modelled.
 * **The disc is taken to be steady and the same all the way round.** A disturbance can change the cross term.
-* **Tier 1 gives the same picture.** Its tilt is 1.0 to 2.5% for low-α stars and −2.4 to 6.4% for high-α stars, with errors of 3 to 4% for high-α stars. The difference in radius is 120 to 226 pc, or 4.5 to 8.3% of the pull. These are not independent stars.
+* **Tier 1 gives the same picture.** Its tilt is 1.0 to 2.5% for low-α stars and −2.4 to 6.4% for high-α stars, with errors of 3 to 4% for high-α stars. The difference in radius is 118 to 226 pc, or 4.2 to 7.5% of the pull. These are not independent stars.
 * **The way the mean flow is subtracted hardly matters.** With a trend in height alone, no tilt value changes by more than 0.002 in Tier 2.
 
 ## Tilt of the plane
