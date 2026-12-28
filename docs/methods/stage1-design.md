@@ -21,6 +21,7 @@ A later revision changed the design after its first training results had been se
 * **Stronger kicks were added** to both splits because of that gap
 * **The decision rules below** (case minimum, primary pair, gradient limit) were written into the code before the first run that scored against model 9. They were not written blind to the earlier tables
 * **The model 9 choice moved from 16 to 19 km/s** after the first run with the stronger kicks, because the selection rule was applied again to the new training set. The scores at 16 km/s had been seen. With 16 km/s, the 16 and 21 pair passed the detection rule. With 19 km/s it fails
+* **The primary pair changed from 12 and 25 to 16 and 21 km/s** after the training scores of all three pairs against model 9 had been seen. The reasons are [below](#why-16-and-21-kms)
 
 ## 1D run catalog (`#94`)
 
@@ -59,13 +60,13 @@ This is what the decision rules score. Model 9 is the 19 km/s population average
 
 | Pair (km/s) | Error reduction | Cases with `|e| > 10%` | Detection at 5% | Disturbed false alarms | Verdict on detection |
 |---|---|---|---|---|---|
-| 12 and 25 (primary) | 21.6% | 34 of 2,118 | 76.5% | 16.2% | fail |
-| 16 and 21 | 27.5% | 38 of 2,124 | 65.8% | 2.5% | fail |
+| 12 and 25 | 21.6% | 34 of 2,118 | 76.5% | 16.2% | fail |
+| 16 and 21 (primary) | 27.5% | 38 of 2,124 | 65.8% | 2.5% | fail |
 | 19 and 37 | 70.0% | 38 of 2,124 | 100% | 2.6% | pass |
 
-* The primary pair passes the error-reduction rule by 1.6 percentage points and fails the detection rule
+* The primary pair passes the error-reduction rule by 7.5 percentage points and fails the detection rule. Either rule is enough to continue
 * The 19 and 37 pair contains the model 9 population itself, so its difference is tied to the error by construction. Do not treat its scores as evidence that it is the better test
-* Every breathing bin of the primary pair is inconclusive, with 1 to 15 high-error cases
+* Every breathing bin of the primary pair is inconclusive, with 5 to 17 high-error cases
 * With the held-out settings, the same training runs give error reductions of 21.0%, 26.8% and 67.2%, and the same verdicts over all gradients
 
 ### Case counts per breathing-gradient bin (`#94`)
@@ -157,38 +158,41 @@ For the 25 km/s population, Model 8's sampling error at `N = 35k` is **7.5%**, l
 
 The choice runs from **16 to 21 km/s** with the assumed tilt and selection, and depends on the mix of kicks in the training set. At the nominal values (`tilt_fraction = 0.30`, slope 0.02) it is **19 km/s**. Report the fixed **25 km/s** population alongside it in every comparison.
 
-## Proposed updates to the study design
+## The primary pair and the decision rules
 
-For review in [#89](https://github.com/Joe-Heffer/dualgrav/issues/89), [#94](https://github.com/Joe-Heffer/dualgrav/issues/94) and [#122](https://github.com/Joe-Heffer/dualgrav/issues/122). Do not edit `docs/study/` until approved. `decision_scores` in `scripts/stage1_training_design.py` applies these rules.
+The rules are in [Stage 1 decision](../study/stages.md#stage-1-decision). `decision_scores` in `scripts/stage1_training_design.py` applies them.
 
-### Wording for the Stage 1 decision
+### Why 16 and 21 km/s
 
-> **Continue to flows if**, on held-out runs, either of these holds for the primary pair of 12 and 25 km/s:
->
-> * Subtracting the population difference, scaled by one factor fitted on training runs, cuts the RMS error of model 9 by at least 20%
-> * The difference, flagged above 5%, detects at least 80% of cases where the error in model 9 exceeds 10%. False alarms are at most 5% in steady discs with 35,000 stars, and at most 10% among disturbed cases where the error is 10% or less
->
-> Model 9 is the 19 km/s population. Disturbed cases are those at 100 Myr or later with a breathing gradient of at most 8 km/s/kpc. Report the other pairs, and every breathing bin, beside the primary result.
->
-> The detection test is inconclusive with fewer than 30 cases above 10%, or if they come from fewer than 5 separate disturbances.
+* **Both populations can be measured.** They are the two halves of the low-α red clump stars at 400 pc, split by [α/M] ([measured dispersions](../results/errors-and-selection.md#dispersions-and-a-third-population)). The 12 and 25 km/s pair is a [reference for simulations](../study/data.md#velocity-dispersion), and very cold samples are likely to be young
+* **Neither is the model 9 population.** The 19 and 37 km/s pair is closest to the main chemical split, but it contains the 19 km/s population, which ties its difference to the error of model 9 by construction
+* **One pair is named before the held-out runs**, so that the best of three cannot be picked afterwards
 
-The points that need a decision:
+What counts against it:
 
-* **Keeping the 20% rule.** It is kept at 20%, as in the [current plan](../study/stages.md#stage-1-decision). The study expected it to fail, and on training runs it passes narrowly
-* **The false-alarm limit.** The current 5% is split into two limits. The 10% limit on disturbed cases is looser than a single 5% limit
-* **The minimum case count.** At 30 cases and 80% detection, the 95% Wilson interval is 0.63 to 0.90. So a pass does not show that the rate is above 80%. Snapshots of one run are not independent, so the interval is too narrow. The 5-disturbance rule limits this, and is a judgement
-* **Close to the minimum.** The primary pair has 34 training cases above 10%, so the held-out test may be inconclusive
-* **The primary pair.** One pair must be named before the runs, to stop the best of three being picked afterwards
-* **The margin over model 8.** At least +0.05 in ROC AUC, or 10 percentage points in detection rate at a false-alarm rate of 5%, with the same total number of stars. The [current plan](../study/stages.md#stage-1-decision) judges this on 3D runs, which do not exist yet
-* **Self-gravity to 600 Myr.** The current plan asks for 1.5 Gyr. Either accept 600 Myr and say so, or settle [#93](https://github.com/Joe-Heffer/dualgrav/issues/93) first
-* **Model 3 and 9 rule.** Use `population_error_budget` at `tilt_fraction = 0.30` and a selection slope of 0.02 per 10 km/s, and redo it with measured values in Stage 3
+* **It was chosen after its training scores were seen.** It was not chosen blind
+* **It does not make Stage 1 harder to pass.** It fails the detection rule on training runs, where 12 and 25 also fails. It passes the error-reduction rule by a wider margin than 12 and 25 does (27.5% against 21.6%)
+* **It exists near the plane only.** At 800 pc the two halves do not differ in dispersion, but the decision pools 400 and 800 pc. The 800 pc cases therefore rest on a pair that the data do not supply
+* **The dispersions depend on the catalogue** ([data page](../study/data.md#velocity-dispersion))
+
+### Choices behind the other rules
+
+* **The false-alarm limit.** The earlier plan had one limit of 5%. The 10% limit on disturbed cases is looser
+* **The minimum case count.** At 30 cases and 80% detection, the 95% Wilson interval is 0.63 to 0.90, so a pass does not show that the rate is above 80%. Snapshots of one run are not independent, so the interval is too narrow. The 5-disturbance rule limits this, and is a judgement
+* **Close to the minimum.** The primary pair has 38 training cases above 10%, so the held-out test may be inconclusive
+* **Model 3 and 9.** Use `population_error_budget` at `tilt_fraction = 0.30` and a selection slope of 0.02 per 10 km/s, and redo it with measured values in Stage 3
+
+### Changing a choice
+
+Before the `v0.2.0` release, edit the constant in `src/dualgrav/calibration.py` and the study page, rerun the training script, and say here what had been seen. The pair is `PRIMARY_PAIR_KMS`. All three pairs are scored in every run, so the others are reported whichever is primary.
+
+The release fixes `src/`, `scripts/`, `docs/study/` and `uv.lock`. Do not change a threshold or the primary pair after a held-out result has been seen. A different analysis run afterwards must be reported as exploratory.
 
 ### Steps to unlock
 
-1. Approve or change the rules above, then edit `docs/study/stages.md`
-2. Run the training script and keep its JSON, which holds the fitted factors. It is not tracked by git, so record the factors in the release notes
-3. Enable Zenodo and publish the `v0.2.0` release
-4. Run `uv run python scripts/stage1_held_out.py` once
+1. Run the training script and keep its JSON, which holds the fitted factors. It is not tracked by git, so record the factors in the release notes
+2. Enable Zenodo and publish the `v0.2.0` release
+3. Run `uv run python scripts/stage1_held_out.py` once
 
 ## What this does not show
 
