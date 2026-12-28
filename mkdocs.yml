@@ -76,6 +76,7 @@ nav:
       - Limitations: results/limitations.md
   - Code:
       - Getting started: code/getting-started.md
+      - Reproducing the results: code/reproducing.md
       - Code reference: code/reference.md
       - Repository and conventions: code/contributing.md
       - Use of AI: code/ai-use.md

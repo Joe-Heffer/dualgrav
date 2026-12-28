@@ -8,7 +8,7 @@ cd dualgrav
 uv sync
 ```
 
-Every script writes to `results/` unless given `--output-dir`. Each also writes a `.json` file with its parameters, random seed, git commit and package versions.
+Every script writes to `results/` unless given `--output-dir`. Each also writes a `.json` file with its parameters, random seed, git commit and package versions. [Reproducing the results](reproducing.md) runs them all with one command.
 
 ## Toy model with a fixed potential
 
