@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from dualgrav.disturbances import breathing_kick
+from dualgrav.disturbances import breathing_kick, uniform_kick
 from dualgrav.estimators import gradients, least_squares
 from dualgrav.losses import (
     abundance_least_squares,
@@ -11,7 +11,7 @@ from dualgrav.losses import (
     least_arcsinh,
     least_squares_free_density,
 )
-from dualgrav.metrics import difference_correlation
+from dualgrav.metrics import difference_correlation, windowed_rms
 from dualgrav.populations import isothermal
 from dualgrav.potentials import DiscHaloPotential
 from dualgrav.simulation import Grid, simulate
@@ -127,3 +127,40 @@ def test_unrelated_errors_correlate_with_their_difference_as_expected():
     shared, expected = difference_correlation(first, first / 2)
     assert shared == pytest.approx(1.0)
     assert expected < 0.9
+
+
+@pytest.mark.parametrize(
+    ("kick", "spacing", "expected"),
+    [
+        ("uniform", 2.0, {"absolute": 0.174, "abundance": 0.20}),
+        ("breathing", 2.0, {"absolute": 0.124}),
+        # The early script's time between snapshots is not known. 4 Myr was found
+        # to fit, after 2 Myr did not.
+        ("breathing", 4.0, {"free, hot": 0.230, "free, cold": 0.451}),
+    ],
+)
+def test_early_figures_are_reproduced(kick, spacing, expected):
+    """The tolerance is that of docs/methods/estimators.md. Never loosen it."""
+    grid = Grid(n_v=1201, t_max=300.0, t_output=spacing)
+    push = {"uniform": uniform_kick(), "breathing": breathing_kick()}[kick]
+    cold, hot = (simulate(s, push, POTENTIAL, [400.0], grid) for s in (12.0, 25.0))
+    v, dz = hot.velocities, hot.dz
+    heights = np.linspace(-8000, 8000, 16_001)
+    # Velocity integrals of the two differ by the ratio of their dispersions.
+    totals = [
+        s * np.exp(-POTENTIAL.potential(heights) / (s * KMS_TO_PC_PER_MYR) ** 2).sum()
+        for s in (12.0, 25.0)
+    ]
+    estimates = {
+        "absolute": lambda: least_absolute([hot.f], v, dz),
+        "abundance": lambda: abundance_least_squares(
+            cold.f / totals[0], hot.f / totals[1], v, dz
+        ),
+        "free, hot": lambda: least_squares_free_density(hot.f, v, dz),
+        "free, cold": lambda: least_squares_free_density(cold.f, v, dz),
+    }
+    for name, early in expected.items():
+        errors = (estimates[name]()[:, 0] - TRUTH) / KMS_TO_PC_PER_MYR
+        rounding = 0.005 if name == "abundance" else 0.0005
+        actual = windowed_rms(errors, hot.times, (100.0, 300.0))
+        assert actual == pytest.approx(early, abs=0.002 + rounding), name

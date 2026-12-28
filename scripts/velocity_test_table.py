@@ -11,20 +11,19 @@ import csv
 import json
 from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 
 import numpy as np
 from numpy.typing import NDArray
 
 from dualgrav.disturbances import Kick, breathing_kick, mixed_kick, uniform_kick
-from dualgrav.estimators import window_average
 from dualgrav.metrics import rms
 from dualgrav.mock import draw_isothermal
 from dualgrav.populations import COLD_SIGMA_KMS, HOT_SIGMA_KMS, isothermal
 from dualgrav.potentials import DiscHaloPotential, Potential
 from dualgrav.provenance import run_metadata
-from dualgrav.selfgravity import SelfGravitatingDisc, simulate_self_gravitating
+from dualgrav.selfgravity import SelfGravitatingDisc, evolve, follow_populations
 from dualgrav.simulation import Grid
 from dualgrav.units import KMS_TO_PC_PER_MYR
 from dualgrav.velocitytest import VelocityTest, expected_velocity_test, velocity_test
@@ -35,6 +34,11 @@ HEIGHT_STEP = 20.0
 SIGMAS = {"cold": COLD_SIGMA_KMS, "hot": HOT_SIGMA_KMS}
 SAMPLES = ("cold", "hot", "combined")
 PREDICTORS = (*SAMPLES, "difference")
+SHIFTED = ("combined", "difference")
+"""Predictors that are not zero in a steady state, because the two populations
+have different mean heights in the window. Each is also scored with its steady
+value removed. This was added after the first run."""
+OFFSET_REMOVED = " minus steady"
 STAR_NUMBERS = (2_500, 35_000, 350_000)
 """Stars on both sides of the plane together."""
 STEADY_LIMIT = 0.002
@@ -164,6 +168,23 @@ def mock_rows() -> list[dict]:
     return rows
 
 
+def steady_offsets(centre: float) -> tuple[float, float]:
+    """Return the combined signal and the difference with no kick, in pc/Myr²."""
+    heights, disc = window_heights(centre), SelfGravitatingDisc()
+    tests = apply_test(
+        {
+            name: isothermal(
+                heights[:, None], GRID.velocities, sigma, disc.equilibrium()
+            )
+            for name, sigma in SIGMAS.items()
+        },
+        heights,
+        GRID.velocities,
+        1,
+    )
+    return tests["combined"].signal, tests["cold"].jeans - tests["hot"].jeans
+
+
 def follow(case: Case) -> dict[str, NDArray[np.float64]]:
     """Run one kick and return two-sided averages, by (time, centre).
 
@@ -174,34 +195,39 @@ def follow(case: Case) -> dict[str, NDArray[np.float64]]:
     heights = np.concatenate(
         [window_heights(side * centre) for centre in CENTRES for side in (1, -1)]
     )
-    run = simulate_self_gravitating(
-        SelfGravitatingDisc(), make_kick(case), tuple(heights), GRID
-    )
-    snapshots = {name: run.snapshots[sigma] for name, sigma in SIGMAS.items()}
-    times = snapshots["hot"].times
+    disc, kick = SelfGravitatingDisc(), make_kick(case)
+    n_steps = round(GRID.t_max / GRID.dt)
+    history = evolve(disc, kick, GRID.dt, n_steps)
+    # Each run records z - dz, z and z + dz, so every third height is enough.
+    grid = replace(GRID, dz=HEIGHT_STEP)
+    run = follow_populations(disc, kick, history, heights[1::3], grid)
+    densities = {
+        name: run.snapshots[sigma].f.reshape(-1, heights.size, GRID.n_v)
+        for name, sigma in SIGMAS.items()
+    }
+    times = run.snapshots[HOT_SIGMA_KMS].times
     selected = np.flatnonzero((times >= FIRST_TIME) & (times < GRID.t_max))
     n_heights = window_heights(0.0).size
     keys = ("error", *PREDICTORS, *(f"{name}_variance" for name in PREDICTORS))
     output = {key: np.zeros((selected.size, len(CENTRES))) for key in keys}
+    steady = np.array([steady_offsets(centre) for centre in CENTRES])
     for i_centre, centre in enumerate(CENTRES):
         for i_side, side in enumerate((1, -1)):
             start = (2 * i_centre + i_side) * n_heights
             part = slice(start, start + n_heights)
             z = heights[part]
-            hot = snapshots["hot"]
-            window = type(hot)(hot.f[:, part], times, z, hot.velocities, hot.dz)
-            truth = window_average(
-                run.true_acceleration[:, part], window, side * centre, HALF_WIDTH
-            )
+            kernel = 1 - ((z - side * centre) / HALF_WIDTH) ** 2
             for row, i_time in enumerate(selected):
-                densities = {
-                    name: snapshot.f[i_time, part, 1]
-                    for name, snapshot in snapshots.items()
-                }
-                tests = apply_test(densities, z, hot.velocities, 1)
+                here = {name: f[i_time, part] for name, f in densities.items()}
+                tests = apply_test(here, z, GRID.velocities, 1)
+                step = round(times[i_time] / GRID.dt)
+                truth = np.average(
+                    history.acceleration(z, step),
+                    weights=kernel * here["hot"].sum(axis=-1),
+                )
                 # The average over the two sides is (north - south) / 2.
                 cell = (row, i_centre)
-                output["error"][cell] += side * (tests["hot"].jeans - truth[i_time]) / 2
+                output["error"][cell] += side * (tests["hot"].jeans - truth) / 2
                 for name in SAMPLES:
                     output[name][cell] += side * tests[name].signal / 2
                     # Each side has half the stars, so a variance of 2 per star.
@@ -214,6 +240,10 @@ def follow(case: Case) -> dict[str, NDArray[np.float64]]:
                 output["difference_variance"][cell] += (
                     tests["cold"].jeans_error ** 2 + tests["hot"].jeans_error ** 2
                 )
+    for column, name in enumerate(SHIFTED):
+        shifted = name + OFFSET_REMOVED
+        output[shifted] = output[name] - steady[:, column]
+        output[f"{shifted}_variance"] = output[f"{name}_variance"]
     return {
         key: values / KMS_TO_PC_PER_MYR ** (2 if key.endswith("variance") else 1)
         for key, values in output.items()
@@ -235,7 +265,7 @@ def score_rows(
         def pooled(key: str, column: int = i_centre) -> NDArray[np.float64]:
             return np.concatenate([run[key][:, column] for run in training])
 
-        for predictor in PREDICTORS:
+        for predictor in (*PREDICTORS, *(name + OFFSET_REMOVED for name in SHIFTED)):
             for n_stars in (None, *STAR_NUMBERS):
                 per_star = 0.0 if n_stars is None else 1 / n_stars
                 signal = pooled(predictor)
@@ -288,7 +318,7 @@ def main() -> None:
         "steady": steady_rows,
         "mock": mock_rows,
     }
-    with ProcessPoolExecutor(max_workers=3) as pool:
+    with ProcessPoolExecutor(max_workers=4) as pool:
         futures = {name: pool.submit(part) for name, part in parts.items()}
         runs = dict(
             zip((*TRAINING, *TEST), pool.map(follow, (*TRAINING, *TEST)), strict=True)

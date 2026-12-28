@@ -10,7 +10,7 @@ import argparse
 import csv
 import json
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from functools import partial
 from pathlib import Path
 
@@ -117,6 +117,26 @@ def early_values(kick_name: str) -> tuple[dict[str, float], list[dict]]:
                 }
             )
     return values, correlations
+
+
+def free_density_spacing() -> list[dict]:
+    """Repeat the conditional fit with other times between snapshots.
+
+    Added after the first run, in which this fit missed the early figures.
+    """
+    potential = DiscHaloPotential()
+    truth = potential.acceleration([400.0])
+    rows = []
+    for spacing in (1.0, 2.0, 4.0, 5.0, 10.0):
+        grid = replace(GRID, t_max=300.0, t_output=spacing)
+        row: dict[str, float | str] = {"myr_between_snapshots": spacing}
+        for name, sigma in (("cold", COLD_SIGMA_KMS), ("hot", HOT_SIGMA_KMS)):
+            run = simulate(sigma, KICKS["breathing"], potential, [400.0], grid)
+            free = least_squares_free_density(run.f, run.velocities, run.dz)
+            errors = (free[:, 0] - truth[0]) / KMS_TO_PC_PER_MYR
+            row[name] = f"{windowed_rms(errors, run.times, WINDOW):.4f}"
+        rows.append(row)
+    return rows
 
 
 def self_gravity_value() -> dict[str, float]:
@@ -260,9 +280,10 @@ def main() -> None:
     output_dir = parser.parse_args().output_dir
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    with ProcessPoolExecutor(max_workers=3) as pool:
+    with ProcessPoolExecutor(max_workers=4) as pool:
         early = [pool.submit(partial(early_values, name)) for name in KICKS]
         gravity = pool.submit(self_gravity_value)
+        spacing = pool.submit(free_density_spacing)
         weights = [pool.submit(partial(weight_rows, name)) for name in KICKS]
         values = gravity.result()
         correlations = []
@@ -273,6 +294,7 @@ def main() -> None:
         shared = [row for future in weights for row in future.result()]
     for name, rows in {
         "early": compare_early(values),
+        "free_density_spacing": spacing.result(),
         "correlations": correlations,
         "loss_weights": shared,
         "gaussian_weights": gaussian_rows(),

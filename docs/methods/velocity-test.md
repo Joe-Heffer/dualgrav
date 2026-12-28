@@ -62,3 +62,9 @@ The signal must be [scored on how well it predicts the error](../study/compariso
 There is no pass mark for the trial. **It is not Stage 1.** The kicks are alike, the model is one-dimensional, and the runs used here are not held-out runs. The noise in the model 9 estimate is not included.
 
 What had been seen: the early finding that the signal of a 25 km/s population [outlasts its error](../study/comparisons.md#model-8-the-velocity-test), from a script that is not in the repository. No signal had been calculated with this package.
+
+### Changed after the first run
+
+**Two predictors were added.** With no kick, the combined signal and the cold minus hot difference are [not zero](../results/estimator-checks.md#steady-state). Cold stars sit nearer the plane inside a window 400 pc wide, where gravity is weaker. The first run scored both with this offset included. Each is now also scored with its steady value subtracted. The original rows are kept and have not changed. In a real survey the offset would have to come from a model of the potential.
+
+The script was also made faster, with identical results.

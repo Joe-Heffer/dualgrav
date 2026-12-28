@@ -104,6 +104,33 @@ This takes about two minutes on two cores. It repeats the [paper’s simulation]
 * `_finer.csv`: how far each value moves with finer settings
 * `.json`: parameters, the fitted strength, git commit and package versions
 
+## The velocity test
+
+```sh
+uv run python scripts/velocity_test_table.py
+```
+
+This takes about a minute on four cores. The [method](../methods/velocity-test.md) lists the choices. It writes these files, whose names start with `velocity_test`:
+
+* `_steady.csv`: the signal with no kick, and standard errors for three star numbers
+* `_mock.csv`: standard errors beside the scatter of random samples
+* `_score.csv`: how well each predictor recovers the error
+* `.json`: parameters, random seed, git commit and package versions
+
+## Other fits
+
+```sh
+uv run python scripts/diagnostic_checks.py
+```
+
+This takes under a minute on four cores. It writes these files, whose names start with `diagnostic_checks`:
+
+* `_early.csv`: the package’s values beside the [early figures](../results/estimator-checks.md#the-early-figures)
+* `_free_density_spacing.csv`: the conditional fit with other times between snapshots
+* `_correlations.csv`: the correlation of the population difference with the cold error, beside the value for unrelated errors
+* `_loss_weights.csv` and `_gaussian_weights.csv`: joint fits with Deep Potential’s loss
+* `.json`: parameters, git commit and package versions
+
 ## Mock star samples
 
 ```sh
