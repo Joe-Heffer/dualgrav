@@ -86,7 +86,7 @@ $$
 \int \left|\Delta a_\text{disc}\right| dm_i \le 2\pi G \times 2 \times 8\rho_\text{max}\int\delta_i\,dm_i
 $$
 
-The halo’s pull differs by $\omega^2\delta_i$. So $D(t) \le C\int_0^t D\,ds$ with $C = 1 + \omega^2 + 32\pi G\rho_\text{max}$ in fixed units. Grönwall’s inequality then gives $D = 0$. Therefore $\delta_i = \epsilon_i = 0$ for almost every star, so the mass density and total acceleration agree everywhere with the rigid solution, and every star then follows the same orbit. ∎
+The halo’s pull differs by $\omega^2\delta_i$. So $D(t) \le C\int_0^t D\,ds$ with $C = 1 + \omega^2 + 32\pi G\rho_\text{max}$ in fixed units. Grönwall’s inequality then gives $D = 0$. Therefore $\delta_i = \epsilon_i = 0$ for almost every star, so the mass distribution agrees as a measure (giving the same cumulative mass and total acceleration everywhere, and the same density wherever it is continuous), and every star then follows the same orbit. ∎
 
 ### Why the distributions are even
 
@@ -208,18 +208,18 @@ This says which steps fail. It does not say how large the population difference 
 
 | Written claim | Lean |
 |---|---|
-| Theorem 1 | `rigid_isSolution` and `uniform_kick` |
-| Theorem 2 | `lagrangian_unique`, using `gronwall_linear`, `gronwall_zero` and `discForce_L1_le` (Lagrangian particle flows for $t \ge 0$) |
+| Theorem 1 | `rigid_isSolution`, `uniform_kick`, and `uniform_kick_zero` ($\omega = 0$) |
+| Theorem 2 | `lagrangian_unique`, `lagrangian_unique_all` (all $t \in \mathbb{R}$), `discForce_eq_discPull`, and `measure_ball_le_of_density`, using `gronwall_linear`, `gronwall_zero`, and `discForce_L1_le` |
 | Lemma on evenness | `steady_even` (also shows evenness need not be assumed in Theorems 3 and 4 when $c \ge 0$, $q > 0$, $F_k \ge 0$ and total mass is finite) |
 | Theorem 3 | `leastSquares_error` |
 | Theorem 4 and its corollary | `jeansCentral_error`, `jeansRaw_error` and `jeansRaw_differs_iff` |
 | Theorem 5 and its corollary | `rigid_isSolution_iff` and `rigid_halo_deriv_const` |
 | The first-order pull and the table | Not covered |
 
-* **Time limit.** Two hours, set before work on the first Lean proof began. It compiled within the limit. `steady_even` and `lagrangian_unique` were added later
+* **Time limit.** Two hours, set before work on the first Lean proof began. It compiled within the limit. `steady_even`, `lagrangian_unique`, `lagrangian_unique_all`, `uniform_kick_zero`, `discForce_eq_discPull`, and `measure_ball_le_of_density` were added later
 * **Integrals.** Lean gives an integral the value zero if it is not finite. The statements therefore match the written ones only when each population’s velocity integral $\int F_k\,dw$ is finite at every height and the total mass $\int \rho\,dx$ is finite
-* **Hypotheses that differ from the written statement.** `leastSquares_error` does not require $W \ge 0$ (only evenness, non-zero denominator — which rules out a non-integrable denominator — and integrability of the cross term). `steady_even` does not require $\rho$ to be bounded or continuous, and avoids ODE orbit existence by differentiating along the energy-level branches $\pm\sqrt{2(E - \Phi(y))}$. `uniform_kick` assumes $\omega \ne 0$, leaving $\omega = 0$ to the written proof. `Moments` requires `number_diff` globally rather than only at $z - Z(t)$, and `steady_jeans` proves vanishing boundary terms from integrability of $F_k$, $wF_k$, and $w\,\partial F_k/\partial w$
-* **What Lean does not cover for Theorem 2.** `lagrangian_unique` proves uniqueness of measurable particle trajectories solving the 1D equations of motion for $t \ge 0$ (the $t < 0$ case is symmetric), and assumes `HasDerivAt` for all real $t$. It shows that `discForce` agrees everywhere (matching the constant $16|c|\rho_\text{max} = 32\pi G\rho_\text{max}$), rather than pointwise equality of $\rho$. It does not prove that every weak or distributional Eulerian solution to the Boltzmann equation is represented by such trajectories, and it does not connect `discForce` explicitly to `discPull` for a smooth density
+* **Hypotheses that differ from the written statement.** `leastSquares_error` does not require $W \ge 0$ (only evenness, non-zero denominator — which rules out a non-integrable denominator — and integrability of the cross term). `steady_even` does not require $\rho$ to be bounded or continuous, and avoids ODE orbit existence by differentiating along the energy-level branches $\pm\sqrt{2(E - \Phi(y))}$. `Moments` requires `number_diff` globally rather than only at $z - Z(t)$, and `steady_jeans` proves vanishing boundary terms from integrability of $F_k$, $wF_k$, and $w\,\partial F_k/\partial w$
+* **What Lean does not cover for Theorem 2.** `lagrangian_unique` and `lagrangian_unique_all` prove uniqueness of measurable particle trajectories solving the 1D equations of motion for all $t \in \mathbb{R}$, assuming `HasDerivAt` for all real $t$. They show that `discForce` agrees everywhere (matching the constant $16|c|\rho_\text{max} = 32\pi G\rho_\text{max}$), rather than pointwise equality of $\rho$. `discForce_eq_discPull` and `measure_ball_le_of_density` connect the star measure to an integrable Lebesgue density `n` with upper bound $\rho_\text{max}$. Lean does not prove that every weak or distributional Eulerian solution to the Boltzmann equation is represented by such trajectories
 * **Checking the statements.** Lean shows that each theorem follows from its assumptions. A person still has to compare the statements with this page
 
 ## What else checks this

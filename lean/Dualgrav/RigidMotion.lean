@@ -262,6 +262,17 @@ theorem uniform_kick {c ω : ℝ} (hω : ω ≠ 0) {F : ι → ℝ → ℝ → �
   · convert ((inner t).cos.const_mul kick) using 1
     field_simp
 
+/-- **A uniform kick with no halo (`ω = 0`).** The disc drifts at constant velocity `kick`. -/
+theorem uniform_kick_zero {c : ℝ} {F : ι → ℝ → ℝ → ℝ}
+    (hF : IsSteady c (fun _ => 0) F) (kick : ℝ) :
+    let f := rigid F (fun t => kick * t) (fun _ => kick)
+    IsSolution c (fun _ => 0) f ∧ ∀ k z v, f k z v 0 = F k z (v - kick) := by
+  have hh : (fun _ : ℝ => (0 : ℝ)) = fun z => -(0 : ℝ) * z := by ext z; ring
+  rw [hh] at hF ⊢
+  refine ⟨rigid_isSolution hF (fun t => ?_) (fun t => ?_), fun k z v => by simp [rigid]⟩
+  · simpa using (hasDerivAt_id t).const_mul kick
+  · simpa using hasDerivAt_const t kick
+
 /-! ### Least squares -/
 
 /-- Least-squares steady-state estimate at one height. The weight is any function `g`
@@ -857,6 +868,55 @@ theorem abs_discForce_le {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [Is
   have habs : |(μ {j | z < pos j}).toReal - (μ {j | pos j < z}).toReal| ≤ (μ univ).toReal :=
     abs_le.mpr ⟨by linarith, by linarith⟩
   exact mul_le_mul_of_nonneg_left habs (abs_nonneg c)
+
+/-- **Bridge from `discForce` to `discPull`.** If the mass of stars in any measurable set `s`
+is given by the Lebesgue integral of a non-negative integrable density `n`, then `discForce`
+equals `discPull`. -/
+theorem discForce_eq_discPull {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    (c : ℝ) {pos : Ω → ℝ} {n : ℝ → ℝ}
+    (hn_nn : ∀ y, 0 ≤ n y) (hn_int : Integrable n)
+    (hdens : ∀ s : Set ℝ, MeasurableSet s →
+      μ (pos ⁻¹' s) = ∫⁻ y in s, ENNReal.ofReal (n y)) (z : ℝ) :
+    discForce c μ pos z = discPull c n z := by
+  have hset : ∀ s : Set ℝ, MeasurableSet s →
+      (μ (pos ⁻¹' s)).toReal = ∫ y in s, n y := by
+    intro s hs
+    rw [hdens s hs,
+      ← ofReal_integral_eq_lintegral_ofReal hn_int.integrableOn
+        (Filter.Eventually.of_forall hn_nn),
+      ENNReal.toReal_ofReal (setIntegral_nonneg hs fun y _ => hn_nn y)]
+  have h1 : {j | z < pos j} = pos ⁻¹' Ioi z := rfl
+  have h2 : {j | pos j < z} = pos ⁻¹' Iio z := rfl
+  rw [discForce, discPull, h1, h2, hset (Ioi z) measurableSet_Ioi,
+    hset (Iio z) measurableSet_Iio]
+
+/-- **Density bound implies the `hbounded` hypothesis of `lagrangian_unique`.** If the mass
+of stars in any measurable set `s` is given by `n` with `n ≤ ρ_max` (`0 ≤ ρ_max`), then the
+mass in any closed ball of radius `r ≥ 0` is at most `2 * ρ_max * r`. -/
+theorem measure_ball_le_of_density {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    {pos : Ω → ℝ} {n : ℝ → ℝ} {ρ_max : ℝ}
+    (hρ : 0 ≤ ρ_max) (hn_le : ∀ y, n y ≤ ρ_max)
+    (hdens : ∀ s : Set ℝ, MeasurableSet s →
+      μ (pos ⁻¹' s) = ∫⁻ y in s, ENNReal.ofReal (n y))
+    (y r : ℝ) (hr : 0 ≤ r) :
+    (μ {j | |pos j - y| ≤ r}).toReal ≤ 2 * ρ_max * r := by
+  have hpre : {j | |pos j - y| ≤ r} = pos ⁻¹' Icc (y - r) (y + r) := by
+    ext j
+    simp only [mem_setOf_eq, mem_preimage, mem_Icc, abs_sub_le_iff]
+    constructor <;> intro h <;> constructor <;> linarith
+  rw [hpre, hdens (Icc (y - r) (y + r)) measurableSet_Icc]
+  have hle : ∫⁻ x in Icc (y - r) (y + r), ENNReal.ofReal (n x)
+      ≤ ENNReal.ofReal (2 * ρ_max * r) := by
+    calc ∫⁻ x in Icc (y - r) (y + r), ENNReal.ofReal (n x)
+        ≤ ∫⁻ _ in Icc (y - r) (y + r), ENNReal.ofReal ρ_max :=
+          lintegral_mono fun x => ENNReal.ofReal_le_ofReal (hn_le x)
+      _ = ENNReal.ofReal ρ_max * volume (Icc (y - r) (y + r)) := by
+          rw [setLIntegral_const]
+      _ = ENNReal.ofReal ρ_max * ENNReal.ofReal ((y + r) - (y - r)) := by
+          rw [Real.volume_Icc]
+      _ = ENNReal.ofReal (2 * ρ_max * r) := by
+          rw [← ENNReal.ofReal_mul hρ]; congr 1; ring
+  exact ENNReal.toReal_le_of_le_ofReal (by positivity) hle
 
 private theorem discForce_eq_integral_sgn {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsFiniteMeasure μ] (c : ℝ) {pos : Ω → ℝ} (hpos : Measurable pos) (z : ℝ) :
@@ -1585,7 +1645,6 @@ theorem lagrangian_unique {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [I
           apply mul_le_mul_of_nonneg_left _ (abs_nonneg c)
           linarith [hbounded t ht.1 x |x - y| (abs_nonneg _)]
       _ = 4 * |c| * ρ_max * |x - y| := by ring
-  -- Wait: use 4 * |c| * ρ_max in hlip! Let's fix the bound line below.
   have hall : ∀ i, ∀ t ∈ Icc 0 T, z₁ i t = z₂ i t ∧ v₁ i t = v₂ i t := by
     intro i t ht
     set C₁ : ℝ := 1 + |q| + 4 * |c| * ρ_max
@@ -1632,5 +1691,63 @@ theorem lagrangian_unique {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [I
       linarith [hzero', abs_nonneg (v₁ i t - v₂ i t), abs_nonneg (z₁ i t - z₂ i t)]
     exact ⟨sub_eq_zero.mp (abs_eq_zero.mp hδ0), sub_eq_zero.mp (abs_eq_zero.mp hε0)⟩
   exact ⟨hae, hforce, hall⟩
+
+/-- **Uniqueness for all times (Theorem 2, `t ∈ ℝ`).** Extends `lagrangian_unique` to
+negative times by time reversal `t ↦ -t, v ↦ -v`. -/
+theorem lagrangian_unique_all {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsFiniteMeasure μ]
+    (c q : ℝ) {ρ_max : ℝ} (hρ : 0 ≤ ρ_max)
+    {z₁ v₁ z₂ v₂ : Ω → ℝ → ℝ}
+    (hmeas_z₁ : ∀ t, Measurable fun i => z₁ i t)
+    (hmeas_v₁ : ∀ t, Measurable fun i => v₁ i t)
+    (hmeas_z₂ : ∀ t, Measurable fun i => z₂ i t)
+    (hmeas_v₂ : ∀ t, Measurable fun i => v₂ i t)
+    (hinit_z : ∀ i, z₁ i 0 = z₂ i 0)
+    (hinit_v : ∀ i, v₁ i 0 = v₂ i 0)
+    (hz₁ : ∀ i t, HasDerivAt (z₁ i) (v₁ i t) t)
+    (hv₁ : ∀ i t, HasDerivAt (v₁ i) (discForce c μ (fun j => z₁ j t) (z₁ i t) - q * z₁ i t) t)
+    (hz₂ : ∀ i t, HasDerivAt (z₂ i) (v₂ i t) t)
+    (hv₂ : ∀ i t, HasDerivAt (v₂ i) (discForce c μ (fun j => z₂ j t) (z₂ i t) - q * z₂ i t) t)
+    (hbounded : ∀ t, ∀ y r, 0 ≤ r → (μ {j | |z₁ j t - y| ≤ r}).toReal ≤ 2 * ρ_max * r) :
+    (∀ t, ∀ᵐ i ∂μ, z₁ i t = z₂ i t ∧ v₁ i t = v₂ i t) ∧
+    (∀ t z, discForce c μ (fun j => z₁ j t) z = discForce c μ (fun j => z₂ j t) z) ∧
+    (∀ i t, z₁ i t = z₂ i t ∧ v₁ i t = v₂ i t) := by
+  have hnonneg : ∀ T ≥ 0,
+      (∀ t ∈ Icc 0 T, ∀ᵐ i ∂μ, z₁ i t = z₂ i t ∧ v₁ i t = v₂ i t) ∧
+      (∀ t ∈ Icc 0 T, ∀ z, discForce c μ (fun j => z₁ j t) z = discForce c μ (fun j => z₂ j t) z) ∧
+      (∀ i, ∀ t ∈ Icc 0 T, z₁ i t = z₂ i t ∧ v₁ i t = v₂ i t) :=
+    fun T hT => lagrangian_unique c q hρ (fun t _ => hmeas_z₁ t) (fun t _ => hmeas_v₁ t)
+      (fun t _ => hmeas_z₂ t) (fun t _ => hmeas_v₂ t) hinit_z hinit_v hz₁ hv₁ hz₂ hv₂
+      (fun t _ => hbounded t) hT
+  have hrev : ∀ T ≥ 0,
+      (∀ s ∈ Icc 0 T, ∀ᵐ i ∂μ, z₁ i (-s) = z₂ i (-s) ∧ -v₁ i (-s) = -v₂ i (-s)) ∧
+      (∀ s ∈ Icc 0 T, ∀ z,
+        discForce c μ (fun j => z₁ j (-s)) z = discForce c μ (fun j => z₂ j (-s)) z) ∧
+      (∀ i, ∀ s ∈ Icc 0 T, z₁ i (-s) = z₂ i (-s) ∧ -v₁ i (-s) = -v₂ i (-s)) :=
+    fun T hT => lagrangian_unique (z₁ := fun i s => z₁ i (-s)) (v₁ := fun i s => -v₁ i (-s))
+      (z₂ := fun i s => z₂ i (-s)) (v₂ := fun i s => -v₂ i (-s)) c q hρ
+      (fun s _ => hmeas_z₁ (-s)) (fun s _ => (hmeas_v₁ (-s)).neg)
+      (fun s _ => hmeas_z₂ (-s)) (fun s _ => (hmeas_v₂ (-s)).neg)
+      (fun i => by rw [neg_zero]; exact hinit_z i)
+      (fun i => by rw [neg_zero]; exact congrArg Neg.neg (hinit_v i))
+      (fun i s => ((hz₁ i (-s)).comp s (hasDerivAt_id s).neg).congr_deriv (by ring))
+      (fun i s => ((hv₁ i (-s)).comp s (hasDerivAt_id s).neg).neg.congr_deriv (by ring))
+      (fun i s => ((hz₂ i (-s)).comp s (hasDerivAt_id s).neg).congr_deriv (by ring))
+      (fun i s => ((hv₂ i (-s)).comp s (hasDerivAt_id s).neg).neg.congr_deriv (by ring))
+      (fun s _ => hbounded (-s)) hT
+  refine ⟨fun t => ?_, fun t z => ?_, fun i t => ?_⟩
+  · rcases le_total 0 t with ht | ht
+    · exact (hnonneg t ht).1 t ⟨ht, le_rfl⟩
+    · have h := (hrev (-t) (neg_nonneg.mpr ht)).1 (-t) ⟨neg_nonneg.mpr ht, le_rfl⟩
+      rw [neg_neg] at h
+      exact h.mono fun _ hi => ⟨hi.1, neg_inj.mp hi.2⟩
+  · rcases le_total 0 t with ht | ht
+    · exact (hnonneg t ht).2.1 t ⟨ht, le_rfl⟩ z
+    · have h := (hrev (-t) (neg_nonneg.mpr ht)).2.1 (-t) ⟨neg_nonneg.mpr ht, le_rfl⟩ z
+      rwa [neg_neg] at h
+  · rcases le_total 0 t with ht | ht
+    · exact (hnonneg t ht).2.2 i t ⟨ht, le_rfl⟩
+    · have h := (hrev (-t) (neg_nonneg.mpr ht)).2.2 i (-t) ⟨neg_nonneg.mpr ht, le_rfl⟩
+      rw [neg_neg] at h
+      exact ⟨h.1, neg_inj.mp h.2⟩
 
 end Dualgrav.RigidMotion

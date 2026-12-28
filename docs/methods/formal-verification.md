@@ -22,7 +22,7 @@ The project compares options against six criteria, ordered by relevance to the m
 | Trust and auditability | Small kernel, `leanchecker` replay and `axiom-audit` in CI (allowing only `propext`, `Classical.choice`, `Quot.sound`). Still relies on humans to check statements | Small LCF kernel and very readable Isar statements; AFP/HOL-Analysis dependencies require pinning | Small kernel and mature extraction/checking story | Relies on SymPy simplifications and Hypothesis sampling; not a formal proof |
 | CI and reproducibility | Pinned via `lean-toolchain`, `lakefile.toml`, and `lake-manifest.json`. Mathlib cache keeps CI runs around 2 to 3 minutes | Reproducible via pinned Isabelle releases and session heaps; heavier CI setup | Reproducible via opam/Nix lockfiles; moderate CI setup | Already runs in under a minute as part of `scripts/check.py` |
 | Ecosystem and AI tooling | Very active analysis ecosystem and strong AI-assisted formalisation support | Mature community and tooling; weaker out-of-the-box AI formalisation support than Lean 4 | Mature community, focused mainly on programming languages and discrete math | Widely known, easy to maintain in Python |
-| Migration cost | None | High: rewrite six modules (3,360 lines, including `RigidMotion.lean`) | High: rewrite six modules with less unified analysis libraries | Low to drop, but loses machine-checked proofs already paid for |
+| Migration cost | None | High: rewrite six modules (3,477 lines, including `RigidMotion.lean`) | High: rewrite six modules with less unified analysis libraries | Low to drop, but loses machine-checked proofs already paid for |
 
 ## Decision
 
