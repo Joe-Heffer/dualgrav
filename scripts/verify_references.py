@@ -30,9 +30,11 @@ def fetch_source(doi: str) -> dict | None:
         try:
             return csl(doi)
         except urllib.error.URLError as error:  # includes HTTPError
-            if attempt == ATTEMPTS:
-                if isinstance(error, urllib.error.HTTPError) and error.code == 404:
+            if isinstance(error, urllib.error.HTTPError):
+                error.close()
+                if attempt == ATTEMPTS and error.code == 404:
                     return None
+            if attempt == ATTEMPTS:
                 raise
         time.sleep(10 * attempt)
     return None

@@ -9,7 +9,7 @@ The project grows in layers inside one repository. Later work needs to vary the 
 * Use Hypothesis, a development dependency, to test exact rules on generated inputs. Fix its choices, so that CI repeats the same run
 * `mypy` checks `src/`, `scripts/`, `docs_hooks/` and `.claude/hooks/` for interface mistakes, including untyped definitions, implicit re-exports and possibly undefined names. It does not check units or physics
 * `tests/test_repo_checks.py` checks repository conventions, Lean module imports and theorem names, documentation navigation, code-reference and `AGENTS.md` module coverage, internal Markdown links, `deptry` script lists, `archive/` immutability, the development-slice constant, provenance metadata keys and script provenance imports, deterministic Hypothesis tests, no roadmap files, and script CLI `--help` output
-* Put the shared “kick and follow” step in `simulation.py`, because scripts and tests both need it
+* Put the shared ‘kick and follow’ step in `simulation.py`, because scripts and tests both need it
 * Put run metadata in `provenance.py`, because every result must record how it was made. Regenerate results from the commit that they record
 * Keep agent instructions in `AGENTS.md`. `CLAUDE.md` only imports that file
 * Describe current choices in `docs/`, and edit them in place

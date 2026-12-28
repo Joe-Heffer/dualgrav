@@ -90,7 +90,7 @@ Suppose each population gives one answer at every velocity. The joint fit then [
 | $\partial f/\partial t$ | 0.48 | 0.80 |
 | $\partial(\ln f)/\partial t$ | 0.48 | 0.90 |
 
-“Large” is 1,000 for the dimensionless reach in `scripts/diagnostic_checks.py`. With equal local numbers the cold population takes all the weight. The [squared losses](../study/comparisons.md#model-4-the-shared-potential) give it 90% or 81%.
+‘Large’ is 1,000 for the dimensionless reach in `scripts/diagnostic_checks.py`. With equal local numbers the cold population takes all the weight. The [squared losses](../study/comparisons.md#model-4-the-shared-potential) give it 90% or 81%.
 
 ### After a kick
 

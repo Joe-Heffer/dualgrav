@@ -2,7 +2,7 @@
 
 *The local dark matter density from SDSS-SEGUE G-dwarfs.* S. Sivertsson, H. Silverwood, J. I. Read, G. Bertone and P. Steger. MNRAS 478, 1677–1693. [doi:10.1093/mnras/sty977](https://doi.org/10.1093/mnras/sty977), [arXiv:1708.07836](https://arxiv.org/abs/1708.07836).
 
-Summary written from the published MNRAS version. Values marked “about” were read by eye from figures.
+Summary written from the published MNRAS version. Values marked ‘about’ were read by eye from figures.
 
 ## In brief
 
@@ -36,7 +36,7 @@ Median dark matter density, with the 68% credible region. These are from Table 2
 * Without tilt, the α-old model fits σ_z badly, and the baryon density is pushed to the top of its prior
 * With tilt, the α-old fit to σ_z is somewhat better. It needs a steep σ_Rz, and k is pushed towards the edge of its prior
 * The fit to both groups shares the dark matter and baryon models. It lies below the α-old result and fits σ_z poorly
-* A simpler fit made by eye, with no tilt and all baryons in the midplane, gives very different answers. α-young prefers 0.76 GeV/cm³ with 28 M⊙/pc² of baryons. α-old prefers 0.19 GeV/cm³ with 80 M⊙/pc²
+* A simpler fit made by eye, with no tilt and all baryons in the midplane, gives sharply different answers. α-young prefers 0.76 GeV/cm³ with 28 M⊙/pc² of baryons. α-old prefers 0.19 GeV/cm³ with 80 M⊙/pc²
 * Dark matter and baryon surface density are strongly degenerate (Figure 9). The authors say that much of the spread between published densities comes from this
 
 ## What the authors conclude
@@ -46,7 +46,7 @@ Median dark matter density, with the 68% credible region. These are from Table 2
 * The flat rotation curve may be a worse assumption higher up
 * The chemical split may leave each group mixed
 * Modelling tilt properly needs ν and σ_Rz at several radii
-* They cite Banik et al. (2017) for two points. Ignoring disequilibrium could cause a 25% error, and it could make populations disagree. The second “has occurred with our analysis”, but would be hard to separate from tilt
+* They cite Banik et al. (2017) for two points. Ignoring disequilibrium could cause a 25% error, and it could make populations disagree. The second ‘has occurred with our analysis’, but would be hard to separate from tilt
 
 ## Relevance to this project
 

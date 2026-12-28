@@ -220,6 +220,36 @@
     "DOI": "10.1088/0004-637X/779/2/115"
   },
   {
+    "id": "arXiv:1403.0587",
+    "title": "Radial and vertical flows induced by galactic spiral arms: likely contributors to our \"wobbly Galaxy''",
+    "author": [
+      {
+        "family": "Faure",
+        "given": "Carole"
+      },
+      {
+        "family": "Siebert",
+        "given": "Arnaud"
+      },
+      {
+        "family": "Famaey",
+        "given": "Benoit"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2014
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:1403.0587",
+    "URL": "https://arxiv.org/abs/1403.0587",
+    "DOI": "10.1093/mnras/stu428"
+  },
+  {
     "id": "arXiv:1404.1938",
     "title": "The Local Dark Matter Density",
     "author": [
@@ -2354,6 +2384,64 @@
     "DOI": "10.3390/universe7020035"
   },
   {
+    "id": "arXiv:2105.04590",
+    "title": "On the Milky Way spiral arms from open clusters in Gaia EDR3",
+    "author": [
+      {
+        "family": "Castro-Ginard",
+        "given": "A."
+      },
+      {
+        "family": "McMillan",
+        "given": "P. J."
+      },
+      {
+        "family": "Luri",
+        "given": "X."
+      },
+      {
+        "family": "Jordi",
+        "given": "C."
+      },
+      {
+        "family": "Romero-Gómez",
+        "given": "M."
+      },
+      {
+        "family": "Cantat-Gaudin",
+        "given": "T."
+      },
+      {
+        "family": "Casamiquela",
+        "given": "L."
+      },
+      {
+        "family": "Tarricq",
+        "given": "Y."
+      },
+      {
+        "family": "Soubiran",
+        "given": "C."
+      },
+      {
+        "family": "Anders",
+        "given": "F."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2021
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2105.04590",
+    "URL": "https://arxiv.org/abs/2105.04590",
+    "DOI": "10.1051/0004-6361/202039751"
+  },
+  {
     "id": "arXiv:2105.14030",
     "title": "Weighing the Galactic disk using phase-space spirals II. Most stringent constraints to a thin dark disk using Gaia EDR3",
     "author": [
@@ -2526,6 +2614,36 @@
     "number": "arXiv:2106.13284",
     "URL": "https://arxiv.org/abs/2106.13284",
     "DOI": "10.1016/j.ppnp.2021.103904"
+  },
+  {
+    "id": "arXiv:2109.04696",
+    "title": "Kinematic footprint of the Milky Way spiral arms in Gaia EDR3",
+    "author": [
+      {
+        "family": "Martinez-Medina",
+        "given": "Luis"
+      },
+      {
+        "family": "Pérez-Villegas",
+        "given": "Angeles"
+      },
+      {
+        "family": "Peimbert",
+        "given": "Antonio"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2021
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2109.04696",
+    "URL": "https://arxiv.org/abs/2109.04696",
+    "DOI": "10.1093/mnras/stac642"
   },
   {
     "id": "arXiv:2112.07657",
@@ -4837,6 +4955,44 @@
     "DOI": "10.3847/1538-4357/ac86cd"
   },
   {
+    "id": "arXiv:2208.07096",
+    "title": "Excitation of vertical breathing motion in disc galaxies by tidally-induced spirals in fly-by interactions",
+    "author": [
+      {
+        "family": "Kumar",
+        "given": "Ankit"
+      },
+      {
+        "family": "Ghosh",
+        "given": "Soumavo"
+      },
+      {
+        "family": "Kataria",
+        "given": "Sandeep Kumar"
+      },
+      {
+        "family": "Das",
+        "given": "Mousumi"
+      },
+      {
+        "family": "Debattista",
+        "given": "Victor P."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2022
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2208.07096",
+    "URL": "https://arxiv.org/abs/2208.07096",
+    "DOI": "10.1093/mnras/stac2302"
+  },
+  {
     "id": "arXiv:2208.09335",
     "title": "An empirical model of the Gaia DR3 selection function",
     "author": [
@@ -5369,6 +5525,31 @@
     "URL": "https://arxiv.org/abs/2401.15808"
   },
   {
+    "id": "arXiv:2406.03308",
+    "title": "How Gaia sheds light on the Milky Way star cluster population",
+    "author": [
+      {
+        "family": "Cantat-Gaudin",
+        "given": "T."
+      },
+      {
+        "family": "Casamiquela",
+        "given": "L."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2024
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2406.03308",
+    "URL": "https://arxiv.org/abs/2406.03308"
+  },
+  {
     "id": "arXiv:2407.07149",
     "title": "Iron Snails: non-equilibrium dynamics and spiral abundance patterns",
     "author": [
@@ -5445,6 +5626,64 @@
     "publisher": "arXiv",
     "number": "arXiv:2501.03409",
     "URL": "https://arxiv.org/abs/2501.03409"
+  },
+  {
+    "id": "arXiv:2501.04075",
+    "title": "Milky Way dynamics in light of Gaia",
+    "author": [
+      {
+        "family": "Hunt",
+        "given": "Jason A. S."
+      },
+      {
+        "family": "Vasiliev",
+        "given": "Eugene"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2025
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2501.04075",
+    "URL": "https://arxiv.org/abs/2501.04075"
+  },
+  {
+    "id": "arXiv:2501.14215",
+    "title": "The disrupting and growing open cluster spiral arm patterns of the Milky Way",
+    "author": [
+      {
+        "family": "Liu",
+        "given": "Xiaochen"
+      },
+      {
+        "family": "He",
+        "given": "Zhihong"
+      },
+      {
+        "family": "Luo",
+        "given": "Yangping"
+      },
+      {
+        "family": "Wang",
+        "given": "Kun"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2025
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2501.14215",
+    "URL": "https://arxiv.org/abs/2501.14215"
   },
   {
     "id": "arXiv:2504.18014",
@@ -7139,6 +7378,70 @@
     "page": "286-306"
   },
   {
+    "id": "doi:10.1093/mnras/stz1196",
+    "title": "The spiral pattern rotation speed of the Galaxy and the corotation radius with <i>Gaia</i> DR2",
+    "author": [
+      {
+        "given": "W S",
+        "family": "Dias"
+      },
+      {
+        "given": "H",
+        "family": "Monteiro"
+      },
+      {
+        "given": "J R D",
+        "family": "Lépine"
+      },
+      {
+        "given": "D A",
+        "family": "Barros"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2019,
+          5,
+          2
+        ]
+      ]
+    },
+    "type": "article-journal",
+    "DOI": "10.1093/mnras/stz1196",
+    "URL": "https://doi.org/10.1093/mnras/stz1196",
+    "container-title": "Monthly Notices of the Royal Astronomical Society",
+    "volume": "486",
+    "issue": "4",
+    "page": "5726-5736"
+  },
+  {
+    "id": "doi:10.1093/mnrasl/slu069",
+    "title": "The vertical structure and kinematics of grand design spirals",
+    "author": [
+      {
+        "given": "Victor P.",
+        "family": "Debattista"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2014,
+          6,
+          10
+        ]
+      ]
+    },
+    "type": "article-journal",
+    "DOI": "10.1093/mnrasl/slu069",
+    "URL": "https://doi.org/10.1093/mnrasl/slu069",
+    "container-title": "Monthly Notices of the Royal Astronomical Society: Letters",
+    "volume": "443",
+    "issue": "1",
+    "page": "L1-L5"
+  },
+  {
     "id": "doi:10.1103/3g5b-cq14",
     "title": "Mean mass density near the Sun from the divergence theorem and pulsar accelerations",
     "author": [
@@ -7222,6 +7525,60 @@
     "type": "article-journal",
     "DOI": "10.20944/preprints202604.1301.v2",
     "URL": "https://doi.org/10.20944/preprints202604.1301.v2"
+  },
+  {
+    "id": "doi:10.3847/1538-4357/acc45c",
+    "title": "What Does the Milky Way Look Like?",
+    "author": [
+      {
+        "given": "Y.",
+        "family": "Xu"
+      },
+      {
+        "given": "C. J.",
+        "family": "Hao"
+      },
+      {
+        "given": "D. J.",
+        "family": "Liu"
+      },
+      {
+        "given": "Z. H.",
+        "family": "Lin"
+      },
+      {
+        "given": "S. B.",
+        "family": "Bian"
+      },
+      {
+        "given": "L. G.",
+        "family": "Hou"
+      },
+      {
+        "given": "J. J.",
+        "family": "Li"
+      },
+      {
+        "given": "Y. J.",
+        "family": "Li"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2023,
+          4,
+          1
+        ]
+      ]
+    },
+    "type": "article-journal",
+    "DOI": "10.3847/1538-4357/acc45c",
+    "URL": "https://doi.org/10.3847/1538-4357/acc45c",
+    "container-title": "The Astrophysical Journal",
+    "volume": "947",
+    "issue": "2",
+    "page": "54"
   },
   {
     "id": "doi:10.5281/zenodo.25651462",

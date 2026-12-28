@@ -35,7 +35,7 @@ Use Jeans estimates throughout for the population comparison. Judge every thresh
 ### Set up the 1D runs
 
 * Reproduce the Banik et al. result with a self-gravitating 1D disc, using their dispersions of 20, 35 and 50 km/s. In their example at 1.1 kpc, a breathing mode gives an error of about 10% and a difference of only about 5%, so check how often the test misses breathing modes
-* Follow the populations for 1.5 Gyr, covering the likely age of the Milky Way’s disturbance after allowing for self-gravity
+* Follow the populations for 1.5 Gyr, covering the likely age of the Milky Way’s disturbance. With self-gravity, this applies to steady and single-kick runs, under the [conditions on the design page](../methods/stage1-design.md#running-self-gravity-to-1500-myr). Results from 1,200 to 1,500 Myr are reported separately, because they miss the limit on numerical error. Self-gravity runs with a spiral force stop at 600 Myr
 * Run each case with and without self-gravity, and measure whether the hot and cold populations start mixing at different times
 * Run pairs of 12 and 25, 16 and 21, and 19 and 37 km/s, at heights of 400 and 800 pc. The last two are close to the [measured pairs](data.md#velocity-dispersion) at 400 pc. At 800 pc the measured low-α dispersion is 22 km/s, which no pair covers
 
@@ -64,16 +64,18 @@ Use Jeans estimates throughout for the population comparison. Judge every thresh
 
 ### Stage 1 decision
 
-**Continue to flows if**, for disturbances consistent with the Milky Way, either of these holds on held-out runs:
+The primary pair is **16 and 21 km/s**. The [design page](../methods/stage1-design.md#why-16-and-21-kms) gives the reasons, and what had been seen when these rules were fixed.
 
-* The difference reduces the RMS error of model 9 by at least 20%
-* The test detects at least 80% of cases where the error in model 9 exceeds 10%, with no more than 5% false alarms
+**Continue to flows if**, on held-out 1D runs, either of these holds for the primary pair:
 
-These thresholds are provisional. Fix them before running. The toy results suggest that the first will probably fail, so the second is the main route.
+* Subtracting the population difference, scaled by one factor fitted on training runs, cuts the RMS error of model 9 by at least 20%
+* The difference, flagged above 5%, detects at least 80% of cases where the error in model 9 exceeds 10%. False alarms are at most 5% in steady discs with 35,000 stars, and at most 10% among disturbed cases where the error is 10% or less
 
-Report how many held-out cases have an error above 10%, for each breathing strength. If breathing is near 1 km/s/kpc, there may be too few to judge the second threshold. Set a minimum number before running. If it is not reached, treat the test as inconclusive at that strength, and report the largest error that breathing of that size allows.
+Model 9 is the 19 km/s population. Disturbed cases are those at 100 Myr or later with a breathing gradient of at most 8 km/s/kpc. Report the other pairs, and every breathing bin, beside the primary result.
 
-**Keep two populations only if** they also beat model 8 on held-out 3D runs. Set the required margin before running. If model 8 does as well and meets either threshold, continue with the single-population test and rewrite the research question around it.
+The detection test is inconclusive with fewer than 30 cases above 10%, or if they come from fewer than 5 separate disturbances. Apply this overall and at each breathing strength. Where it is inconclusive, report the largest error that breathing of that size allows.
+
+**Keep two populations only if** they also beat model 8 on held-out 3D runs, by at least 0.05 in ROC AUC, or 10 percentage points in detection rate at a false-alarm rate of 5%, with the same total number of stars. If model 8 does as well and meets either threshold, continue with the single-population test and rewrite the research question around it.
 
 **Otherwise stop**, and write up how much error a tracer comparison can miss.
 
