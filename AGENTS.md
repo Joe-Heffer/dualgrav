@@ -37,6 +37,7 @@ uv run python scripts/self_gravity_figure.py
 uv run python scripts/li_widrow_force_check.py
 uv run python scripts/pulsar_detectability.py
 uv run python scripts/h3_joint_test.py
+uv run python scripts/stage1_training_design.py
 uv run python scripts/update_references.py
 uv run python scripts/verify_references.py
 uv run --group docs mkdocs build --strict
@@ -73,6 +74,7 @@ uv run --group docs mkdocs build --strict
 * `src/dualgrav/tilt.py`: size of the tilt term and of the difference in mean radius
 * `src/dualgrav/metrics.py`: RMS errors in time windows
 * `src/dualgrav/mixing.py`: orbital frequencies, phase winding and envelope decay
+* `src/dualgrav/calibration.py`: Stage 1 calibration metrics, baseline selection and locked 1D run catalog
 * `src/dualgrav/provenance.py`: run metadata
 * `scripts/`: runs that write to `results/`, and `check.py`, which runs the checks
 * `.claude/`: hooks that check a coding agent’s work
