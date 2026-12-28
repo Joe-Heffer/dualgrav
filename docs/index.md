@@ -8,17 +8,17 @@ Most of these estimates assume that the Galaxy has settled into a steady state (
 
 ## The idea
 
-Take two groups of stars in the same place: a “cold” group with slow vertical motions, and a “hot” group with faster ones. Both feel the same gravity, so both should give the same answer. If they disagree, something has gone wrong. The disturbance could be to blame, or the way the stars were selected, or the method itself.
+Take two groups of stars in the same place: a ‘cold’ group with slow vertical motions and a ‘hot’ group with faster ones. Both feel the same gravity, so both should give the same answer. If they disagree, something has gone wrong. The disturbance could be to blame, or the way the stars were selected, or the method itself.
 
 There is a catch. Both groups can be wrong by the same amount, and then they agree on the wrong answer.
 
-This project asks how much of the disagreement comes from the disturbance, and how much of the error the comparison misses. [Banik, Widrow and Dodelson (2017)](https://doi.org/10.1093/mnras/stw2603) proposed using disagreement between populations to reveal disequilibrium, building on the multiple-population method of [Bovy and Rix (2013)](https://doi.org/10.1088/0004-637X/779/2/115). Their one-dimensional example also showed that populations can agree closely while all being wrong.
+This project asks how much of the disagreement comes from the disturbance and how much of the error the comparison misses. [Banik, Widrow and Dodelson (2017)](https://doi.org/10.1093/mnras/stw2603) proposed using disagreement between populations to reveal disequilibrium, building on the multiple-population method of [Bovy and Rix (2013)](https://doi.org/10.1088/0004-637X/779/2/115). Their one-dimensional example also showed that populations can agree closely while all being wrong.
 
 ## The aim
 
-**The aim is to find out how far this test can be trusted.** We run it on simulated discs, where the true gravity is known, and measure the errors that it catches and misses.
+**The aim is to find out how far this test can be trusted, and to apply it to real Gaia data.** We run it on simulated discs, where the true gravity is known, to measure the errors that it catches and misses. In parallel, we apply the same Jeans-based comparison to Gaia DR3 and DR4, after controlling for dust, selection, tilt and radial offsets.
 
-The main output will be a paper with tables that show how wrong an estimate can be when two populations agree. The code and simulated data will be released with it. Mapping gravity with Gaia data, and revising estimates of dark matter, are possible later steps. The [question page](project/question.md#purpose) says more.
+The main output will be one combined paper covering both the simulation calibration (with tables showing how wrong an estimate can be when two populations agree) and the real Gaia analysis (or upper limits), pulsar cross-check and local dark matter uncertainty range. The code, simulated data and analysis pipeline will be released with it. Normalising-flow maps and a joint disequilibrium fit are conditional follow-ups. The [question page](project/question.md#purpose) says more.
 
 <div data-player="spiral" markdown>
 ![Simulated cold stars winding up in height and velocity after a kick, above the error in the gravity estimate over time for the cold and hot groups](figures/explain_toy.png)

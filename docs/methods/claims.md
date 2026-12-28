@@ -39,7 +39,7 @@ The symbolic and arithmetic checks are in `tests/test_symbolic.py`. Each one als
 | Unmodelled selection adds $\sigma^2\,\partial\ln(S_\text{true}/S_\text{model})/\partial z$ | Selection depends on height and not on velocity. $S_\text{true}$, $S_\text{model}$ and $\nu$ are positive and can be differentiated in $z$. Exact for `jeans_central` | Yes | |
 | The [velocity test](velocity-test.md) is zero in a steady state | One dimension and one isothermal population. $f$ vanishes at high velocity, and the window vanishes at its edges. A mixture of populations gives a small signal | Yes, that each part satisfies the steady equation, for the integrand only | [`test_velocitytest.py`](../results/estimator-checks.md#steady-state) |
 
-For least squares, “exactly Gaussian” matters. If the velocities are skewed and the skewness is changing, there can be an error even when the mean velocity is steady. The symbolic checks include an example, with a density that is positive at every velocity. After a kick the velocities are often far from Gaussian, so use the [general formula](error-formulae.md#least-squares).
+For least squares, ‘exactly Gaussian’ matters. If the velocities are skewed and the skewness is changing, there can be an error even when the mean velocity is steady. The symbolic checks include an example, with a density that is positive at every velocity. After a kick the velocities are often far from Gaussian, so use the [general formula](error-formulae.md#least-squares).
 
 ## Study design
 
@@ -88,11 +88,13 @@ The proof assumes fixed gradients $g_{kj}$ and $s_{kj}$ (flows fitted separately
 | `fit_symmetric` is unchanged when bins and assumed mid-plane shift together | Generated inputs, in `test_properties.py` |
 | `jeans_strength` is unchanged by reflection, and scaling multiplicity weights by $2^p$ keeps the strength fixed and scales its error by $2^{-p/2}$ | Generated inputs, in `test_properties.py` |
 | Errors that are odd in a uniform kick cancel in `jeans_strength`, whatever the ratio of north to south stars | Numerical, in `test_fullheight.py`. Pooling the stars is the false version, and fails |
+| `fit_mixture` finds the strength for a population with several dispersions, where one dispersion does not | Numerical, in `test_fullheight.py` |
+| The shares in `fit_mixture` are the best ones when they are returned | The slopes bound the gain that is left, because the loss is convex. Tested with a trace of fast stars, in `test_fullheight.py` |
 | `DividingLine.split` produces disjoint masks that exclude the gap | Generated inputs, in `test_properties.py` |
 | `jeans_from_stars` does not depend on the order of the stars | Generated inputs, in `test_properties.py` |
 | Heights and velocities survive conversion to Gaia units and back | Generated inputs, in `test_properties.py` |
 | Lean imports, theorem names, docs navigation, code reference, `archive/` immutability, development slice, provenance metadata and script CLIs stay in sync | Automated repository checks, in `test_repo_checks.py` |
-| Both 1D models solve their equations accurately | [Numerical convergence](convergence.md). Self-gravity to 600 Myr (including the mixed kick) passes with `n_v` = 2,401; self-gravity from 600 to 1,500 Myr [misses the limit](convergence.md#result-of-the-candidate-check), reaching 0.0026 km/s/Myr |
+| Both 1D models solve their equations accurately | [Numerical convergence](convergence.md). Self-gravity to 600 Myr (including the mixed kick) passes with `n_v` = 2,401; self-gravity from 600 to 1,500 Myr [misses the limit](convergence.md#result-for-the-candidate), with 0.0026 km/s/Myr reached |
 | Both models respond correctly to a force that changes with time | Numerical, against driven oscillators in a uniform halo, in `test_forcing.py` |
 | The early table for a continuing force | **Partly reproduced**, and only with a gradual start that was [found afterwards](../results/toy-models.md#continuing-force) |
 | The mixed-kick difference is 0.074 | **Not reproduced.** The figure fits a [different quantity](../results/toy-models.md#the-mixed-kick-figure). `test_selfgravity.py` records the mismatch |
@@ -105,7 +107,7 @@ The proof assumes fixed gradients $g_{kj}$ and $s_{kj}$ (flows fitted separately
 | `KuijkenGilmorePotential.from_frequencies` matches Li and Widrow (2021) Eq. (10) and (14) and reproduces their Tables 2 and 3 curves | Symbolic, in `test_symbolic.py`, and numerical, in `test_li_widrow.py` and `scripts/li_widrow_force_check.py`. Parameter covariances are unpublished |
 | Minimum detectable shared error from published pulsar constraints (Donlon et al. 2024, 2025, 2026) | Unit tests in `test_pulsars.py` and [method summary](pulsar-detectability.md) via `scripts/pulsar_detectability.py`. Uses published summary uncertainties, not a full pulsar-by-pulsar joint likelihood |
 | Parity of $b\,\partial_v f$ and linked-mode uniqueness across two Maxwellians | Symbolic, in `test_symbolic.py`, and numerical absorption diagnostics in `test_jointtest.py` and `scripts/h3_joint_test.py` ([H3 disturbance classes](h3-disturbance-class.md)). Uses unweighted $L^2$ in the script |
-| Stage 1 calibration metrics, Wilson bounds, AUC ordering, baseline selection and locked train/held-out split | Unit and deterministic Hypothesis property tests in `test_calibration.py`, and training-only 1D run design in `scripts/stage1_training_design.py` ([Stage 1 design](stage1-design.md)). Held-out runs have not been executed |
+| Stage 1 calibration metrics, Wilson bounds, AUC ordering, baseline selection and locked train/held-out split | Unit and deterministic Hypothesis property tests in `test_calibration.py` and `test_stage1_held_out.py`, and training-only 1D run design in `scripts/stage1_training_design.py` ([Stage 1 design](stage1-design.md)). Held-out runs have not been executed |
 | Other figures under [Early checks](../results/early-checks.md) | Mostly open. Many of the scripts are not in the repository |
 
 ## What this does not show

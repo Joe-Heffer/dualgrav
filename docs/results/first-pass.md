@@ -159,7 +159,11 @@ Each estimate came within its own standard error of the truth in 65 to 75% of mo
 5. **The error bars.** They cover sampling noise only.
 6. **One dimension.** Tilt, which couples radial and vertical motion, is left out ([Büdenbender et al. (2015)](https://arxiv.org/abs/1407.4808)). So are changes across the 1.5 kpc width of the sample. Both are [well below the noise here](#effects-left-out), but as large as the differences sought.
 7. **Disequilibrium.** The method assumes a steady state, but the disc is disturbed ([Antoja et al. (2018)](https://arxiv.org/abs/1804.10196)). A disturbance of the size the study design expects is far below the noise here.
-8. **Distances.** Each distance is the inverse of a parallax, with no allowance for the bias this causes ([Luri et al. (2018)](https://arxiv.org/abs/1804.09376)). The first-pass mock only tested a fixed 0.02 mas parallax error (1 to 4% at 0.5 to 2 kpc), well below the sample’s 10% cut (`MAX_PARALLAX_ERROR_FRACTION = 0.1`). A follow-up mock (`scripts/parallax_smearing_table.py`, 40 repeats of 300,000 stars, `jeans_central`) shows that at 5 to 8% fractional parallax error the pull bias stays around 1 to 3%, whereas right at 10% with the 10% cut applied it biases pulls low by 3.5 to 6.2% (low-α) and 7.4 to 10.8% (high-α), creating a false low-α minus high-α difference of +1.8 to +4.9%. For a fixed 0.05 mas error reaching 10% at 2 kpc, the 3D `parallax_error / parallax < 0.10` cut also trims stars at the far edge of the planar cylinder preferentially at high $|z|$, biasing pulls upward by 3 to 10% (low-α) and 15 to 35% (high-α). Testing the sensitivity of the real development-slice estimates to tightening the cut (e.g. to 5%) and comparing $1/\varpi$ against a Bayesian distance prior remains to be run on a local survey download.
+8. **Distances.** Each distance is the inverse of a parallax, with no allowance for the bias this causes ([Luri et al. (2018)](https://arxiv.org/abs/1804.09376)). The first-pass mock tested only a fixed 0.02 mas parallax error (1% to 4% at 0.5 to 2 kpc), well below the sample’s 10% cut (`MAX_PARALLAX_ERROR_FRACTION = 0.1`). A follow-up mock (`scripts/parallax_smearing_table.py`, 40 repeats of 300,000 stars, `jeans_central`) tests larger errors:
+   * At 5% to 8% fractional parallax error, the pull bias stays around 1% to 3%.
+   * At 10% with the 10% cut applied, pulls are biased low by 3.5% to 6.2% (low-α) and 7.4% to 10.8% (high-α). That creates a false low-α minus high-α difference of +1.8% to +4.9%.
+   * For a fixed 0.05 mas error reaching 10% at 2 kpc, the 3D `parallax_error / parallax < 0.10` cut trims stars at the far edge of the planar cylinder mainly at high $|z|$. Pulls are then biased upward by 3% to 10% (low-α) and 15% to 35% (high-α).
+   * We have not yet tested how the real development-slice estimates respond to tightening the cut (for example to 5%) or to using a Bayesian distance prior instead of $1/\varpi$.
 
 ## The weakest step
 
@@ -169,7 +173,7 @@ The small number of high-α stars comes second. It sets the size of the error ba
 
 ## How it was made
 
-*The [tilt of the plane](#tilt-of-the-plane) was corrected later, so the present code gives the “after” values in that table. The commits below give the other numbers.*
+*The [tilt of the plane](#tilt-of-the-plane) was corrected later, so the present code gives the ‘after’ values in that table. The commits below give the other numbers.*
 
 *Every number in the results table, the mock table and the checks was regenerated from a fresh download on 27 December 2026, at commit `5b937b8`. Real stars: `scripts/first_pass_jeans.py --real`. Mock: the same script without `--real`, with random seed 1. [Getting started](../code/getting-started.md#sample-of-real-stars) has the commands.*
 

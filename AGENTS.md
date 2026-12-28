@@ -4,7 +4,7 @@
 
 When stellar populations disagree about the Milky Way’s gravity, how much of the disagreement is caused by disequilibrium, and how much of the true error does it miss?
 
-The purpose is to calibrate the comparison between populations in simulations, and publish how much error it catches and misses. Stages 0 and 1 are the core. Gaia maps, joint fits and dark matter estimates are possible follow-ups. Put work that the main paper needs first. See [Purpose](docs/project/question.md#purpose).
+The purpose is to calibrate the comparison between populations in simulations and apply it to real Gaia DR3 and DR4 data in one combined main paper. Stages 0, 1, 2, 3 (Jeans) and 5 are the core, with real-data work proceeding in parallel inside the development slice until choices and null tests are locked. Normalising flows (gated by Stage 1) and the Stage 4 joint fit are possible follow-ups. Put work that the main paper needs first. See [Purpose](docs/project/question.md#purpose).
 
 The research is defined by `docs/project/question.md`, `docs/project/theory.md` and the pages in `docs/study/`. Propose changes to them, and do not edit them without being asked. Planned work is in GitHub issues. Do not add a roadmap file.
 
@@ -29,6 +29,8 @@ uv run python scripts/make_mock.py
 uv run python scripts/first_pass_jeans.py
 uv run python scripts/tilt_table.py
 uv run python scripts/full_height_table.py
+uv run python scripts/flexible_fit_table.py
+uv run python scripts/tracer_counts.py
 uv run python scripts/velocity_test_table.py
 uv run python scripts/diagnostic_checks.py
 uv run python scripts/errors_table.py
@@ -41,6 +43,7 @@ uv run python scripts/li_widrow_force_check.py
 uv run python scripts/pulsar_detectability.py
 uv run python scripts/h3_joint_test.py
 uv run python scripts/stage1_training_design.py
+uv run python scripts/stage1_held_out.py
 uv run python scripts/update_references.py
 uv run python scripts/verify_references.py
 uv run --group docs mkdocs build --strict

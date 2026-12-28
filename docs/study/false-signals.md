@@ -7,6 +7,12 @@ Several effects can make two populations disagree when the Galaxy is in a steady
 * **Selection.** An unmodelled selection gradient adds a false acceleration of about $\sigma^2\,\nabla\ln(S_\text{true}/S_\text{model})$. A gradient of 10% per kpc adds 0.064 to the hot population and 0.015 to the cold one. The same mistake affects the hot baseline more. It would take about 30% per kpc to imitate the whole difference at 100 to 300 Myr after a uniform kick.
 * **Smoothing.** Smoothing a steady-state distribution by 100 pc and 4 km/s shifts the cold and hot results by 3.6% and 2.2% at 400 pc, and by 7.0% and 1.6% at 800 pc. The amount of smoothing in a trained flow is unknown.
 
+## Different mean radii
+
+Gravity is stronger nearer the Galactic centre. If one population has a smaller mean radius, it feels a stronger pull, and the two disagree in a steady state. In the first-pass red clump stars this [makes a false difference](../results/first-pass.md#different-mean-radii) of −3.1 to −8.8% of the pull. That is as large as the signal sought.
+
+[Matching the stars in radius](data.md#matching-in-radius) brings the mean radii within 2 pc of each other. It does not remove selection effects that depend on radius.
+
 ## Velocity errors in Gaia DR3
 
 An uncorrected error of 6.4 km/s, the median for Gaia radial velocities at G_RVS = 14, raises $\sigma^2$ by 28% for the cold population and 7% for the hot one. At G_RVS = 12 the error is 1.3 km/s, giving 1.2% and 0.3%. The effect on vertical velocity depends on direction.
@@ -42,7 +48,9 @@ Random splits of the same stars measure training scatter. They cannot reveal sel
 
 Set the false-alarm threshold for real data from tests 1 and 2.
 
-In test 2, add one effect at a time: spatial selection, velocity errors, distance errors and zero point, unresolved binaries, a mix of stars that changes with distance, and abundance errors that move stars between populations. Then run them all together. No paper found measures how these bias a comparison between populations. The existing [first-pass mock](../methods/first-pass-jeans.md#the-mock) only tested a fixed 0.02 mas parallax error (1 to 4% at 0.5 to 2 kpc), so test 2 must cover parallax errors up to the 10% cut (`MAX_PARALLAX_ERROR_FRACTION = 0.1`), including both height smearing and volume-edge or noise-truncation bias from the cut.
+In test 2, add one effect at a time: spatial selection, different mean radii, velocity errors, distance errors and zero point, unresolved binaries, a mix of stars that changes with distance, and abundance errors that move stars between populations. Then run them all together. No paper found measures how these bias a comparison between populations. The existing [first-pass mock](../methods/first-pass-jeans.md#the-mock) only tested a fixed 0.02 mas parallax error (1 to 4% at 0.5 to 2 kpc), so test 2 must cover parallax errors up to the 10% cut (`MAX_PARALLAX_ERROR_FRACTION = 0.1`), including both height smearing and volume-edge or noise-truncation bias from the cut.
+
+For different mean radii, give the two populations the radial distributions measured in the real sample, in a potential whose pull falls with radius. Run the test with and without matching. The 1D models have no radius, so this needs a model with one.
 
 ## Testing for selection effects with $\sigma^2$
 

@@ -376,6 +376,13 @@ def split_query(query: str, low: float, high: float) -> list[list[str]]:
     return rows
 
 
+def slice_pixels() -> list[int]:
+    """Return the pixels of sky that the slice covers, from its bright stars."""
+    low, high = LONGITUDE_RANGE
+    bright = run_gaia_query(GAIA_PIXEL_QUERY.format(low=low, high=high)).split()[1:]
+    return sorted({int(source_id) // GAIA_DR4_PIXEL for source_id in bright})
+
+
 def fetch_dr4_stars(expected: int) -> np.ndarray:
     """Return red clump candidates in the slice from Gaia DR4.
 
@@ -391,10 +398,8 @@ def fetch_dr4_stars(expected: int) -> np.ndarray:
         )
         return list(csv.reader(io.StringIO(run_gaia_query(query))))
 
-    bright = run_gaia_query(GAIA_PIXEL_QUERY.format(low=low, high=high)).split()[1:]
-    pixels = sorted({int(source_id) // GAIA_DR4_PIXEL for source_id in bright})
     with ThreadPoolExecutor(3) as pool:
-        parts = list(pool.map(fetch, pixels))
+        parts = list(pool.map(fetch, slice_pixels()))
     rows = [row for part in parts for row in part[1:]]
     if len(rows) != expected:
         raise RuntimeError(f"Gaia returned {len(rows)} rows of {expected}")

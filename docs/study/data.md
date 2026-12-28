@@ -4,8 +4,8 @@ The data the full study needs. The sample used so far is described under [method
 
 ## Data
 
-* **Gaia DR3** for development, because published maps exist to compare with
-* **Gaia DR4**, released on 2 December 2026, for the main result. It has 84.7 million valid radial velocities, against more than 33 million in DR3. One study found 78.0 million with full 6D data and a positive corrected parallax ([arXiv:2612.25759](https://arxiv.org/abs/2612.25759)). Many of the extra stars are faint, with larger velocity errors, so the usable gain will be smaller
+* **Gaia DR3** for development inside the slice, and for the [Stage 3](stages.md#stage-3-gaia-dr3) comparison outside it. Published maps exist to compare with
+* **Gaia DR4**, released on 2 December 2026, for the [Stage 5](stages.md#stage-5-gaia-dr4) comparison and the local dark matter range. It has 84.7 million valid radial velocities, against more than 33 million in DR3. One study found 78.0 million with full 6D data and a positive corrected parallax ([arXiv:2612.25759](https://arxiv.org/abs/2612.25759)). Many of the extra stars are faint, with larger velocity errors, so the usable gain will be smaller
 * **Spectroscopic surveys** such as APOGEE and GALAH for chemical abundances, and to check Gaia’s own. APOGEE observes separate fields, which would create false spatial gradients if used directly in a flow. Gaia’s abundance samples have selection effects too
 * **Pulsar accelerations**, as a check that does not assume a steady state. The latest sample has 26 binary pulsar measurements, and 50 in total once spin data are added and outliers removed. The binary measurements are the more direct
 * **Simulated galaxies** with known accelerations, such as Auriga and FIRE-2, including disturbed examples
@@ -41,6 +41,16 @@ Compare stars of similar type, such as red clump stars, within the same brightne
 
 Use an absolute magnitude range that is complete over the whole volume. Otherwise the mix of ages and types changes with distance, which changes the velocity distribution. Correct each population’s dispersion for velocity errors.
 
+### Matching in radius
+
+Give the two populations the same distribution of Galactocentric radius, at each height. Otherwise their [mean radii differ](false-signals.md#different-mean-radii), and so does the pull that they measure.
+
+* **Method.** Weight the low-α stars so that their radii have the same distribution as those of the high-α stars, in steps of 100 pc. The high-α stars are fewer and set the noise, so they keep their weights
+* **Cost.** In the first-pass stars, this leaves an effective [72 to 95%](../results/first-pass.md#different-mean-radii) of the low-α stars
+* **Report** the difference in mean radius after matching, beside each comparison
+
+The pull has not yet been measured with these weights.
+
 ### Limits for DR4
 
 For DR4, start with stars of 3,500 to 6,500 K brighter than G_RVS = 13, corrected for velocity errors. Repeat at 12 and 14 to check that the result does not move. Prefer red clump stars. For red clump stars in the volume of the first pass, the three limits select [almost the same stars](../results/errors-and-selection.md#gaia-dr4), so this is a weak check there. These limits are provisional. The reasons are under [Gaia DR4 velocity errors](false-signals.md#gaia-dr4-velocity-errors).
@@ -55,5 +65,20 @@ The working target is about 0.9% in each population’s acceleration, for a $3\s
 * **Weaker breathing.** These figures use a 5 km/s kick and the 12 and 25 km/s pair. With a 2 km/s kick and the chemical pair, the need at 300 to 600 Myr is about 0.1% at 400 pc and 0.4% at 800 pc. If breathing is this weak and old, a detection at one location is unlikely, and many locations must be combined
 
 Stage 1 tests this in more realistic cases.
+
+### What Gaia can reach
+
+[Stage 3](stages.md#gaia-dr3-jeans-analysis-and-null-tests) asks how to make up the shortfall in high-α stars. These figures come from simulated stars and from counts in the development slice. They are the best cases, with perfect measurements and no missing stars.
+
+| Stars | High-α stars outside the slice | Random error on the difference |
+|---|---|---|
+| Red clump, to 2 kpc | About 27,000 to 30,000 | About 2% |
+| All giants, to 3 kpc | About 145,000 | About 0.9% |
+
+* **The errors are for the [mixture fit](../results/flexible-fit.md) over 200 to 1,200 pc,** and for an isothermal population. Mixed populations have larger errors. Estimates in windows of height need [over a hundred times more red clump stars](../results/full-height-fit.md#precision) than there are
+* **The assumed shape of the potential adds a bias.** It reaches 4.2% with a scale height of 400 pc in place of 250. [Noise adds a smaller one](../results/flexible-fit.md#bias-from-noise), of about 1%
+* **Plan for an upper limit.** With red clump stars, a $3\sigma$ detection at one location needs a difference of about 6%. Only a strong and recent disturbance gave that in the simulations. If no difference is found, report the largest one that the data allow
+* **Use red clump stars first,** because their abundances and distances are the best tested. Add other giants out to 3 kpc as a second sample, once their high-α share, abundances and completeness have been checked. A larger volume also needs [matching in radius](#matching-in-radius) and a model of how the pull changes across it
+* **Do not use the full-height fit for a detection** until both biases are below 1%. The shape would have to be fitted too, or known well enough
 
 The Deep Potential authors report gradient variations of about 20% between training runs. Averaging many runs and combining locations will help, but only with the random part. This is a main technical risk.
