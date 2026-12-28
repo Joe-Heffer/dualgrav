@@ -19,7 +19,6 @@ This page defines the calibration metrics, the baseline-population selection rul
 **Left to do before the `v0.2.0` release.** The release freezes the scripts, and the held-out runs are made once.
 
 * **Decide on model 3 and on 800 pc.** The study design asks for a population at each height, and a separate choice for model 3. [The rule has been applied only once](#model-3-and-model-9-population-selection-rule), at 400 pc for the two-sided average
-* **Decide how much noise the 5% limit on steady false alarms assumes.** With the noise of the Jeans estimates in a window of height, the primary pair [breaks that limit](#noise-in-the-difference) at 35,000 stars. The detection rule now assumes less noise
 * **Add the last measures that the study design asks for.** The held-out script does not yet summarise the 25 km/s reference, give the error reduction by type of disturbance, or save one-sided estimates for model 3
 * **Finish the human checks** in [#168](https://github.com/Joe-Heffer/dualgrav/issues/168)
 
@@ -49,7 +48,8 @@ A third revision fixed the remaining rules:
 
 * **The three-standard-error limit for small samples, the model 8 margin and the use of 1D as a benchmark only** were fixed after the training tables on this page had been seen. These include the 53.2% steady false-alarm rate at 2,500 stars and the small [model 8 table](#model-8-velocity-test-benchmark-400-pc-fixed-potential)
 * **The details of the [comparison with model 8](#comparison-with-model-8)** were written before its first run. The margin was not changed afterwards
-* **The noise in the [windowed difference](#noise-in-the-difference)** was found by that run. No rule has been changed because of it
+* **The noise in the [windowed difference](#noise-in-the-difference)** was found by that run. The rule had been a flat 5% from 35,000 stars upwards, and assumed 2.1% noise. The three-standard-error floor was then applied at every sample size. The scores at 5% had been seen, and the scores with the floor had not. The floor makes the detection rule harder to pass
+* **The error reduction with noise** was calculated after that. The rule on error reduction was not changed, and is judged without noise
 
 ## 1D run catalogue (`#94`)
 
@@ -153,36 +153,38 @@ Across the 66 training runs (times `t ≥ 100` Myr, two-sided averages at 400 an
 * Largest steady-state `jeans_central` population difference: **2.59%**, with self-gravity. It is 0.86% up to 600 Myr, 1.64% from 600 to 1,200 Myr, and 2.59% after that. The coarse settings of these runs, such as `n_particles = 25,000`, are the likely cause. **Late self-gravity results at these settings are only a trial**
 * Area under the receiver operating characteristic curve (ROC AUC) for `|e| > 10%`: **0.982** (cold), **0.859** (hot)
 
-These results replace those of a version whose self-gravity runs all stopped at 600 Myr, with snapshots every 40 Myr. They are now every 50 Myr, which divides both durations. The earlier results had been seen. No decision rule was changed
+These results replace those of a version whose self-gravity runs all stopped at 600 Myr, with snapshots every 40 Myr. They are now every 50 Myr, which divides both durations. The earlier results had been seen. No decision rule was changed at that point
 
 ### Against model 9
 
 This is what the decision rules score. Model 9 is the 19 km/s population averaged over the two sides. The error reduction is fitted and scored on the same training runs.
 
-| Pair (km/s) | Error reduction | Cases with `|e| > 10%` | Detection at 5% | Disturbed false alarms | Verdict on detection |
-|---|---|---|---|---|---|
-| 12 and 25 | 21.7% | 33 of 2,210 | 78.8% | 15.5% | fail |
-| 16 and 21 (primary) | 27.6% | 37 of 2,216 | 67.6% | 2.4% | fail |
-| 19 and 37 | 69.4% | 37 of 2,216 | 100% | 2.5% | pass |
+| Pair (km/s) | Error reduction | With noise | Cases with `|e| > 10%` | Median threshold | Detection | Disturbed false alarms | Verdict on detection |
+|---|---|---|---|---|---|---|---|
+| 12 and 25 | 21.7% | 11.2% | 33 of 2,210 | 14.6% | 63.6% | 4.0% | fail |
+| 16 and 21 (primary) | 27.6% | −44.4% | 37 of 2,216 | 11.9% | 29.7% | 0.1% | fail |
+| 19 and 37 | 69.4% | −264% | 37 of 2,216 | 30.0% | 5.4% | 0.0% | fail |
 
+* **The error reduction that is judged has no noise.** With the noise of 35,000 stars, the correction makes the error of the primary pair larger. The factor is fitted without noise, and a smaller one would do less harm. A pass on this rule shows that the difference carries information about the error, and not that 35,000 stars can use it
+* **At a flat 5%,** which was the rule until the noise was measured, detection was 78.8%, 67.6% and 100%, with disturbed false alarms of 15.5%, 2.4% and 2.5%. The third pair passed
 * The primary pair passes the error-reduction rule by 7.6 percentage points and fails the detection rule. Either rule is enough to continue
 * The 19 and 37 pair contains the model 9 population itself, so its difference is tied to the error by construction. Do not treat its scores as evidence that it is the better test
 * Every breathing bin of the primary pair with any cases is inconclusive, with 5 to 16 high-error cases. The 5 to 8 km/s/kpc bin [has none](#catalogue-choices-and-rejected-alternatives-94)
-* An earlier version of the held-out settings, with self-gravity to 600 Myr, gave error reductions of 21.0%, 26.8% and 67.2% on the training runs, and the same verdicts over all gradients. This has not been repeated with the present settings, which take hours
+* An earlier version of the held-out settings, with self-gravity to 600 Myr, gave error reductions of 21.0%, 26.8% and 67.2% on the training runs. The verdicts over all gradients matched the coarse runs, at a flat 5% and with the present threshold. This has not been repeated with the present settings, which take hours
 
 ### With and without late self-gravity
 
 Condition 3 [above](#running-self-gravity-to-1500-myr) asks for the rules to be applied without the self-gravity records from 1,200 Myr. The factor is fitted again.
 
-| Pair (km/s) | Error reduction | Cases with `|e| > 10%` | Detection at 5% | Disturbed false alarms | Verdict on detection |
-|---|---|---|---|---|---|
-| 12 and 25 | 21.8% | 33 of 2,168 | 78.8% | 15.8% | fail |
-| 16 and 21 (primary) | 27.7% | 37 of 2,174 | 67.6% | 2.5% | fail |
-| 19 and 37 | 69.7% | 37 of 2,174 | 100% | 2.6% | pass |
+| Pair (km/s) | Error reduction | With noise | Cases with `|e| > 10%` | Detection | Disturbed false alarms | Verdict on detection |
+|---|---|---|---|---|---|---|
+| 12 and 25 | 21.8% | 11.4% | 33 of 2,168 | 63.6% | 4.1% | fail |
+| 16 and 21 (primary) | 27.7% | −43.4% | 37 of 2,174 | 29.7% | 0.1% | fail |
+| 19 and 37 | 69.7% | −261% | 37 of 2,174 | 5.4% | 0.0% | fail |
 
 **No verdict changes.** None of the late records has an error above 10%. These are training runs at coarse settings, so the check must be repeated on the held-out runs. The held-out script does this.
 
-*Training results on this page: `scripts/stage1_training_design.py` at commit `305b1c7`.*
+*Training results on this page: `scripts/stage1_training_design.py` at commit `d3df0c9`.*
 
 ### Case counts per breathing-gradient bin (`#94`)
 
@@ -219,7 +221,7 @@ Analytical steady-state false-positive rates (folded-normal exceedance with benc
 | 35,000 | 35.0% | 16.1% | 1.9% | 0.0% |
 | 2,500 | 80.3% | 70.8% | 53.2% | 21.1% |
 
-At `N = 2,500` (small real-data bins), a fixed 5% threshold produces a 53.2% steady-state FPR. Below 35,000 stars the threshold is therefore raised to three standard errors, as `flag_threshold()` does. It is flat from 35,000 stars upwards, so with this formula it steps from 6.4% to 5% there. Quote thresholds as significance ratios (for example `> 2σ` or `> 3σ`) alongside absolute fractions when star counts are finite.
+At `N = 2,500` (small real-data bins), a fixed 5% threshold produces a 53.2% steady-state FPR. The threshold is therefore raised to three standard errors wherever that is above 5%, as `flag_threshold()` does. The noise in the [windowed difference](#noise-in-the-difference) is larger than this formula gives, and the rule uses the windowed value.
 
 ### Conditional upper envelope (`#122`)
 
@@ -301,7 +303,7 @@ The false-alarm table above assumes a standard error of `0.04 √(10,000 / N)`, 
 | 16 and 21 (primary) | 4.1% | 3.6% | 22% | 17% |
 | 19 and 37 | 10.7% | 9.1% | 64% | 58% |
 
-**With this noise, the 5% cap on steady false alarms is not met at 35,000 stars.** `decision_scores` still uses the formula, so its verdict on detection assumes a more precise measurement than this window gives. The primary pair would need about 90,000 stars at 400 pc for a false-alarm rate of 5%. The scripts report both rates. **Settle which one the rule uses before the `v0.2.0` release.**
+With this noise, a flat 5% threshold would break the 5% cap on steady false alarms. The rule therefore uses three standard errors, which is 11% to 12% for the primary pair. Noise alone then flags 0.3% of steady discs. The threshold only falls to 5% for the primary pair at about 210,000 stars at 400 pc.
 
 ## Model 3 and Model 9 population selection rule
 
@@ -365,7 +367,7 @@ What counts against it:
 None of the thresholds (`#89`, `#122`) was chosen blind. The [disclosure](#disclosure-of-what-has-been-seen) says what had been seen.
 
 * **The 10% error and the 5% flag.** These are close to the example in [Banik, Widrow and Dodelson (2017)](../literature/banik-widrow-dodelson-2017.md), where a breathing mode gives errors of about 10% in the force at 1.1 kpc and populations typically differ by about 5%
-* **Smaller samples.** Below 35,000 stars the flag is the larger of 5% and three standard errors, set by `flag_threshold`. A fixed 5% would [often flag noise](#detection-rate-and-false-positive-rates-89-122). At 35,000 stars three standard errors are already 6.4%, so the flag jumps at that size. The 5% is kept there because the formula gives a false-alarm rate of 1.9%, within the limit. With the [noise in a window](#noise-in-the-difference), it is not
+* **Three standard errors.** A flat 5% would [often flag noise](#noise-in-the-difference), so `flag_threshold` uses the larger of 5% and three standard errors at every sample size. Three is a common convention
 * **The false-alarm limits.** The 5% limit for steady discs is a common convention. The earlier plan had only this one. The 10% limit on disturbed cases is looser, and is a judgement
 * **The 80% detection rate and the margin over model 8.** These are judgements. No source is known for them
 * **Model 8 is judged in 3D.** The 1D comparison is reported but decides nothing. In 1D, populations that start as functions of the same energy [give the same pointwise estimates](uniqueness.md), so it tests little more than velocity weighting

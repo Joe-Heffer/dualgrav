@@ -482,10 +482,13 @@ findings follow:
   from shared errors (Table 5).
 * **Decision rules on training runs.** For the primary pair, 16 and 21 km/s,
   subtracting the scaled population difference cuts the RMS error of the 19 km/s
-  population by 27.6%, against a required 20%. A 5% flag detects 67.6% of
-  its 37 errors above 10%, against a required 80%. The first rule passes and
-  the second fails. Leaving out self-gravity after 1,200 Myr changes neither
-  verdict. The held-out runs will decide.
+  population by 27.6%, against a required 20%. A flag at
+  three standard errors of the difference, about 12% with 35,000 stars, detects
+  29.7% of its 37 errors above 10%, against a required 80%. The first rule passes
+  and the second fails. Leaving out self-gravity after 1,200 Myr changes neither
+  verdict. The first rule is judged without sampling noise. With the noise of
+  35,000 stars, the same correction increases the RMS error by 44%. The held-out runs
+  will decide.
 * **Finite-sample false-positive rate and rare cases.** At $N = 2{,}500$ stars,
   a fixed 5% flagging threshold gives a 53.2% analytical steady-state
   false-positive rate. Thresholds must combine absolute fractions with

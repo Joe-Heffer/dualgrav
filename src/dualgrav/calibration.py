@@ -439,28 +439,18 @@ MAX_MILKY_WAY_GRADIENT = 8.0
 DECISION_STARS = 35_000
 
 
-def flag_threshold(n_stars: int, sigma_noise: float | None = None) -> float:
+def flag_threshold(sigma_noise: float) -> float:
     """Return the flagging threshold for a population difference.
 
-    It is ``FLAG_THRESHOLD`` from ``DECISION_STARS`` stars upwards. Smaller samples
-    use ``max(FLAG_THRESHOLD, FLAG_NOISE_SIGMA * sigma_noise)``, so the threshold
-    steps down at ``DECISION_STARS`` if the noise is still large there.
+    It is ``max(FLAG_THRESHOLD, FLAG_NOISE_SIGMA * sigma_noise)`` at every sample
+    size, so noise alone flags at most 0.3% of steady discs.
 
     Args:
-        n_stars: Stars in the two populations and on both sides of the plane.
         sigma_noise: Standard error of the fractional difference, from sampling
-            noise. Needed below ``DECISION_STARS`` only.
+            noise.
     """
-    if n_stars < 1:
-        raise ValueError("n_stars must be at least 1.")
-    if sigma_noise is not None and not (
-        math.isfinite(sigma_noise) and sigma_noise >= 0.0
-    ):
+    if not (math.isfinite(sigma_noise) and sigma_noise >= 0.0):
         raise ValueError("sigma_noise must be finite and non-negative.")
-    if n_stars >= DECISION_STARS:
-        return FLAG_THRESHOLD
-    if sigma_noise is None:
-        raise ValueError(f"sigma_noise is needed below {DECISION_STARS} stars.")
     return max(FLAG_THRESHOLD, FLAG_NOISE_SIGMA * sigma_noise)
 
 
