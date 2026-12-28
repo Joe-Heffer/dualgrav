@@ -18,13 +18,20 @@ This project asks how much of the disagreement comes from the disturbance and ho
 
 **The aim is to find out how far this test can be trusted, and to apply it to real Gaia data.** We run it on simulated discs, where the true gravity is known, to measure the errors that it catches and misses. In parallel, we apply the same Jeans-based comparison to Gaia DR3 and DR4, after controlling for dust, selection, tilt and radial offsets.
 
-The main output will be one combined paper covering both the simulation calibration (with tables showing how wrong an estimate can be when two populations agree) and the real Gaia analysis (or upper limits), pulsar cross-check and local dark matter uncertainty range. The code, simulated data and analysis pipeline will be released with it. Normalising-flow maps and a joint disequilibrium fit are conditional follow-ups. The [question page](project/question.md#purpose) says more.
+The main output will be one combined paper covering both the simulation calibration (with tables showing how wrong an estimate can be when two populations agree) and the real Gaia analysis (or upper limits), pulsar cross-check and local dark matter uncertainty range. The code, simulated data and analysis pipeline will be released with it. Normalising-flow maps and a joint disequilibrium fit are conditional follow-ups. The [question page](project/question.md#purpose) says more. There is a [working draft](https://joe-heffer.github.io/dualgrav/paper/) of the paper.
 
 <div data-player="spiral" markdown>
 ![Simulated cold stars winding up in height and velocity after a kick, above the error in the gravity estimate over time for the cold and hot groups](figures/explain_toy.png)
 </div>
 
 *Simulated. After a kick, a plot of the stars’ height against vertical velocity winds into a spiral. This is a [phase spiral](glossary.md), not a spiral arm. The chart shows the error in the gravity estimate from each group. The [results page](results/toy-models.md) has the details.*
+
+## Where the project stands
+
+* **Theory.** The error formulae and uniqueness results are checked by computer algebra, and some are proved in Lean 4 ([claims and checks](methods/claims.md)). A specialist has not yet reviewed them
+* **Simulations.** One-dimensional discs have been run with kicks and a continuing force ([toy models](results/toy-models.md)). Three-dimensional runs have not started
+* **Stage 1.** The training runs are done. The held-out runs, which decide the result, have not been made. The [design page](methods/stage1-design.md#what-is-settled-and-what-is-left) says what is left
+* **Real stars.** A [first pass](results/first-pass.md) has been made in a small part of the sky. It supports no claim about gravity
 
 ## Where to look
 
