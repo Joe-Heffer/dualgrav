@@ -92,7 +92,7 @@ The proof does not cover an RMS error over several times, an integral over veloc
 | The spiral makes about 0.8, 1.5 and 2.0 turns in 500 Myr at 12, 18 and 25 km/s | Reproduced in `test_mixing.py`, with a [definition found by search](../results/toy-models.md#how-far-the-spiral-winds) |
 | The early table for weak breathing and close populations | Reproduced, in `test_realistic_breathing.py`. The [assumptions](toy-models.md#realistic-breathing) were fixed before the first run |
 | Banik et al. (2017), Figures 3, 9 and 11 | **Partly reproduced**, and only with a [weaker perturbation](../results/toy-models.md#repeating-banik-et-al) than the paper states. `test_banik_figures.py` records what does and does not match |
-| Moments of a breathing mode in a uniform halo | Symbolic, in `test_symbolic.py`, and numerical, in `test_orbitphase.py` |
+| Moments of a breathing mode in a uniform halo | Symbolic, in `test_symbolic.py`, and numerical, in `test_orbitphase.py`. Lean proof in `lean/Dualgrav/BreathingMoments.lean`, for the start only. The symbolic check and the proof keep $f$ where it is negative, at high energy |
 | Other figures under [Early checks](../results/early-checks.md) | Mostly open. Many of the scripts are not in the repository |
 
 ## What this does not show

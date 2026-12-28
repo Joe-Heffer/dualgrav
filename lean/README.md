@@ -39,6 +39,8 @@ Warnings are treated as errors (`warningAsError = true`), and `lakefile.toml` se
 | `Dualgrav.ErrorFormulae.jeansRaw_error` and `jeansCentral_error` | The [Jeans error formulae](../docs/methods/error-formulae.md#derivations) | As above, with stars at that height |
 | `Dualgrav.ErrorFormulae.weightedFit_error` and `leastSquares_error` | The [least-squares error formula](../docs/methods/error-formulae.md#least-squares) | The Boltzmann equation, a fit that fixes the acceleration, and one finite integral. No decay is assumed |
 | `Dualgrav.ErrorFormulae.swinging_regular`, `swinging_boltzmann` and `swinging_error` | The assumptions of the Jeans formulae [can be met](../docs/methods/error-formulae.md#the-lean-proof), with an error that is not zero | None. This is one worked example |
+| `Dualgrav.BreathingMoments.energy_eq` and `jacobian_eq` (`Dualgrav/BreathingMoments.lean`) | The coordinates used for the moments below: $E$ is the energy, and an area $\mathrm{d}z\,\mathrm{d}v$ is $\mathrm{d}E\,\mathrm{d}\theta/\omega$ | A uniform halo. `energy_eq` needs $\omega \ne 0$ and $E \ge 0$, and `jacobian_eq` needs $E > 0$ |
+| `Dualgrav.BreathingMoments.f1_eq_deriv`, `mass_eq_one`, `mean_speed_sq`, `mean_height_sq` and `mean_height_speed` | [Moments of a breathing mode in a uniform halo](../docs/methods/claims.md#code-and-results) (Banik et al. 2017, section 2.2) | $\omega > 0$, $\sigma > 0$, and $\varepsilon, \gamma \in \mathbb{R}$. The moments are integrals over $E$ and $\theta$, and the change of variables from $z$ and $v$ is not proved. $f_0 + f_1$ is kept where it is negative, at high energy. Does not cover later times |
 
 ## What this does not show
 

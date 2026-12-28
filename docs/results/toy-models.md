@@ -150,7 +150,7 @@ Errors in $K_{1.1}$ with the fitted strength, in per cent:
 * **The signs agree with the paper.** All populations are high at 50 and 150 Myr and low at 100 Myr. At 200 Myr the cold ones are high and the hot ones low
 * **Populations can agree and all be wrong.** At 100 Myr, all eight are 7 to 10% low and lie within 2.4% of each other. This supports the paper’s point at a different time. It was noticed after the run, and was not one of the planned tests
 * **The true pull barely changes.** It stays within 0.3% of its starting value for the fitted strength. The errors come from the tracers
-* **Two signs in section 2.2 of the paper appear to be swapped.** Its $f_1$ gives $\langle v^2\rangle = \sigma^2(1+\epsilon\cos\gamma)$ and $\langle z^2\rangle = \sigma^2(1-\epsilon\cos\gamma)/\omega^2$ in a uniform halo. `test_symbolic.py` checks this. It has no effect at γ = π/2, the case simulated
+* **Two signs in section 2.2 of the paper appear to be swapped.** Its $f_1$ gives $\langle v^2\rangle = \sigma^2(1+\epsilon\cos\gamma)$ and $\langle z^2\rangle = \sigma^2(1-\epsilon\cos\gamma)/\omega^2$ in a uniform halo. `test_symbolic.py` and a [Lean proof](../methods/claims.md#code-and-results) check this. It has no effect at γ = π/2, the case simulated
 
 **Numerical checks.** With no perturbation, the error in $K_{1.1}$ is under 0.1%. Finer settings change $K_{1.1}/2\pi G$ by at most 0.05 M⊙/pc² for the fitted strength, which passes the limit of 0.1. For ε = 0.2 two values at 20 km/s move by 0.20, which **fails** it. The limit has not been changed. Those two values miss the paper by 13 and 28 M⊙/pc², so the conclusion does not depend on them.
 
