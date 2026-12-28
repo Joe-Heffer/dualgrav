@@ -32,7 +32,7 @@ Every run evaluates three population pairs `(12, 25)`, `(16, 21)` and `(19, 37)`
 | Self-gravity | Uniform / breathing / mixed | `2.0` km/s | `3.0` km/s | 600 |
 | Self-gravity | Spiral forcing (`0.10 × F_disc`) | period `300` Myr | period `200` Myr | 600 |
 
-Self-gravity runs currently stop at 600 Myr pending extended convergence in [#93](https://github.com/Joe-Heffer/dualgrav/issues/93) (open PR #158). For speed during training-design exploration, `scripts/stage1_training_design.py` traces unforced fixed-potential orbits once and uses coarser settings (`n_v = 481–601`, `dt = 1.0`, `n_particles = 25,000` in self-gravity). Final held-out runs must use the converged settings from [Numerical convergence](convergence.md).
+Self-gravity runs currently stop at 600 Myr because [late-time self-gravity convergence](convergence.md#late-times-600-to-1500-myr-self-gravity) from 600 to 1,500 Myr remains open in [#93](https://github.com/Joe-Heffer/dualgrav/issues/93). For speed during training-design exploration, `scripts/stage1_training_design.py` traces unforced fixed-potential orbits once and uses coarser settings (`n_v = 481–601`, `dt = 1.0`, `n_particles = 25,000` in self-gravity). Final held-out runs must use the converged settings from [Numerical convergence](convergence.md).
 
 ## Training-only results
 

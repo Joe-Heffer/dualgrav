@@ -4,8 +4,8 @@ This page records how AI tools are used in the project.
 
 ## Tools and tasks
 
-* The main tool is Anthropic’s Claude, including Claude Code
-* It is used to help with code and documentation
+* The main tools are Anthropic’s Claude (including Claude Code) and Google Antigravity
+* They are used to help with code, tests, formal proofs, documentation and the working draft paper
 * Many literature figures came from automated extraction. Check them against the papers before quoting them
 
 ## Responsibility
