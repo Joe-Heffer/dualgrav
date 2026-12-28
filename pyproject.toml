@@ -161,6 +161,7 @@ known_first_party = [
     "full_height_table",
     "late_convergence",
     "make_mock",
+    "parallax_smearing_table",
     "select_first_pass_sample",
     "self_gravity_convergence",
     "self_gravity_figure",
