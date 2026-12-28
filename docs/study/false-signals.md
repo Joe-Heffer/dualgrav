@@ -28,7 +28,7 @@ Median errors for stars of 3,500 to 6,500 K were read from Figure 6 of [arXiv:26
 * **The magnitude limit depends on temperature.** Valid velocities stop at 14 for 6,500 to 8,500 K and for the coolest stars, at 12 above 8,500 K, and at 16 for the rest. This changes the mix of stars with distance.
 * **Red clump stars are little affected nearby.** With an assumed absolute magnitude of −0.4 and no dust, they reach magnitude 11.1 at 2 kpc.
 
-This assumes that both populations have the same errors at each height. Proper motion and distance errors are not included, and they matter most near the plane.
+This assumes that both populations have the same errors at each height. Proper motion and distance errors are not included, and they matter most near the plane. For red clump stars in the volume of the first pass, all three have been [measured](../results/errors-and-selection.md#velocity-errors-of-real-stars). Parallax is the largest source in most cases, and the false difference is at most 0.17% in DR4.
 
 ## Null tests
 
