@@ -18,6 +18,9 @@ STATIC = [
     [*UV, "mypy"],
     [*UV, "lint-imports"],
     [*UV, "deptry", "."],
+    ["uv", "lock", "--check"],
+    [*UV, "actionlint"],
+    [*UV, "zizmor", "--offline", ".github/workflows"],
 ]
 QUICK_TESTS = [
     "tests/test_repo_checks.py",

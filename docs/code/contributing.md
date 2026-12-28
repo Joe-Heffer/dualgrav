@@ -7,8 +7,8 @@ The project grows in layers inside one repository. Later work needs to vary the 
 * Keep one installable package in `src/dualgrav/`, with a module for each part of the model. Add layers as new modules
 * Use `uv`, `ruff`, `mypy` and `pytest`, with `numpy`, `scipy`, `matplotlib` and `gaiadr3-zeropoint` as the only runtime dependencies
 * Use Hypothesis, a development dependency, to test exact rules on generated inputs. Fix its choices, so that CI repeats the same run
-* `mypy` checks `src/`, `scripts/` and `docs_hooks/` for interface mistakes. It does not check units or physics
-* `tests/test_repo_checks.py` checks repository conventions, Lean module imports and theorem names, documentation navigation and code-reference coverage, `archive/` immutability, the development-slice constant, provenance metadata keys, and script CLI `--help` output
+* `mypy` checks `src/`, `scripts/`, `docs_hooks/` and `.claude/hooks/` for interface mistakes, including untyped definitions, implicit re-exports and possibly undefined names. It does not check units or physics
+* `tests/test_repo_checks.py` checks repository conventions, Lean module imports and theorem names, documentation navigation, code-reference and `AGENTS.md` module coverage, internal Markdown links, `deptry` script lists, `archive/` immutability, the development-slice constant, provenance metadata keys and script provenance imports, deterministic Hypothesis tests, no roadmap files, and script CLI `--help` output
 * Put the shared “kick and follow” step in `simulation.py`, because scripts and tests both need it
 * Put run metadata in `provenance.py`, because every result must record how it was made. Regenerate results from the commit that they record
 * Keep agent instructions in `AGENTS.md`. `CLAUDE.md` only imports that file
@@ -25,13 +25,14 @@ The project grows in layers inside one repository. Later work needs to vary the 
 
 | Check | Fails when | Set in |
 |---|---|---|
-| `ruff` | Code has a likely bug, is too complex or is not formatted | `pyproject.toml` |
-| `mypy` | Types do not agree | `pyproject.toml` |
+| `ruff` | Code has a likely bug, unused argument, stray `print` in the package, too much complexity, or wrong formatting | `pyproject.toml` |
+| `mypy` | Types do not agree, a definition is untyped, a re-export is implicit, or a name may be undefined | `pyproject.toml` |
 | `lint-imports` | A module imports from its own layer or a higher one, or has no layer | `pyproject.toml` |
 | `deptry` | An import is not declared, or a dependency is not used | `pyproject.toml` |
-| `actionlint`, `zizmor` | A workflow is wrong or unsafe | `.pre-commit-config.yaml` |
-| File hooks | A file is private, too large, badly formed or must not be committed | `.pre-commit-config.yaml` |
-| `tests/test_repo_checks.py` | A repository convention is broken, a warning is newly silenced or a test newly skipped, or a runtime dependency is added | the file itself |
+| `uv lock --check` | `uv.lock` does not match `pyproject.toml` | `.pre-commit-config.yaml` and `scripts/check.py` |
+| `actionlint`, `zizmor` | A workflow is wrong or unsafe | `.pre-commit-config.yaml` and `scripts/check.py` |
+| File hooks | A file is private, too large, badly formed, has a case conflict, has invalid JavaScript, or must not be committed | `.pre-commit-config.yaml` |
+| `tests/test_repo_checks.py` | A repository convention is broken, a warning or check is newly silenced, a test is newly skipped or non-deterministic, an internal link is broken, or a runtime dependency is added | the file itself |
 | Coverage | Less than 95% of the package is run by the tests. It was 97% when the floor was set | `pyproject.toml` |
 
 CI runs all of these. Lean and the reference lookup have their own workflows.
@@ -39,9 +40,9 @@ CI runs all of these. Lean and the reference lookup have their own workflows.
 Claude Code also runs the hooks set in `.claude/settings.json`:
 
 * At the start of a session, it installs the dependencies and git hooks
-* Before an edit, it refuses changes to `archive/` and `uv.lock`, and asks the user before changes to the research definition, the reference values and the hooks
-* Before a shell command, it refuses a push to `main`, a force-push and `--no-verify`
-* After an edit, it formats the file and reports lint
+* Before an edit, it refuses changes to `archive/` and `uv.lock`, and asks the user before changes to the research definition, the reference values, the hooks, `.pre-commit-config.yaml` and `.github/workflows/`
+* Before a shell command, it refuses a push to `main` (including `refs/heads/main` and deletions), force-pushes (including `--force-with-lease`), `core.hooksPath` overrides, `SKIP=` on commit or push, `--no-verify`, and `git commit -n`
+* After an edit, it formats and checks Python files with `ruff`, and checks edited workflow files with `actionlint` and `zizmor`
 * Before the agent finishes, it runs `scripts/check.py`, and sends back any failure once
 
 These catch mistakes and do not stop a determined agent. A shell command can edit a file without the edit rules seeing it. No check can tell whether a tolerance was loosened for a good reason, so review changes to tests and to `pyproject.toml`.

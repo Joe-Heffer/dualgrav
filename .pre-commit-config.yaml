@@ -98,6 +98,16 @@ repos:
         entry: PDFs, survey data, generated results and context/ are never committed
         language: fail
         files: \.(pdf|fits|hdf5|h5|npz|npy|parquet|vot|ecsv)$|^context/|^(data|results)/(?!README\.md$)
+      - id: case-conflict
+        name: no filename case conflicts
+        entry: uv run --locked check-case-conflict
+        language: system
+        types: [file]
+      - id: javascript-syntax
+        name: valid JavaScript syntax
+        entry: node --check
+        language: system
+        types: [javascript]
       - id: not-on-main
         name: not committing on main
         entry: uv run --locked no-commit-to-branch --branch main

@@ -555,18 +555,21 @@ def plot_toy(path: Path, potential: DiscHaloPotential, grid: Grid) -> None:
         "blues", ["#ffffff", PALE_BLUE, "#84b9f3", "#257de0", "#0e3d7e"]
     )
     panels = []
+    images = []
     for column, time in enumerate(SNAPSHOT_TIMES_MYR):
         z0, v0 = origins[time // SNAPSHOT_STEP_MYR]
         f = isothermal(z0, v0 - kick(z0), COLD_SIGMA_KMS, potential)
         ax = fig.add_subplot(layout[0, column])
         # The square root makes the faint outer pattern visible.
-        image = ax.pcolormesh(
-            heights,
-            velocities_kms,
-            np.sqrt(f / f.max()),
-            cmap=colour_map,
-            vmin=0,
-            vmax=1,
+        images.append(
+            ax.pcolormesh(
+                heights,
+                velocities_kms,
+                np.sqrt(f / f.max()),
+                cmap=colour_map,
+                vmin=0,
+                vmax=1,
+            )
         )
         ax.set(
             title=f"{time} Myr later" if time else "Just after the kick",
@@ -574,7 +577,7 @@ def plot_toy(path: Path, potential: DiscHaloPotential, grid: Grid) -> None:
         )
         panels.append(ax)
     panels[0].set_ylabel("Vertical velocity (km/s)")
-    bar = fig.colorbar(image, ax=panels, ticks=[0, 0.5, 1])
+    bar = fig.colorbar(images[-1], ax=panels, ticks=[0, 0.5, 1])
     bar.ax.set_yticklabels(["0", "25%", "100%"])
     bar.set_label("Cold star density, share of peak")
     bar.outline.set_visible(False)
