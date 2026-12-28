@@ -237,6 +237,8 @@ These runs cover one kick strength, the 12 and 25 km/s populations and the two h
 
 *Run with the functions of `scripts/self_gravity_late.py --stage proposed` at commit `f978a33`, with no random numbers. Each kick was run on its own and saved, and the results were then compared by the same code.*
 
+*A second run, of the unmodified script with all three kicks together at commit `db78e1e`, gave the same largest changes: 0.0003 km/s/Myr up to 600 Myr and 0.0026 after it, over the limit in 8 of 324 cases.*
+
 ### When mixing starts
 
 The limit above does not say when mixing starts, so this needs its own measure. It was also fixed before the self-gravitating runs. What had been seen was a test with frozen gravity, where the answer is known.
