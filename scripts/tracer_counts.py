@@ -16,7 +16,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
-from fetch_development_slice import run_gaia_query
+from fetch_development_slice import GAIA_DR4_PIXEL, run_gaia_query, slice_pixels
 from full_height_table import write
 
 from dualgrav.kinematics import SUN_HEIGHT_PC
@@ -30,8 +30,6 @@ from dualgrav.sample import (
 
 HEIGHT_BIN_PC = 100.0
 DISTANCE_BIN_PC = 500.0
-LONGITUDE_STEP_DEG = 1.0
-MIN_LONGITUDE_STEP_DEG = 0.05
 MAX_PLANAR_DISTANCE_PC = 4000.0
 MAGNITUDE_LIMITS = (13, 14)
 FAR_LIMITS_PC = (2000.0, 3000.0, 4000.0)
@@ -46,24 +44,28 @@ TYPES = {
 }
 
 QUERY = """\
-SELECT kind, height_bin, distance_bin, faint, COUNT(*) AS stars FROM (
+SELECT gravity_bin, height_bin, distance_bin, magnitude, COUNT(*) AS stars FROM (
   SELECT
-    CASE WHEN bp_rp > 1 AND logg < 3.5
-        AND phot_g_mean_mag - 1.9 * bp_rp + 5 * LOG10(ABS(parallax)) - 10
-          BETWEEN -2.15 AND -1.42 THEN 0
-      WHEN logg < 3.5 THEN 1 WHEN logg < 4.1 THEN 2 ELSE 3 END AS kind,
+    FLOOR(10 * logg) AS gravity_bin,
     FLOOR((1000 / parallax * SIN(RADIANS(b)) + {sun_height}) / {height_bin})
       AS height_bin,
     FLOOR(1000 / parallax * COS(RADIANS(b)) / {distance_bin}) AS distance_bin,
-    CASE WHEN grvs_mag < 13 THEN 0 ELSE 1 END AS faint
+    FLOOR(grvs_mag) AS magnitude
   FROM gaiadr4.gaia_source
-  WHERE l >= {low} AND l < {high} AND grvs_mag < 14 AND ruwe < 1.4
+  WHERE source_id >= {first} AND source_id < {last}
+    AND l >= {low} AND l < {high} AND grvs_mag < 14 AND ruwe < 1.4
     AND radial_velocity IS NOT NULL AND teff BETWEEN 3500 AND 6500
-    AND logg IS NOT NULL AND parallax > 0.2 AND parallax_over_error > 10
+    AND logg IS NOT NULL AND parallax > 0.2 AND parallax_over_error > 10{extra}
 ) AS chosen
-WHERE height_bin BETWEEN {first_height} AND {last_height}
-  AND distance_bin BETWEEN 0 AND {last_distance}
-GROUP BY kind, height_bin, distance_bin, faint"""
+WHERE height_bin >= {first_height} AND height_bin <= {last_height}
+  AND distance_bin <= {last_distance}
+GROUP BY gravity_bin, height_bin, distance_bin, magnitude"""
+CLUMP = """
+    AND bp_rp > 1 AND logg < 3.5
+    AND phot_g_mean_mag - 1.9 * bp_rp + 5 * LOG10(ABS(parallax)) - 10
+      BETWEEN -2.15 AND -1.42"""
+"""Added to the query to count red clump candidates alone. The archive has no CASE."""
+
 QUERY_VALUES = {
     "sun_height": SUN_HEIGHT_PC,
     "height_bin": HEIGHT_BIN_PC,
@@ -73,34 +75,59 @@ QUERY_VALUES = {
     "last_distance": round(MAX_PLANAR_DISTANCE_PC / DISTANCE_BIN_PC) - 1,
 }
 KINDS = ("clump", "giant", "subgiant", "dwarf")
+Counts = Counter[tuple[int, int, int, int]]
+"""Stars by tenth of log g, height bin, distance bin and whole magnitude."""
 
 
-def count_range(low: float, high: float) -> Counter[tuple[int, int, int, int]]:
-    """Count stars in a range of longitude, in smaller parts if it is stopped."""
-    try:
-        text = run_gaia_query(QUERY.format(low=low, high=high, **QUERY_VALUES))
-    except RuntimeError:
-        if high - low < 2 * MIN_LONGITUDE_STEP_DEG:
-            raise
-        middle = round((low + high) / 2, 6)
-        return count_range(low, middle) + count_range(middle, high)
-    counts: Counter[tuple[int, int, int, int]] = Counter()
+def count_pixel(pixel: int, extra: str) -> Counts:
+    """Count the stars of the slice in one pixel of sky.
+
+    The archive stores rows in this order, so this is much faster than longitude.
+    """
+    low, high = LONGITUDE_RANGE
+    first = pixel * GAIA_DR4_PIXEL
+    text = run_gaia_query(
+        QUERY.format(
+            first=first,
+            last=first + GAIA_DR4_PIXEL,
+            low=low,
+            high=high,
+            extra=extra,
+            **QUERY_VALUES,
+        )
+    )
+    counts: Counts = Counter()
     for *key, stars in list(csv.reader(io.StringIO(text)))[1:]:
-        kind, height, distance, faint = (round(float(k)) for k in key)
-        counts[kind, height, distance, faint] += int(stars)
-    print(f"l = {low}° to {high}°: {sum(counts.values())} stars", flush=True)
+        gravity, height, distance, magnitude = (round(float(k)) for k in key)
+        counts[gravity, height, distance, magnitude] += int(stars)
+    print(f"pixel {pixel}: {sum(counts.values())} stars", flush=True)
     return counts
+
+
+def by_kind(everything: Counts, clump: Counts) -> Counts:
+    """Sort stars into the kinds in ``KINDS``, and bright or faint."""
+    result: Counts = Counter()
+    for (gravity, height, distance, magnitude), stars in everything.items():
+        kind = 1 if gravity < 35 else 2 if gravity < 41 else 3
+        result[kind, height, distance, int(magnitude >= 13)] += stars
+    for (_, height, distance, magnitude), stars in clump.items():
+        faint = int(magnitude >= 13)
+        result[0, height, distance, faint] += stars
+        result[1, height, distance, faint] -= stars
+    if min(result.values()) < 0:
+        raise ValueError("more red clump candidates than giants")
+    return result
 
 
 def count_slice() -> list[dict[str, object]]:
     """Count stars in the whole slice, one row for each kind and place."""
-    edges = np.arange(*LONGITUDE_RANGE, LONGITUDE_STEP_DEG).tolist()
-    total: Counter[tuple[int, int, int, int]] = Counter()
+    pixels = slice_pixels()
+    jobs = [(pixel, extra) for extra in ("", CLUMP) for pixel in pixels]
     with ThreadPoolExecutor(3) as pool:
-        for part in pool.map(
-            lambda low: count_range(low, low + LONGITUDE_STEP_DEG), edges
-        ):
-            total += part
+        parts = list(pool.map(lambda job: count_pixel(*job), jobs))
+    everything, clump = (
+        sum(half, Counter()) for half in (parts[: len(pixels)], parts[len(pixels) :])
+    )
     return [
         {
             "kind": KINDS[kind],
@@ -109,7 +136,9 @@ def count_slice() -> list[dict[str, object]]:
             "g_rvs_from": 13 if faint else 0,
             "stars": stars,
         }
-        for (kind, height, distance, faint), stars in sorted(total.items())
+        for (kind, height, distance, faint), stars in sorted(
+            by_kind(everything, clump).items()
+        )
     ]
 
 
@@ -175,6 +204,7 @@ def main() -> None:
     metadata = run_metadata(
         {
             "query": QUERY,
+            "query_addition_for_clump": CLUMP,
             "query_values": QUERY_VALUES,
             "longitude_range_deg": LONGITUDE_RANGE,
             "types": TYPES,
@@ -185,12 +215,12 @@ def main() -> None:
     saved = args.data_dir / "tracer_counts.json"
     if saved.exists():
         record = json.loads(saved.read_text(encoding="utf-8"))
-        if record["query"] != QUERY:
+        if record["query"] != QUERY + CLUMP:
             raise ValueError(f"{saved} is from another query. Delete it to run again")
         rows = record["rows"]
     else:
         rows = count_slice()
-        text = json.dumps({"query": QUERY, "rows": rows})
+        text = json.dumps({"query": QUERY + CLUMP, "rows": rows})
         saved.write_text(text + "\n", encoding="utf-8")
     write(args.output_dir / "tracer_counts.csv", rows)
     shares = high_alpha_shares(args.data_dir)

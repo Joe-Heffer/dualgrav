@@ -1,6 +1,7 @@
 """Checks of the estimators that use a wide range of heights."""
 
 import sys
+from collections import Counter
 from pathlib import Path
 
 import numpy as np
@@ -22,7 +23,7 @@ from dualgrav.units import KMS_TO_PC_PER_MYR
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 from full_height_table import in_range_shares, outside_slice, smooth_steady
-from tracer_counts import summary
+from tracer_counts import by_kind, summary
 
 POTENTIAL = DiscHaloPotential()
 DISC = DiscHaloPotential(halo_density=0.0)
@@ -292,6 +293,19 @@ def test_flexible_error_bars_match_the_scatter_with_and_without_noise():
         assert estimates.std(ddof=1) == pytest.approx(quoted.mean(), rel=0.2)
         offset = 4 * estimates.std() / np.sqrt(n_repeats) + 5e-3
         assert abs(estimates.mean() - truth) < offset
+
+
+def test_stars_are_sorted_by_surface_gravity():
+    everything = Counter({(34, 2, 1, 12): 9, (35, 2, 1, 13): 4, (41, 2, 1, 5): 2})
+    clump = Counter({(25, 2, 1, 12): 3})
+    assert by_kind(everything, clump) == {
+        (0, 2, 1, 0): 3,
+        (1, 2, 1, 0): 6,
+        (2, 2, 1, 1): 4,
+        (3, 2, 1, 0): 2,
+    }
+    with pytest.raises(ValueError, match="more red clump"):
+        by_kind(Counter({(34, 2, 1, 12): 1}), clump)
 
 
 def test_tracer_summary_counts_both_sides_and_respects_limits():
