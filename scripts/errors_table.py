@@ -328,23 +328,30 @@ def load_dr4(data_dir: Path) -> dict[str, NDArray]:
     return stars
 
 
+def below(counts: NDArray, limit: float) -> int:
+    """Number of stars brighter than a limit, from counts in half magnitudes."""
+    return int(counts["stars"][counts["brightest_g_rvs"] < limit].sum())
+
+
 def dr4_rows(
     stars: dict[str, NDArray],
     tier2_ids: NDArray[np.int64],
     first_pass: dict[str, NDArray],
     sigmas: dict[float, dict[str, float]],
+    archive: dict[str, NDArray],
 ) -> tuple[list[dict[str, object]], list[dict[str, object]]]:
     """Count red clump candidates in DR4, and size their velocity errors."""
     in_tier2 = np.isin(stars["source_id"], tier2_ids)
     usable = np.isfinite(stars["parallax"]) & (stars["parallax"] > 0)
     for name in ("pmra", "pmdec", *ERROR_ARGUMENTS, *CORRELATIONS):
         usable &= np.isfinite(stars[name])
-    counts = [
+    counts: list[dict[str, object]] = [
         {
             "g_rvs_limit": limit,
             "region": "slice",
-            "candidates": int((stars["grvs_mag"] < limit).sum()),
-            "tier2_members": int((in_tier2 & (stars["grvs_mag"] < limit)).sum()),
+            "stars": below(archive["stars"], limit),
+            "candidates": below(archive["candidates"], limit),
+            "tier2_members": "",
         }
         for limit in MAGNITUDE_LIMITS
     ]
@@ -374,6 +381,7 @@ def dr4_rows(
             {
                 "g_rvs_limit": limit,
                 "region": "first-pass volume",
+                "stars": "",
                 "candidates": int(bright.sum()),
                 "tier2_members": int((bright & in_tier2).sum()),
             }
@@ -397,27 +405,26 @@ def dr4_rows(
 
 
 def magnitude_rows(
-    stars: dict[str, NDArray], all_counts: NDArray
+    stars: dict[str, NDArray], archive: dict[str, NDArray]
 ) -> list[dict[str, object]]:
     """Radial velocity errors and star counts in steps of half a magnitude."""
     rows = []
-    for bright, number in zip(
-        all_counts["brightest_g_rvs"], all_counts["stars"], strict=True
-    ):
+    candidates = dict(archive["candidates"].tolist())
+    for bright, number in archive["stars"].tolist():
         inside = (stars["grvs_mag"] >= bright) & (stars["grvs_mag"] < bright + 0.5)
         errors = stars["radial_velocity_error"][inside]
-        row: dict[str, object] = {
-            "g_rvs_from": bright,
-            "g_rvs_to": bright + 0.5,
-            "all_stars": int(number),
-            "candidates": int(inside.sum()),
-            "median_rv_error_kms": "",
-            "rms_rv_error_kms": "",
-        }
-        if inside.any():
-            row["median_rv_error_kms"] = f"{np.median(errors):.3f}"
-            row["rms_rv_error_kms"] = f"{rms(errors):.3f}"
-        rows.append(row)
+        seen = bool(inside.any())
+        rows.append(
+            {
+                "g_rvs_from": bright,
+                "g_rvs_to": bright + 0.5,
+                "stars": number,
+                "candidates": candidates.get(bright, 0),
+                "downloaded": errors.size,
+                "median_rv_error_kms": f"{np.median(errors):.3f}" if seen else "",
+                "rms_rv_error_kms": f"{rms(errors):.3f}" if seen else "",
+            }
+        )
     return rows
 
 
@@ -438,15 +445,17 @@ def real(data_dir: Path) -> dict[str, list[dict[str, object]]]:
     }
     dr4 = load_dr4(data_dir)
     tier2_ids = np.load(data_dir / "slice_tier2.npy")["source_id"]
-    counts, errors = dr4_rows(dr4, tier2_ids, stars, sigmas)
+    archive = {
+        kind: np.load(data_dir / f"slice_dr4_{kind}_counts.npy")
+        for kind in ("stars", "candidates")
+    }
+    counts, errors = dr4_rows(dr4, tier2_ids, stars, sigmas, archive)
     return {
         "dr3": dr3_rows(stars),
         "populations": third_population_rows(stars),
         "dr4_counts": counts,
         "dr4": errors,
-        "dr4_magnitudes": magnitude_rows(
-            dr4, np.load(data_dir / "slice_dr4_counts.npy")
-        ),
+        "dr4_magnitudes": magnitude_rows(dr4, archive),
     }
 
 

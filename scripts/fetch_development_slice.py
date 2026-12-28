@@ -34,6 +34,7 @@ import urllib.request
 from collections import Counter
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 from pathlib import Path
 
 import numpy as np
@@ -95,8 +96,6 @@ ASPGAP_COLUMNS = {
 
 GAIA_URL = "https://gea.esac.esa.int/tap-server/tap/async"
 GAIA_STEP_DEG = 10
-# The archive stops wider queries on the DR4 table.
-GAIA_DR4_STEP_DEG = 2
 GAIA_TIMEOUT_S = 1_500
 # The archive silently returns 50,000 rows if no limit is given.
 GAIA_MAX_ROWS = 3_000_000
@@ -132,28 +131,37 @@ WHERE l >= {low} AND l < {high} AND ABS(b) > 5
   AND phot_g_mean_mag - 1.9 * bp_rp + 5 * LOG10(ABS(parallax)) - 10
     BETWEEN -2.15 AND -1.42"""
 
-# The same limits in DR4, down to the faintest magnitude in docs/study/data.md.
+# The same limits in DR4, down to the faintest magnitude in docs/study/data.md. The
+# rows cover the volume of the first pass. The archive counts the stars outside it.
 GAIA_DR4_COLUMNS = (
     "source_id, ra, dec, l, b, parallax, parallax_error, tentative_parallax_bias, "
     "pmra, pmra_error, pmdec, pmdec_error, radial_velocity, radial_velocity_error, "
     "parallax_pmra_corr, parallax_pmdec_corr, pmra_pmdec_corr, phot_g_mean_mag, "
-    "bp_rp, grvs_mag, teff, logg, ruwe"
+    "bp_rp, grvs_mag, teff, ruwe"
 )
-GAIA_DR4_QUERY = """\
-SELECT {columns}
+GAIA_DR4_FROM = """\
 FROM gaiadr4.gaia_source
-WHERE l >= {low} AND l < {high}
-  AND parallax > 0 AND bp_rp > 1
-  AND grvs_mag < 14 AND radial_velocity IS NOT NULL
-  AND teff BETWEEN 3500 AND 6500
+WHERE l >= {low} AND l < {high} AND grvs_mag < 14
+  AND radial_velocity IS NOT NULL AND teff BETWEEN 3500 AND 6500"""
+GAIA_DR4_CLUMP = """
+  AND bp_rp > 1 AND parallax > 0
   AND phot_g_mean_mag - 1.9 * bp_rp + 5 * LOG10(ABS(parallax)) - 10
     BETWEEN -2.15 AND -1.42"""
-GAIA_DR4_COUNT_QUERY = """\
-SELECT FLOOR(2 * grvs_mag) AS half_magnitudes, COUNT(*) AS stars
-FROM gaiadr4.gaia_source
-WHERE l >= {low} AND l < {high} AND radial_velocity IS NOT NULL
-  AND teff BETWEEN 3500 AND 6500 AND grvs_mag < 14
-GROUP BY half_magnitudes"""
+GAIA_DR4_QUERY = (
+    f"SELECT {GAIA_DR4_COLUMNS}\n{GAIA_DR4_FROM}{GAIA_DR4_CLUMP}"
+    "\n  AND ABS(b) > 5 AND parallax BETWEEN 0.3 AND 2.1"
+)
+GAIA_DR4_COUNTS = "SELECT FLOOR(2 * grvs_mag) AS half_magnitudes, COUNT(*) AS stars\n"
+GAIA_DR4_COUNT_QUERIES = {
+    "stars": f"{GAIA_DR4_COUNTS}{GAIA_DR4_FROM}\nGROUP BY half_magnitudes",
+    "candidates": (
+        f"{GAIA_DR4_COUNTS}{GAIA_DR4_FROM}{GAIA_DR4_CLUMP}\nGROUP BY half_magnitudes"
+    ),
+}
+# The archive stops jobs that take over about a minute. A range that is stopped is
+# split in two, down to the smallest width.
+GAIA_DR4_STEP_DEG = 1.0
+GAIA_DR4_MIN_STEP_DEG = 0.05
 
 APOGEE_URL = "https://skyserver.sdss.org/dr17/SkyServerWS/SearchTools/SqlSearch"
 APOGEE_STEP_DEG = 2
@@ -315,13 +323,11 @@ def run_gaia_query(query: str) -> str:
     return get(f"{job}/results/result")
 
 
-def fetch_gaia(
-    columns: str, query: str = GAIA_QUERY, step: int = GAIA_STEP_DEG
-) -> np.ndarray:
+def fetch_gaia(columns: str, query: str = GAIA_QUERY) -> np.ndarray:
     """Return Gaia columns for the stars in the slice that match a query."""
 
     def fetch(low: int) -> tuple[list[str], list[tuple[float, ...]]]:
-        limits = {"low": low, "high": low + step}
+        limits = {"low": low, "high": low + GAIA_STEP_DEG}
         count_query = query.format(columns="COUNT(*) AS n", **limits)
         expected = int(run_gaia_query(count_query).split()[1])
         reader = csv.reader(
@@ -338,28 +344,59 @@ def fetch_gaia(
 
     low, high = (int(limit) for limit in LONGITUDE_RANGE)
     with ThreadPoolExecutor(3) as pool:
-        parts = list(pool.map(fetch, range(low, high, step)))
+        parts = list(pool.map(fetch, range(low, high, GAIA_STEP_DEG)))
     names = parts[0][0]
     rows = [row for _, part in parts for row in part]
     dtype = [(name, "i8" if name == "source_id" else "f8") for name in names]
     return np.array(rows, dtype)
 
 
-def fetch_dr4_counts() -> np.ndarray:
-    """Count DR4 stars in the slice in steps of half a magnitude in G_RVS."""
-
-    def fetch(low: int) -> dict[int, int]:
-        text = run_gaia_query(
-            GAIA_DR4_COUNT_QUERY.format(low=low, high=low + GAIA_DR4_STEP_DEG)
+def split_query(query: str, low: float, high: float) -> list[list[str]]:
+    """Run a query on a range of longitude, in smaller parts if it is stopped."""
+    try:
+        reader = csv.reader(
+            io.StringIO(run_gaia_query(query.format(low=low, high=high)))
         )
-        rows = list(csv.reader(io.StringIO(text)))[1:]
-        return {round(float(step)): int(stars) for step, stars in rows}
+    except RuntimeError:
+        if high - low < 2 * GAIA_DR4_MIN_STEP_DEG:
+            raise
+        middle = round((low + high) / 2, 6)
+        return split_query(query, low, middle) + split_query(query, middle, high)[1:]
+    rows = list(reader)
+    if len(rows) > GAIA_MAX_ROWS:
+        raise RuntimeError("Gaia returned as many rows as the limit allows")
+    print(f"Gaia DR4: {len(rows) - 1} rows from l = {low}° to {high}°", flush=True)
+    return rows
 
-    low, high = (int(limit) for limit in LONGITUDE_RANGE)
-    totals: Counter[int] = Counter()
+
+def fetch_dr4(query: str) -> tuple[list[str], list[list[str]]]:
+    """Return the column names and rows of a DR4 query over the slice."""
+    edges = np.arange(LONGITUDE_RANGE[0], LONGITUDE_RANGE[1], GAIA_DR4_STEP_DEG)
     with ThreadPoolExecutor(3) as pool:
-        for counts in pool.map(fetch, range(low, high, GAIA_DR4_STEP_DEG)):
-            totals.update(counts)
+        parts = list(
+            pool.map(
+                lambda low: split_query(query, low, low + GAIA_DR4_STEP_DEG),
+                edges.tolist(),
+            )
+        )
+    return parts[0][0], [row for part in parts for row in part[1:]]
+
+
+def fetch_dr4_stars() -> np.ndarray:
+    """Return red clump candidates in the first-pass volume from Gaia DR4."""
+    names, rows = fetch_dr4(GAIA_DR4_QUERY)
+    dtype = [(name, "i8" if name == "source_id" else "f8") for name in names]
+    return np.array(
+        [(int(row[0]), *(parse_number(value) for value in row[1:])) for row in rows],
+        dtype,
+    )
+
+
+def fetch_dr4_counts(kind: str) -> np.ndarray:
+    """Count DR4 stars in the slice in steps of half a magnitude in G_RVS."""
+    totals: Counter[int] = Counter()
+    for step, stars in fetch_dr4(GAIA_DR4_COUNT_QUERIES[kind])[1]:
+        totals[round(float(step))] += int(stars)
     return np.array(
         [(step / 2, stars) for step, stars in sorted(totals.items())],
         [("brightest_g_rvs", "f8"), ("stars", "i8")],
@@ -458,12 +495,12 @@ def cached(
         else:
             print(f"Warning: {path} has no record of its request, so is unchecked")
     else:
-        partial = path.with_suffix(".partial.npy")
-        np.save(partial, fetch())
+        unfinished = path.with_suffix(".partial.npy")
+        np.save(unfinished, fetch())
         record = run_metadata(request, seed=None)
         # The record goes first, so that a saved table never lacks one.
         sidecar.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
-        partial.rename(path)
+        unfinished.rename(path)
     rows = np.load(path)
     print(f"{path}: {rows.size} rows", flush=True)
     return rows, record
@@ -497,17 +534,18 @@ def main() -> None:
         print(f"Wrote {record}")
 
     if args.dr4:
+        kept = {}
+        for kind, query in GAIA_DR4_COUNT_QUERIES.items():
+            counts = stage(
+                f"dr4_{kind}_counts",
+                gaia_request("", query),
+                partial(fetch_dr4_counts, kind),
+            )
+            kept[kind] = int(counts["stars"].sum())
         rows = stage(
-            "dr4",
-            gaia_request(GAIA_DR4_COLUMNS, GAIA_DR4_QUERY),
-            lambda: fetch_gaia(GAIA_DR4_COLUMNS, GAIA_DR4_QUERY, GAIA_DR4_STEP_DEG),
+            "dr4", gaia_request(GAIA_DR4_COLUMNS, GAIA_DR4_QUERY), fetch_dr4_stars
         )
-        stage(
-            "dr4_counts",
-            gaia_request("", GAIA_DR4_COUNT_QUERY),
-            fetch_dr4_counts,
-        )
-        write_record("slice_dr4_record", {"rows_kept": int(rows.size)})
+        write_record("slice_dr4_record", {"counted": kept, "rows_kept": int(rows.size)})
         return
     if args.apogee:
         rows = stage(

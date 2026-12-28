@@ -29,7 +29,9 @@ The archive counts stars in the slice of 3,500 to 6,500 K with a valid radial ve
 * **Candidates:** the colour and brightness limits above. Some are giants of other types
 * **Tier 2 members:** candidates with the same Gaia identifier as a Tier 2 star. Identifiers can change between releases, so this is a lower limit
 
-Both are counted with and without the volume of the first pass.
+Candidates are counted with and without the volume of the first pass.
+
+**Changed before any count had been seen, apart from archive speed tests on single degrees of longitude.** Tier 2 members were also to be counted outside the volume. The archive was stopping large jobs, so only stars inside the volume are downloaded.
 
 ## A third population
 
