@@ -238,6 +238,15 @@ This needs no data and takes about eight minutes on three cores. It tests [estim
 * `_counts.csv`: stars expected outside the development slice
 * `_marks.csv`: the pass marks
 
+## Flexible full-height fit
+
+```sh
+uv run python scripts/flexible_fit_table.py
+uv run python scripts/tracer_counts.py
+```
+
+The first needs no data and can take over an hour. It tests [estimates that allow several dispersions](../methods/flexible-fit.md), and writes `flexible_fit_steady.csv`, `_signal.csv`, `_mock.csv` and `_marks.csv`, as above. The second counts stars of other types in Gaia DR4, in the development slice only. It needs the first-pass sample for the high-α shares, and writes `tracer_counts.csv` and `tracer_summary.csv`.
+
 ## Pulsar detectability and Li and Widrow (2021)
 
 ```sh

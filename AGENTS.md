@@ -29,6 +29,8 @@ uv run python scripts/make_mock.py
 uv run python scripts/first_pass_jeans.py
 uv run python scripts/tilt_table.py
 uv run python scripts/full_height_table.py
+uv run python scripts/flexible_fit_table.py
+uv run python scripts/tracer_counts.py
 uv run python scripts/velocity_test_table.py
 uv run python scripts/diagnostic_checks.py
 uv run python scripts/errors_table.py
