@@ -902,7 +902,7 @@ theorem measure_ball_le_of_density {Ω : Type*} [MeasurableSpace Ω] {μ : Measu
     (μ {j | |pos j - y| ≤ r}).toReal ≤ 2 * ρ_max * r := by
   have hpre : {j | |pos j - y| ≤ r} = pos ⁻¹' Icc (y - r) (y + r) := by
     ext j
-    simp only [mem_setOf_eq, mem_preimage, mem_Icc, abs_sub_le_iff]
+    simp only [mem_ofPred_eq, mem_preimage, mem_Icc, abs_sub_le_iff]
     constructor <;> intro h <;> constructor <;> linarith
   rw [hpre, hdens (Icc (y - r) (y + r)) measurableSet_Icc]
   have hle : ∫⁻ x in Icc (y - r) (y + r), ENNReal.ofReal (n x)
