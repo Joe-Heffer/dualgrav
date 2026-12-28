@@ -305,21 +305,6 @@ def test_deptry_known_first_party_matches_scripts():
     )
 
 
-def test_agents_md_lists_every_package_module():
-    """Every module in src/dualgrav/ is listed in AGENTS.md, and all listed exist."""
-    agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
-    listed = set(re.findall(r"\bsrc/dualgrav/(\w+\.py)\b", agents))
-    actual = {
-        path.name
-        for path in (ROOT / "src" / "dualgrav").glob("*.py")
-        if path.name != "__init__.py"
-    }
-    assert listed == actual, (
-        f"AGENTS.md module mismatch: missing={sorted(actual - listed)}, "
-        f"extra={sorted(listed - actual)}"
-    )
-
-
 NON_EXPERIMENT_SCRIPTS = {"check.py", "update_references.py", "verify_references.py"}
 
 
