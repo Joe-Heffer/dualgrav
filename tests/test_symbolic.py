@@ -693,3 +693,32 @@ def test_disc_and_halo_potential_satisfies_poisson():
     ):
         exact = sp.lambdify(z, formula.subs(values), "numpy")(heights)
         np.testing.assert_allclose(computed, exact, rtol=1e-12)
+
+
+def test_moments_of_a_breathing_mode_in_a_uniform_halo():
+    """The start used by Banik et al. (2017), from their equation for f₁.
+
+    Their section 2.2 gives ⟨v²⟩ and ⟨z²⟩ with the opposite signs, which are the
+    false version here. The terms are zero at γ = π/2, the case that they simulate.
+    """
+    omega, epsilon = sp.symbols("omega epsilon", positive=True)
+    energy = sp.symbols("E", positive=True)
+    theta, gamma = sp.symbols("theta gamma", real=True)
+    f0 = omega / (2 * sp.pi * s**2) * sp.exp(-energy / s**2)
+    f1 = epsilon * energy * sp.diff(f0, energy) * sp.cos(2 * theta - gamma)
+    height = sp.sqrt(2 * energy) / omega * sp.cos(theta)
+    speed = -sp.sqrt(2 * energy) * sp.sin(theta)
+
+    def mean(quantity):
+        # An area dz dv is dE dθ / ω.
+        inner = sp.expand(sp.expand_trig((f0 + f1) * quantity / omega))
+        return sp.integrate(
+            sp.integrate(inner, (theta, 0, 2 * sp.pi)), (energy, 0, sp.oo)
+        )
+
+    swing = epsilon * sp.cos(gamma)
+    assert is_zero(mean(speed**2) - s**2 * (1 + swing))
+    assert is_zero(mean(height**2) - s**2 / omega**2 * (1 - swing))
+    assert is_zero(mean(height * speed) - epsilon * s**2 * sp.sin(gamma) / omega)
+    assert not is_zero(mean(speed**2) - s**2 * (1 - swing))
+    assert not is_zero(mean(height**2) - s**2 / omega**2 * (1 + swing))

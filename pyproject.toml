@@ -137,7 +137,7 @@ type = "layers"
 containers = ["dualgrav"]
 exhaustive = true
 layers = [
-    "counts | fullheight | tilt | mixing | mock | selfgravity",
+    "counts | fullheight | tilt | mixing | mock | selfgravity | orbitphase",
     "estimators | sample",
     "simulation",
     "disturbances | dynamics | populations",
@@ -151,6 +151,7 @@ known_first_party = [
     "dualgrav",
     "animation_data",
     "audit_counts",
+    "banik_figures",
     "check",
     "convergence_table",
     "explain_figures",

@@ -2,7 +2,7 @@
 
 *Galactoseismology and the local density of dark matter.* MNRAS 464, 3775–3783. [doi:10.1093/mnras/stw2603](https://doi.org/10.1093/mnras/stw2603), [arXiv:1608.03338](https://arxiv.org/abs/1608.03338). Published online in 2016.
 
-Summary written from the published MNRAS version. Values marked “about” were read by eye from figures.
+Summary written from the published MNRAS version. Values marked “about” were read by eye from figures. The arXiv source was used later to read values from the vector figures.
 
 ## In brief
 
@@ -45,13 +45,15 @@ This paper proposed the test that the project examines. The points below are thi
 
 * **Agreement does not bound the error well.** At 150 Myr, three populations agree with each other far better than with the truth. The third conclusion above is not shown by the simulations. It is close to the question this project asks
 * **Few cases.** There is one disturbance, one amplitude and four later snapshots. There are no false-alarm rates, selection effects or measurement errors
-* **The populations may start from a common distorted energy.** For an isothermal tracer, $f_0 + f_1 \approx f_0\left(E\,[1+\epsilon\cos(2\theta-\gamma)]\right)$ to first order in $\epsilon E/\sigma^2$. The [theory page](../project/theory.md#what-a-second-population-adds) argues that pointwise estimates are then identical for all populations. If so, the differences here come from velocity weighting, the fitted model and the higher-order terms. The approximation is poor where $\epsilon E/\sigma^2$ is near 1, and the paper does not say how particles were drawn. This needs testing
+* **The populations may start from a common distorted energy.** For an isothermal tracer, $f_0 + f_1 \approx f_0\left(E\,[1+\epsilon\cos(2\theta-\gamma)]\right)$ to first order in $\epsilon E/\sigma^2$. The [theory page](../project/theory.md#what-a-second-population-adds) argues that pointwise estimates are then identical for all populations. If so, the differences here come from velocity weighting, the fitted model and the higher-order terms. The approximation is poor where $\epsilon E/\sigma^2$ is near 1, and the paper does not say how particles were drawn. This needs testing. In the [repeat of the simulation](../results/toy-models.md#repeating-banik-et-al), $f_0 + f_1$ is negative at some phases for high energies, so it had to be cut off at zero
 * **The estimator differs.** The paper fits a parametric model. The project mainly uses the [Jeans and least-squares estimators](../methods/estimators.md). The sizes of the errors and differences need not carry over
 * **The model differs from [model 2](../methods/toy-models.md#model-2-self-gravity).** Here a separate disc supplies the gravity and the tracers are massless. In model 2 the two populations supply the disc’s gravity. The paper’s disturbance is also not a velocity kick
-* **Reproduction.** [Stage plans](../study/stages.md) include reproducing this result. The setup above is what that needs. The paper does not give the particle code’s timestep or how the fits handled the range in $z$
+* **Reproduction.** A [repeat of the simulation](../results/toy-models.md#repeating-banik-et-al) reproduces only part of Figures 3, 9 and 11. The paper does not give the particle code’s timestep or how the fits handled the range in $z$
 
 ## Check before quoting
 
+* **ε = 0.2.** The oscillations in Figure 3 are 5 to 9%, where this strength should give about 20%. The [repeat](../results/toy-models.md#repeating-banik-et-al) needs ε of about 0.05 to match
+* **The moments in section 2.2.** The signs of $\epsilon\cos\gamma$ in $\langle v^2\rangle$ and $\langle z^2\rangle$ are opposite to what the paper’s own $f_1$ gives. The error of $-2\epsilon\cos\gamma$ quoted above then changes sign too
 * **“20 per cent” from the truth.** Section 4 says that the three fits at 150 Myr differ from the truth by 20% and from each other by about 5%. Neither figure holds at all heights. In Figure 9, all three are about 10% high at 1 to 2 kpc. All three are low near 200 pc, by about 10 to 20%, with the 20 km/s fit worst
 * **The 5% difference depends on height.** In the lower panel of Figure 9, the 50 and 20 km/s fits differ by about 15% near 200 pc, and by more closer to the plane
 * **“A factor of 2” in dark matter density.** Section 3 says this of the 35 km/s fit. Figure 5 shows about 0.0075 against 0.0114 M⊙/pc³, a factor of about 1.5

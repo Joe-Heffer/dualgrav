@@ -23,6 +23,7 @@ uv run python scripts/late_convergence.py
 uv run python scripts/forcing_table.py
 uv run python scripts/forcing_search.py
 uv run python scripts/realistic_breathing.py
+uv run python scripts/banik_figures.py
 uv run python scripts/make_mock.py
 uv run python scripts/first_pass_jeans.py
 uv run python scripts/tilt_table.py
@@ -47,10 +48,11 @@ uv run --group docs mkdocs build --strict
 ## Layout
 
 * `src/dualgrav/units.py`: constants and conversions
-* `src/dualgrav/potentials.py`: fixed disc and halo
+* `src/dualgrav/potentials.py`: fixed disc and halo, in two forms
 * `src/dualgrav/disturbances.py`: uniform, breathing and mixed kicks, and a continuing spiral-like force
 * `src/dualgrav/dynamics.py`: leapfrog and backwards tracing
 * `src/dualgrav/populations.py`: isothermal starting distributions
+* `src/dualgrav/orbitphase.py`: populations set up by orbital energy and phase, for the breathing mode of Banik et al.
 * `src/dualgrav/simulation.py`: combines the above into snapshots of f(z, v, t)
 * `src/dualgrav/selfgravity.py`: disc that moves in its own gravity, and its snapshots
 * `src/dualgrav/mock.py`: random star samples from the same model, and Gaia-like measurements of them

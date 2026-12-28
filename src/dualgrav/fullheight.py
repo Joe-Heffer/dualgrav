@@ -15,11 +15,11 @@ from dataclasses import dataclass
 
 import numpy as np
 from numpy.typing import NDArray
-from scipy.optimize import root
-from scipy.special import softmax
+from scipy.optimize import minimize_scalar, root
+from scipy.special import logsumexp, softmax
 
 from dualgrav.estimators import _window
-from dualgrav.potentials import Potential
+from dualgrav.potentials import KuijkenGilmorePotential, Potential
 
 
 @dataclass(frozen=True)
@@ -205,3 +205,132 @@ def jeans_strength(
     strength = (w @ pulls) / total
     error = np.sqrt(w @ (pulls - strength * patterns) ** 2) / abs(total)
     return float(strength), float(error)
+
+
+def _fit_strengths(
+    shapes: NDArray[np.float64], share: NDArray[np.float64], max_steps: int = 100
+) -> tuple[float, NDArray[np.float64]]:
+    """Fit a density ∝ exp(-Σ s_k shape_k) to the share of stars at each height.
+
+    There are two strengths, and neither can be negative. The loss is convex, so
+    Newton's method finds the one minimum. Each step solves the local quadratic
+    exactly, by trying every choice of which strengths are zero.
+
+    Args:
+        shapes: Two potentials, with axes (potential, height).
+        share: Share of the stars at each height. Adds up to one.
+        max_steps: Largest number of Newton steps.
+
+    Returns:
+        Minus the mean log likelihood, and the two strengths.
+
+    Raises:
+        RuntimeError: If the steps do not settle.
+    """
+    # einsum uses one thread. Threads cost more than they save on small arrays.
+    scale = np.einsum("kz,z", shapes, share)
+    shapes = shapes / scale[:, None]
+    mean = np.ones(2)  # The mean of each scaled shape over the stars.
+
+    def loss(x: NDArray[np.float64]) -> float:
+        return float(x.sum() + logsumexp(-np.einsum("k,kz", x, shapes)))
+
+    x = np.array([0.5, 0.5])
+    value = loss(x)
+    for _ in range(max_steps):
+        model = softmax(-np.einsum("k,kz", x, shapes))
+        expected = np.einsum("kz,z", shapes, model)
+        slope = mean - expected
+        offset = shapes - expected[:, None]
+        (a, b), (_, d) = np.einsum("iz,jz,z", offset, offset, model)
+        # Minimise slope·(y - x) + (y - x)·curve·(y - x)/2 over y ≥ 0.
+        pull = np.array([a * x[0] + b * x[1], b * x[0] + d * x[1]]) - slope
+        trials = [np.zeros(2), np.array([pull[0] / a, 0]), np.array([0, pull[1] / d])]
+        area = a * d - b * b
+        if area > 1e-14 * a * d:
+            both = np.array([d * pull[0] - b * pull[1], a * pull[1] - b * pull[0]])
+            trials.append(both / area)
+        allowed = [y for y in trials if y.min() >= 0]
+        target = min(
+            allowed,
+            key=lambda y: (
+                (a * y[0] ** 2 + d * y[1] ** 2) / 2 + b * y[0] * y[1] - y @ pull
+            ),
+        )
+        step = target - x
+        if np.abs(step).max() < 1e-10:
+            return value, x / scale
+        length = 1.0
+        while (new := loss(x + length * step)) > value + 1e-14 and length > 1e-6:
+            length /= 2
+        x, value = x + length * step, new
+    raise RuntimeError("the fit of the strengths did not settle")
+
+
+def fit_kuijken_gilmore(
+    z: NDArray[np.float64],
+    v: NDArray[np.float64],
+    weights: NDArray[np.float64],
+    reach: float = 12_000.0,
+    n_grid: int = 6000,
+) -> tuple[KuijkenGilmorePotential, float]:
+    """Fit a steady isothermal population, with all four parameters free.
+
+    This is the likelihood of Banik et al. (2017), section 3. The surface density,
+    scale height, halo density and velocity dispersion are free, and the first
+    three cannot be negative. The mean velocity is taken to be zero, as they do. All
+    heights are used.
+
+    They sampled the probability of the parameters. This returns its peak, which is
+    where the average of the samples tends as the number of stars grows.
+
+    Args:
+        z: Heights in pc.
+        v: Vertical velocities in pc/Myr.
+        weights: Number of stars that each entry stands for.
+        reach: Largest distance from the plane in pc. Stars must not pass it.
+        n_grid: Number of heights at which the density is added up.
+
+    Returns:
+        The potential, and the velocity dispersion in pc/Myr.
+    """
+    distance, total = np.abs(z), weights.sum()
+    if distance.max() >= reach:
+        raise ValueError(f"stars reach {distance.max():.0f} pc. Use a larger reach")
+    # The velocities alone fix σ, because the density depends only on Φ/σ².
+    variance = float(weights @ v**2 / total)
+    grid = (np.arange(n_grid) + 0.5) * reach / n_grid
+    # Share each star between the two nearest grid heights.
+    position = np.clip(distance / reach * n_grid - 0.5, 0, n_grid - 1 - 1e-9)
+    index = position.astype(np.intp)
+    above = position - index
+    share = np.bincount(index, weights * (1 - above), n_grid)
+    share += np.bincount(index + 1, weights * above, n_grid)
+    share /= total
+
+    def best(log_height: float) -> tuple[float, NDArray[np.float64]]:
+        """Return the lowest loss at one scale height, and the strengths there."""
+        h = float(np.exp(log_height))
+        parts = (
+            KuijkenGilmorePotential(1.0, h, 0.0),
+            KuijkenGilmorePotential(0.0, h, 1.0),
+        )
+        shapes = np.array([part.potential(grid) for part in parts])
+        value, strengths = _fit_strengths(shapes, share)
+        return value, strengths * variance
+
+    # The likelihood is nearly flat in h, so look at the whole range first.
+    trial = np.linspace(np.log(20.0), np.log(3000.0), 26)
+    values = [best(value)[0] for value in trial]
+    middle = int(np.clip(np.argmin(values), 1, len(trial) - 2))
+    refined = minimize_scalar(
+        lambda value: best(value)[0],
+        bounds=(trial[middle - 1], trial[middle + 1]),
+        method="bounded",
+        options={"xatol": 1e-5},
+    )
+    surface, halo = best(refined.x)[1]
+    fitted = KuijkenGilmorePotential(
+        float(surface), float(np.exp(refined.x)), float(halo)
+    )
+    return fitted, float(np.sqrt(variance))

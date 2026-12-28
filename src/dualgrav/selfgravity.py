@@ -17,7 +17,7 @@ The calculation has two stages:
 Both stages use the same leapfrog steps.
 """
 
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 
 import numpy as np
@@ -322,6 +322,38 @@ def evolve(
     ]
     z, v, weight = (np.concatenate(parts) for parts in zip(*populations, strict=True))
     v += kick(z)
+    return evolve_particles(
+        z, v, weight, disc.halo_density, dt, n_steps, table, forcing
+    )
+
+
+def evolve_particles(
+    z: NDArray[np.float64],
+    v: NDArray[np.float64],
+    weight: NDArray[np.float64],
+    halo_density: float,
+    dt: float,
+    n_steps: int,
+    table: Table | None = None,
+    forcing: Forcing | None = None,
+) -> GravityHistory:
+    """Move particles in their own gravity and a fixed halo, and record the gravity.
+
+    Args:
+        z: Starting heights in pc.
+        v: Starting velocities in pc/Myr.
+        weight: Surface density in M⊙/pc² of each particle.
+        halo_density: Dark matter density in M⊙/pc³.
+        dt: Time step in Myr.
+        n_steps: Number of steps.
+        table: Heights at which to store the gravity.
+        forcing: Extra acceleration from outside the disc, from t = 0 onwards.
+
+    Raises:
+        ValueError: If too much of the mass reaches the ends of the table.
+    """
+    table = table or Table()
+    z, v = z.copy(), v.copy()
     total = weight.sum()
     history = np.empty((n_steps + 1, table.n_z))
     for step in range(n_steps + 1):
@@ -344,12 +376,36 @@ def evolve(
         gravity = history[step] = disc_acceleration(mass)
         lower = gravity[index]
         acceleration = lower + fraction * (gravity[index + 1] - lower)
-        acceleration += halo_acceleration(z, disc.halo_density)
+        acceleration += halo_acceleration(z, halo_density)
         if forcing is not None:
             acceleration += forcing(z, step * dt)
         # Velocities are half a step ahead of heights after the first step.
         v += acceleration * (dt / 2 if step == 0 else dt)
-    return GravityHistory(table, history, dt, disc.halo_density, forcing)
+    return GravityHistory(table, history, dt, halo_density, forcing)
+
+
+def follow_particles(
+    z: NDArray[np.float64],
+    v: NDArray[np.float64],
+    history: GravityHistory,
+    steps_per_output: int,
+) -> Iterator[tuple[NDArray[np.float64], NDArray[np.float64]]]:
+    """Move particles that add no gravity forwards through a stored history.
+
+    Yields:
+        Heights in pc and velocities in pc/Myr at step 0, and then after every
+        ``steps_per_output`` steps, up to the end of the history.
+    """
+    z, v = z.copy(), v.copy()
+    pull = history.acceleration(z, 0)
+    yield z.copy(), v.copy()
+    for step in range(1, len(history.disc)):
+        v += pull * history.dt / 2
+        z += v * history.dt
+        pull = history.acceleration(z, step)
+        v += pull * history.dt / 2
+        if step % steps_per_output == 0:
+            yield z.copy(), v.copy()
 
 
 @dataclass(frozen=True)

@@ -98,6 +98,36 @@ The [early check](../results/early-checks.md#realistic-breathing-strengths-and-d
 * **If figures do not match,** the second case and the other estimators may explain why. They do not count as a match
 * **Numerical settings:** those [proposed for 300 to 600 Myr](convergence.md#proposed-settings-for-300-to-600-myr), with a velocity step of 0.2 pc/Myr. A run with no kick gives the numerical error at both heights up to 600 Myr
 
+## Reproducing Banik et al.
+
+[Banik, Widrow and Dodelson (2017)](https://doi.org/10.1093/mnras/stw2603) found that three populations can agree better with each other than with the truth. This repeats their simulation, described in the [summary of the paper](../literature/banik-widrow-dodelson-2017.md). These choices were written down before the first run.
+
+### What is the same as in the paper
+
+* **Gravity:** a fixed halo, and a disc that moves in its own gravity
+* **Start:** disc and tracers get the perturbation $f_1 = \epsilon\,(df_0/d\ln E)\cos(2\theta-\gamma)$, with $\epsilon$ = 0.2 and $\gamma = \pi/2$
+* **Tracers:** eight isothermal populations of 20 to 55 km/s that add no gravity
+* **Estimate:** each tracer is fitted alone, by the likelihood of a steady isothermal population in their form of potential, with four free parameters
+
+### What differs
+
+* **Particles are placed evenly,** and weights carry the perturbation. The paper drew random stars, so its points have sampling errors of about 1%
+* **The fit finds the peak of the likelihood.** The paper sampled it with `emcee`
+* **Negative density is set to zero.** For an isothermal tracer, $f_0 + f_1$ is negative at some phases above $E = \sigma^2/\epsilon$. The paper does not say what it did
+* **All heights are used in the fit.** The paper does not give a range
+
+### Rules for the comparison
+
+* **Reference values** are read from the vector figures in the arXiv source, not by eye. They are Figure 11 ($K_{1.1}$ for eight populations at 50, 100, 150 and 200 Myr), Figure 9 (three fits at 150 Myr) and Figure 3 (spread in height and velocity)
+* **A match in Figure 11 or 9** is a difference of at most three of the error bars drawn there. Figure 9 is compared at 200, 500, 1,100 and 2,000 pc
+* **A match in Figure 3** is a difference of at most 0.015 in the fractional change of $\langle z^2\rangle$ or $\langle v^2\rangle$, every 25 Myr up to 200 Myr. Sampling noise with 100,000 stars is about 0.005
+* **The main claim** is that at 150 Myr and 1.1 kpc, the 20, 35 and 50 km/s populations are all about 10% high and spread by about 5%. It is reproduced if all three errors are from 5 to 15%, and the spread from largest to smallest is less than half the mean error
+* **Numerical check:** halving the time step and table spacing, and doubling the particles, must change every $K_{1.1}/2\pi G$ by less than 0.1 M⊙/pc². The error bars in Figure 11 are 0.5 to 0.8
+
+**A second run with a fitted strength.** The swings in Figure 3 are only 5 to 9%. In a uniform halo, $\epsilon$ = 0.2 would give 20%. This was noticed before the first run. So the comparison is repeated with one number, $\epsilon$, fitted to Figure 3 up to 100 Myr. Figures 9 and 11 then test it. This run is reported separately, and does not replace the first.
+
+**Changed after the first results.** The first run failed the numerical check, with a change of 0.2 M⊙/pc². The script now lists the change for each population and time, and makes the same check on the run with a fitted strength. The limit and every other choice are as they were.
+
 ## Mock star samples
 
 A survey gives a finite list of stars. The mocks imitate this by drawing stars at random from model 1, kicking them and moving them along their orbits. They have sampling noise, but no measurement errors or selection effects. They test the code that will be used on real stars.
