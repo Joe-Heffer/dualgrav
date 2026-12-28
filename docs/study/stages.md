@@ -37,7 +37,7 @@ Use Jeans estimates throughout for the population comparison. Judge every thresh
 ### Set up the 1D runs
 
 * Reproduce the Banik et al. result with a self-gravitating 1D disc, using their dispersions of 20, 35 and 50 km/s. In their example at 1.1 kpc, a breathing mode gives an error of about 10% and a difference of only about 5%, so check how often the test misses breathing modes
-* Follow the populations for 1.5 Gyr in the fixed potential, covering the likely age of the Milky Way’s disturbance. Runs with self-gravity stop at 600 Myr, because [later times have not converged](../methods/convergence.md#late-times-600-to-1500-myr-self-gravity), so they do not cover that whole age
+* Follow the populations for 1.5 Gyr, covering the likely age of the Milky Way’s disturbance. With self-gravity, this applies to steady and single-kick runs, under the [conditions on the design page](../methods/stage1-design.md#running-self-gravity-to-1500-myr). Results from 1,200 to 1,500 Myr are reported separately, because they miss the limit on numerical error. Self-gravity runs with a spiral force stop at 600 Myr
 * Run each case with and without self-gravity, and measure whether the hot and cold populations start mixing at different times
 * Run pairs of 12 and 25, 16 and 21, and 19 and 37 km/s, at heights of 400 and 800 pc. The last two are close to the [measured pairs](data.md#velocity-dispersion) at 400 pc. At 800 pc the measured low-α dispersion is 22 km/s, which no pair covers
 

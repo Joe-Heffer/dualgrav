@@ -116,8 +116,9 @@ v \neq 0$, their pointwise estimates $a_{\mathrm{est}}(z, v)$ coincide
 exactly, with or without self-gravity. Differences between populations then
 arise solely from how each weights velocity. Extending the single-population
 uniqueness analysis of @arXiv:2106.05981, constrain the time derivatives $g_k
-= \partial f_k/\partial t$ to a linear class $G$. The acceleration is unique
-if and only if no non-zero function $b(z, v)$ satisfies $(b\,\partial
+= \partial f_k/\partial t$ to a linear class $G$. Suppose that at least one
+acceleration fits the snapshot with rates in $G$. It is unique if and only if
+no non-zero continuous function of height $b(z)$ satisfies $(b\,\partial
 f_1/\partial v, \ldots, b\,\partial f_K/\partial v) \in G$. When populations
 share contours in $Q$, changing $\partial Q/\partial t$ absorbs any shift in
 $a$ for any number of populations. Likewise, a pointwise shared-potential
