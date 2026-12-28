@@ -199,7 +199,7 @@ This says which steps fail. It does not say how large the population difference 
 
 * **The disc’s potential is held fixed.** Assumption 3 fails, and the disc oscillates through its own gravity. The [toy models](toy-models.md) show large population differences in this case
 * **The halo responds to the disc.** Its pull is then not $-\omega^2 z$
-* **More than one dimension.** A real bend varies across the disc, so $Z$ depends on position
+* **More than one dimension.** A real bend varies across the disc, so $Z$ depends on position. Where a bending wave varies with azimuth ($\partial u_z/\partial\phi \neq 0$), asymmetric drift gives cold and hot populations different mean rotation speeds $u_\phi$, so they advect through the wave at different rates. Even for a shared rigid bending wave, the azimuthal advection term in the [3D vertical Jeans equation](error-formulae.md#three-dimensional-terms-left-out) breaks the 1D cancellation by roughly $-(\Delta u_\phi/R)\,\partial u_z/\partial\phi$
 * **The kick depends on height or on population.** The disc does not start as a displaced equilibrium
 
 ## The Lean proof

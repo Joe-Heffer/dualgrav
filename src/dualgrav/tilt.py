@@ -5,11 +5,13 @@ the plane. The full vertical Jeans equation, for a steady and axisymmetric disc,
 
     a = (1/ν) ∂(ν σ_z²)/∂z + (1/(R ν)) ∂(R ν C)/∂R
 
-where C is the covariance of radial and vertical velocity. This assumes that the mean
-radial and vertical velocities are zero. The last term is the tilt
-term. If ν and C fall exponentially with radius R, on lengths h_density and h_cross,
-it is C (1/R - 1/h_density - 1/h_cross). The estimate without it is wrong by minus
-this amount.
+where C is the covariance of radial and vertical velocity. This assumes axisymmetry
+(∂/∂φ = 0) and zero mean radial and vertical velocities (u_R = u_z = 0), so it leaves
+out radial and azimuthal advection (-u_R ∂u_z/∂R and -(u_φ/R) ∂u_z/∂φ) and the
+azimuthal cross-covariance term -(1/(R ν)) ∂(ν σ_φz²)/∂φ. The last term above is the
+tilt term. If ν and C fall exponentially with radius R, on lengths h_density and
+h_cross, it is C (1/R - 1/h_density - 1/h_cross). The estimate without it is wrong by
+minus this amount.
 
 **Mean radius.** Gravity is stronger nearer the centre of the Galaxy. Populations with
 different mean radii measure it in different places.

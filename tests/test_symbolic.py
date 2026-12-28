@@ -118,6 +118,98 @@ def test_error_from_leaving_out_tilt():
     assert not is_zero(error(flow_r, flow_z) - expected)
 
 
+def test_full_3d_cylindrical_jeans_error_and_asymmetric_drift():
+    """Full 3D cylindrical vertical Jeans error, including advection and azimuth.
+
+    Checks the Boltzmann integrand for both continuity and vertical momentum in
+    non-axisymmetric cylindrical coordinates, the resulting jeans_central error,
+    and the quoted 0.03 km/s/Myr asymmetric-drift difference.
+    """
+    radius, phi = sp.symbols("R phi", positive=True)
+    v_r, v_phi, v_z = sp.symbols("v_R v_phi v_z", real=True)
+    f = sp.Function("f")(radius, phi, z, v_r, v_phi, v_z, t)
+    pull_r, pull_phi, pull_z = (
+        sp.Function(name)(radius, phi, z, t) for name in ("a_R", "a_phi", "a_z")
+    )
+    rate_r = pull_r + v_phi**2 / radius
+    rate_phi = pull_phi - v_r * v_phi / radius
+    boltzmann = (
+        sp.diff(f, t)
+        + v_r * sp.diff(f, radius)
+        + (v_phi / radius) * sp.diff(f, phi)
+        + v_z * sp.diff(f, z)
+        + rate_r * sp.diff(f, v_r)
+        + rate_phi * sp.diff(f, v_phi)
+        + pull_z * sp.diff(f, v_z)
+    )
+
+    def velocity_divergence(weight):
+        return (
+            sp.diff(rate_r * weight * f, v_r)
+            + sp.diff(rate_phi * weight * f, v_phi)
+            + sp.diff(pull_z * weight * f, v_z)
+        )
+
+    continuity_integrand = (
+        sp.diff(f, t)
+        + sp.diff(radius * v_r * f, radius) / radius
+        + sp.diff(v_phi * f, phi) / radius
+        + sp.diff(v_z * f, z)
+    )
+    momentum_integrand = (
+        sp.diff(v_z * f, t)
+        + sp.diff(radius * v_r * v_z * f, radius) / radius
+        + sp.diff(v_phi * v_z * f, phi) / radius
+        + sp.diff(v_z**2 * f, z)
+        - pull_z * f
+    )
+    assert is_zero(boltzmann - velocity_divergence(1) - continuity_integrand)
+    assert is_zero(v_z * boltzmann - velocity_divergence(v_z) - momentum_integrand)
+    assert not is_zero(
+        v_z * boltzmann
+        - velocity_divergence(v_z)
+        - (momentum_integrand - sp.diff(v_phi * v_z * f, phi) / radius)
+    )
+
+    # Subtract u_z times continuity from vertical momentum to get the error.
+    n, u_r, u_phi, u_z, s_zz, s_rz, s_pz = (
+        sp.Function(name)(radius, phi, z, t)
+        for name in ("nu3", "u_R", "u_phi", "u_z", "S_zz", "S_Rz", "S_pz")
+    )
+    continuity = (
+        sp.diff(n, t)
+        + sp.diff(radius * n * u_r, radius) / radius
+        + sp.diff(n * u_phi, phi) / radius
+        + sp.diff(n * u_z, z)
+    )
+    momentum = (
+        sp.diff(n * u_z, t)
+        + sp.diff(radius * n * (s_rz + u_r * u_z), radius) / radius
+        + sp.diff(n * (s_pz + u_phi * u_z), phi) / radius
+        + sp.diff(n * (s_zz + u_z**2), z)
+        - n * pull_z
+    )
+    jeans_error = sp.diff(n * s_zz, z) / n - pull_z
+    expected = (
+        -sp.diff(u_z, t)
+        - u_z * sp.diff(u_z, z)
+        - u_r * sp.diff(u_z, radius)
+        - (u_phi / radius) * sp.diff(u_z, phi)
+        - sp.diff(radius * n * s_rz, radius) / (radius * n)
+        - sp.diff(n * s_pz, phi) / (radius * n)
+    )
+    assert is_zero((momentum - u_z * continuity) / n - (jeans_error - expected))
+    assert not is_zero(
+        (momentum - u_z * continuity) / n
+        - (jeans_error - (expected + (u_phi / radius) * sp.diff(u_z, phi)))
+    )
+
+    # Quoted arithmetic: 1 km/s per kpc azimuthal gradient with Δu_φ = 30 km/s.
+    delta_error = 30.0 * (1.0 / 1000.0) * KMS_TO_PC_PER_MYR
+    assert round(delta_error, 2) == 0.03
+    assert round(delta_error * 2, 2) != 0.03
+
+
 def test_jeans_raw_error():
     nu_t, u_t = flow_derivatives()
     error = sp.diff(nu * (variance + u**2), z) / nu - a

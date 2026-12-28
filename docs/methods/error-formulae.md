@@ -49,6 +49,35 @@ $$
 \text{error} = -\frac{\partial u}{\partial t} - u\,\frac{\partial u}{\partial z}
 $$
 
+### Three-dimensional terms left out
+
+The derivations above are one-dimensional. In cylindrical coordinates $(R, \phi, z)$, with $\sigma_{ij}^2 = \langle(v_i - u_i)(v_j - u_j)\rangle$, the full vertical Jeans equation is
+
+$$
+\frac{1}{\nu}\frac{\partial(\nu \sigma_z^2)}{\partial z}
+= a_z
+- \frac{\partial u_z}{\partial t}
+- u_z\,\frac{\partial u_z}{\partial z}
+- u_R\,\frac{\partial u_z}{\partial R}
+- \frac{u_\phi}{R}\,\frac{\partial u_z}{\partial \phi}
+- \frac{1}{R\nu}\,\frac{\partial(R\nu\sigma_{Rz}^2)}{\partial R}
+- \frac{1}{R\nu}\,\frac{\partial(\nu\sigma_{\phi z}^2)}{\partial \phi}
+$$
+
+The axisymmetric [tilt formula](first-pass-jeans.md#tilt) in `src/dualgrav/tilt.py` keeps the radial cross-covariance term $-(R\nu)^{-1}\partial(R\nu\sigma_{Rz}^2)/\partial R$, but assumes $u_R = u_z = 0$ and axisymmetry ($\partial/\partial\phi = 0$). Three terms are therefore left out of both the 1D error formulae and the tilt estimate:
+
+* **Radial advection:** $-u_R\,\partial u_z/\partial R$
+* **Azimuthal advection:** $-(u_\phi/R)\,\partial u_z/\partial \phi$
+* **Azimuthal cross-covariance:** $-(R\nu)^{-1}\partial(\nu\sigma_{\phi z}^2)/\partial \phi$
+
+In a real 3D disc, asymmetric drift gives colder (thin-disc) and hotter (thick-disc) populations different mean rotation speeds $u_\phi$, typically by 20 to 40 km/s. If a bending wave varies with azimuth ($\partial u_z/\partial \phi \neq 0$), the two populations advect through it at different rates even when they share the same $\partial u_z/\partial \phi$. Their `jeans_central` errors then differ by
+
+$$
+\Delta\text{error} \approx -\frac{\Delta u_\phi}{R}\,\frac{\partial u_z}{\partial \phi}
+$$
+
+For a vertical velocity gradient of 1 km/s per kpc along azimuth and $\Delta u_\phi = 30$ km/s, this is about 0.03 km/s/Myr (roughly 2% of the vertical pull at 400 pc), which is comparable to the signals this study looks for. In Stage 1 (3D simulations), all three omitted terms should be measured separately per population to separate asymmetric-drift advection from other bending-mode differences. In Stage 2, published disagreements should be checked for asymmetric drift across any known warp or bending wave.
+
 ### Least squares
 
 The fit chooses the $a_\text{est}$ that minimises $\sum \frac{1}{f}\left(v\,\frac{\partial f}{\partial z} + a_\text{est}\frac{\partial f}{\partial v}\right)^2$ over velocity, so
