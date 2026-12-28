@@ -4,6 +4,7 @@ public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.Tactic
@@ -16,12 +17,16 @@ Banik, Widrow and Dodelson (2017), section 2.2, in a uniform halo of vertical
 frequency `ω` and velocity dispersion `σ`.
 
 In energy–angle coordinates `(E, θ)`, the phase-space area element is
-`dz dv = (1 / ω) dE dθ`, with `E ∈ (0, ∞)` and `θ ∈ [0, 2π]`. The steady isothermal
+`dz dv = (1 / ω) dE dθ`, with `E ∈ (0, ∞)` and `θ ∈ [0, 2π]`. `energy_eq` and
+`jacobian_eq` check the coordinates and the size of this factor. The moments are
+stated as integrals over `E` and `θ`. That these equal integrals over `z` and `v` is
+the usual change of variables, which is not proved here. The steady isothermal
 background is `f0` and the breathing perturbation is `f1 = ε E (df0 / dE) cos(2θ - γ)`.
 
-This matches the symbolic check in `tests/test_symbolic.py`. Notice that the signs of
-`ε cos γ` in `mean_speed_sq` and `mean_height_sq` are `+` and `-` respectively; they
-vanish at `γ = π / 2`, which is the phase simulated in `scripts/banik_figures.py`.
+This matches the symbolic check in `tests/test_symbolic.py`. The sign of `ε cos γ` is
+`+` in `mean_speed_sq` and `-` in `mean_height_sq`, the opposite of the paper's section
+2.2. Both terms are zero at `γ = π / 2`, the phase simulated in
+`scripts/banik_figures.py`.
 -/
 
 @[expose] public section
@@ -60,6 +65,44 @@ private theorem hasDerivAt_exp_neg_div (σ E : ℝ) :
 private theorem hasDerivAt_mul_const_id (c x : ℝ) :
     HasDerivAt (fun t : ℝ => c * t) c x := by
   simpa using (hasDerivAt_id' x).const_mul c
+
+/-! ### Energy–angle coordinates -/
+
+/-- `E` is the energy of a star at this height and velocity in a uniform halo. -/
+theorem energy_eq (ω E θ : ℝ) (hω : ω ≠ 0) (hE : 0 ≤ E) :
+    speed E θ ^ 2 / 2 + ω ^ 2 * height ω E θ ^ 2 / 2 = E := by
+  have hroot : Real.sqrt (2 * E) ^ 2 = 2 * E := Real.sq_sqrt (by linarith)
+  have hpyth := Real.sin_sq_add_cos_sq θ
+  unfold speed height
+  field_simp
+  linear_combination (Real.sin θ ^ 2 + Real.cos θ ^ 2) * hroot + 2 * E * hpyth
+
+private theorem hasDerivAt_sqrt_two_mul {E : ℝ} (hE : 0 < E) :
+    HasDerivAt (fun x : ℝ => Real.sqrt (2 * x)) (1 / Real.sqrt (2 * E)) E := by
+  have hne : 2 * E ≠ 0 := by positivity
+  refine ((hasDerivAt_mul_const_id 2 E).sqrt hne).congr_deriv ?_
+  field_simp
+
+/-- The Jacobian determinant of `(E, θ) ↦ (z, v)` is `-1 / ω`, so an area `dz dv` is
+`dE dθ / ω`. -/
+theorem jacobian_eq (ω E θ : ℝ) (hE : 0 < E) :
+    deriv (fun x => height ω x θ) E * deriv (speed E) θ -
+      deriv (height ω E) θ * deriv (fun x => speed x θ) E = -1 / ω := by
+  have hr : Real.sqrt (2 * E) ≠ 0 := (Real.sqrt_pos.mpr (by positivity)).ne'
+  have hzE : HasDerivAt (fun x => height ω x θ)
+      (1 / Real.sqrt (2 * E) / ω * Real.cos θ) E :=
+    ((hasDerivAt_sqrt_two_mul hE).div_const ω).mul_const _
+  have hvE : HasDerivAt (fun x => speed x θ) (-(1 / Real.sqrt (2 * E)) * Real.sin θ) E :=
+    (hasDerivAt_sqrt_two_mul hE).neg.mul_const _
+  have hzθ : HasDerivAt (height ω E) (Real.sqrt (2 * E) / ω * -Real.sin θ) θ :=
+    (Real.hasDerivAt_cos θ).const_mul _
+  have hvθ : HasDerivAt (speed E) (-Real.sqrt (2 * E) * Real.cos θ) θ :=
+    (Real.hasDerivAt_sin θ).const_mul _
+  rw [hzE.deriv, hvE.deriv, hzθ.deriv, hvθ.deriv]
+  have hcancel : 1 / Real.sqrt (2 * E) * Real.sqrt (2 * E) = 1 := one_div_mul_cancel hr
+  have hpyth := Real.sin_sq_add_cos_sq θ
+  linear_combination
+    (-(Real.sin θ ^ 2 + Real.cos θ ^ 2) / ω) * hcancel - 1 / ω * hpyth
 
 /-! ### Derivative form of `f1` -/
 
@@ -454,7 +497,7 @@ public theorem mean_height_sq (ω σ ε γ : ℝ) (hω : 0 < ω) (hσ : 0 < σ) 
     integral_mul_exp_Ioi hσ, integral_sq_mul_exp_Ioi hσ]
   field_simp [hω0, hσ0]
 
-/-- Height–velocity covariance `⟨z v⟩ = ε σ² sin γ / ω`. -/
+/-- Mean product of height and velocity `⟨z v⟩ = ε σ² sin γ / ω`. -/
 public theorem mean_height_speed (ω σ ε γ : ℝ) (hω : 0 < ω) (hσ : 0 < σ) :
     ∫ E in Set.Ioi (0 : ℝ),
       (∫ θ in (0 : ℝ)..2 * Real.pi,
