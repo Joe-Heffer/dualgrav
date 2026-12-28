@@ -58,6 +58,7 @@ nav:
       - Rigid motion proof: methods/rigid-motion.md
       - Pulsar detectability: methods/pulsar-detectability.md
       - Stage 1 design: methods/stage1-design.md
+      - Formal verification choice: methods/formal-verification.md
       - Claims and checks: methods/claims.md
   - Results:
       - Toy models: results/toy-models.md

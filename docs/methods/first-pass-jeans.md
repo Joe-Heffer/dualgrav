@@ -81,7 +81,16 @@ The lengths are not measured here, because the slice covers a narrow range of ra
 
 ### Different mean radii
 
-Gravity is stronger nearer the Galactic centre. If the two populations have different mean radii, they measure it in different places. The pull is taken to fall exponentially with radius on a length of 2.6 ± 0.5 kpc, that of the thin disc. Dark matter falls more slowly than this, so the effect may be slightly overstated. The mean radii use the same weights in height as the estimate.
+Gravity is stronger nearer the Galactic centre. If the two populations have different mean radii, they measure it in different places. The mean radii use the same weights in height as the estimate.
+
+The pull is the sum of two parts, in the shares of the toy potential. Each falls exponentially with radius on its own length.
+
+| Part | Length (kpc) | Reason |
+|---|---|---|
+| Disc | 2.6 ± 0.5 | That of the thin disc, as for the [number of stars](#tilt) |
+| Dark matter halo | 5.1 ± 1.0 | The local slope of density in an NFW halo with the scale radius of [McMillan (2017)](https://arxiv.org/abs/1608.00971), 19.0 ± 4.9 kpc. That error adds only 0.4 kpc. The rest allows for other shapes: 4.1 kpc if density falls as $R^{-2}$, and 5.8 if the pull is that of a sphere |
+
+The table also gives the difference in radius that is left after **matching**. Low-α stars are weighted so that their radii have the same distribution as those of high-α stars, in steps of 100 pc. High-α stars keep their weights, because they set the noise. High-α stars in a step with no low-α stars are left out.
 
 Both effects are compared with the pull of the toy potential, because the first-pass estimates are too noisy to divide by.
 
@@ -98,6 +107,8 @@ When the draft was reviewed, four more one-off checks were made on the +400 pc w
 The rotation to [the plane](sample.md#the-plane) was added to the heights, velocities and mock after all of these results had been seen. It corrects an error in the coordinates. [Its effect](../results/first-pass.md#tilt-of-the-plane) is small.
 
 The section on [effects left out](#effects-left-out) was also added after the result. Its choices were fixed before any radial velocity from the Galactic centre, cross term or mean radius had been calculated. The first-pass estimates, the vertical dispersions and a rough estimate of the tilt term with assumed dispersions had been seen.
+
+The two parts of the pull, and the matching of radii, were added after the size of the [radius effect](../results/first-pass.md#different-mean-radii) with a single length of 2.6 kpc had been seen. They were chosen before their own results were seen.
 
 ### Changed after the result
 

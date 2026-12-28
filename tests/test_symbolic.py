@@ -246,7 +246,8 @@ def test_least_squares_error_for_a_gaussian():
     ∂u/∂t = ∫ (v - u) r dv / ν. The integrands of the two sides are compared. Weights
     are exactly 1/f at every velocity, and the integral covers all velocities.
     """
-    number, mean = sp.symbols("nu u", positive=True)
+    number = sp.symbols("nu", positive=True)
+    mean = sp.symbols("u", real=True)
     rate = sp.Function("r")(v)
     f = number * sp.exp(-((v - mean) ** 2) / (2 * s**2)) / (s * sp.sqrt(2 * sp.pi))
     slope = sp.diff(f, v)

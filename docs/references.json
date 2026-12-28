@@ -800,6 +800,28 @@
     "DOI": "10.1093/mnras/stx1334"
   },
   {
+    "id": "arXiv:1608.00971",
+    "title": "The mass distribution and gravitational potential of the Milky Way",
+    "author": [
+      {
+        "family": "McMillan",
+        "given": "Paul J."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2016
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:1608.00971",
+    "URL": "https://arxiv.org/abs/1608.00971",
+    "DOI": "10.1093/mnras/stw2759"
+  },
+  {
     "id": "arXiv:1608.03338",
     "title": "Galactoseismology and the Local Density of Dark Matter",
     "author": [

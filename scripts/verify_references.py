@@ -21,17 +21,18 @@ def summary(source: dict) -> tuple:
 
 
 def fetch_source(doi: str) -> dict | None:
-    """Return the source record, or None if the DOI does not exist."""
+    """Return the source record, or None if the DOI does not exist.
+
+    A 404 is tried again like any other error, because doi.org can give one for
+    a DOI that exists.
+    """
     for attempt in range(1, ATTEMPTS + 1):
         try:
             return csl(doi)
-        except urllib.error.HTTPError as error:
-            if error.code == 404:
-                return None
+        except urllib.error.URLError as error:  # includes HTTPError
             if attempt == ATTEMPTS:
-                raise
-        except urllib.error.URLError:
-            if attempt == ATTEMPTS:
+                if isinstance(error, urllib.error.HTTPError) and error.code == 404:
+                    return None
                 raise
         time.sleep(10 * attempt)
     return None
