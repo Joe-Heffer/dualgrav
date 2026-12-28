@@ -11,7 +11,7 @@ import json
 import math
 import os
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 
 import numpy as np
@@ -245,12 +245,13 @@ def _run_all_configs(
         n_v=481,
         dz=2.0,
         dt=2.0 if quick else 1.0,
-        t_max=200.0 if quick else 600.0,
+        t_max=200.0 if quick else 1500.0,
         t_output=40.0,
     )
     n_particles = 15_000 if quick else 25_000
 
     unique_keys: list[ConfigKey] = []
+    durations: dict[ConfigKey, float] = {}
     for spec in train_specs:
         key: ConfigKey = (
             spec.gravity_model,
@@ -260,6 +261,7 @@ def _run_all_configs(
         )
         if key not in unique_keys:
             unique_keys.append(key)
+            durations[key] = spec.duration_myr
 
     unforced_keys = [k for k in unique_keys if k[0] == "fixed" and k[1] != "forcing"]
     cache = _run_fixed_unforced(unforced_keys, pot, fixed_grid)
@@ -271,6 +273,7 @@ def _run_all_configs(
         if quick and key[0] == "self_gravity" and key[1] not in ("steady", "breathing"):
             continue
         grid = changing_grid if key[0] == "fixed" else sg_grid
+        grid = replace(grid, t_max=min(grid.t_max, durations[key]))
         tasks.append((key, grid, n_particles))
 
     if tasks:
@@ -361,6 +364,53 @@ def _extract_records(
         for sig, vals in diseq_acc.items()
     }
     return records, diseq_by_sigma
+
+
+LATE_SELF_GRAVITY_MYR = 1200.0
+"""Self-gravity misses the limit on numerical error from this time."""
+
+
+def _summarise_late_times(
+    disturbed: list[dict[str, float | str]], threshold: float = 0.05
+) -> list[dict[str, object]]:
+    """Judge the test with, without and only from late self-gravity records.
+
+    The decision to run self-gravity past its limit on numerical error asks for this,
+    in docs/methods/stage1-design.md.
+    """
+    late = [
+        r["gravity"] == "self_gravity" and float(r["time_myr"]) >= LATE_SELF_GRAVITY_MYR
+        for r in disturbed
+    ]
+    chosen = {
+        "all": disturbed,
+        "without_late": [
+            r for r, is_late in zip(disturbed, late, strict=True) if not is_late
+        ],
+        "late_only": [r for r, is_late in zip(disturbed, late, strict=True) if is_late],
+    }
+    rows: list[dict[str, object]] = []
+    for name, records in chosen.items():
+        if not records:
+            continue
+        difference = np.array([float(r["diff_jeans_central"]) for r in records])
+        for population in ("cold", "hot"):
+            error = np.array([float(r[f"err_{population}"]) for r in records])
+            rows.append(
+                {
+                    "records": name,
+                    "population": population,
+                    "rms_error": float(np.sqrt(np.mean(error**2))),
+                    "rms_difference": float(np.sqrt(np.mean(difference**2))),
+                    "auc": _safe_auc(difference, error > 0.10),
+                    **asdict(
+                        detection_metrics(
+                            difference, error, threshold, error_cutoff=0.10
+                        )
+                    ),
+                }
+            )
+    return rows
 
 
 def _summarise_gradient_bins(
@@ -531,6 +581,7 @@ def run_training_design(quick: bool = False) -> dict[str, object]:
             "cold_gt_10pct": _safe_auc(ind, err_cold > 0.10),
             "hot_gt_10pct": _safe_auc(ind, err_hot > 0.10),
         },
+        "late_self_gravity": _summarise_late_times(disturbed),
         "gradient_bins": _summarise_gradient_bins(grads_all, err_cold, err_hot),
         "detection_cold": [
             asdict(detection_metrics(ind, err_cold, thr, error_cutoff=0.10))
@@ -588,6 +639,12 @@ def _print_summary(result: dict[str, object]) -> None:
         f"ROC AUC (|e|>10%): cold={float(auc['cold_gt_10pct']):.3f} "
         f"hot={float(auc['hot_gt_10pct']):.3f}"
     )
+
+    late_rows = result["late_self_gravity"]
+    if isinstance(late_rows, list):
+        print("\nSelf-gravity from 1,200 Myr, with, without and alone (train only):")
+        for row in late_rows:
+            print(f"  {row}")
 
     gbins = result["gradient_bins"]
     if isinstance(gbins, list):
