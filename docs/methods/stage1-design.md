@@ -176,6 +176,14 @@ For the 25 km/s population, Model 8’s sampling error at `N = 35k` is **7.5%**,
 
 ## Model 3 and Model 9 population selection rule
 
+**The project owner approved this rule on 28 December 2026 ([#167](https://github.com/Joe-Heffer/dualgrav/issues/167)).**
+
+* **Rule:** `population_error_budget()` and `choose_baseline_population()` in `src/dualgrav/calibration.py` select the baseline population for Models 3 and 9.
+* **Nominal assumptions:** `tilt_fraction = 0.30` and `selection_slope_per_10kms = 0.02`, which selects **19 km/s** on the 66-run training set.
+* **Fixed reference:** Always report the fixed **25 km/s** population beside the chosen baseline.
+* **Stage 3 re-run:** Re-run the selection with measured tilt and selection estimates once Stage 3 provides them.
+* **What had been seen:** The 66-run training set results on this page (including the move from 16 to 19 km/s after stronger kicks were added). No held-out run has been executed.
+
 `population_error_budget()` combines four fractional error terms in quadrature at 400 pc (`N = 35,000` stars):
 
 * **Disequilibrium RMS** measured from the disturbed training runs: 4.34% (12 km/s), 2.42% (16 km/s), 1.64% (19 km/s), 1.30% (21 km/s), 0.89% (25 km/s), 0.34% (37 km/s).
