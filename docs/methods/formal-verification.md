@@ -4,7 +4,7 @@ This page records why `dualgrav` keeps Lean 4 with Mathlib for formal proofs, al
 
 ## Criteria
 
-The project compares options against six criteria, ordered by relevance to the main paper (Stages 0 and 1):
+The project compares options against six criteria, ordered by relevance to the main paper (theory, simulation calibration and real Gaia analysis):
 
 * **Mathematical coverage.** Real analysis, measure theory, Bochner integration, differentiation under the integral sign and linear algebra for the one-dimensional Boltzmann, Jeans and rigid-motion derivations.
 * **Proof ergonomics and automation.** Effort to write, update and read proofs.
@@ -33,7 +33,7 @@ Reasons:
 * The six existing Lean modules already compile with `warningAsError = true`, pass `leanchecker` and pass `axiom-audit` in CI using only `propext`, `Classical.choice` and `Quot.sound`.
 * Mathlib covers the exact analysis machinery needed here (for example `integral_mul_deriv_eq_deriv_mul_of_integrable`, `HasDerivAt` under the integral and `measurePreserving_sub_right`) in a single pinned dependency.
 * The main remaining verification gap is human review of formal statements against written claims (see [#96](https://github.com/Joe-Heffer/dualgrav/issues/96) and [#139](https://github.com/Joe-Heffer/dualgrav/issues/139)). Switching proof assistants would not close that gap.
-* Migrating existing proofs would spend time that the project reserves for Stages 0 and 1 (see [Purpose](../project/question.md#purpose)).
+* Migrating existing proofs would spend time that the project reserves for simulation calibration and real Gaia data analysis (see [Purpose](../project/question.md#purpose)).
 
 Reconsider this choice only if a future claim needs analysis or PDE machinery that becomes impractical in Mathlib, or if Lean/Mathlib upgrades impose sustained maintenance costs that outweigh the value of formal proofs.
 
