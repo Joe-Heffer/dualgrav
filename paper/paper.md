@@ -460,7 +460,7 @@ against two-population `jeans_central`:
 
 To calibrate detection rates, false-positive rates and conditional error
 envelopes without overfitting, `dualgrav.calibration` defines a deterministic
-**144-run one-dimensional catalogue** (**66 training**, **78 held-out**). Runs
+**153-run one-dimensional catalogue** (**66 training**, **87 held-out**). Runs
 are split strictly at the run level with disjoint parameters and random seeds.
 **Held-out runs have not been executed.** They stay locked behind a runtime
 guard until a dated release fixes the design (issue #168).
@@ -730,7 +730,7 @@ main limitations are:
   halo.
 * **Open simulation and calibration steps.** Self-gravity results
   from $1{,}200$ to $1{,}500$ Myr miss our limit on numerical error after a
-  breathing kick. The 78 one-dimensional held-out runs stay locked until a dated
+  breathing kick. The 87 one-dimensional held-out runs stay locked until a dated
   release fixes the design (issue #168). Three-dimensional held-out simulations
   have not yet been run.
 * **Incomplete verification review.** Formal Lean 4 proofs and SymPy checks

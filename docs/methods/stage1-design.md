@@ -10,7 +10,7 @@ This page defines the calibration metrics, the baseline-population selection rul
 
 | Choice | Value | Reasons |
 |---|---|---|
-| Runs | 66 training and 78 held-out | [Catalogue choices](#catalogue-choices-and-rejected-alternatives-94) |
+| Runs | 66 training and 87 held-out | [Catalogue choices](#catalogue-choices-and-rejected-alternatives-94) |
 | Length with self-gravity | 1,500 Myr, or 600 Myr with a spiral force | [Conditions](#running-self-gravity-to-1500-myr) |
 | Primary pair | 16 and 21 km/s | [Why this pair](#why-16-and-21-kms) |
 | Models 3 and 9 | 19 km/s at 400 pc and 21 km/s at 800 pc, with 25 km/s reported beside them | [Selection rule](#model-3-and-model-9-population-selection-rule) |
@@ -18,7 +18,6 @@ This page defines the calibration metrics, the baseline-population selection rul
 
 **Left to do before the `v0.2.0` release.** The release freezes the scripts, and the held-out runs are made once.
 
-* **Decide whether the held-out split has enough strong kicks.** With model 9 at 21 km/s at 800 pc, about [28 cases above 10%](#extra-held-out-kicks) are expected, and the detection test needs 30. It may well be inconclusive
 * **Try the held-out settings with the [model 8 windows](#comparison-with-model-8) and the [other reports](#other-reports-beside-the-decision).** Both have been run at coarse settings only
 * **Finish the human checks** in [#168](https://github.com/Joe-Heffer/dualgrav/issues/168)
 
@@ -65,10 +64,11 @@ A fifth revision, on 28 December 2026, chose models 3 and 9 at each height:
 * **What changed.** Model 9 had been the 19 km/s population at both heights. It is now 19 km/s at 400 pc and 21 km/s at 800 pc, and so is model 3. The project owner approved this. It follows the [selection rule](#model-3-and-model-9-population-selection-rule), with the assumptions approved before it was applied at 800 pc
 * **What had been seen.** Every training score on this page with 19 km/s. A quick check of fixed-potential training kicks up to 600 Myr had shown that both scores of the primary pair would fall, and that fewer than 30 cases would be above 10%
 * **What it did to the verdicts.** Detection for all three pairs went from fail to inconclusive in training. Error reduction still fails for the primary pair
+* **Three more breathing kicks were then added to the held-out split,** because the choice at 800 pc left too few cases above 10%. The details are [below](#extra-held-out-kicks)
 
 ## 1D run catalogue (`#94`)
 
-`build_stage1_1d_design()` defines **144** deterministic run specifications (**66 train**, **78 held-out**), separated at the run level (never splitting snapshots of the same run across sets) with disjoint non-zero disturbance parameters (the steady runs are identical in both) and disjoint seed ranges (`train`: 1000–1999; `held_out`: 2000–2999).
+`build_stage1_1d_design()` defines **153** deterministic run specifications (**66 train**, **87 held-out**), separated at the run level (never splitting snapshots of the same run across sets) with disjoint non-zero disturbance parameters (the steady runs are identical in both) and disjoint seed ranges (`train`: 1000–1999; `held_out`: 2000–2999).
 
 Every run evaluates three population pairs `(12, 25)`, `(16, 21)` and `(19, 37)` km/s at signed heights `±400` and `±800` pc (averaged antisymmetrically over north and south for Model 9 comparisons).
 
@@ -76,7 +76,7 @@ Every run evaluates three population pairs `(12, 25)`, `(16, 21)` and `(19, 37)`
 |---|---|---|---|---|
 | Fixed `DiscHaloPotential` | Steady | amplitude `0` | amplitude `0` | 1,500 |
 | Fixed | Uniform kick | `2.0, 4.0` km/s | `1.5, 3.5, 5.0` km/s | 1,500 |
-| Fixed | Breathing kick | `1.5, 3.0, 5.0, 6.0, 8.0, 10.0` km/s | `1.0, 2.5, 4.0, 5.5, 7.0, 8.5, 9.0` km/s | 1,500 |
+| Fixed | Breathing kick | `1.5, 3.0, 5.0, 6.0, 8.0, 10.0` km/s | `1.0, 2.5, 4.0, 5.5, 6.5, 7.0, 7.5, 8.5, 9.0, 9.5` km/s | 1,500 |
 | Fixed | Mixed kick | `2.0, 4.0, 6.0, 8.0, 10.0` km/s | `1.5, 3.0, 5.0, 7.0, 8.5, 9.0, 9.5` km/s | 1,500 |
 | Fixed | Spiral forcing (`0.10 × F_disc`) | periods `150, 300, 600` Myr | periods `100, 200, 450` Myr | 1,500 |
 | Self-gravity | Steady | amplitude `0` | amplitude `0` | 1,500 |
@@ -91,7 +91,7 @@ The training script uses coarse settings. The held-out script uses `HELD_OUT_SET
 
 ### Catalogue choices and rejected alternatives (`#94`)
 
-The catalogue is fixed at the 144 runs above, and no more are added before the held-out runs. These choices were written down after the training results on this page had been seen. No held-out run has been made.
+The catalogue is fixed at the 153 runs above, and no more are added before the held-out runs. These choices were written down after the training results on this page had been seen. No held-out run has been made.
 
 **Choices kept:**
 
@@ -103,11 +103,11 @@ The catalogue is fixed at the 144 runs above, and no more are added before the h
 
 * **Kicks above 10 km/s.** A 5 km/s breathing kick [starts at 10 km/s/kpc](../results/early-checks.md), so a 10 km/s one starts at about 20, far above the limit. In the 12 km/s population it is still above 8 at 180 Myr. Stronger kicks would also move further from the convergence checks, and 10 km/s is already close to the dispersion of that population
 * **Times before 100 Myr.** Estimates of the age of the Milky Way’s disturbance [run from about 300 Myr to 1.2 Gyr](../study/data.md#precision-needed). Earlier snapshots would add large errors from a disturbance younger than the evidence suggests
-* **A spiral force of 20% of the disc’s pull.** The [review of spiral arms](../literature/spiral-arms.md#should-our-disturbance-choices-change) suggested this as an option, because 10% is about half the Local Arm’s estimated strength. The study design matches the force to observed breathing instead. At 10%, the fixed-potential run with a 150 Myr period already reaches 1.5 to 1.6 km/s/kpc, inside the range of Ghosh et al. The slower ones reach only 0.3 to 0.6, so a stronger slow force is not ruled out. It is left for a later test. The one late change to the catalogue, the [extra held-out kicks](#extra-held-out-kicks), was limited to what the detection rule needs
+* **A spiral force of 20% of the disc’s pull.** The [review of spiral arms](../literature/spiral-arms.md#should-our-disturbance-choices-change) suggested this as an option, because 10% is about half the Local Arm’s estimated strength. The study design matches the force to observed breathing instead. At 10%, the fixed-potential run with a 150 Myr period already reaches 1.5 to 1.6 km/s/kpc, inside the range of Ghosh et al. The slower ones reach only 0.3 to 0.6, so a stronger slow force is not ruled out. It is left for a later test. The late changes to the catalogue, the [extra held-out kicks](#extra-held-out-kicks), were limited to what the detection rule needs
 
 **What this leaves uncovered:**
 
-* **The primary pair has no training case above 5 km/s/kpc.** The gradient is measured in the colder population of each pair. All 14 cases from 5 to 8 belong to the 12 and 25 km/s pair, and come from 3 kicks. The largest gradient for the primary pair is 3.6. The strongest held-out breathing kick is weaker, at 9 km/s against 10, so that bin will probably be empty there too. Stage 1 could then say nothing about the primary pair at 5 to 8 km/s/kpc, not even the largest error
+* **The primary pair has no training case above 5 km/s/kpc.** The gradient is measured in the colder population of each pair. All 14 cases from 5 to 8 belong to the 12 and 25 km/s pair, and come from 3 kicks. The largest gradient for the primary pair is 3.6. The strongest held-out breathing kick is weaker, at 9.5 km/s against 10, so that bin will probably be empty there too. Stage 1 could then say nothing about the primary pair at 5 to 8 km/s/kpc, not even the largest error
 * **The held-out detection test may still be inconclusive.** The [extra kicks](#extra-held-out-kicks) make this less likely. The estimate behind them is rough, because snapshots of one run are not independent
 * **No spiral-force run tests detection.** Their largest model 9 error in training is 6.1%, below the 10% that counts
 * **Old disturbances with both self-gravity and a spiral force** are not covered after 600 Myr
@@ -129,15 +129,17 @@ Cases of the primary pair with a model 9 error above 10%, in training, with 19 k
 
 Straight lines between these counts suggest about 22 held-out cases from the three earlier kicks, and about 43 from all seven.
 
-**This estimate is now lower.** With model 9 at [21 km/s at 800 pc](#model-3-and-model-9-population-selection-rule), training has 25 such cases, from 5 kicks. Breathing gives 2, 5, 8 and 9, and mixed gives 1 at 10 km/s. The same straight lines suggest about 28 held-out cases, against the 30 that the test needs. No kick has been added since.
+**This estimate is now lower.** With model 9 at [21 km/s at 800 pc](#model-3-and-model-9-population-selection-rule), training has 25 such cases, from 5 kicks. Breathing gives 2, 5, 8 and 9, and mixed gives 1 at 10 km/s. The same straight lines suggest about 28 held-out cases, against the 30 that the test needs.
 
-**What had been seen.** All the training results on this page. No held-out run had been made. The strengths were chosen to lie between training values, without repeating one, and to stay below 10 km/s.
+**Three more kicks were added for this reason.** The project owner decided this on 28 December 2026. They are breathing kicks of 6.5, 7.5 and 9.5 km/s in the fixed potential, which take the split from 78 to 87 runs. The same straight lines now suggest about 50 cases, from ten strong kicks. Breathing was chosen because it gives far more such cases than mixed kicks do. The training split is again unchanged.
+
+**What had been seen.** Both times, all the training results on this page. No held-out run had been made. The strengths were chosen to lie between training values, without repeating one, and to stay below 10 km/s.
 
 **What to keep in mind:**
 
 * **The strengths were not chosen blind.** They were chosen to give the detection test enough cases, and not to make it pass. The primary pair fails that test in training
-* **They change the mix of disturbances.** Strong kicks now have more weight in every score that pools the held-out runs, including the error reduction. The share of cases above 10% does not estimate how common such errors are in the Galaxy
-* **Some strengths are close together,** such as 8.5 and 9 km/s. They count as separate disturbances under the rule, but give similar results
+* **They change the mix of disturbances.** Strong kicks, and breathing above all, now have more weight in every score that pools the held-out runs, including the error reduction. The share of cases above 10% does not estimate how common such errors are in the Galaxy
+* **Some strengths are close together,** such as 7 and 7.5 km/s, or 8.5, 9 and 9.5. They count as separate disturbances under the rule, but give similar results
 
 ### Running self-gravity to 1,500 Myr
 
@@ -496,7 +498,7 @@ None of the thresholds (`#89`, `#122`) was chosen blind. The [disclosure](#discl
 * **The 80% detection rate and the margin over model 8.** These are judgements. No source is known for them
 * **Model 8 is judged in 3D.** The 1D comparison is reported but decides nothing. In 1D, populations that start as functions of the same energy [give the same pointwise estimates](uniqueness.md), so it tests little more than velocity weighting
 * **The minimum case count.** At 30 cases and 80% detection, the 95% Wilson interval is 0.63 to 0.90, so a pass does not show that the rate is above 80%. Snapshots of one run are not independent, so the interval is too narrow. The 5-disturbance rule limits this, and is a judgement
-* **Close to the minimum.** The primary pair has 25 training cases above 10%, from 5 disturbances. The held-out split has [extra kicks](#extra-held-out-kicks), but may still have fewer than 30, which would make its test inconclusive
+* **Close to the minimum.** The primary pair has 25 training cases above 10%, from 5 disturbances. The held-out split has [extra kicks](#extra-held-out-kicks), which should take it above 30. The estimate is rough
 * **Models 3 and 9.** See the [selection rule](#model-3-and-model-9-population-selection-rule)
 
 ### Changing a choice
