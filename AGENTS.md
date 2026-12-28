@@ -12,10 +12,9 @@ The research is defined by `docs/project/question.md`, `docs/project/theory.md` 
 
 ```sh
 uv sync
-uv run ruff check .
-uv run ruff format --check .
-uv run mypy
-uv run pytest
+uv run pre-commit install
+uv run python scripts/check.py
+uv run python scripts/check.py --full
 uv run python scripts/toy_reference_table.py
 uv run python scripts/self_gravity_table.py
 uv run python scripts/convergence_table.py
@@ -36,6 +35,14 @@ uv run python scripts/verify_references.py
 uv run --group docs mkdocs build --strict
 ```
 
+`scripts/check.py` takes under a minute and runs the lint, format, type, layer and dependency checks, and the repository tests. `--full` adds every test, coverage and the site build. Run it before you push. The pre-push hook runs every test, which takes a few minutes, so allow a long timeout for `git push`.
+
+## Checks on your work
+
+* When a check fails, fix the cause. Do not add `noqa`, `type: ignore`, `skip` or `xfail`, lower the coverage floor or widen an ignore list to get past it
+* The hooks in `.claude/` are described in `docs/code/contributing.md`. Do not work around them through the shell
+* Each module in `src/dualgrav/` has a layer in `[tool.importlinter]` in `pyproject.toml`. Give a new module one
+
 ## Layout
 
 * `src/dualgrav/units.py`: constants and conversions
@@ -55,7 +62,8 @@ uv run --group docs mkdocs build --strict
 * `src/dualgrav/metrics.py`: RMS errors in time windows
 * `src/dualgrav/mixing.py`: orbital frequencies, phase winding and envelope decay
 * `src/dualgrav/provenance.py`: run metadata
-* `scripts/`: runs that write to `results/`
+* `scripts/`: runs that write to `results/`, and `check.py`, which runs the checks
+* `.claude/`: hooks that check a coding agent’s work
 * `docs_hooks/`: draws the figures when the site is built
 * `docs/literature/`: summaries of key papers, one per file, indexed in `README.md`. Read the summary before relying on a paper
 * `archive/`: original scripts. Never change them

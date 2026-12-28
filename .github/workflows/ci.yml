@@ -2,14 +2,12 @@ name: CI
 
 # Pushes to other branches are checked through their pull request, so that each
 # commit runs once. Only files that no check reads are ignored. Markdown is not
-# ignored, because a test checks its citations.
+# ignored, because a test checks its citations. Workflows are not ignored,
+# because actionlint and zizmor check them.
 on:
   push:
     branches: [main]
     paths-ignore: &unchecked
-      - .github/workflows/docs.yml
-      - .github/workflows/lean.yml
-      - .github/workflows/references.yml
       - CITATION.cff
       - LICENSE
       - docs/images/*.png
@@ -29,6 +27,20 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+      - run: uv sync --locked
+      # The same hooks as a local commit. CI on main is not a commit to main.
+      - run: uv run pre-commit run --all-files --show-diff-on-failure
+        env:
+          SKIP: not-on-main
+
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -40,9 +52,8 @@ jobs:
       UV_PYTHON: ${{ matrix.python-version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
       - run: uv sync --locked
-      - run: uv run ruff check .
-      - run: uv run ruff format --check .
-      - run: uv run mypy
-      - run: uv run pytest
+      - run: uv run pytest -n auto --cov

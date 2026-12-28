@@ -237,9 +237,11 @@ def draw_selection_steps(ax: Axes) -> None:
         f"Galactic longitude {LONGITUDE_DEG[0]:.0f}° to {LONGITUDE_DEG[1]:.0f}°",
         f"{inner} to {outer:.0f} kpc away, {low:.0f} to {high:,.0f} pc from the plane",
         f"Primary red clump stars (Yu and Chen, Tier {TIER})",
-        f"G_RVS below {G_RVS_LIMIT}, parallax error below "
-        f"{PARALLAX_ERROR_LIMIT_PERCENT}%,\nRUWE below {RUWE_LIMIT}, "
-        "valid radial velocity",
+        (
+            f"G_RVS below {G_RVS_LIMIT}, parallax error below "
+            f"{PARALLAX_ERROR_LIMIT_PERCENT}%,\nRUWE below {RUWE_LIMIT}, "
+            "valid radial velocity"
+        ),
         "Split by [α/M] from AspGap",
     )
     centred: dict[str, Any] = {"ha": "center", "va": "center"}

@@ -160,11 +160,12 @@ This draws the diagrams of the method. If the [selected stars](#sample-of-real-s
 ## Checks
 
 ```sh
-uv run ruff check .
-uv run ruff format --check .
-uv run mypy
-uv run pytest
+uv run pre-commit install
+uv run python scripts/check.py
+uv run python scripts/check.py --full
 ```
+
+The second command takes under a minute. The third runs every test, measures coverage and builds this site. The [list of checks](contributing.md#automated-checks) says what each one does.
 
 ## Preview this site
 

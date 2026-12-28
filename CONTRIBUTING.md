@@ -13,19 +13,16 @@ Questions, bug reports and corrections are welcome. So are small fixes to the co
 
 Set up the project as described in [getting started](docs/code/getting-started.md). Work on a branch and open a pull request against `main`.
 
-Run these checks before you open it:
+Install the git hooks once. They check each commit, and run the tests before a push:
 
 ```sh
-uv run ruff check .
-uv run ruff format --check .
-uv run mypy
-uv run pytest
+uv run pre-commit install
 ```
 
-If you change the documentation, also run:
+Before you open a pull request, run every test and build the site:
 
 ```sh
-uv run --group docs mkdocs build --strict
+uv run python scripts/check.py --full
 ```
 
 ## Code and writing

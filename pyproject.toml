@@ -19,11 +19,19 @@ Issues = "https://github.com/Joe-Heffer/dualgrav/issues"
 
 [dependency-groups]
 dev = [
+    "actionlint-py>=1.7.12.25",
+    "deptry>=0.25.1",
     "hypothesis>=6.100",
+    "import-linter>=2.18",
     "mypy>=2.5.0",
+    "pre-commit>=4.7.0",
+    "pre-commit-hooks>=6.0.0",
     "pytest>=8",
+    "pytest-cov>=7.1.0",
+    "pytest-xdist>=3.9.0",
     "ruff>=0.12",
     "sympy>=1.13",
+    "zizmor>=1.33.1",
 ]
 docs = [
     "mkdocs>=1.6,<2",
@@ -40,23 +48,51 @@ line-length = 88
 extend-exclude = ["archive", "context"]
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "B", "UP", "D", "NPY", "PT", "RUF"]
+select = [
+    "A", "B", "BLE", "C4", "C90", "D", "DTZ", "E", "ERA", "F", "FLY", "FURB",
+    "I", "ISC", "NPY", "PERF", "PGH", "PIE", "PL", "PT", "PTH", "RET", "RUF",
+    "S", "SIM", "T10", "TID", "UP", "W",
+]
 # Physics notation in docstrings uses characters such as σ and ν.
-ignore = ["RUF001", "RUF002", "RUF003"]
+# Physics functions take many parameters, and use numbers with no useful name.
+ignore = [
+    "PLR0913",
+    "PLR0917",
+    "PLR2004",
+    "RUF001",
+    "RUF002",
+    "RUF003",
+]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
 
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["D103"]
+# S603 and S607: the tests and checks run git and uv from the path on purpose.
+"tests/*" = ["D103", "S101", "S603", "S607"]
+".claude/hooks/*" = ["S603", "S607"]
+"scripts/check.py" = ["S603"]
+# Each fetches a fixed https address. The XML is the reply from arXiv.
+"scripts/fetch_development_slice.py" = ["S310"]
+"scripts/update_references.py" = ["S310", "S314"]
+# Runs git from the path, with fixed arguments, to record the commit.
+"src/dualgrav/provenance.py" = ["S603", "S607"]
+# The hook keeps the output folder between MkDocs events.
+"docs_hooks/figures.py" = ["PLW0603", "S603"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 12
 
 # Checks src/, scripts/ and docs_hooks/. It finds interface mistakes, not wrong units or physics.
 [tool.mypy]
-files = ["src", "scripts", "docs_hooks"]
+files = ["src", "scripts", "docs_hooks", ".claude/hooks"]
 mypy_path = ["scripts"]
 check_untyped_defs = true
 warn_unused_ignores = true
 warn_redundant_casts = true
+strict_equality = true
+disallow_incomplete_defs = true
+enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool"]
 
 [[tool.mypy.overrides]]
 module = ["mkdocs", "mkdocs.*", "scipy.*", "zero_point"]
@@ -66,3 +102,62 @@ ignore_missing_imports = true
 testpaths = ["tests"]
 addopts = "-ra --strict-markers --strict-config"
 filterwarnings = ["error"]
+
+[tool.coverage.run]
+source = ["dualgrav"]
+branch = true
+
+# Measured at 97% when the floor was set.
+[tool.coverage.report]
+fail_under = 95
+show_missing = true
+skip_covered = true
+
+# Each layer may import only from the layers below it. A "|" separates modules
+# that may not import each other. A new module must be given a layer.
+[tool.importlinter]
+root_package = "dualgrav"
+
+[[tool.importlinter.contracts]]
+name = "Package layers"
+type = "layers"
+containers = ["dualgrav"]
+exhaustive = true
+layers = [
+    "counts | fullheight | tilt | mixing | mock | selfgravity",
+    "estimators | sample",
+    "simulation",
+    "disturbances | dynamics | populations",
+    "potentials | kinematics",
+    "units | metrics | provenance",
+]
+
+[tool.deptry]
+# Scripts import each other by file name.
+known_first_party = [
+    "dualgrav",
+    "animation_data",
+    "audit_counts",
+    "check",
+    "convergence_table",
+    "explain_figures",
+    "fetch_development_slice",
+    "first_pass_jeans",
+    "forcing_search",
+    "forcing_table",
+    "full_height_table",
+    "late_convergence",
+    "make_mock",
+    "select_first_pass_sample",
+    "self_gravity_figure",
+    "self_gravity_table",
+    "tilt_table",
+    "toy_reference_table",
+    "update_references",
+    "verify_references",
+]
+extend_exclude = ["archive", "context"]
+
+# The site hook runs inside MkDocs, which is installed for docs builds only.
+[tool.deptry.per_rule_ignores]
+DEP004 = ["mkdocs"]

@@ -1,0 +1,113 @@
+# Every hook runs a tool that uv.lock pins, so that versions match CI and there
+# is no second list of versions to update. Tests are left to pytest.
+default_install_hook_types: [pre-commit, pre-push]
+default_stages: [pre-commit]
+
+repos:
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff check
+        entry: uv run --locked ruff check --force-exclude
+        language: system
+        types: [python]
+      - id: ruff-format
+        name: ruff format
+        entry: uv run --locked ruff format --force-exclude
+        language: system
+        types: [python]
+      - id: mypy
+        name: mypy
+        entry: uv run --locked mypy
+        language: system
+        files: \.py$|^pyproject\.toml$
+        pass_filenames: false
+      - id: import-layers
+        name: package layers (import-linter)
+        entry: uv run --locked lint-imports
+        language: system
+        files: ^src/|^pyproject\.toml$
+        pass_filenames: false
+      - id: deptry
+        name: declared dependencies (deptry)
+        entry: uv run --locked deptry .
+        language: system
+        files: \.py$|^pyproject\.toml$
+        pass_filenames: false
+      - id: uv-lock
+        name: uv.lock is up to date
+        entry: uv lock --check
+        language: system
+        files: ^(pyproject\.toml|uv\.lock)$
+        pass_filenames: false
+      - id: actionlint
+        name: actionlint
+        entry: uv run --locked actionlint
+        language: system
+        files: ^\.github/workflows/
+        pass_filenames: false
+      - id: zizmor
+        name: workflow security (zizmor)
+        entry: uv run --locked zizmor --offline
+        language: system
+        files: ^\.github/workflows/
+      - id: merge-conflict
+        name: no merge conflict markers
+        entry: uv run --locked check-merge-conflict
+        language: system
+        types: [text]
+      - id: private-key
+        name: no private keys
+        entry: uv run --locked detect-private-key
+        language: system
+        types: [text]
+      - id: large-files
+        name: no large files
+        entry: uv run --locked check-added-large-files --maxkb=500
+        language: system
+        exclude: ^uv\.lock$
+      - id: syntax-yaml
+        name: valid YAML
+        entry: uv run --locked check-yaml --unsafe
+        language: system
+        types: [yaml]
+      - id: syntax-toml
+        name: valid TOML
+        entry: uv run --locked check-toml
+        language: system
+        types: [toml]
+      - id: syntax-json
+        name: valid JSON
+        entry: uv run --locked check-json
+        language: system
+        types: [json]
+      - id: end-of-file
+        name: files end with one newline
+        entry: uv run --locked end-of-file-fixer
+        language: system
+        types: [text]
+        exclude: ^(archive|docs/images)/
+      - id: trailing-whitespace
+        name: no trailing whitespace
+        entry: uv run --locked trailing-whitespace-fixer --markdown-linebreak-ext=md
+        language: system
+        types: [text]
+        exclude: ^archive/
+      - id: forbidden-files
+        name: no PDFs, survey data, results or context
+        entry: PDFs, survey data, generated results and context/ are never committed
+        language: fail
+        files: \.(pdf|fits|hdf5|h5|npz|npy|parquet|vot|ecsv)$|^context/|^(data|results)/(?!README\.md$)
+      - id: not-on-main
+        name: not committing on main
+        entry: uv run --locked no-commit-to-branch --branch main
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: pytest
+        name: full test suite
+        entry: uv run --locked pytest -n auto
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]

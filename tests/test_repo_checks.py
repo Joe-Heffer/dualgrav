@@ -11,6 +11,7 @@ import json
 import re
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -77,7 +78,9 @@ def test_lean_root_imports_every_module():
     """
     root_text = (ROOT / "lean" / "Dualgrav.lean").read_text(encoding="utf-8")
     imported = set(
-        re.findall(r"^\s*(?:public\s+)?import\s+(Dualgrav\.\w+)", root_text, re.M)
+        re.findall(
+            r"^\s*(?:public\s+)?import\s+(Dualgrav\.\w+)", root_text, re.MULTILINE
+        )
     )
     modules = {
         f"Dualgrav.{path.stem}" for path in (ROOT / "lean" / "Dualgrav").glob("*.lean")
@@ -95,8 +98,10 @@ def test_lean_files_have_no_sorry_or_custom_axioms():
     hits = []
     for path in sorted((ROOT / "lean" / "Dualgrav").glob("*.lean")):
         cleaned = _strip_lean_comments_and_strings(path.read_text(encoding="utf-8"))
-        for match in forbidden.finditer(cleaned):
-            hits.append(f"{path.relative_to(ROOT)}: {match.group(0)}")
+        hits.extend(
+            f"{path.relative_to(ROOT)}: {match.group(0)}"
+            for match in forbidden.finditer(cleaned)
+        )
     assert hits == []
 
 
@@ -134,7 +139,7 @@ def test_every_doc_page_is_in_mkdocs_nav():
 def test_every_package_module_is_in_code_reference():
     """Every module in src/dualgrav/ appears in docs/code/reference.md."""
     reference = (ROOT / "docs" / "code" / "reference.md").read_text(encoding="utf-8")
-    documented = set(re.findall(r"^:::\s+dualgrav\.(\w+)", reference, re.M))
+    documented = set(re.findall(r"^:::\s+dualgrav\.(\w+)", reference, re.MULTILINE))
     actual = {
         path.stem
         for path in (ROOT / "src" / "dualgrav").glob("*.py")
@@ -152,14 +157,15 @@ def test_claims_referenced_files_exist():
     missing = []
     for token in re.findall(r"`([^`]+)`", text):
         if token.startswith(("tests/", "lean/", "src/", "scripts/", "docs/")):
-            if not (ROOT / token).exists():
-                missing.append(token)
+            path = token
         elif re.fullmatch(r"test_\w+\.py", token):
-            if not (ROOT / "tests" / token).exists():
-                missing.append(f"tests/{token}")
+            path = f"tests/{token}"
         elif token.endswith(".py") and "/" not in token:
-            if not (ROOT / "src" / "dualgrav" / token).exists():
-                missing.append(f"src/dualgrav/{token}")
+            path = f"src/dualgrav/{token}"
+        else:
+            continue
+        if not (ROOT / path).exists():
+            missing.append(path)
     assert missing == []
 
 
@@ -251,3 +257,35 @@ def test_scripts_compile_and_cli_help_works():
             assert run.returncode == 0, (
                 f"{script.name} --help failed ({run.returncode}): {run.stderr}"
             )
+
+
+# Each silenced warning or skipped test, by file. Adding one needs a change
+# here, so that it shows up in review. Say why next to the suppression itself.
+ALLOWED_SUPPRESSIONS: dict[str, int] = {
+    "tests/test_repo_checks.py": 1,
+    "tests/test_selfgravity.py": 1,
+}
+SUPPRESSION = re.compile(
+    r"#\s*(?:noqa|type:\s*ignore|pragma:\s*no\s+cover)"
+    r"|pytest\.(?:mark\.)?(?:skip|skipif|xfail|importorskip)\b"
+)
+
+
+def test_no_new_suppressions_or_skipped_tests():
+    """Checks are not silenced to make them pass."""
+    found = {}
+    for folder in ("src", "scripts", "tests", "docs_hooks", ".claude"):
+        for path in sorted((ROOT / folder).rglob("*.py")):
+            count = len(SUPPRESSION.findall(path.read_text(encoding="utf-8")))
+            if count:
+                found[path.relative_to(ROOT).as_posix()] = count
+    assert found == ALLOWED_SUPPRESSIONS
+
+
+def test_runtime_dependencies_are_the_agreed_four():
+    """A new runtime dependency needs agreement first. See AGENTS.md."""
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    names = {
+        re.split(r"[<>=!~\[ ]", item)[0] for item in project["project"]["dependencies"]
+    }
+    assert names == {"gaiadr3-zeropoint", "matplotlib", "numpy", "scipy"}

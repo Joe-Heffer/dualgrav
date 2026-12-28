@@ -24,3 +24,8 @@ __pycache__/
 
 # Hypothesis
 .hypothesis/
+
+# Test coverage and import-linter
+.coverage
+.coverage.*
+.import_linter_cache/
