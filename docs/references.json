@@ -276,6 +276,228 @@
     "DOI": "10.1093/mnras/stu396"
   },
   {
+    "id": "arXiv:1405.1032",
+    "title": "The APOGEE red-clump catalog: Precise distances, velocities, and high-resolution elemental abundances over a large area of the Milky Way's disk",
+    "author": [
+      {
+        "family": "Bovy",
+        "given": "Jo"
+      },
+      {
+        "family": "Nidever",
+        "given": "David L."
+      },
+      {
+        "family": "Rix",
+        "given": "Hans-Walter"
+      },
+      {
+        "family": "Girardi",
+        "given": "Léo"
+      },
+      {
+        "family": "Zasowski",
+        "given": "Gail"
+      },
+      {
+        "family": "Chojnowski",
+        "given": "S. Drew"
+      },
+      {
+        "family": "Holtzman",
+        "given": "Jon"
+      },
+      {
+        "family": "Epstein",
+        "given": "Courtney"
+      },
+      {
+        "family": "Frinchaboy",
+        "given": "Peter M."
+      },
+      {
+        "family": "Hayden",
+        "given": "Michael R."
+      },
+      {
+        "family": "Rodrigues",
+        "given": "Thaíse S."
+      },
+      {
+        "family": "Majewski",
+        "given": "Steven R."
+      },
+      {
+        "family": "Johnson",
+        "given": "Jennifer A."
+      },
+      {
+        "family": "Pinsonneault",
+        "given": "Marc H."
+      },
+      {
+        "family": "Stello",
+        "given": "Dennis"
+      },
+      {
+        "family": "Prieto",
+        "given": "Carlos Allende"
+      },
+      {
+        "family": "Andrews",
+        "given": "Brett"
+      },
+      {
+        "family": "Basu",
+        "given": "Sarbani"
+      },
+      {
+        "family": "Beers",
+        "given": "Timothy C."
+      },
+      {
+        "family": "Bizyaev",
+        "given": "Dmitry"
+      },
+      {
+        "family": "Burton",
+        "given": "Adam"
+      },
+      {
+        "family": "Chaplin",
+        "given": "William J."
+      },
+      {
+        "family": "Cunha",
+        "given": "Katia"
+      },
+      {
+        "family": "Elsworth",
+        "given": "Yvonne"
+      },
+      {
+        "family": "García",
+        "given": "Rafael A."
+      },
+      {
+        "family": "García-Herńandez",
+        "given": "Domingo A."
+      },
+      {
+        "family": "Pérez",
+        "given": "Ana E. García"
+      },
+      {
+        "family": "Hearty",
+        "given": "Fred R."
+      },
+      {
+        "family": "Hekker",
+        "given": "Saskia"
+      },
+      {
+        "family": "Kallinger",
+        "given": "Thomas"
+      },
+      {
+        "family": "Kinemuchi",
+        "given": "Karen"
+      },
+      {
+        "family": "Koesterke",
+        "given": "Lars"
+      },
+      {
+        "family": "Mészáros",
+        "given": "Szabolcs"
+      },
+      {
+        "family": "Mosser",
+        "given": "Benoît"
+      },
+      {
+        "family": "O'Connell",
+        "given": "Robert W."
+      },
+      {
+        "family": "Oravetz",
+        "given": "Daniel"
+      },
+      {
+        "family": "Pan",
+        "given": "Kaike"
+      },
+      {
+        "family": "Robin",
+        "given": "Annie C."
+      },
+      {
+        "family": "Schiavon",
+        "given": "Ricardo P."
+      },
+      {
+        "family": "Schneider",
+        "given": "Donald P."
+      },
+      {
+        "family": "Schultheis",
+        "given": "Mathias"
+      },
+      {
+        "family": "Serenelli",
+        "given": "Aldo"
+      },
+      {
+        "family": "Shetrone",
+        "given": "Matthew"
+      },
+      {
+        "family": "Aguirre",
+        "given": "Victor Silva"
+      },
+      {
+        "family": "Simmons",
+        "given": "Audrey"
+      },
+      {
+        "family": "Skrutskie",
+        "given": "Michael"
+      },
+      {
+        "family": "Smith",
+        "given": "Verne V."
+      },
+      {
+        "family": "Stassun",
+        "given": "Keivan"
+      },
+      {
+        "family": "Weinberg",
+        "given": "David H."
+      },
+      {
+        "family": "Wilson",
+        "given": "John C."
+      },
+      {
+        "family": "Zamora",
+        "given": "Olga"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2014
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:1405.1032",
+    "URL": "https://arxiv.org/abs/1405.1032",
+    "DOI": "10.1088/0004-637X/790/2/127"
+  },
+  {
     "id": "arXiv:1407.4808",
     "title": "The tilt of the velocity ellipsoid in the Milky Way disk",
     "author": [

@@ -126,7 +126,7 @@ Tier 2, in km/s, with one standard error. Positive is north, and the Sun’s 7.2
 * What makes Tier 1 disagree, including its changing share of the parent sample
 * Disc structure and dust, as causes of the remaining north and south pattern
 
-An independent test needs a dust map that does not come from the red clump catalogue, or stars shared with APOGEE in dusty and clear directions. The second is part of [issue 18](https://github.com/Joe-Heffer/dualgrav/issues/18).
+An independent test needs a dust map that does not come from the red clump catalogue, or stars shared with APOGEE in dusty and clear directions. The second [was tried](errors-and-selection.md#stars-in-the-wrong-population), and there are too few such stars in dusty directions.
 
 ## What had been seen
 

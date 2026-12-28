@@ -81,4 +81,4 @@ These checks belong to [issue 18](https://github.com/Joe-Heffer/dualgrav/issues/
 
 ## What had been seen
 
-The first-pass sample, its counts, dispersions, estimates and velocity errors, the [count audit](../results/count-audit.md) and the early figures. No DR4 star, no APOGEE star, and no dispersion of any part of the low-α population had been looked at, apart from five test rows of DR4 magnitudes, temperatures and radial velocity errors used to check the archive. The total number of APOGEE rows in the slice was also known.
+The first-pass sample, its counts, dispersions, estimates and velocity errors, the [count audit](../results/count-audit.md) and the early figures. No DR4 star, no APOGEE star, and no dispersion of any part of the low-α population had been looked at, apart from five test rows of DR4 magnitudes, temperatures and radial velocity errors used to check the archive. The total number of APOGEE rows in the slice was also known. DR4 counts for single degrees of longitude were seen while the download was being made to work, after the choices were fixed.

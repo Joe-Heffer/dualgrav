@@ -70,7 +70,7 @@ The noise-free model was run for eight dispersions from 8 to 45 km/s.
 * **Selection and tilt errors grow as $\sigma^2$.** With a 10% per kpc selection gradient, 30% of the tilt left uncorrected and 1 million stars per population, 25 km/s is best in 13 of 24 cases, a cooler population in 8 and a hotter one in 3. The 45 km/s population is never best.
 * **Cooler populations win late and near the plane.** At 400 pc, 600 to 1,000 Myr after a uniform kick, the best is 16 km/s, with a total error of 0.035 against 0.073 at 25 km/s.
 
-The assumed errors are illustrative, so the best dispersion for real data is not yet known.
+The assumed errors are illustrative, so the best dispersion for real data is not yet known. The package has [its own version](errors-and-selection.md#which-population-is-best).
 
 ## Continuing disturbance check
 
@@ -136,13 +136,13 @@ The project draws on scripts and notes from an earlier folder. Only two of the s
 | `dual-species-diagnostic-checks.py` | The noise-free check, false-signal estimates and $\sigma^2$ fit | [Yes](https://github.com/Joe-Heffer/dualgrav/blob/main/archive/dual-species-diagnostic-checks.py) |
 | `phase-winding-check.py` | How far the spiral should wind at each velocity dispersion | No, but its figures are [reproduced](toy-models.md#how-far-the-spiral-winds) |
 | `abundance-contour-check.py` | Pointwise errors for each population, and an abundance-based estimate | No, but the abundance figure is [reproduced](estimator-checks.md#the-early-figures) |
-| `baseline-population-check.py` | Error against velocity dispersion, with selection, tilt and noise added | No |
+| `baseline-population-check.py` | Error against velocity dispersion, with selection, tilt and noise added | No, but its errors are [reproduced](errors-and-selection.md#which-population-is-best). Its count of best cases is not |
 | `driven-disturbance-check.py` | Errors under a continuing spiral-like force | No, but its table is [partly reproduced](toy-models.md#continuing-force) |
 | `north-south-averaging-checks.py` | Averaging the two sides of the plane, with and without self-gravity | No, but its figures are reproduced [except one](toy-models.md#the-mixed-kick-figure) |
 | `conditional-method-check.py` | Fits with the density left free, and two populations with shared selection | No, but the breathing figures for a free density are [reproduced](estimator-checks.md#the-early-figures) with a different time between snapshots |
 | `li-widrow-force-check.py` | Accelerations from the published cold and hot fits | No |
 | `observed-breathing-check.py` | Errors and population differences for weak breathing and realistic dispersions | No, but its table is [reproduced](toy-models.md#weak-breathing-and-close-populations) |
-| `dr4-velocity-error-check.py` | False population differences from Gaia DR4 velocity errors | No |
+| `dr4-velocity-error-check.py` | False population differences from Gaia DR4 velocity errors | No. It is replaced by [measured errors](errors-and-selection.md#gaia-dr4) |
 
 ### Notes
 

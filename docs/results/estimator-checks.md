@@ -157,4 +157,6 @@ The original script probably used 4 Myr. It was not found, so this is a guess. T
 | 5. Smoothing a steady state | [False signals](../study/false-signals.md#selection-and-smoothing) | The sizes match. The page leaves out the signs, which differ: smoothing lowers the pull’s size by 3.6% (cold) and 2.2% (hot) at 400 pc, and raises it by 7.0% and 1.6% at 800 pc |
 | 6. The $\sigma^2$ fit | [False signals](../study/false-signals.md#testing-for-selection-effects-with-sigma2) | Matches |
 
+Checks 4 to 6 are now [in the package](errors-and-selection.md#the-early-figures-for-selection-and-smoothing).
+
 The script has two limits. It uses the fixed potential, so its large differences after a uniform kick [vanish with self-gravity](toy-models.md#averaging-the-two-sides-of-the-plane). Its correlations describe errors that vary smoothly with time, so neighbouring snapshots are not independent.

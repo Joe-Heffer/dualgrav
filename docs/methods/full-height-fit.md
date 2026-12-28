@@ -40,7 +40,7 @@ Low-α and high-α stars have dispersions of 19 and 37 km/s. They move in the [f
 | Uniform and breathing kicks | 5 km/s kick, followed for 600 Myr | The same |
 
 * The mixtures are shares of the density at the plane. They are steady, because each part is. The low-α mixture has 18.6 km/s at 400 pc and 22.4 at 800 pc, close to the [measured values](../results/first-pass.md#checks). The high-α mixture is an assumption
-* The shares in the wrong population are shares of the stars between 200 and 1,200 pc. They are [not measured](https://github.com/Joe-Heffer/dualgrav/issues/18), so they are assumptions. If 1% of the low-α stars were labelled high-α, they would be about 8% of the high-α sample
+* The shares in the wrong population are shares of the stars between 200 and 1,200 pc. They are assumptions, fixed before the shares were [measured](../results/errors-and-selection.md#stars-in-the-wrong-population). If 1% of the low-α stars were labelled high-α, they would be about 8% of the high-α sample
 
 Bias is found without noise, from the smooth model. Scatter is found from 400 random mocks. The kicks are also repeated with [self-gravity](toy-models.md#model-2-self-gravity), and with a 2 km/s breathing kick. The disc there has 43 M⊙/pc² of low-α stars and 10 of high-α stars, which is an assumption.
 
