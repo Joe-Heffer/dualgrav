@@ -20,7 +20,16 @@ Start with two populations, then use four or more. Use at least three wherever s
 
 ### Velocity dispersion
 
-Measure the dispersion of each real population before fixing the pair. The 12 and 25 km/s pair is a reference for simulations. Thin and thick discs split by chemistry have about 19 and 37 km/s, and very cold samples are likely to be young.
+Measure the dispersion of each real population before fixing the pair. The 12 and 25 km/s pair is a reference for simulations. Very cold samples are likely to be young.
+
+The [measured dispersions](../results/errors-and-selection.md#dispersions-and-a-third-population) of red clump stars split by chemistry, in the development slice, are:
+
+| Height (pc) | Low-α (km/s) | High-α (km/s) |
+|---|---|---|
+| ±400 | 19 | 38 |
+| ±800 | 22 | 37 |
+
+Splitting the low-α stars again by [α/M] gives 16 and 21 km/s at ±400 pc. At ±800 pc the two halves do not differ, so this third population can be used near the plane only. Low-α dispersions [depend on the catalogue](../results/errors-and-selection.md#why-low-stars-are-hotter-in-tier-1).
 
 ### Very young stars
 
@@ -34,7 +43,7 @@ Use an absolute magnitude range that is complete over the whole volume. Otherwis
 
 ### Limits for DR4
 
-For DR4, start with stars of 3,500 to 6,500 K brighter than G_RVS = 13, corrected for velocity errors. Repeat at 12 and 14 to check that the result does not move. Prefer red clump stars. These limits are provisional. The reasons are under [Gaia DR4 velocity errors](false-signals.md#gaia-dr4-velocity-errors).
+For DR4, start with stars of 3,500 to 6,500 K brighter than G_RVS = 13, corrected for velocity errors. Repeat at 12 and 14 to check that the result does not move. Prefer red clump stars. For red clump stars in the volume of the first pass, the three limits select [almost the same stars](../results/errors-and-selection.md#gaia-dr4), so this is a weak check there. These limits are provisional. The reasons are under [Gaia DR4 velocity errors](false-signals.md#gaia-dr4-velocity-errors).
 
 ## Precision needed
 
