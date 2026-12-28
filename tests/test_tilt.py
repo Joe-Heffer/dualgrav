@@ -17,6 +17,7 @@ from dualgrav.tilt import (
     Measured,
     ScaleLengths,
     aligned_cross_term,
+    matching_weights,
     radius_effect,
     remove_flow,
     tilt_term,
@@ -311,9 +312,64 @@ def test_aligned_cross_term_matches_rotated_velocities():
 def test_radius_effect():
     """One scale length further out, the pull is smaller by a factor of e."""
     exact = Measured(2600.0, 0.0)
-    change, error = radius_effect(2.0, exact, exact)
+    change, error = radius_effect([2.0], exact, [exact])
     assert change == pytest.approx(2 * (np.exp(-1) - 1))
     assert error == 0
-    change, error = radius_effect(1.5, Measured(-26.0, 13.0), exact)
+    change, error = radius_effect([1.5], Measured(-26.0, 13.0), [exact])
     assert change == pytest.approx(0.015, rel=0.01)
     assert error == pytest.approx(0.0075, rel=0.02)
+
+
+def test_radius_effect_of_two_parts():
+    offset = Measured(200.0, 20.0)
+    disc, halo = Measured(2600.0, 500.0), Measured(5200.0, 1000.0)
+    both, _ = radius_effect([1.5, 0.4], offset, [disc, halo])
+    each = [radius_effect([1.5], offset, [disc]), radius_effect([0.4], offset, [halo])]
+    assert both == pytest.approx(sum(change for change, _ in each))
+    # Parts with the same length act as one, including the shared error of the offset.
+    exact = Measured(2600.0, 0.0)
+    assert radius_effect([1.5, 0.4], offset, [exact, exact]) == pytest.approx(
+        radius_effect([1.9], offset, [exact])
+    )
+    # A part that does not change with radius adds nothing.
+    flat = Measured(1e12, 0.0)
+    assert radius_effect([1.5, 0.4], offset, [disc, flat]) == pytest.approx(
+        each[0], rel=1e-6
+    )
+
+
+def test_radius_effect_error_matches_scatter():
+    rng = np.random.default_rng(1)
+    parts = [1.5, 0.4]
+    _, error = radius_effect(
+        parts,
+        Measured(200.0, 10.0),
+        [Measured(2600.0, 130.0), Measured(5200.0, 260.0)],
+    )
+    draws = [
+        radius_effect(
+            parts,
+            Measured(rng.normal(200, 10), 0.0),
+            [
+                Measured(rng.normal(2600, 130), 0.0),
+                Measured(rng.normal(5200, 260), 0.0),
+            ],
+        )[0]
+        for _ in range(20_000)
+    ]
+    assert np.std(draws) == pytest.approx(error, rel=0.03)
+
+
+def test_matching_weights_give_the_wanted_histogram():
+    rng = np.random.default_rng(1)
+    x, wanted = rng.uniform(0, 10, 5000), 10 * rng.beta(2, 4, 500)
+    x_weights, wanted_weights = rng.uniform(0, 1, 5000), rng.uniform(0, 1, 500)
+    edges = np.linspace(0, 10, 11)
+    factors = matching_weights(x, wanted, edges, x_weights, wanted_weights)
+    np.testing.assert_allclose(
+        np.histogram(x, edges, weights=factors * x_weights)[0],
+        np.histogram(wanted, edges, weights=wanted_weights)[0],
+        atol=1e-9,
+    )
+    with pytest.raises(ValueError, match="nothing to be matched"):
+        matching_weights(x[x > 2], wanted, edges, x_weights[x > 2], wanted_weights)

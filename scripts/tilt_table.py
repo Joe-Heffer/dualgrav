@@ -9,7 +9,7 @@ Usage: uv run python scripts/tilt_table.py [--data-dir data] [--output-dir resul
 """
 
 import argparse
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from functools import partial
 from pathlib import Path
 
@@ -25,6 +25,7 @@ from first_pass_jeans import (
 from numpy.typing import NDArray
 from select_first_pass_sample import WINDOW_CENTRES_PC, WINDOW_HALF_WIDTH_PC
 
+from dualgrav.estimators import _window
 from dualgrav.kinematics import (
     CORRELATIONS,
     ROTATION_KMS,
@@ -39,6 +40,7 @@ from dualgrav.tilt import (
     Measured,
     ScaleLengths,
     aligned_cross_term,
+    matching_weights,
     radius_effect,
     remove_flow,
     tilt_term,
@@ -52,10 +54,59 @@ SCALE_LENGTHS = {
     "low_alpha": ScaleLengths(Measured(2600.0, 500.0), Measured(4530.0, 1610.0)),
     "high_alpha": ScaleLengths(Measured(2000.0, 200.0), Measured(5030.0, 1360.0)),
 }
-# Gravity is taken to fall with radius as the density of the thin disc does.
-ACCELERATION_LENGTH = Measured(2600.0, 500.0)
+# The disc's pull is taken to fall with radius as the density of the thin disc does.
+# The halo's length is that of the NFW halo of McMillan (2017), arXiv:1608.00971, near
+# the Sun. Its error allows for other shapes. See docs/methods/first-pass-jeans.md.
+ACCELERATION_LENGTHS = {
+    "disc": Measured(2600.0, 500.0),
+    "halo": Measured(5100.0, 1000.0),
+}
+PULLS = {
+    "disc": replace(POTENTIAL, halo_density=0.0),
+    "halo": replace(POTENTIAL, surface_density=0.0),
+}
+RADIUS_BIN_PC = 100.0
+"""Width of the bins of radius in which the populations are matched."""
+
 FLOWS = {"height_radius_azimuth": True, "height": False}
 """Whether the mean flow may change across the plane. The first is the main result."""
+
+
+def matched_radii(
+    stars: dict[str, NDArray],
+    z: NDArray[np.float64],
+    radius: NDArray[np.float64],
+    height: float,
+) -> dict[str, object]:
+    """Weight low-α stars to the radii of the high-α stars, and size what is left.
+
+    High-α stars set the sampling noise, so they are the ones left unweighted. The
+    effective number of low-α stars is (Σw)²/Σw².
+    """
+    kernel, _ = _window(z, height, WINDOW_HALF_WIDTH_PC)
+    low, high = ((kernel > 0) & stars[name] for name in POPULATIONS)
+    edges = np.arange(
+        np.floor(radius[low | high].min() / RADIUS_BIN_PC),
+        np.ceil(radius[low | high].max() / RADIUS_BIN_PC) + 1,
+    )
+    edges *= RADIUS_BIN_PC
+    # A bin with high-α stars and no low-α stars cannot be matched.
+    filled = np.histogram(radius[low], edges)[0] > 0
+    index = np.searchsorted(edges, radius, side="right") - 1
+    usable = high & filled[np.clip(index, 0, filled.size - 1)]
+    factors = matching_weights(
+        radius[low], radius[usable], edges, kernel[low], kernel[usable]
+    )
+    weights = factors * kernel[low]
+    left = np.average(radius[low], weights=weights)
+    left -= np.average(radius[usable], weights=kernel[usable])
+    before = kernel[low].sum() ** 2 / (kernel[low] ** 2).sum()
+    after = weights.sum() ** 2 / (weights**2).sum()
+    return {
+        "matched_radius_low_minus_high_pc": f"{left:.1f}",
+        "matched_low_alpha_effective_share": f"{after / before:.3f}",
+        "high_alpha_stars_not_matched": int(high.sum() - usable.sum()),
+    }
 
 
 def tilt_rows(stars: dict[str, NDArray], tier: str) -> list[dict[str, object]]:
@@ -74,7 +125,10 @@ def tilt_rows(stars: dict[str, NDArray], tier: str) -> list[dict[str, object]]:
     vertical_noise_variance = vertical_velocity_variance(
         *arguments, *(stars[name] for name in (*ERROR_ARGUMENTS, *CORRELATIONS))
     )
-    toy_pull = np.abs(POTENTIAL.acceleration(z)) / KMS_TO_PC_PER_MYR
+    toy_pull = {
+        part: np.abs(potential.acceleration(z)) / KMS_TO_PC_PER_MYR
+        for part, potential in PULLS.items()
+    }
     rows = []
     for height in WINDOW_CENTRES_PC:
         window = np.abs(z - height) < WINDOW_HALF_WIDTH_PC
@@ -105,7 +159,9 @@ def tilt_rows(stars: dict[str, NDArray], tier: str) -> list[dict[str, object]]:
                     radial.value, vertical.value, radius, z[member]
                 )
                 radii[name] = mean(radius)
-                toy_pulls[name] = mean(toy_pull[member]).value
+                toy_pulls[name] = {
+                    part: mean(pull[member]).value for part, pull in toy_pull.items()
+                }
                 term, sampling, scale = tilt_term(
                     cross, radii[name].value, SCALE_LENGTHS[name]
                 )
@@ -114,7 +170,7 @@ def tilt_rows(stars: dict[str, NDArray], tier: str) -> list[dict[str, object]]:
                     float(-np.sign(height) * term), float(np.hypot(sampling, scale))
                 )
                 pulls[name] = pull
-                share = 100 / toy_pulls[name]
+                share = 100 / sum(toy_pulls[name].values())
                 sigma = np.sqrt(radial.value)
                 row |= {
                     f"{name}_stars": int(member.sum()),
@@ -138,10 +194,19 @@ def tilt_rows(stars: dict[str, NDArray], tier: str) -> list[dict[str, object]]:
                 radii["low_alpha"].value - radii["high_alpha"].value,
                 float(np.hypot(radii["low_alpha"].error, radii["high_alpha"].error)),
             )
-            typical = float(np.mean(list(toy_pulls.values())))
-            change, change_error = radius_effect(typical, offset, ACCELERATION_LENGTH)
+            parts = {
+                part: float(np.mean([each[part] for each in toy_pulls.values()]))
+                for part in PULLS
+            }
+            typical = sum(parts.values())
+            change, change_error = radius_effect(
+                list(parts.values()),
+                offset,
+                [ACCELERATION_LENGTHS[part] for part in parts],
+            )
             row |= {
                 "toy_pull": f"{typical:.4f}",
+                "toy_halo_share_percent": f"{100 * parts['halo'] / typical:.1f}",
                 "tilt_low_minus_high": f"{low.value - high.value:.4f}",
                 "tilt_low_minus_high_error": f"{np.hypot(low.error, high.error):.4f}",
                 "radius_low_minus_high_pc": f"{offset.value:.1f}",
@@ -150,7 +215,7 @@ def tilt_rows(stars: dict[str, NDArray], tier: str) -> list[dict[str, object]]:
                 "radius_effect_error": f"{change_error:.4f}",
                 "radius_effect_percent_of_toy": f"{100 * change / typical:.2f}",
                 "radius_effect_percent_error": f"{100 * change_error / typical:.2f}",
-            }
+            } | matched_radii(stars, z, motion["radius"], height)
             rows.append(row)
     return rows
 
@@ -169,7 +234,10 @@ def main() -> None:
         "window_centres_pc": WINDOW_CENTRES_PC,
         "window_half_width_pc": WINDOW_HALF_WIDTH_PC,
         "scale_lengths_pc": {k: asdict(v) for k, v in SCALE_LENGTHS.items()},
-        "acceleration_length_pc": asdict(ACCELERATION_LENGTH),
+        "acceleration_lengths_pc": {
+            part: asdict(length) for part, length in ACCELERATION_LENGTHS.items()
+        },
+        "radius_bin_pc": RADIUS_BIN_PC,
         "potential": {"type": type(POTENTIAL).__name__, **asdict(POTENTIAL)},
         "sun_radius_pc": SUN_RADIUS_PC,
         "rotation_kms": ROTATION_KMS,
