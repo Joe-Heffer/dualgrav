@@ -6,12 +6,12 @@ here as having the same density at every height.
 """
 
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Protocol, Self
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
-from dualgrav.units import G
+from dualgrav.units import KMS_TO_PC_PER_MYR, G
 
 
 class Potential(Protocol):
@@ -93,3 +93,36 @@ class KuijkenGilmorePotential:
         """Return the disc's density in M⊙/pc³ at height z in pc."""
         z, h = np.asarray(z, dtype=float), self.scale_height
         return np.asarray(self.surface_density * h**2 / 2 / np.hypot(z, h) ** 3)
+
+    @classmethod
+    def from_frequencies(
+        cls,
+        omega1_kms_kpc: float,
+        scale_height_pc: float,
+        omega2_kms_kpc: float,
+    ) -> Self:
+        """Build a potential from Li and Widrow (2021) frequency parameters.
+
+        Converts ω₁ and ω₂ from km/s/kpc to Myr⁻¹ to match Eq. (10) and (14)
+        of Li and Widrow (2021, arXiv:2101.07080):
+        ψ(z) = ω₁² D (√(z² + D²) - D) + ½ ω₂² z².
+
+        Args:
+            omega1_kms_kpc: Disc frequency parameter ω₁ in km/s/kpc (≥ 0).
+            scale_height_pc: Disc scale height D in pc (> 0).
+            omega2_kms_kpc: Halo frequency parameter ω₂ in km/s/kpc (≥ 0).
+        """
+        if omega1_kms_kpc < 0.0 or omega2_kms_kpc < 0.0:
+            raise ValueError("omega1_kms_kpc and omega2_kms_kpc must be non-negative.")
+        if scale_height_pc <= 0.0:
+            raise ValueError("scale_height_pc must be positive.")
+        freq_to_myr = KMS_TO_PC_PER_MYR / 1000.0
+        w1 = omega1_kms_kpc * freq_to_myr
+        w2 = omega2_kms_kpc * freq_to_myr
+        surface_density = w1**2 * scale_height_pc / (2.0 * np.pi * G)
+        halo_density = w2**2 / (4.0 * np.pi * G)
+        return cls(
+            surface_density=float(surface_density),
+            scale_height=float(scale_height_pc),
+            halo_density=float(halo_density),
+        )

@@ -137,7 +137,7 @@ type = "layers"
 containers = ["dualgrav"]
 exhaustive = true
 layers = [
-    "counts | fullheight | losses | tilt | mixing | mock | selfgravity | orbitphase | velocitytest",
+    "counts | fullheight | losses | tilt | mixing | mock | pulsars | selfgravity | orbitphase | velocitytest",
     "estimators | sample",
     "simulation",
     "disturbances | dynamics | populations",
@@ -162,8 +162,10 @@ known_first_party = [
     "forcing_table",
     "full_height_table",
     "late_convergence",
+    "li_widrow_force_check",
     "make_mock",
     "parallax_smearing_table",
+    "pulsar_detectability",
     "realistic_breathing",
     "select_first_pass_sample",
     "self_gravity_convergence",

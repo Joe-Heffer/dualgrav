@@ -202,6 +202,15 @@ This needs no data and takes about eight minutes on three cores. It tests [estim
 * `_counts.csv`: stars expected outside the development slice
 * `_marks.csv`: the pass marks
 
+## Pulsar detectability and Li and Widrow (2021)
+
+```sh
+uv run python scripts/pulsar_detectability.py
+uv run python scripts/li_widrow_force_check.py
+```
+
+Both finish in a few seconds and need no survey data. The first writes `pulsar_detectability/pulsar_detectability.json` and reports the smallest shared error detectable from published pulsar timing constraints (see [Pulsar detectability](../methods/pulsar-detectability.md)). The second writes `li_widrow_force_check/li_widrow_force_check.json` and reproduces the published force curves in Tables 2 and 3 of Li and Widrow (2021).
+
 ## Diagrams for this site
 
 ```sh

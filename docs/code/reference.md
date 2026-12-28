@@ -20,6 +20,8 @@ These pages are built from the docstrings in `src/dualgrav/`. Heights are in pc 
 
 ::: dualgrav.mock
 
+::: dualgrav.pulsars
+
 ::: dualgrav.sample
 
 ::: dualgrav.kinematics
