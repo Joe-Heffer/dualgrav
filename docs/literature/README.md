@@ -17,6 +17,7 @@ Each summary says what the paper did and found, why it matters here, and what to
 * [Haines et al. (2019)](haines-et-al-2019.md)
 * [Widmark, de Salas and Monari (2021)](widmark-de-salas-monari-2021.md)
 * [Cheng et al. (2024)](cheng-et-al-2024.md)
+* [Spiral arms: origin, structure and breathing motions](spiral-arms.md)
 
 ## Comparing populations
 
