@@ -8,6 +8,7 @@ The idea of comparing populations is not new. This page covers what others have 
 
 ## Comparing populations
 
+* **Oort (1932)** ([summary](../literature/oort-1932.md)) measured the force separately from groups of stars with different luminosities, and took their agreement as support for the result. The groups were not independent, and he did not test how much error the agreement would miss.
 * **Bovy and Rix (2013)**, ApJ 779, 115, and
   **Zhang et al. (2013)** ([arXiv:1209.0256](https://arxiv.org/abs/1209.0256)) had already used several populations to measure gravity. Bovy and Rix treated 43 abundance-selected populations as separate tracers. Zhang et al. fitted three abundance groups with one shared potential.
 * **Banik, Widrow and Dodelson (2017)** ([doi:10.1093/mnras/stw2603](https://doi.org/10.1093/mnras/stw2603)) proposed using disagreement between populations to reveal disequilibrium. They simulated a self-gravitating disc in one dimension with a breathing mode, and fitted each tracer population separately.

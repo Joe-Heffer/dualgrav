@@ -39,7 +39,7 @@ These go ahead only if the [decision rules](../study/stages.md) allow it:
 
 ## Weighing the disc with stars
 
-Stars near the Sun move up and down through the Galactic plane while they orbit the Galaxy. Gravity pulls them back each time. The faster they move and the more tightly they are packed around the plane, the stronger the pull must be. [Oort (1932)](https://scixplorer.org/abs/1932BAN.....6..249O) used this to measure the pull near the Sun, and the [summary of the paper](../literature/oort-1932.md) explains how.
+Stars near the Sun move up and down through the Galactic plane while they orbit the Galaxy. Gravity pulls them back each time. The faster they move and the more tightly they are packed around the plane, the stronger the pull must be. [Oort (1932)](https://scixplorer.org/abs/1932BAN.....6..249O) used this to measure the pull near the Sun, and the [summary of the paper](../literature/oort-1932.md) explains how. He also compared groups of stars with different luminosities, and took their agreement as support for his result.
 
 The strength of the pull at different heights shows how much matter is present. Taking away the stars and gas leaves an estimate of the local dark matter. [Read (2014)](https://arxiv.org/abs/1404.1938) and [de Salas and Widmark (2021)](https://arxiv.org/abs/2012.11477) review these measurements.
 
