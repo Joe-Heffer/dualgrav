@@ -39,6 +39,7 @@ The main output will be one combined paper covering both the simulation calibrat
 
 | To find | Read |
 |---|---|
+| The working draft of the paper | [Read it online](https://joe-heffer.github.io/dualgrav/paper/), or as a [PDF](https://joe-heffer.github.io/dualgrav/paper/dualgrav-paper.pdf) or [EPUB](https://joe-heffer.github.io/dualgrav/paper/dualgrav-paper.epub) |
 | What is being asked, and why | [Why it matters](project/why-it-matters.md), [the question](project/question.md), [theory](project/theory.md) and [prior work](project/prior-work.md) |
 | What will be done | [Stages and decisions](study/stages.md), [models and measures](study/comparisons.md), [false signals](study/false-signals.md) and [data](study/data.md) |
 | How the work is done now | [Toy models](methods/toy-models.md), [estimators](methods/estimators.md) and the [sample of real stars](methods/sample.md) |
