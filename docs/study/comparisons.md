@@ -45,12 +45,14 @@ Report the weights, and also run model 4 with weights chosen on training runs. D
 
 ### Model 5: the disequilibrium term
 
-The disequilibrium term in model 5 must be constrained, or it could absorb any acceleration. A shared disturbance is not a sufficient constraint by itself. Options are:
+The disequilibrium term in model 5 must be constrained, or it could absorb any acceleration. A shared disturbance is not a sufficient constraint by itself.
 
-* A disturbance with a fixed form and few parameters, such as a winding spiral in a static potential
-* Plausible responses learned from simulations. The answer then depends on the simulations, so repeat it with different training sets and report the change
+The H3 disturbance class is **C3b**: a finite-dimensional, shared-parameter linearised response subspace built by singular value decomposition of a training bank of multi-population kick and forcing responses, with amplitudes shared across populations. The [H3 disturbance class page](../methods/h3-disturbance-class.md#decision-adopting-c3b-for-h3) gives the joint-test results and Stage 4 protocol:
 
-Every option must pass the joint test under [When one snapshot fixes the acceleration](../project/theory.md#when-one-snapshot-fixes-the-acceleration). Name the class of disturbances before looking at held-out runs.
+* Every basis size and training bank must pass the [joint test](../project/theory.md#when-one-snapshot-fixes-the-acceleration) and absorb at most 50% of any linear combination of the halo, disc-density and scale-height trial errors, under the exact inference weighting
+* Fix the training banks, basis size and weighting before looking at held-out runs
+* Because the basis depends on the training bank, repeat model 5 with at least two distinct training banks and report the change
+* Test model 5 on disturbances outside the training bank to measure model-mismatch bias
 
 ### Model 7: the phase-spiral fit
 

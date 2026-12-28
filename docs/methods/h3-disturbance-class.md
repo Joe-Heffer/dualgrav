@@ -49,7 +49,7 @@ Using probabilists’ Hermite polynomials $z^p\,\mathrm{He}_n(v/\sigma_k)\,f_k(z
 
 Because $\partial_v f_k = -(1/\sigma_k)\,\mathrm{He}_1(v/\sigma_k)\,f_k$, allowing $n = 1$ freely per population fails completely. Restricting to $n \ge 2$ passes Theorem 1 algebraically (linearly independent of $\mathrm{He}_1 f_k$ and orthogonal under Poisson $1/f$ weighting), though it still overlaps with $\mathrm{He}_1 f_k$ under unweighted $L^2$ because $\mathrm{He}_3$ is odd in $v$. Every mode with $n \ge 2$ also has $\int v g_k\,dv = 0$, so it cannot represent the main Jeans disequilibrium error $-\partial u_k/\partial t$.
 
-### C3b: Shared-parameter linearised response subspace (proposed H3 class)
+### C3b: Shared-parameter linearised response subspace (adopted H3 class)
 
 Let $G = \operatorname{span}\{\Phi_1, \dots, \Phi_M\}$, where each basis element $\Phi_m = (\partial_t f_1^{(m)}, \dots, \partial_t f_K^{(m)})$ is a multi-population rate field from a small-amplitude kick or forcing response (or a singular value decomposition (SVD) mode of a training bank of such responses), with coefficients **shared** across populations.
 
@@ -69,6 +69,21 @@ On a fixed `DiscHaloPotential` grid ($n_z = 33$, $n_v = 121$, $|z| \le 800$ pc, 
 | Cold + hot | 12 | 4.15% | 78.24° | 1.38% | 83.26° |
 
 In the fixed potential, adding the hot population reduces false-acceleration absorption sharply. At $M = 12$, it drops from 65.40% to 4.15% for $b(z) \propto z$ and from 68.98% to 1.38% for $b(z) \propto \tanh(z/h)$.
+
+#### Combinations of trial errors
+
+Screening each trial error alone is not enough. Two false accelerations can each lie mostly outside $G$ while their sum lies inside it. The table compares the largest absorption of any one of three trial errors with the largest over all their linear combinations. The three are $b \propto z$, $b \propto \tanh(z/h)$ and a small change in scale height, $b \propto z\,\mathrm{sech}^2(z/h)$. The bank is the fixed-potential one above, with both populations.
+
+| Weighting | Modes $M$ | Largest, each alone | Largest, any combination |
+|---|---|---|---|
+| Unweighted $L^2$ | 4 | 0.23% | 1.19% |
+| Unweighted $L^2$ | 8 | 1.99% | 7.45% |
+| Unweighted $L^2$ | 12 | 7.96% | 29.20% |
+| Poisson $1/f$ | 4 | 0.78% | 1.75% |
+| Poisson $1/f$ | 8 | 1.48% | 4.63% |
+| Poisson $1/f$ | 12 | 5.78% | 13.23% |
+
+At $M = 12$ the combined figure is 2 to 4 times the largest single one. These figures had been seen when the [50% ceiling](#stage-4-protocol) was set.
 
 #### Self-gravitating check
 
@@ -91,17 +106,38 @@ With only breathing and mixed kicks over 100 to 300 Myr, two-population absorpti
 
 A spiral family parametrised freely by age $\tau$ and phase $\phi_0$ is **nonlinear**, so Theorem 1 does not apply directly. As an illustrative local check, the 2D tangent space of a 2 km/s breathing kick at $t = 200$ Myr (rate and derivative with respect to age) absorbs only 0.15% of $b(z) \propto z$. Global uniqueness would require checking pairwise differences across the whole $(\tau, \phi_0)$ manifold.
 
-## Proposed addition to the study design
+## Decision: adopting C3b for H3
 
-For human approval in [#90](https://github.com/Joe-Heffer/dualgrav/issues/90) (do not edit `docs/study/` until approved):
+**C3b** is adopted as the H3 disturbance class for model 5 in Stage 4 ([#90](https://github.com/Joe-Heffer/dualgrav/issues/90)).
 
-* Adopt **C3b** as the H3 disturbance class for Stage 4: a finite-dimensional, shared-parameter linearised response subspace built via SVD of a training bank of kick and forcing responses, with amplitudes shared across populations.
-* Report both the Theorem 1 rank check and the numerical false-acceleration absorption fraction $A(b; G)$ under the inference weighting (such as Poisson $1/f$ or fixed quadrature), separately for one population and for all populations combined.
-* Treat a disturbance class as **failing** the pre-inference uniqueness screen if $A(b; G)$ approaches 1 (for example above 0.90) for any physically relevant trial error $b(z)$ (halo density, disc surface density or scale height).
+### Why C3b
+
+* **Linearity.** C3b is a finite-dimensional linear space $G$, so Theorem 1 of [Uniqueness proofs](uniqueness.md) applies directly. C4 would need nonlinear checks, as would other fits of a spiral’s shape, such as [Widmark et al. (2021)](https://arxiv.org/abs/2102.08955)
+* **Physical coverage.** Unlike C3a with $n \ge 2$ (where $\int v g_k\,dv = 0$), C3b represents the mean-velocity rate $-\partial u_k/\partial t$ that drives the main Jeans disequilibrium error, and covers both bending and breathing modes
+* **Uniqueness under shared parameters.** Unlike C1 (100% absorption by Theorem 2) and C2 (100% absorption for breathing), linking populations with shared mode amplitudes gives low absorption of halo, disc and scale-height trial errors in the fixed potential. With self-gravity, only the halo error has been tested
+
+### Literature context
+
+* [An et al. (2021)](https://arxiv.org/abs/2106.05981) show when a steady distribution fixes the acceleration. They treat one population. Theorem 1 covers several populations with rates of change in a linear class $G$
+* [Kipper et al. (2021)](https://arxiv.org/abs/2106.07076) fit a local acceleration field with a term for change with time. This project’s reading is that any such term needs a check that it cannot absorb a false acceleration
+* [Widrow et al. (2014)](https://arxiv.org/abs/1404.4069) show that a passing satellite can excite bending and breathing. [Banik, Widrow and Dodelson (2017)](../literature/banik-widrow-dodelson-2017.md) give tracer populations of different dispersions the same form of perturbation. Sharing amplitudes across populations is this project’s assumption, and neither paper tests it
+* [Asano and Antoja (2026)](https://arxiv.org/abs/2510.11801) find that self-gravity delays the winding of the phase spiral. C3b must therefore be built and screened on the target self-gravitating model, and not in a fixed potential alone
+
+### Stage 4 protocol
+
+* **Subspace construction.** Build $G = \operatorname{span}\{\Phi_1, \dots, \Phi_M\}$ via SVD of a training bank of multi-population rate fields $\partial_t f_k$ from kick and forcing responses, with amplitudes shared across populations. Keep the training bank strictly separate from held-out test runs
+* **Pre-inference uniqueness screen.** Before any held-out Stage 4 run, report both the Theorem 1 rank check and the weighted absorption fraction $A(b; G)$ (with principal angle) under the exact inference weighting (such as Poisson $1/f$ or fixed quadrature), separately for one population and for all populations combined
+* **Trial errors and ceiling.** Screen against physically relevant trial errors $b(z)$: linear halo density ($b \propto z$), disc surface density ($b \propto \tanh(z/h)$) and disc scale height ($b \propto z\,\mathrm{sech}^2(z/h)$). Reject any basis size $M$ or training bank that absorbs more than 50% of any linear combination of them, with all populations combined. This covers each trial error alone. Report the figures for each alone beside it. The single-population figures are for comparison only. If no basis passes, report a range only
+* **Why combinations.** The fit can vary the trial errors together, so the largest absorption over their combinations is the one that limits it
+* **What the ceiling allows.** At 50%, half of the squared signal is left. If the weights match the noise, the uncertainty on the size of $b$ is $1/\sqrt{1 - A} \approx 1.4$ times what it would be without the disequilibrium term. At 90% it would be 3.2 times. Passing the screen does not show that model 5 is precise
+* **What had been seen.** The ceiling is a judgement. It was first proposed at 90%, for each trial error alone, with the single-error tables on this page already calculated. The project owner set it at 50%, for any combination, on 28 December 2026, after the table of combinations had been seen. The largest figure there with both populations is 29.2%, so no basis tested so far with both populations changes from pass to fail. No Stage 4 run had been made
+* **Sensitivity and out-of-class tests.** Repeat model 5 with at least two distinct training banks and report how the inferred acceleration changes. Test model 5 on disturbances outside the training bank (such as held-out forcing periods or larger nonlinear amplitudes) to measure model-mismatch bias
+* **Still to fix.** The class is named, but its parameters are not. Before any held-out Stage 4 run, record the kicks, forcing periods, strengths and ages in each training bank, the basis size $M$ or the rule for choosing it, and the inference weighting
 
 ## What this does not show
 
 * These tests use noiseless 1D phase-space densities on a moderate grid ($33 \times 121$). Finite Gaia star counts and measurement errors will broaden the effective principal angles.
 * C3b assumes real disturbances are well approximated by a linear combination of the training bank’s modes. A perturbation outside that span causes model-mismatch bias rather than subspace degeneracy.
-* The unweighted $L^2$ inner product used here differs from the Poisson $1/f$ weighting of likelihood fits. Absorption fractions depend on the chosen weight.
-* The self-gravity check uses only six snapshots over 100 to 300 Myr and 40,000 particles per population, so it is illustrative rather than converged.
+* Except in the table of combinations, the unweighted $L^2$ inner product used here differs from the Poisson $1/f$ weighting of likelihood fits. Absorption fractions depend on the chosen weight.
+* The self-gravity check uses only six snapshots over 100 to 300 Myr and 40,000 particles per population, so it is illustrative rather than converged. It tests only $b \propto z$.
+* No bank here includes a continuing force, although the Stage 4 protocol requires forcing responses.

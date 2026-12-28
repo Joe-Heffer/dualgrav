@@ -9,6 +9,7 @@ from dualgrav.jointtest import (
     false_acceleration_absorption,
     false_acceleration_vector,
     hermite_rate_basis,
+    largest_combined_absorption,
     parity_split,
     rate_from_snapshots,
     svd_rate_basis,
@@ -60,6 +61,37 @@ def test_false_acceleration_absorption_geometry():
         np.array([1.0, 1.0, 0.0]), [np.array([0.0, 1.0, 0.0])], weights=w
     )
     assert math.isclose(w_res.absorption_fraction, 0.9, abs_tol=1e-12)
+
+
+def test_combined_absorption_exceeds_each_target_alone():
+    # Each target is 45 degrees from the basis, but their sum lies inside it.
+    x, y, z = np.eye(3)
+    targets = [x + y, x - y]
+    for target in targets:
+        alone = false_acceleration_absorption(target, [x])
+        assert math.isclose(alone.absorption_fraction, 0.5, abs_tol=1e-12)
+    assert math.isclose(largest_combined_absorption(targets, [x]), 1.0, abs_tol=1e-12)
+    assert math.isclose(largest_combined_absorption(targets, [z]), 0.0, abs_tol=1e-12)
+
+    # One target gives the ordinary absorption, with or without weights.
+    w = np.array([1.0, 9.0, 0.0])
+    for weights, expected in ((None, 0.5), (w, 0.9)):
+        single = largest_combined_absorption([x + y], [y], weights=weights)
+        assert math.isclose(single, expected, abs_tol=1e-12)
+
+    # Repeated targets add no new direction.
+    assert math.isclose(
+        largest_combined_absorption([x + y, 2.0 * (x + y)], [x]), 0.5, abs_tol=1e-12
+    )
+
+    assert largest_combined_absorption(targets, []) == 0.0
+    assert largest_combined_absorption(targets, [np.zeros(3)]) == 0.0
+    with pytest.raises(ValueError, match="non-empty"):
+        largest_combined_absorption([], [x])
+    with pytest.raises(ValueError, match="zero weighted norm"):
+        largest_combined_absorption([np.zeros(3)], [x])
+    with pytest.raises(ValueError, match="same shape"):
+        largest_combined_absorption(targets, [np.ones(2)])
 
 
 def test_false_acceleration_validation():
