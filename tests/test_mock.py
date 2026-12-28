@@ -11,9 +11,15 @@ from dualgrav.estimators import (
     jeans_raw,
     window_average,
 )
-from dualgrav.mock import draw_isothermal, make_mock
+from dualgrav.kinematics import vertical_velocity, vertical_velocity_variance
+from dualgrav.mock import MeasurementErrors, draw_isothermal, make_mock, observe
 from dualgrav.populations import COLD_SIGMA_KMS, HOT_SIGMA_KMS
 from dualgrav.potentials import DiscHaloPotential
+from dualgrav.sample import (
+    MAX_PARALLAX_ERROR_FRACTION,
+    PLANAR_DISTANCE_RANGE_PC,
+    galactic_position,
+)
 from dualgrav.simulation import Grid, simulate
 from dualgrav.units import KMS_TO_PC_PER_MYR, G
 
@@ -178,3 +184,70 @@ def test_large_mock_agrees_with_noise_free_model(kick, sigma, estimator):
     assert abs(estimate - noise_free) < 4 * error
     if kick is no_kick:
         assert noise_free == pytest.approx(truth, abs=0.001)
+
+
+def test_observe_fractional_parallax_error():
+    """Fractional parallax errors scale with true parallax and add in quadrature."""
+    rng = np.random.default_rng(7)
+    stars = draw_isothermal(20_000, 19.0, POTENTIAL, rng)
+    clean = observe(stars, 35.0, MeasurementErrors(), np.random.default_rng(8))
+    noisy = observe(
+        stars,
+        35.0,
+        MeasurementErrors(parallax=0.02, parallax_fraction=0.10),
+        np.random.default_rng(8),
+    )
+    expected_sigma = np.hypot(0.02, 0.10 * clean["parallax"])
+    np.testing.assert_allclose(noisy["parallax_error"], expected_sigma, rtol=1e-12)
+    z_scores = (noisy["parallax"] - clean["parallax"]) / expected_sigma
+    assert abs(z_scores.mean()) < 4 / np.sqrt(z_scores.size)
+    assert abs(z_scores.std(ddof=1) - 1.0) < 4 / np.sqrt(2 * z_scores.size)
+
+
+def test_parallax_cut_at_ten_percent_biases_steady_estimate():
+    """Near the 10% parallax-error cut, 1/parallax biases a steady Jeans estimate."""
+    rng = np.random.default_rng(9)
+    stars = draw_isothermal(1_000_000, 19.0, POTENTIAL, rng)
+    seen = observe(
+        stars,
+        35.0,
+        MeasurementErrors(parallax_fraction=0.10),
+        rng,
+        (300.0, 3000.0),
+    )
+    good = (seen["parallax"] > 0) & (
+        seen["parallax_error"] < MAX_PARALLAX_ERROR_FRACTION * seen["parallax"]
+    )
+    seen = {k: v[good] for k, v in seen.items()}
+    distance, z = galactic_position(seen["parallax"], seen["l"], seen["b"])
+    low, high = PLANAR_DISTANCE_RANGE_PC
+    in_area = (distance > low) & (distance < high)
+    v = vertical_velocity(
+        seen["ra"][in_area],
+        seen["dec"][in_area],
+        seen["parallax"][in_area],
+        seen["pmra"][in_area],
+        seen["pmdec"][in_area],
+        seen["radial_velocity"][in_area],
+    )
+    var = vertical_velocity_variance(
+        seen["ra"][in_area],
+        seen["dec"][in_area],
+        seen["parallax"][in_area],
+        seen["pmra"][in_area],
+        seen["pmdec"][in_area],
+        seen["parallax_error"][in_area],
+        seen["pmra_error"][in_area],
+        seen["pmdec_error"][in_area],
+        seen["radial_velocity_error"][in_area],
+    )
+    estimate, error = jeans_from_stars(
+        z[in_area],
+        v * KMS_TO_PC_PER_MYR,
+        400.0,
+        200.0,
+        noise_variance=var * KMS_TO_PC_PER_MYR**2,
+    )
+    truth = isothermal_window_truth(POTENTIAL, 19.0 * KMS_TO_PC_PER_MYR, 400.0, 200.0)
+    # At +400 pc, true acceleration is negative; a low pull bias gives estimate > truth.
+    assert estimate - truth > 4 * error

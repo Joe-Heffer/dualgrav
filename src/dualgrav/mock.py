@@ -106,14 +106,17 @@ class MeasurementErrors:
     """Standard deviations of the Gaussian errors added to mock measurements.
 
     Attributes:
-        parallax: In mas.
+        parallax: Floor of the parallax error, in mas.
         proper_motion: In mas/yr, for each of the two directions.
         radial_velocity: In km/s.
+        parallax_fraction: Fractional error added in quadrature to ``parallax``
+            as ``parallax_fraction * true_parallax``.
     """
 
     parallax: float = 0.0
     proper_motion: float = 0.0
     radial_velocity: float = 0.0
+    parallax_fraction: float = 0.0
 
 
 def observe(
@@ -169,8 +172,11 @@ def observe(
     along_ra = np.column_stack([-np.sin(ra), np.cos(ra), np.zeros(n)])
     along_dec = np.cross(away, along_ra)
     parallax = 1000 / range_pc
+    parallax_sigma = np.hypot(errors.parallax, errors.parallax_fraction * parallax)
 
-    def noisy(values: NDArray[np.float64], sigma: float) -> NDArray[np.float64]:
+    def noisy(
+        values: NDArray[np.float64], sigma: float | NDArray[np.float64]
+    ) -> NDArray[np.float64]:
         return values + rng.normal(0.0, sigma, n)
 
     def across(direction: NDArray[np.float64]) -> NDArray[np.float64]:
@@ -181,11 +187,11 @@ def observe(
         "dec": np.degrees(dec),
         "l": np.degrees(np.arctan2(along_rotation, towards_centre)) % 360,
         "b": np.degrees(np.arctan2(up, np.hypot(towards_centre, along_rotation))),
-        "parallax": noisy(parallax, errors.parallax),
+        "parallax": noisy(parallax, parallax_sigma),
         "pmra": noisy(across(along_ra), errors.proper_motion),
         "pmdec": noisy(across(along_dec), errors.proper_motion),
         "radial_velocity": noisy((motion * away).sum(axis=1), errors.radial_velocity),
-        "parallax_error": np.full(n, errors.parallax),
+        "parallax_error": parallax_sigma,
         "pmra_error": np.full(n, errors.proper_motion),
         "pmdec_error": np.full(n, errors.proper_motion),
         "radial_velocity_error": np.full(n, errors.radial_velocity),

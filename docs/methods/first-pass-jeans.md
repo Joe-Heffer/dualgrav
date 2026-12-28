@@ -35,7 +35,7 @@ The mock tests the whole chain, from Gaia measurements to acceleration. It uses 
 * The populations have dispersions of 19 and 37 km/s, the values under [choosing populations](../study/data.md#velocity-dispersion)
 * Stars are spread evenly over the area of the sample. They are turned into sky positions, parallaxes, proper motions and radial velocities
 * Each window holds the same number of stars as the real Tier 2 sample
-* It is run with perfect measurements, and with Gaussian errors of 0.02 mas in parallax, 0.02 mas/yr in proper motion and 1.5 km/s in radial velocity
+* It is run with perfect measurements, and with Gaussian errors of 0.02 mas in parallax, 0.02 mas/yr in proper motion and 1.5 km/s in radial velocity. Over 500 to 2,000 pc, 0.02 mas is a fractional parallax error of 1 to 4%, well below the 10% sample cut; `scripts/parallax_smearing_table.py` tests larger errors up to the 10% cut
 * It is repeated 400 times
 
 Its measurement errors are independent of each other. It contains no missing stars, dust, chemical mixing, tilt or disturbance.

@@ -42,7 +42,7 @@ Random splits of the same stars measure training scatter. They cannot reveal sel
 
 Set the false-alarm threshold for real data from tests 1 and 2.
 
-In test 2, add one effect at a time: spatial selection, velocity errors, distance errors and zero point, unresolved binaries, a mix of stars that changes with distance, and abundance errors that move stars between populations. Then run them all together. No paper found measures how these bias a comparison between populations.
+In test 2, add one effect at a time: spatial selection, velocity errors, distance errors and zero point, unresolved binaries, a mix of stars that changes with distance, and abundance errors that move stars between populations. Then run them all together. No paper found measures how these bias a comparison between populations. The existing [first-pass mock](../methods/first-pass-jeans.md#the-mock) only tested a fixed 0.02 mas parallax error (1 to 4% at 0.5 to 2 kpc), so test 2 must cover parallax errors up to the 10% cut (`MAX_PARALLAX_ERROR_FRACTION = 0.1`), including both height smearing and volume-edge or noise-truncation bias from the cut.
 
 ## Testing for selection effects with $\sigma^2$
 
