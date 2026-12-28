@@ -65,7 +65,7 @@ $$
 C\left(\frac{1}{R} - \frac{1}{h_\nu} - \frac{1}{h_C}\right)
 $$
 
-Here $C$ is the covariance of radial and vertical velocity, or cross term. $R$ is the distance from the Galactic centre. The number of stars and $C$ are taken to fall exponentially with radius, on lengths $h_\nu$ and $h_C$.
+Here $C$ is the covariance of radial and vertical velocity, or cross term. $R$ is the distance from the Galactic centre. The number of stars and $C$ are taken to fall exponentially with radius, on lengths $h_\nu$ and $h_C$. This assumes axisymmetry ($\partial/\partial\phi = 0$) and zero mean radial and vertical velocities, leaving out the [3D advection and azimuthal cross-covariance terms](error-formulae.md#three-dimensional-terms-left-out).
 
 | Choice | Value |
 |---|---|
