@@ -16,6 +16,8 @@ These pages are built from the docstrings in `src/dualgrav/`. Heights are in pc 
 
 ::: dualgrav.selfgravity
 
+::: dualgrav.orbitphase
+
 ::: dualgrav.mock
 
 ::: dualgrav.sample

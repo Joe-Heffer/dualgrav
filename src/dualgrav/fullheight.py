@@ -15,11 +15,11 @@ from dataclasses import dataclass
 
 import numpy as np
 from numpy.typing import NDArray
-from scipy.optimize import root
-from scipy.special import softmax
+from scipy.optimize import OptimizeResult, minimize, minimize_scalar, root
+from scipy.special import logsumexp, softmax
 
 from dualgrav.estimators import _window
-from dualgrav.potentials import Potential
+from dualgrav.potentials import KuijkenGilmorePotential, Potential
 
 
 @dataclass(frozen=True)
@@ -205,3 +205,91 @@ def jeans_strength(
     strength = (w @ pulls) / total
     error = np.sqrt(w @ (pulls - strength * patterns) ** 2) / abs(total)
     return float(strength), float(error)
+
+
+def fit_kuijken_gilmore(
+    z: NDArray[np.float64],
+    v: NDArray[np.float64],
+    weights: NDArray[np.float64],
+    reach: float = 12_000.0,
+    n_grid: int = 6000,
+) -> tuple[KuijkenGilmorePotential, float]:
+    """Fit a steady isothermal population, with all four parameters free.
+
+    This is the likelihood of Banik et al. (2017), section 3. The surface density,
+    scale height, halo density and velocity dispersion are free, and the first
+    three cannot be negative. The mean velocity is taken to be zero, as they do. All
+    heights are used.
+
+    They sampled the probability of the parameters. This returns its peak, which is
+    where the average of the samples tends as the number of stars grows.
+
+    Args:
+        z: Heights in pc.
+        v: Vertical velocities in pc/Myr.
+        weights: Number of stars that each entry stands for.
+        reach: Largest distance from the plane in pc. Stars must not pass it.
+        n_grid: Number of heights at which the density is added up.
+
+    Returns:
+        The potential, and the velocity dispersion in pc/Myr.
+    """
+    distance, total = np.abs(z), weights.sum()
+    if distance.max() >= reach:
+        raise ValueError(f"stars reach {distance.max():.0f} pc. Use a larger reach")
+    # The velocities alone fix σ, because the density depends only on Φ/σ².
+    variance = float(weights @ v**2 / total)
+    grid = (np.arange(n_grid) + 0.5) * reach / n_grid
+    # Share each star between the two nearest grid heights.
+    position = np.clip(distance / reach * n_grid - 0.5, 0, n_grid - 1 - 1e-9)
+    index = position.astype(np.intp)
+    above = position - index
+    share = np.bincount(index, weights * (1 - above), n_grid)
+    share += np.bincount(index + 1, weights * above, n_grid)
+    share /= total
+
+    def loss(
+        strengths: NDArray[np.float64], shapes: NDArray[np.float64]
+    ) -> tuple[float, NDArray[np.float64]]:
+        """Return minus the mean log likelihood of the heights, and its gradient."""
+        exponent = strengths @ shapes
+        mean = shapes @ share
+        value = strengths @ mean + logsumexp(-exponent)
+        return float(value), mean - shapes @ softmax(-exponent)
+
+    def best(log_height: float) -> OptimizeResult:
+        """Fit both strengths, which can be zero, at one scale height."""
+        h = float(np.exp(log_height))
+        parts = (
+            KuijkenGilmorePotential(1.0, h, 0.0),
+            KuijkenGilmorePotential(0.0, h, 1.0),
+        )
+        shapes = np.array([part.potential(grid) for part in parts])
+        scale = shapes @ share
+        result = minimize(
+            loss,
+            np.array([0.5, 0.5]),
+            args=(shapes / scale[:, None],),
+            jac=True,
+            bounds=[(0, None)] * 2,
+            method="L-BFGS-B",
+            options={"ftol": 1e-15, "gtol": 1e-10, "maxiter": 1000},
+        )
+        result.strengths = result.x / scale * variance
+        return result
+
+    # The likelihood is nearly flat in h, so look at the whole range first.
+    trial = np.linspace(np.log(20.0), np.log(3000.0), 26)
+    values = [best(value).fun for value in trial]
+    middle = int(np.clip(np.argmin(values), 1, len(trial) - 2))
+    refined = minimize_scalar(
+        lambda value: best(value).fun,
+        bounds=(trial[middle - 1], trial[middle + 1]),
+        method="bounded",
+        options={"xatol": 1e-5},
+    )
+    surface, halo = best(refined.x).strengths
+    fitted = KuijkenGilmorePotential(
+        float(surface), float(np.exp(refined.x)), float(halo)
+    )
+    return fitted, float(np.sqrt(variance))
