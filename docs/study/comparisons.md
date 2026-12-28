@@ -64,8 +64,8 @@ The [rules for comparing](../methods/estimators.md#rules-for-comparing) also app
 
 * **Error recovered.** The fractional reduction in RMS error, on held-out simulations, when the population difference is used to correct model 9. Zero means that the difference adds nothing. Report uniform, breathing and mixed disturbances separately
 * **Gain over one population.** The error recovered by the population difference, minus the error recovered by model 8 with the same number of stars
-* **Error missed.** The size of the true error when the populations agree within their uncertainties
-* **False-alarm rate** in simulated galaxies that are in a steady state
+* **Error missed (conditional upper envelope).** When populations agree within $X\%$ (for example 2%, 5%, 10% and 15%), report the 90th percentile ($Y_{90}$), 95th percentile ($Y_{95}$) and worst-case ($Y_{\max}$) true error $|e|$ for model 9 as well as the cold and hot populations, broken down by disturbance type
+* **False-alarm rates.** Report two rates separately at the flagging threshold: the steady-state false-alarm rate (capped at 5% for $N \ge 35{,}000$) and the disturbed-but-accurate false-alarm rate among disturbed cases with $|e| \le 10\%$ (capped at 10%), each with a 95% Wilson confidence interval
 * **Coverage** of the stated uncertainties
 * **Agreement with pulsar accelerations**
 

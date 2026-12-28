@@ -8,12 +8,18 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 
 from dualgrav.calibration import (
+    FLAG_NOISE_SIGMA,
+    FLAG_THRESHOLD,
+    MODEL8_FIXED_FPR,
+    MODEL8_MIN_AUC_GAIN,
+    MODEL8_MIN_DETECTION_GAIN,
     breathing_gradient_kms_kpc,
     build_stage1_1d_design,
     choose_baseline_population,
     conditional_upper_envelope,
     detection_metrics,
     filter_runs_by_split,
+    flag_threshold,
     population_error_budget,
     rms_error_recovered,
     roc_curve_and_auc,
@@ -220,3 +226,19 @@ def test_auc_and_envelope_ordering_property(scores: list[float], labels: list[bo
     err = np.abs(sc) + 0.01
     rows = conditional_upper_envelope(ind, err, caps=(float(np.max(ind)),))
     assert rows[0].p90_error <= rows[0].p95_error <= rows[0].max_error
+
+
+def test_flag_threshold_and_locked_constants():
+    assert math.isclose(FLAG_THRESHOLD, 0.05)
+    assert math.isclose(FLAG_NOISE_SIGMA, 3.0)
+    assert math.isclose(MODEL8_MIN_AUC_GAIN, 0.05)
+    assert math.isclose(MODEL8_MIN_DETECTION_GAIN, 0.10)
+    assert math.isclose(MODEL8_FIXED_FPR, 0.05)
+
+    assert flag_threshold() == pytest.approx(0.05)
+    assert flag_threshold(0.01) == pytest.approx(0.05)
+    assert flag_threshold(0.03) == pytest.approx(0.09)
+    with pytest.raises(ValueError, match="non-negative"):
+        flag_threshold(-0.01)
+    with pytest.raises(ValueError, match="finite"):
+        flag_threshold(float("nan"))

@@ -69,13 +69,13 @@ The primary pair is **16 and 21 km/s**. The [design page](../methods/stage1-desi
 **Continue to flows if**, on held-out 1D runs, either of these holds for the primary pair:
 
 * Subtracting the population difference, scaled by one factor fitted on training runs, cuts the RMS error of model 9 by at least 20%
-* The difference, flagged above 5%, detects at least 80% of cases where the error in model 9 exceeds 10%. False alarms are at most 5% in steady discs with 35,000 stars, and at most 10% among disturbed cases where the error is 10% or less
+* The difference, flagged above 5% for samples of at least 35,000 stars (or $\max(5\%, 3\sigma_\text{noise})$ for smaller samples, where $\sigma_\text{noise}$ is the fractional sampling standard error of the difference), detects at least 80% of cases where the error in model 9 exceeds 10%. False alarms are capped separately: at most 5% in steady discs with 35,000 stars, and at most 10% among disturbed cases where the error is 10% or less
 
-Model 9 is the 19 km/s population. Disturbed cases are those at 100 Myr or later with a breathing gradient of at most 8 km/s/kpc. Report the other pairs, and every breathing bin, beside the primary result.
+Model 9 is the 19 km/s population. Disturbed cases are those at 100 Myr or later with a breathing gradient of at most 8 km/s/kpc. Report the other pairs, every breathing bin, and the conditional upper envelope $(X\%, Y_{90}, Y_{95}, Y_{\max})$ beside the primary result.
 
 The detection test is inconclusive with fewer than 30 cases above 10%, or if they come from fewer than 5 separate disturbances. Apply this overall and at each breathing strength. Where it is inconclusive, report the largest error that breathing of that size allows.
 
-**Keep two populations only if** they also beat model 8 on held-out 3D runs, by at least 0.05 in ROC AUC, or 10 percentage points in detection rate at a false-alarm rate of 5%, with the same total number of stars. If model 8 does as well and meets either threshold, continue with the single-population test and rewrite the research question around it.
+**Keep two populations only if** they also beat model 8 on held-out 3D runs, by at least 0.05 in ROC AUC, or 10 percentage points in detection rate at a false-alarm rate of 5%, with the same total number of stars (H6). Report the matched-$N$ comparison with model 8 on held-out 1D runs as a benchmark, not a stop gate, because 1D lacks radial–vertical tilt and 3D phase-space dilution. If model 8 does as well in 3D and meets either threshold, continue with the single-population test and rewrite the research question around it.
 
 **Otherwise stop**, and write up how much error a tracer comparison can miss.
 

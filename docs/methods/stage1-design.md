@@ -177,7 +177,11 @@ What counts against it:
 
 ### Choices behind the other rules
 
-* **The false-alarm limit.** The earlier plan had one limit of 5%. The 10% limit on disturbed cases is looser
+The locked Stage 1 thresholds (`#89`, `#122`) combine physical scales from the literature with pre-registered design judgements:
+
+* **Physical scales from the literature.** The 10% true-error cutoff and 5% flagging scale follow [Banik, Widrow and Dodelson (2017)](../literature/banik-widrow-dodelson-2017.md), where a breathing mode biases $K_{1.1}$ by about 10% while populations differ by about 5%, and [Sivertsson et al. (2022)](https://arxiv.org/abs/2201.01822), who put time-dependent terms below 10% of the dark matter density. The conditional upper envelope $(X\%, Y_{90}, Y_{95}, Y_{\max})$ directly tests the agreement claim in Banik et al. and [Schutz et al. (2018)](https://arxiv.org/abs/1711.03103). Gating H6 on 3D runs (while reporting 1D as a benchmark) reflects [Haines et al. (2019)](../literature/haines-et-al-2019.md), [Büdenbender et al. (2015)](../literature/budenbender-et-al-2015.md) and [ClearPotential](https://arxiv.org/abs/2512.09989), since 1D lacks radial–vertical tilt and 3D phase-space dilution
+* **Standard statistical conventions.** The 5% steady-state false-alarm cap ($\alpha = 0.05$), the $3\sigma_\text{noise}$ floor for small $N$, and 95% Wilson score intervals are standard frequentist choices
+* **Pre-registered design judgements.** No prior Galactic-dynamics paper sets the 80% detection target, the 10% disturbed-but-accurate false-alarm cap, or the Model 8 margin (+0.05 ROC AUC or +10 percentage points in detection rate at 5% FPR). They are fixed in advance so the go/no-go gate is objective. The earlier plan had one false-alarm limit of 5%; the 10% limit on disturbed cases is looser
 * **The minimum case count.** At 30 cases and 80% detection, the 95% Wilson interval is 0.63 to 0.90, so a pass does not show that the rate is above 80%. Snapshots of one run are not independent, so the interval is too narrow. The 5-disturbance rule limits this, and is a judgement
 * **Close to the minimum.** The primary pair has 38 training cases above 10%, so the held-out test may be inconclusive
 * **Model 3 and 9.** Use `population_error_budget` at `tilt_fraction = 0.30` and a selection slope of 0.02 per 10 km/s, and redo it with measured values in Stage 3
