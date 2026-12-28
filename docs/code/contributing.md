@@ -81,7 +81,7 @@ uv run python scripts/update_references.py
 | Tests | A line links one arXiv paper but names a different first author or year |
 | `scripts/verify_references.py` | A record’s paper does not exist, or its title, authors or year differ from the source |
 
-The last check needs the network, so it has its own workflow, `.github/workflows/references.yml`. It runs when the records or the checking scripts change on a pull request or on `main`, once a week, and by hand. It can fail when a source is unavailable, or when a paper’s title or authors change. In the second case, delete the record and run the update script again.
+The last check needs the network, so it has its own workflow, `.github/workflows/references.yml`. It runs when the records or the checking scripts change on a pull request or on `main`, and by hand. It does not run on a schedule, so a change at a source is found only on the next such run. It can fail when a source is unavailable, or when a paper’s title or authors change. In the second case, delete the record and run the update script again.
 
 ### What CI does not check
 
