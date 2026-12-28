@@ -11,7 +11,12 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 
 from dualgrav.calibration import (
+    FLAG_NOISE_SIGMA,
+    FLAG_THRESHOLD,
     MIN_HIGH_DISTURBANCES,
+    MODEL8_FIXED_FPR,
+    MODEL8_MIN_AUC_GAIN,
+    MODEL8_MIN_DETECTION_GAIN,
     STAGE1_PAIRS,
     breathing_gradient_kms_kpc,
     build_stage1_1d_design,
@@ -19,6 +24,7 @@ from dualgrav.calibration import (
     conditional_upper_envelope,
     detection_metrics,
     filter_runs_by_split,
+    flag_threshold,
     population_error_budget,
     rms_error_recovered,
     roc_curve_and_auc,
@@ -279,3 +285,23 @@ def test_run_settings_cover_every_duration():
             assert grid.t_max >= spec.duration_myr
             # Raises if the snapshots do not divide the duration.
             replace(grid, t_max=spec.duration_myr)
+
+
+def test_flag_threshold_and_fixed_constants():
+    assert math.isclose(FLAG_THRESHOLD, 0.05)
+    assert math.isclose(FLAG_NOISE_SIGMA, 3.0)
+    assert math.isclose(MODEL8_MIN_AUC_GAIN, 0.05)
+    assert math.isclose(MODEL8_MIN_DETECTION_GAIN, 0.10)
+    assert math.isclose(MODEL8_FIXED_FPR, 0.05)
+
+    # At 35,000 stars three standard errors are 6.4%, but the rule stays at 5%.
+    benchmark = 0.04 * math.sqrt(10_000 / 35_000)
+    assert 3 * benchmark > FLAG_THRESHOLD
+    assert flag_threshold(35_000, benchmark) == FLAG_THRESHOLD
+    assert flag_threshold(34_999, 0.01) == FLAG_THRESHOLD
+    assert flag_threshold(34_999, 0.03) == pytest.approx(0.09)
+    with pytest.raises(ValueError, match="n_stars"):
+        flag_threshold(0, 0.01)
+    for bad in (-0.01, float("nan")):
+        with pytest.raises(ValueError, match="sigma_noise"):
+            flag_threshold(2_500, bad)

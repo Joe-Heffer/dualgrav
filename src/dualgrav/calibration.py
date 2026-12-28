@@ -417,22 +417,46 @@ class Stage1RunSpec:
     seed: int
 
 
-# Proposed Stage 1 decision rules, awaiting sign-off (#89, #122). See
-# docs/methods/stage1-design.md for what had been seen when each was drafted.
+# Stage 1 decision rules (#89, #122), from docs/study/stages.md. The reasons, and
+# what had been seen when each was set, are in docs/methods/stage1-design.md.
 MODEL9_SIGMA_KMS = 19.0
 # The measured split of the low-alpha red clump stars at 400 pc. Reasons are in
 # docs/methods/stage1-design.md.
 PRIMARY_PAIR_KMS: tuple[float, float] = (16.0, 21.0)
 FLAG_THRESHOLD = 0.05
+FLAG_NOISE_SIGMA = 3.0
 ERROR_CUTOFF = 0.10
 MIN_ERROR_REDUCTION = 0.20
 MIN_DETECTION_RATE = 0.80
 MAX_STEADY_FALSE_ALARMS = 0.05
 MAX_DISTURBED_FALSE_ALARMS = 0.10
+MODEL8_MIN_AUC_GAIN = 0.05
+MODEL8_MIN_DETECTION_GAIN = 0.10
+MODEL8_FIXED_FPR = 0.05
 MIN_HIGH_CASES = 30
 MIN_HIGH_DISTURBANCES = 5
 MAX_MILKY_WAY_GRADIENT = 8.0
 DECISION_STARS = 35_000
+
+
+def flag_threshold(n_stars: int, sigma_noise: float) -> float:
+    """Return the difference above which two populations count as disagreeing.
+
+    This is 5% for samples of at least 35,000 stars. For smaller samples it is
+    the larger of 5% and three standard errors, so that noise alone rarely flags.
+
+    Args:
+        n_stars: Total number of stars in the comparison.
+        sigma_noise: Fractional standard error of the population difference.
+    """
+    if n_stars <= 0:
+        raise ValueError("n_stars must be positive.")
+    if sigma_noise < 0.0 or not math.isfinite(sigma_noise):
+        raise ValueError("sigma_noise must be finite and non-negative.")
+    if n_stars >= DECISION_STARS:
+        return FLAG_THRESHOLD
+    return max(FLAG_THRESHOLD, FLAG_NOISE_SIGMA * sigma_noise)
+
 
 STAGE1_PAIRS: tuple[tuple[float, float], ...] = (
     (12.0, 25.0),

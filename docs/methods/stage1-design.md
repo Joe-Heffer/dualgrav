@@ -2,7 +2,27 @@
 
 This page defines the calibration metrics, the baseline-population selection rule and the run-level training and held-out 1D catalogue for [Stage 1](../study/stages.md). The code lives in `src/dualgrav/calibration.py`, the training runner in `scripts/stage1_training_design.py` and the locked held-out runner in `scripts/stage1_held_out.py`.
 
-**Held-out runs have not been executed.** They stay locked until human sign-off on [#89](https://github.com/Joe-Heffer/dualgrav/issues/89), [#94](https://github.com/Joe-Heffer/dualgrav/issues/94) and [#122](https://github.com/Joe-Heffer/dualgrav/issues/122), committed edits to `docs/study/`, and a Zenodo `v0.2.0` release. `scripts/stage1_held_out.py` refuses to start unless the tag `v0.2.0` is in the history of `HEAD`, `src/`, `scripts/`, `docs/study/` and `uv.lock` are unchanged since it, and the working tree is clean. The script cannot check that the release is on Zenodo.
+**Held-out runs have not been executed.** `scripts/stage1_held_out.py` refuses to start unless the tag `v0.2.0` is in the history of `HEAD`, `src/`, `scripts/`, `docs/study/` and `uv.lock` are unchanged since it, and the working tree is clean. The script cannot check that the release is on Zenodo.
+
+## What is settled, and what is left
+
+**Settled:**
+
+| Choice | Value | Reasons |
+|---|---|---|
+| Runs | 66 training and 78 held-out | [Catalogue choices](#catalogue-choices-and-rejected-alternatives-94) |
+| Length with self-gravity | 1,500 Myr, or 600 Myr with a spiral force | [Conditions](#running-self-gravity-to-1500-myr) |
+| Primary pair | 16 and 21 km/s | [Why this pair](#why-16-and-21-kms) |
+| Model 9 population | 19 km/s, with 25 km/s reported beside it | [Selection rule](#model-3-and-model-9-population-selection-rule) |
+| Thresholds | In the [Stage 1 decision](../study/stages.md#stage-1-decision) | [Choices behind them](#choices-behind-the-other-rules) |
+
+**Left to do before the `v0.2.0` release.** The release freezes the scripts, and the held-out runs are made once.
+
+* **Decide on model 3 and on 800 pc.** The study design asks for a population at each height, and a separate choice for model 3. [The rule has been applied only once](#model-3-and-model-9-population-selection-rule), at 400 pc for the two-sided average
+* **Add the measures that the study design asks for.** The held-out script does not yet summarise the 25 km/s reference, the error missed for model 9, or the scores by type of disturbance. It does not run model 8 or save one-sided estimates for model 3
+* **Finish the human checks** in [#168](https://github.com/Joe-Heffer/dualgrav/issues/168)
+
+Then follow the [steps to unlock](#steps-to-unlock). Work on [real data](../study/stages.md#stage-3-gaia-dr3) does not wait for this, but it stays inside the development slice.
 
 ## Disclosure of what has been seen
 
@@ -282,7 +302,13 @@ What counts against it:
 
 ### Choices behind the other rules
 
-* **The false-alarm limit.** The earlier plan had one limit of 5%. The 10% limit on disturbed cases is looser
+None of the thresholds (`#89`, `#122`) was chosen blind. The [disclosure](#disclosure-of-what-has-been-seen) says what had been seen.
+
+* **The 10% error and the 5% flag.** These are close to the example in [Banik, Widrow and Dodelson (2017)](../literature/banik-widrow-dodelson-2017.md), where a breathing mode gives errors of about 10% in the force at 1.1 kpc and populations typically differ by about 5%
+* **Smaller samples.** Below 35,000 stars the flag is the larger of 5% and three standard errors, set by `flag_threshold`. A fixed 5% would [often flag noise](#detection-rate-and-false-positive-rates-89-122). At 35,000 stars three standard errors are already 6.4%, so the flag jumps at that size. The 5% is kept there because its false-alarm rate, 1.9%, is within the limit
+* **The false-alarm limits.** The 5% limit for steady discs is a common convention. The earlier plan had only this one. The 10% limit on disturbed cases is looser, and is a judgement
+* **The 80% detection rate and the margin over model 8.** These are judgements. No source is known for them
+* **Model 8 is judged in 3D.** The 1D comparison is reported but decides nothing. In 1D, populations that start as functions of the same energy [give the same pointwise estimates](uniqueness.md), so it tests little more than velocity weighting
 * **The minimum case count.** At 30 cases and 80% detection, the 95% Wilson interval is 0.63 to 0.90, so a pass does not show that the rate is above 80%. Snapshots of one run are not independent, so the interval is too narrow. The 5-disturbance rule limits this, and is a judgement
 * **Close to the minimum.** The primary pair has 37 training cases above 10%, from 6 disturbances. The held-out split has [extra kicks](#extra-held-out-kicks) for this reason, but its test may still be inconclusive
 * **Models 3 and 9.** See the [selection rule](#model-3-and-model-9-population-selection-rule)
