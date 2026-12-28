@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from dualgrav.dynamics import leapfrog
-from dualgrav.fullheight import fit_kuijken_gilmore
+from dualgrav.fullheight import _fit_strengths, fit_kuijken_gilmore
 from dualgrav.orbitphase import (
     OrbitTable,
     breathing_particles,
@@ -144,6 +144,35 @@ def test_fit_recovers_a_steady_population(sigma):
         assert fit.acceleration(height) == pytest.approx(
             BANIK.acceleration(height), rel=1e-3
         )
+
+
+def test_fitted_strengths_are_the_best_allowed():
+    """The loss is convex, so meeting these conditions proves the minimum.
+
+    A strength above zero must have no slope. A strength of zero must have a loss
+    that rises with it. The second case is one where the halo is not wanted.
+    """
+    z = (np.arange(3000) + 0.5) * 4
+    parts = (
+        KuijkenGilmorePotential(1.0, 300.0, 0.0),
+        KuijkenGilmorePotential(0.0, 300.0, 1.0),
+    )
+    shapes = np.array([part.potential(z) for part in parts])
+    shapes /= shapes[:, 100:101]
+    for disc, halo, tail in ((1.0, 1.0, 0.0), (3.0, 0.0, 0.01)):
+        share = np.exp(-disc * shapes[0] - halo * shapes[1]) + tail / (1 + z)
+        share /= share.sum()
+        _, strengths = _fit_strengths(shapes, share)
+        model = np.exp(-strengths @ shapes)
+        slope = shapes @ share - shapes @ model / model.sum()
+        slope /= shapes @ share
+        if tail:
+            assert strengths[1] == 0
+            assert slope[1] > 1e-3
+            assert slope[0] == pytest.approx(0, abs=1e-9)
+        else:
+            np.testing.assert_allclose(strengths, [disc, halo], rtol=1e-6)
+            np.testing.assert_allclose(slope, 0, atol=1e-9)
 
 
 def test_fit_rejects_stars_beyond_its_reach():

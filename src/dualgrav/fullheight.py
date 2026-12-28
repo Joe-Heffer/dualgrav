@@ -15,7 +15,7 @@ from dataclasses import dataclass
 
 import numpy as np
 from numpy.typing import NDArray
-from scipy.optimize import OptimizeResult, minimize, minimize_scalar, root
+from scipy.optimize import minimize_scalar, root
 from scipy.special import logsumexp, softmax
 
 from dualgrav.estimators import _window
@@ -207,6 +207,66 @@ def jeans_strength(
     return float(strength), float(error)
 
 
+def _fit_strengths(
+    shapes: NDArray[np.float64], share: NDArray[np.float64], max_steps: int = 100
+) -> tuple[float, NDArray[np.float64]]:
+    """Fit a density ∝ exp(-Σ s_k shape_k) to the share of stars at each height.
+
+    There are two strengths, and neither can be negative. The loss is convex, so
+    Newton's method finds the one minimum. Each step solves the local quadratic
+    exactly, by trying every choice of which strengths are zero.
+
+    Args:
+        shapes: Two potentials, with axes (potential, height).
+        share: Share of the stars at each height. Adds up to one.
+        max_steps: Largest number of Newton steps.
+
+    Returns:
+        Minus the mean log likelihood, and the two strengths.
+
+    Raises:
+        RuntimeError: If the steps do not settle.
+    """
+    # einsum uses one thread. Threads cost more than they save on small arrays.
+    scale = np.einsum("kz,z", shapes, share)
+    shapes = shapes / scale[:, None]
+    mean = np.ones(2)  # The mean of each scaled shape over the stars.
+
+    def loss(x: NDArray[np.float64]) -> float:
+        return float(x.sum() + logsumexp(-np.einsum("k,kz", x, shapes)))
+
+    x = np.array([0.5, 0.5])
+    value = loss(x)
+    for _ in range(max_steps):
+        model = softmax(-np.einsum("k,kz", x, shapes))
+        expected = np.einsum("kz,z", shapes, model)
+        slope = mean - expected
+        offset = shapes - expected[:, None]
+        (a, b), (_, d) = np.einsum("iz,jz,z", offset, offset, model)
+        # Minimise slope·(y - x) + (y - x)·curve·(y - x)/2 over y ≥ 0.
+        pull = np.array([a * x[0] + b * x[1], b * x[0] + d * x[1]]) - slope
+        trials = [np.zeros(2), np.array([pull[0] / a, 0]), np.array([0, pull[1] / d])]
+        area = a * d - b * b
+        if area > 1e-14 * a * d:
+            both = np.array([d * pull[0] - b * pull[1], a * pull[1] - b * pull[0]])
+            trials.append(both / area)
+        allowed = [y for y in trials if y.min() >= 0]
+        target = min(
+            allowed,
+            key=lambda y: (
+                (a * y[0] ** 2 + d * y[1] ** 2) / 2 + b * y[0] * y[1] - y @ pull
+            ),
+        )
+        step = target - x
+        if np.abs(step).max() < 1e-10:
+            return value, x / scale
+        length = 1.0
+        while (new := loss(x + length * step)) > value + 1e-14 and length > 1e-6:
+            length /= 2
+        x, value = x + length * step, new
+    raise RuntimeError("the fit of the strengths did not settle")
+
+
 def fit_kuijken_gilmore(
     z: NDArray[np.float64],
     v: NDArray[np.float64],
@@ -248,47 +308,28 @@ def fit_kuijken_gilmore(
     share += np.bincount(index + 1, weights * above, n_grid)
     share /= total
 
-    def loss(
-        strengths: NDArray[np.float64], shapes: NDArray[np.float64]
-    ) -> tuple[float, NDArray[np.float64]]:
-        """Return minus the mean log likelihood of the heights, and its gradient."""
-        exponent = strengths @ shapes
-        mean = shapes @ share
-        value = strengths @ mean + logsumexp(-exponent)
-        return float(value), mean - shapes @ softmax(-exponent)
-
-    def best(log_height: float) -> OptimizeResult:
-        """Fit both strengths, which can be zero, at one scale height."""
+    def best(log_height: float) -> tuple[float, NDArray[np.float64]]:
+        """Return the lowest loss at one scale height, and the strengths there."""
         h = float(np.exp(log_height))
         parts = (
             KuijkenGilmorePotential(1.0, h, 0.0),
             KuijkenGilmorePotential(0.0, h, 1.0),
         )
         shapes = np.array([part.potential(grid) for part in parts])
-        scale = shapes @ share
-        result = minimize(
-            loss,
-            np.array([0.5, 0.5]),
-            args=(shapes / scale[:, None],),
-            jac=True,
-            bounds=[(0, None)] * 2,
-            method="L-BFGS-B",
-            options={"ftol": 1e-15, "gtol": 1e-10, "maxiter": 1000},
-        )
-        result.strengths = result.x / scale * variance
-        return result
+        value, strengths = _fit_strengths(shapes, share)
+        return value, strengths * variance
 
     # The likelihood is nearly flat in h, so look at the whole range first.
     trial = np.linspace(np.log(20.0), np.log(3000.0), 26)
-    values = [best(value).fun for value in trial]
+    values = [best(value)[0] for value in trial]
     middle = int(np.clip(np.argmin(values), 1, len(trial) - 2))
     refined = minimize_scalar(
-        lambda value: best(value).fun,
+        lambda value: best(value)[0],
         bounds=(trial[middle - 1], trial[middle + 1]),
         method="bounded",
         options={"xatol": 1e-5},
     )
-    surface, halo = best(refined.x).strengths
+    surface, halo = best(refined.x)[1]
     fitted = KuijkenGilmorePotential(
         float(surface), float(np.exp(refined.x)), float(halo)
     )
