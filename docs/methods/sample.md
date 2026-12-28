@@ -66,7 +66,7 @@ The plane passes through the Galactic centre, 8.2 kpc from the Sun, and 20.8 pc 
 
 * **Limits measured along the plane.** The area sampled is then the same at every height
 * **Tier 2.** It is 86% complete and 84% pure on the authors’ test sample, against 29% and 97% for Tier 1. Stars missed unevenly with height create a false acceleration, and Tier 1 has more room for this. Parallax distances do not depend on star type, so impurity does less harm
-* **No age cut.** Primary red clump stars should mostly be older than 1 to 2 Gyr. This is general knowledge, and has not been checked against a paper
+* **No age cut.** [Bovy et al. (2014)](https://arxiv.org/abs/1405.1032) (Section II.2) report that stars in the compact, classical red clump are roughly older than 1.5 Gyr, because they developed a degenerate helium core before ignition. Younger, higher-mass core-helium-burning stars form the fainter secondary red clump. [Yu and Chen (2026)](https://arxiv.org/abs/2608.28522) separate primary from secondary red clump stars with the empirical cut Δν_pred < 5.5 μHz, which they note is not a sharp or universal mass boundary because the transition depends on metallicity and stellar-model assumptions. In the [sample check](../results/errors-and-selection.md#star-type-and-age), no high-α star is below 1.3 Gyr, while 2 to 4% of matched low-α Tier 2 stars are (and one of 328 in Tier 1). The choice of no age cut therefore stands, with that small low-α share recorded as a limit
 * **Star numbers.** For a density slope measured in a 400 pc window, the fractional error in acceleration is about $\sqrt{3}\,\sigma^2 / (w\,\lvert a\rvert\sqrt{N})$, with $w$ = 200 pc. In the toy potential, with dispersions of 19 and 37 km/s, the minimums give 4 to 5% for low-α stars and 7 to 8% for high-α stars. This leaves out errors in the dispersion and all systematic errors
 
 ## Data sources
@@ -160,8 +160,6 @@ In Tier 1, high-α stars number 564 to 806 in each window. Low-α stars pass at 
 * The counts are not corrected for stars missed by any of the catalogues, or for dust. The [count audit](../results/count-audit.md) shows that both matter
 * The [share of stars in the wrong population](../results/errors-and-selection.md#stars-in-the-wrong-population) is a best case, because AspGap was trained on APOGEE
 
-## Checks to make
+## Checks made
 
-The [checks on purity](../results/errors-and-selection.md#purity-of-the-sample) are done. One is left, in issue #19:
-
-* The ages of primary red clump stars, against a paper
+The [checks on purity](../results/errors-and-selection.md#purity-of-the-sample) are done, and the ages of primary red clump stars have been checked against [Bovy et al. (2014)](https://arxiv.org/abs/1405.1032) and [Yu and Chen (2026)](https://arxiv.org/abs/2608.28522) (see [reasons for the cuts](#reasons-for-the-cuts); issue #19).
