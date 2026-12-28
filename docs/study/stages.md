@@ -20,15 +20,15 @@ Real Gaia preparation (selection and dust modelling, Null Tests 1 and 2, non-iso
 ## Stage 0: novelty
 
 * Read Banik et al. closely (done)
-* Trace the papers that cite Banik et al., Sivertsson et al. (2018) and Cheng et al. (done, except in NASA ADS)
-* Trace the papers that cite Horta et al. (2024) and Price-Whelan et al. (2025) (done, except in NASA ADS)
-* Check the Banik and Cheng citation lists in NASA ADS
-* Trace the papers that cite Kipper et al. (2021) (OpenAlex done, NASA ADS and Semantic Scholar not done)
+* Trace the papers that cite Banik et al. and Cheng et al., including NASA ADS (done; see #160)
+* Trace the papers that cite Sivertsson et al. (2018), Horta et al. (2024) and Price-Whelan et al. (2025) (done, except in NASA ADS)
+* Trace the papers that cite Kipper et al. (2021) (OpenAlex done; NASA ADS and Semantic Scholar not done)
 * Read [arXiv:2612.28792](https://arxiv.org/abs/2612.28792) on the spiral in stars of different ages (done). It infers no potential
+* Check the prior uniqueness proofs listed in #160 before claiming novelty for the uniqueness proof
 
 **Continue if** items 1 and 3 under [What this project would add](../project/question.md#what-this-project-would-add) are still open.
 
-**Status on 27 December 2026: provisionally met.** Both are open in the narrower form given there. A [third search](../project/prior-work.md#limits-of-the-searches) found nothing that closes either. Stage 1 can start on the 1D work. Finish the ADS check before starting the 3D runs.
+**Status on 28 December 2026: met for items 1 and 3.** Both remain open in the narrower form given there after the Banik and Cheng ADS checks and a [third search](../project/prior-work.md#limits-of-the-searches). Stage 1 is under way. Finish the prior-work check in #160 before claiming novelty for the uniqueness proof.
 
 ## Stage 1: shared error
 
@@ -102,7 +102,7 @@ The development-slice rule applies here too. Work on mocks and from published ta
 This is core work. Preparation runs in parallel with Stage 1, strictly inside the [development slice](../methods/sample.md#the-development-slice) (l = 60° to 120°). Do not query or download Gaia data outside the slice until all analysis choices and the thresholds from null tests 1 and 2 are committed.
 
 * Model dust, catalogue selection, missing XP spectra, parallax-inversion bias (including the 10% parallax-error cut), tilt and mean-radius matching inside the development slice
-* Resolve the high-α statistical-power shortfall by testing non-isothermal full-height Jeans estimators and higher-density tracers for Gaia DR3 and DR4
+* Use red clump stars as the primary sample (planning for an upper limit; see [What Gaia can reach](data.md#what-gaia-can-reach)), and check the high-α share, abundances and completeness of all giants out to 3 kpc as a candidate second sample
 * Run null tests 1 and 2 (see [Null tests](false-signals.md#null-tests)), adding each systematic separately and then together, to fix the false-alarm thresholds for real data
 * Lock the sample cuts, tracer class, selection model, estimator and thresholds before leaving the slice. Lock them for DR4 at the same time, because DR4 covers the same sky and many of the same stars
 * Run the locked Jeans comparison on the remaining 300° of Gaia DR3 (excluding l = 60° to 120°), with random splits of the same stars to measure scatter
