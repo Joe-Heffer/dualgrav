@@ -176,13 +176,22 @@ For the 25 km/s population, Model 8’s sampling error at `N = 35k` is **7.5%**,
 
 ## Model 3 and Model 9 population selection rule
 
-**The project owner approved this rule on 28 December 2026 ([#167](https://github.com/Joe-Heffer/dualgrav/issues/167)).**
+**The project owner approved this rule on 28 December 2026 ([#167](https://github.com/Joe-Heffer/dualgrav/issues/167)).** `choose_baseline_population()` picks the population with the smallest total RMS error from `population_error_budget()`. Both are in `src/dualgrav/calibration.py`.
 
-* **Rule:** `population_error_budget()` and `choose_baseline_population()` in `src/dualgrav/calibration.py` select the baseline population for Models 3 and 9.
-* **Nominal assumptions:** `tilt_fraction = 0.30` and `selection_slope_per_10kms = 0.02`, which selects **19 km/s** on the 66-run training set.
-* **Fixed reference:** Always report the fixed **25 km/s** population beside the chosen baseline.
-* **Stage 3 re-run:** Re-run the selection with measured tilt and selection estimates once Stage 3 provides them.
-* **What had been seen:** The 66-run training set results on this page (including the move from 16 to 19 km/s after stronger kicks were added). No held-out run has been executed.
+**What was approved:**
+
+* **Nominal assumptions.** `tilt_fraction = 0.30` and `selection_slope_per_10kms = 0.02`. On the 66 training runs these select **19 km/s**
+* **Fixed reference.** The **25 km/s** population is always reported beside the chosen one
+* **Stage 3.** The selection is run again with measured tilt and selection errors, once Stage 3 provides them
+
+**What had been seen.** The training results on this page, including the table below and the scores against model 9 at both 16 and 19 km/s. The issue first proposed the rule when it chose 16 km/s on 48 training runs. The [disclosure](#disclosure-of-what-has-been-seen) says how the move to 19 km/s changed a verdict. No held-out run had been made.
+
+**What is not yet covered:**
+
+* **One height and one form.** The [study design](../study/comparisons.md#models-3-and-9-the-best-single-population) asks for a choice at each height, and a separate one for model 3. The rule has been applied only at 400 pc, with errors averaged over the two sides, which is the form for model 9. Using 19 km/s at 800 pc or for model 3 is an assumption
+* **The reference in the scripts.** `decision_scores` scores the 19 km/s population only. The held-out script saves the size of the 25 km/s error in its records, but does not summarise it
+
+### How the error is estimated
 
 `population_error_budget()` combines four fractional error terms in quadrature at 400 pc (`N = 35,000` stars):
 
@@ -203,7 +212,7 @@ For the 25 km/s population, Model 8’s sampling error at `N = 35k` is **7.5%**,
 | 0.5 | 0.00 | 19.0 | 2.64% | 3.16% |
 | 0.5 | 0.05 | 16.0 | 2.98% | 5.92% |
 
-The choice runs from **16 to 21 km/s** with the assumed tilt and selection, and depends on the mix of kicks in the training set. At the nominal values (`tilt_fraction = 0.30`, slope 0.02) it is **19 km/s**. Report the fixed **25 km/s** population alongside it in every comparison.
+The choice runs from **16 to 21 km/s** with the assumed tilt and selection, and depends on the mix of kicks in the training set. At the nominal values, the total is 2.59% at 19 km/s and 2.72% at 21 km/s, so the choice between those two is close.
 
 ## The primary pair and the decision rules
 
@@ -227,7 +236,7 @@ What counts against it:
 * **The false-alarm limit.** The earlier plan had one limit of 5%. The 10% limit on disturbed cases is looser
 * **The minimum case count.** At 30 cases and 80% detection, the 95% Wilson interval is 0.63 to 0.90, so a pass does not show that the rate is above 80%. Snapshots of one run are not independent, so the interval is too narrow. The 5-disturbance rule limits this, and is a judgement
 * **Close to the minimum.** The primary pair has 37 training cases above 10%, so the held-out test may be inconclusive
-* **Model 3 and 9.** Use `population_error_budget` at `tilt_fraction = 0.30` and a selection slope of 0.02 per 10 km/s, and redo it with measured values in Stage 3
+* **Models 3 and 9.** See the [selection rule](#model-3-and-model-9-population-selection-rule)
 
 ### Changing a choice
 
