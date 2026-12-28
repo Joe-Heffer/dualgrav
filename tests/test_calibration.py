@@ -2,6 +2,7 @@
 
 import math
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -25,7 +26,8 @@ from dualgrav.units import KMS_TO_PC_PER_MYR
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from stage1_training_design import _summarise_late_times  # placed after the path
+from stage1_held_out import HELD_OUT_SETTINGS
+from stage1_training_design import TRAINING_SETTINGS, without_late_self_gravity
 
 
 def test_breathing_gradient_recovers_linear_flow():
@@ -235,26 +237,25 @@ def test_auc_and_envelope_ordering_property(scores: list[float], labels: list[bo
     assert rows[0].p90_error <= rows[0].p95_error <= rows[0].max_error
 
 
-def test_late_self_gravity_is_judged_apart():
-    """Only self-gravity records from 1,200 Myr count as late."""
+def test_only_late_self_gravity_is_left_out():
+    records: list[dict[str, float | str]] = [
+        {"gravity": "fixed", "time_myr": 1400.0},
+        {"gravity": "self_gravity", "time_myr": 1160.0},
+        {"gravity": "self_gravity", "time_myr": 1200.0},
+    ]
+    assert without_late_self_gravity(records) == records[:2]
 
-    def record(gravity: str, time: float, error: float) -> dict[str, float | str]:
-        return {
-            "gravity": gravity,
-            "time_myr": time,
-            "diff_jeans_central": error,
-            "err_cold": error,
-            "err_hot": 0.0,
-        }
 
-    rows = _summarise_late_times(
-        [
-            record("fixed", 1400.0, 0.2),
-            record("self_gravity", 1160.0, 0.0),
-            record("self_gravity", 1200.0, 0.4),
-        ]
-    )
-    size = {r["records"]: r["rms_error"] for r in rows if r["population"] == "cold"}
-    assert size["late_only"] == pytest.approx(0.4)
-    assert size["without_late"] == pytest.approx(math.sqrt(0.2**2 / 2))
-    assert size["all"] == pytest.approx(math.sqrt((0.2**2 + 0.4**2) / 3))
+def test_run_settings_cover_every_duration():
+    """No run in the catalogue may stop early, or miss its last snapshot."""
+    for settings_used in (TRAINING_SETTINGS, HELD_OUT_SETTINGS):
+        for spec in build_stage1_1d_design():
+            if spec.gravity_model == "self_gravity":
+                grid = settings_used.self_gravity
+            elif spec.disturbance_kind == "forcing":
+                grid = settings_used.forced
+            else:
+                grid = settings_used.fixed
+            assert grid.t_max >= spec.duration_myr
+            # Raises if the snapshots do not divide the duration.
+            replace(grid, t_max=spec.duration_myr)

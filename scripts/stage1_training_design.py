@@ -11,7 +11,7 @@ import json
 import math
 import os
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import asdict, replace
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 
 import numpy as np
@@ -19,6 +19,13 @@ from numpy.typing import NDArray
 from scipy.stats import norm
 
 from dualgrav.calibration import (
+    DECISION_STARS,
+    ERROR_CUTOFF,
+    FLAG_THRESHOLD,
+    MAX_MILKY_WAY_GRADIENT,
+    MIN_ERROR_REDUCTION,
+    MODEL9_SIGMA_KMS,
+    PRIMARY_PAIR_KMS,
     STAGE1_HEIGHTS_PC,
     Stage1RunSpec,
     breathing_gradient_kms_kpc,
@@ -26,7 +33,10 @@ from dualgrav.calibration import (
     choose_baseline_population,
     conditional_upper_envelope,
     detection_metrics,
+    detection_verdict,
+    error_reduction,
     filter_runs_by_split,
+    fit_correction,
     population_error_budget,
     rms_error_recovered,
     roc_curve_and_auc,
@@ -164,10 +174,10 @@ def _run_fixed_unforced(
 
 
 def _run_parallel_worker(
-    task: tuple[ConfigKey, Grid, int],
+    task: tuple[ConfigKey, Grid, int, float],
 ) -> tuple[ConfigKey, ConfigOutput]:
     """Run one forced fixed-potential or self-gravity config in a worker."""
-    key, grid, n_particles = task
+    key, grid, n_particles, spacing = task
     gravity, kind, amp, period = key
     pot = DiscHaloPotential()
     z_arr = np.asarray(STAGE1_HEIGHTS_PC, dtype=float)
@@ -211,48 +221,50 @@ def _run_parallel_worker(
     )
     kick = _make_kick(kind, amp)
     forcing_sg = _make_forcing(amp, period, pot) if period is not None else None
-    table = Table(z_max=8500.0, n_z=1701)
+    table = Table(z_max=8500.0, n_z=round(17_000.0 / spacing) + 1)
     res = simulate_self_gravitating(
         disc, kick, STAGE1_HEIGHTS_PC, grid, table, n_particles, forcing_sg
     )
     return key, (res.snapshots, res.snapshots[12.0].times, res.true_acceleration)
 
 
-def _run_all_configs(
-    train_specs: list[Stage1RunSpec],
-    quick: bool,
+@dataclass(frozen=True)
+class RunSettings:
+    """Numerical settings for the three kinds of run."""
+
+    fixed: Grid
+    forced: Grid
+    self_gravity: Grid
+    n_particles: int
+    table_spacing_pc: float = 10.0
+
+
+# Coarse and fast, for exploring the design.
+TRAINING_SETTINGS = RunSettings(
+    fixed=Grid(n_v=601, dt=1.0, t_max=1500.0, t_output=20.0),
+    forced=Grid(n_v=481, dt=1.0, t_max=1500.0, t_output=50.0),
+    self_gravity=Grid(n_v=481, dt=1.0, t_max=1500.0, t_output=50.0),
+    n_particles=25_000,
+)
+QUICK_SETTINGS = RunSettings(
+    fixed=Grid(n_v=481, dt=2.0, t_max=600.0, t_output=40.0),
+    forced=Grid(n_v=481, dt=2.0, t_max=600.0, t_output=50.0),
+    self_gravity=Grid(n_v=481, dt=2.0, t_max=200.0, t_output=40.0),
+    n_particles=15_000,
+)
+
+
+def run_configs(
+    specs: list[Stage1RunSpec],
+    settings: RunSettings,
+    quick: bool = False,
 ) -> dict[ConfigKey, ConfigOutput]:
-    """Deduplicate and run all training-only physical configurations."""
+    """Deduplicate and run the physical configurations of ``specs``."""
     pot = DiscHaloPotential()
-    fixed_grid = Grid(
-        v_max=240.0,
-        n_v=481 if quick else 601,
-        dz=2.0,
-        dt=2.0 if quick else 1.0,
-        t_max=600.0 if quick else 1500.0,
-        t_output=40.0 if quick else 20.0,
-    )
-    changing_grid = Grid(
-        v_max=240.0,
-        n_v=481,
-        dz=2.0,
-        dt=2.0 if quick else 1.0,
-        t_max=600.0 if quick else 1500.0,
-        t_output=50.0,
-    )
-    sg_grid = Grid(
-        v_max=240.0,
-        n_v=481,
-        dz=2.0,
-        dt=2.0 if quick else 1.0,
-        t_max=200.0 if quick else 1500.0,
-        t_output=50.0,
-    )
-    n_particles = 15_000 if quick else 25_000
 
     unique_keys: list[ConfigKey] = []
     durations: dict[ConfigKey, float] = {}
-    for spec in train_specs:
+    for spec in specs:
         key: ConfigKey = (
             spec.gravity_model,
             spec.disturbance_kind,
@@ -264,17 +276,17 @@ def _run_all_configs(
             durations[key] = spec.duration_myr
 
     unforced_keys = [k for k in unique_keys if k[0] == "fixed" and k[1] != "forcing"]
-    cache = _run_fixed_unforced(unforced_keys, pot, fixed_grid)
+    cache = _run_fixed_unforced(unforced_keys, pot, settings.fixed)
 
-    tasks: list[tuple[ConfigKey, Grid, int]] = []
+    tasks: list[tuple[ConfigKey, Grid, int, float]] = []
     for key in unique_keys:
         if key in cache:
             continue
         if quick and key[0] == "self_gravity" and key[1] not in ("steady", "breathing"):
             continue
-        grid = changing_grid if key[0] == "fixed" else sg_grid
+        grid = settings.forced if key[0] == "fixed" else settings.self_gravity
         grid = replace(grid, t_max=min(grid.t_max, durations[key]))
-        tasks.append((key, grid, n_particles))
+        tasks.append((key, grid, settings.n_particles, settings.table_spacing_pc))
 
     if tasks:
         max_workers = min(4, os.cpu_count() or 1, len(tasks))
@@ -284,7 +296,7 @@ def _run_all_configs(
     return cache
 
 
-def _extract_records(
+def extract_records(
     train_specs: list[Stage1RunSpec],
     cache: dict[ConfigKey, ConfigOutput],
 ) -> tuple[list[dict[str, float | str]], dict[float, float]]:
@@ -327,6 +339,14 @@ def _extract_records(
             jeans_raw(snaps_map[hot].f, snaps_map[hot].velocities, snaps_map[hot].dz),
             STAGE1_HEIGHTS_PC,
         )
+        nine400, nine800 = _two_sided_avg(
+            jeans_central(
+                snaps_map[MODEL9_SIGMA_KMS].f,
+                snaps_map[MODEL9_SIGMA_KMS].velocities,
+                snaps_map[MODEL9_SIGMA_KMS].dz,
+            ),
+            STAGE1_HEIGHTS_PC,
+        )
         grads = _measure_gradients(snaps_map[cold], z_arr)
         valid_t = times >= 100.0
         if spec.disturbance_kind != "steady" and np.any(valid_t):
@@ -338,9 +358,9 @@ def _extract_records(
             )
 
         for i in np.flatnonzero(valid_t):
-            for h_lbl, t_h, c_h, h_h, rc_h, rh_h in (
-                ("400", t400[i], c400[i], h400[i], rc400[i], rh400[i]),
-                ("800", t800[i], c800[i], h800[i], rc800[i], rh800[i]),
+            for h_lbl, t_h, c_h, h_h, rc_h, rh_h, nine_h in (
+                ("400", t400[i], c400[i], h400[i], rc400[i], rh400[i], nine400[i]),
+                ("800", t800[i], c800[i], h800[i], rc800[i], rh800[i], nine800[i]),
             ):
                 err_c = abs(float((c_h - t_h) / t_h))
                 err_h = abs(float((h_h - t_h) / t_h))
@@ -356,6 +376,9 @@ def _extract_records(
                         "diff_jeans_raw": abs(float((rc_h - rh_h) / t_h)),
                         "err_cold": err_c,
                         "err_hot": err_h,
+                        "disturbance": "/".join(str(part) for part in key),
+                        "signed_difference": float((c_h - h_h) / t_h),
+                        "signed_err_model9": float((nine_h - t_h) / t_h),
                     }
                 )
 
@@ -370,47 +393,21 @@ LATE_SELF_GRAVITY_MYR = 1200.0
 """Self-gravity misses the limit on numerical error from this time."""
 
 
-def _summarise_late_times(
-    disturbed: list[dict[str, float | str]], threshold: float = 0.05
-) -> list[dict[str, object]]:
-    """Judge the test with, without and only from late self-gravity records.
+def without_late_self_gravity(
+    records: list[dict[str, float | str]],
+) -> list[dict[str, float | str]]:
+    """Leave out self-gravity records from 1,200 Myr.
 
-    The decision to run self-gravity past its limit on numerical error asks for this,
-    in docs/methods/stage1-design.md.
+    The decision to run self-gravity past its limit on numerical error asks for the
+    Stage 1 rules to be applied with and without them. See
+    docs/methods/stage1-design.md.
     """
-    late = [
-        r["gravity"] == "self_gravity" and float(r["time_myr"]) >= LATE_SELF_GRAVITY_MYR
-        for r in disturbed
+    return [
+        r
+        for r in records
+        if r["gravity"] != "self_gravity"
+        or float(r["time_myr"]) < LATE_SELF_GRAVITY_MYR
     ]
-    chosen = {
-        "all": disturbed,
-        "without_late": [
-            r for r, is_late in zip(disturbed, late, strict=True) if not is_late
-        ],
-        "late_only": [r for r, is_late in zip(disturbed, late, strict=True) if is_late],
-    }
-    rows: list[dict[str, object]] = []
-    for name, records in chosen.items():
-        if not records:
-            continue
-        difference = np.array([float(r["diff_jeans_central"]) for r in records])
-        for population in ("cold", "hot"):
-            error = np.array([float(r[f"err_{population}"]) for r in records])
-            rows.append(
-                {
-                    "records": name,
-                    "population": population,
-                    "rms_error": float(np.sqrt(np.mean(error**2))),
-                    "rms_difference": float(np.sqrt(np.mean(difference**2))),
-                    "auc": _safe_auc(difference, error > 0.10),
-                    **asdict(
-                        detection_metrics(
-                            difference, error, threshold, error_cutoff=0.10
-                        )
-                    ),
-                }
-            )
-    return rows
 
 
 def _summarise_gradient_bins(
@@ -543,12 +540,87 @@ def _safe_auc(ind: NDArray[np.float64], mask: NDArray[np.bool_]) -> float:
     return math.nan
 
 
+def decision_scores(
+    records: list[dict[str, float | str]],
+    coefficients: dict[str, float] | None = None,
+) -> dict[str, dict[str, object]]:
+    """Score each population pair by the proposed Stage 1 decision rules.
+
+    The error is that of model 9. ``coefficients`` holds the correction factor
+    of each pair fitted on training runs. Leave it out to fit on ``records``,
+    which is right only for training runs.
+    """
+    noise_se = 0.04 * math.sqrt(10_000.0 / DECISION_STARS)
+    steady_noise_rate = float(2.0 * norm.sf(FLAG_THRESHOLD / noise_se))
+    out: dict[str, dict[str, object]] = {}
+    for pair in sorted({str(r["pair"]) for r in records}):
+        rows = [
+            r
+            for r in records
+            if r["pair"] == pair
+            and r["kind"] != "steady"
+            and float(r["grad_kms_kpc"]) <= MAX_MILKY_WAY_GRADIENT
+        ]
+        steady = [r for r in records if r["pair"] == pair and r["kind"] == "steady"]
+        diff = np.array([float(r["signed_difference"]) for r in rows])
+        err = np.array([float(r["signed_err_model9"]) for r in rows])
+        coefficient = (
+            fit_correction(diff, err) if coefficients is None else coefficients[pair]
+        )
+        reduction = error_reduction(diff, err, coefficient)
+        # The higher of the noise-free rate and the rate expected from star noise.
+        steady_rate = max(
+            steady_noise_rate,
+            float(
+                np.mean(
+                    [float(r["diff_jeans_central"]) > FLAG_THRESHOLD for r in steady]
+                )
+            ),
+        )
+        bins: dict[str, object] = {}
+        for label, lo, hi in (("all", 0.0, math.inf), *GRAD_BINS):
+            grad = np.array([float(r["grad_kms_kpc"]) for r in rows])
+            mask = (grad >= lo) & (grad < hi)
+            if not np.any(mask):
+                continue
+            metrics = detection_metrics(
+                np.abs(diff[mask]), np.abs(err[mask]), FLAG_THRESHOLD, ERROR_CUTOFF
+            )
+            high = {
+                str(r["disturbance"])
+                for r, keep in zip(rows, mask, strict=True)
+                if keep and abs(float(r["signed_err_model9"])) > ERROR_CUTOFF
+            }
+            bins[label] = {
+                "n_cases": int(mask.sum()),
+                "n_high": metrics.n_high,
+                "n_disturbances_high": len(high),
+                # None rather than NaN, which is not valid JSON.
+                "detection_rate": metrics.detection_rate if metrics.n_high else None,
+                "disturbed_false_alarm_rate": (
+                    metrics.false_positive_rate if metrics.n_low else None
+                ),
+                "max_abs_error": float(np.max(np.abs(err[mask]))),
+                "verdict": detection_verdict(metrics, len(high), steady_rate),
+            }
+        out[pair] = {
+            "primary": pair == "v".join(str(int(s)) for s in PRIMARY_PAIR_KMS),
+            "coefficient": coefficient,
+            "error_reduction": reduction,
+            "reduction_passes": reduction >= MIN_ERROR_REDUCTION,
+            "steady_false_alarm_rate": steady_rate,
+            "detection": bins,
+        }
+    return out
+
+
 def run_training_design(quick: bool = False) -> dict[str, object]:
     """Execute training-only 1D Stage 1 design runs and summarise metrics."""
     all_specs = build_stage1_1d_design()
     train_specs = filter_runs_by_split(all_specs, "train")
-    cache = _run_all_configs(train_specs, quick=quick)
-    records, diseq_by_sigma = _extract_records(train_specs, cache)
+    settings = QUICK_SETTINGS if quick else TRAINING_SETTINGS
+    cache = run_configs(train_specs, settings, quick=quick)
+    records, diseq_by_sigma = extract_records(train_specs, cache)
 
     disturbed = [r for r in records if r["kind"] != "steady"]
     steady = [r for r in records if r["kind"] == "steady"]
@@ -572,7 +644,11 @@ def run_training_design(quick: bool = False) -> dict[str, object]:
             "max_steady_diff_jc": float(np.max(steady_ind)) if steady_ind.size else 0.0,
             "quick": quick,
         },
-        "rms_recovered": {
+        "decision": decision_scores(records),
+        "decision_without_late_self_gravity": decision_scores(
+            without_late_self_gravity(records)
+        ),
+        "rms_ratio": {
             "vs_cold": rms_error_recovered(ind, err_cold),
             "vs_hot": rms_error_recovered(ind, err_hot),
             "raw_vs_cold": rms_error_recovered(ind_raw, err_cold),
@@ -581,7 +657,6 @@ def run_training_design(quick: bool = False) -> dict[str, object]:
             "cold_gt_10pct": _safe_auc(ind, err_cold > 0.10),
             "hot_gt_10pct": _safe_auc(ind, err_hot > 0.10),
         },
-        "late_self_gravity": _summarise_late_times(disturbed),
         "gradient_bins": _summarise_gradient_bins(grads_all, err_cold, err_hot),
         "detection_cold": [
             asdict(detection_metrics(ind, err_cold, thr, error_cutoff=0.10))
@@ -613,7 +688,7 @@ def run_training_design(quick: bool = False) -> dict[str, object]:
 def _print_summary(result: dict[str, object]) -> None:
     """Print key training-only Stage 1 calibration tables."""
     cat = result["catalog_summary"]
-    rms_rec = result["rms_recovered"]
+    rms_rec = result["rms_ratio"]
     auc = result["auc"]
     if (
         not isinstance(cat, dict)
@@ -631,7 +706,7 @@ def _print_summary(result: dict[str, object]) -> None:
         f"max_steady_diff={100 * float(cat['max_steady_diff_jc']):.3f}%"
     )
     print(
-        f"RMS recovered: vs_cold={float(rms_rec['vs_cold']):.3f} "
+        f"RMS(d)/RMS(e): vs_cold={float(rms_rec['vs_cold']):.3f} "
         f"vs_hot={float(rms_rec['vs_hot']):.3f} "
         f"raw_vs_cold={float(rms_rec['raw_vs_cold']):.3f}"
     )
@@ -640,11 +715,8 @@ def _print_summary(result: dict[str, object]) -> None:
         f"hot={float(auc['hot_gt_10pct']):.3f}"
     )
 
-    late_rows = result["late_self_gravity"]
-    if isinstance(late_rows, list):
-        print("\nSelf-gravity from 1,200 Myr, with, without and alone (train only):")
-        for row in late_rows:
-            print(f"  {row}")
+    print("\nProposed decision rules, against model 9:")
+    print(json.dumps(result["decision"], indent=1))
 
     gbins = result["gradient_bins"]
     if isinstance(gbins, list):

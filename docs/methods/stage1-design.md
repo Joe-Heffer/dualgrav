@@ -1,8 +1,8 @@
 # Stage 1 calibration framework and 1D design
 
-This page defines the calibration metrics, the baseline-population selection rule, and the run-level train/held-out 1D catalog for [Stage 1](../study/stages.md). The code lives in `src/dualgrav/calibration.py` and the training-only runner in `scripts/stage1_training_design.py`.
+This page defines the calibration metrics, the baseline-population selection rule and the run-level training and held-out 1D catalogue for [Stage 1](../study/stages.md). The code lives in `src/dualgrav/calibration.py`, the training runner in `scripts/stage1_training_design.py` and the locked held-out runner in `scripts/stage1_held_out.py`.
 
-**Held-out runs have NOT been executed.** `filter_runs_by_split` raises `RuntimeError` if `split == "held_out"` without `allow_held_out=True`, and `scripts/stage1_training_design.py` exposes no held-out flag. Held-out runs stay locked until human sign-off on [#89](https://github.com/Joe-Heffer/dualgrav/issues/89), [#94](https://github.com/Joe-Heffer/dualgrav/issues/94) and [#122](https://github.com/Joe-Heffer/dualgrav/issues/122), committed edits to `docs/study/`, and a Zenodo `v0.2.0` tag.
+**Held-out runs have not been executed.** They stay locked until human sign-off on [#89](https://github.com/Joe-Heffer/dualgrav/issues/89), [#94](https://github.com/Joe-Heffer/dualgrav/issues/94) and [#122](https://github.com/Joe-Heffer/dualgrav/issues/122), committed edits to `docs/study/`, and a Zenodo `v0.2.0` release. `scripts/stage1_held_out.py` refuses to start unless the tag `v0.2.0` is in the history of `HEAD`, `src/`, `scripts/`, `docs/study/` and `uv.lock` are unchanged since it, and the working tree is clean. The script cannot check that the release is on Zenodo.
 
 ## Disclosure of what has been seen
 
@@ -11,13 +11,21 @@ As required by the project rules, the proposals below were drafted **after** see
 * Early checks in [Early checks](../results/early-checks.md)
 * Toy-model reproductions in [Toy models](../results/toy-models.md)
 * Estimator checks and the velocity test table in [Estimator checks](../results/estimator-checks.md)
-* The **training-only** 1D catalog results reported on this page
+* The **training-only** 1D catalogue results reported on this page
 
 No held-out simulation run, and no survey data outside the 60°–120° development slice, has been viewed.
 
-## 1D run catalog (`#94`)
+A later revision changed the design after its first training results had been seen:
 
-`build_stage1_1d_design()` defines **102** deterministic run specifications (**48 train**, **54 held-out**), separated at the run level (never splitting snapshots of the same run across sets) with disjoint parameters and disjoint seed ranges (`train`: 1000–1999; `held_out`: 2000–2999).
+* **What had been seen:** 48 training runs, with no record at a breathing gradient of 5 to 8 km/s/kpc, 3 hot-population errors above 10%, and a model 9 choice of 16 km/s
+* **Stronger kicks were added** to both splits because of that gap
+* **The decision rules below** (case minimum, primary pair, gradient limit) were written into the code before the first run that scored against model 9. They were not written blind to the earlier tables
+* **The model 9 choice moved from 16 to 19 km/s** after the first run with the stronger kicks, because the selection rule was applied again to the new training set. The scores at 16 km/s had been seen. With 16 km/s, the 16 and 21 pair passed the detection rule. With 19 km/s it fails
+* **The primary pair changed from 12 and 25 to 16 and 21 km/s** after the training scores of all three pairs against model 9 had been seen. The reasons are [below](#why-16-and-21-kms)
+
+## 1D run catalogue (`#94`)
+
+`build_stage1_1d_design()` defines **132** deterministic run specifications (**66 train**, **66 held-out**), separated at the run level (never splitting snapshots of the same run across sets) with disjoint non-zero disturbance parameters (the steady runs are identical in both) and disjoint seed ranges (`train`: 1000–1999; `held_out`: 2000–2999).
 
 Every run evaluates three population pairs `(12, 25)`, `(16, 21)` and `(19, 37)` km/s at signed heights `±400` and `±800` pc (averaged antisymmetrically over north and south for Model 9 comparisons).
 
@@ -25,14 +33,18 @@ Every run evaluates three population pairs `(12, 25)`, `(16, 21)` and `(19, 37)`
 |---|---|---|---|---|
 | Fixed `DiscHaloPotential` | Steady | amplitude `0` | amplitude `0` | 1,500 |
 | Fixed | Uniform kick | `2.0, 4.0` km/s | `1.5, 3.5, 5.0` km/s | 1,500 |
-| Fixed | Breathing kick | `1.5, 3.0, 5.0` km/s | `1.0, 2.5, 4.0` km/s | 1,500 |
-| Fixed | Mixed kick | `2.0, 4.0` km/s | `1.5, 3.0, 5.0` km/s | 1,500 |
+| Fixed | Breathing kick | `1.5, 3.0, 5.0, 6.0, 8.0, 10.0` km/s | `1.0, 2.5, 4.0, 7.0, 9.0` km/s | 1,500 |
+| Fixed | Mixed kick | `2.0, 4.0, 6.0, 8.0, 10.0` km/s | `1.5, 3.0, 5.0, 7.0, 9.0` km/s | 1,500 |
 | Fixed | Spiral forcing (`0.10 × F_disc`) | periods `150, 300, 600` Myr | periods `100, 200, 450` Myr | 1,500 |
 | Self-gravity | Steady | amplitude `0` | amplitude `0` | 600 |
 | Self-gravity | Uniform / breathing / mixed | `2.0` km/s | `3.0` km/s | 600 |
 | Self-gravity | Spiral forcing (`0.10 × F_disc`) | period `300` Myr | period `200` Myr | 600 |
 
-Self-gravity runs currently stop at 600 Myr pending extended convergence in [#93](https://github.com/Joe-Heffer/dualgrav/issues/93) (open PR #158). For speed during training-design exploration, `scripts/stage1_training_design.py` traces unforced fixed-potential orbits once and uses coarser settings (`n_v = 481–601`, `dt = 1.0`, `n_particles = 25,000` in self-gravity). Final held-out runs must use the converged settings from [Numerical convergence](convergence.md).
+Each pair repeats the same physical runs, so one split holds far fewer separate disturbances than specifications. The held-out split has 20 disturbed ones: in the fixed potential, 13 kicks and 3 forcing periods, and with self-gravity, 3 kicks and 1 forcing period.
+
+Self-gravity runs stop at 600 Myr. [Convergence past 600 Myr](convergence.md#late-times-600-to-1500-myr-self-gravity) has not given settings chosen by rule.
+
+The training script uses coarse settings. The held-out script uses `HELD_OUT_SETTINGS`: the default grid in the fixed potential, and `dt` = 0.5 Myr, velocity step 0.2 pc/Myr and 400,000 particles with self-gravity. These follow [Numerical convergence](convergence.md), for the Jeans estimators. The convergence runs used kicks of 5 km/s and did not include forcing, so the 6 to 10 km/s kicks and forced self-gravity runs have not been checked.
 
 ### Running self-gravity to 1,500 Myr
 
@@ -53,42 +65,54 @@ Self-gravity runs currently stop at 600 Myr pending extended convergence in [#93
 
 ## Training-only results
 
-Across the 48 training runs (times `t ≥ 100` Myr, two-sided averages at 400 and 800 pc):
+Across the 66 training runs (times `t ≥ 100` Myr, two-sided averages at 400 and 800 pc), with the coarse settings:
 
-* Records: **3,816 disturbed**, **504 steady**
+* Records: **6,372 disturbed**, **504 steady**
 * Largest steady-state `jeans_central` population difference: **0.921%** (reflecting `n_particles = 25,000` in self-gravity)
-* RMS error recovered (`RMS(d) / RMS(e)`): **0.872** vs cold (`jeans_central`), **2.348** vs hot (`jeans_central`), **0.841** vs cold (`jeans_raw`)
-* ROC AUC for `|e| > 10%`: **0.987** (cold), **0.880** (hot)
+* Area under the receiver operating characteristic curve (ROC AUC) for `|e| > 10%`: **0.980** (cold), **0.857** (hot)
+
+### Against model 9
+
+This is what the decision rules score. Model 9 is the 19 km/s population averaged over the two sides. The error reduction is fitted and scored on the same training runs.
+
+| Pair (km/s) | Error reduction | Cases with `|e| > 10%` | Detection at 5% | Disturbed false alarms | Verdict on detection |
+|---|---|---|---|---|---|
+| 12 and 25 | 21.6% | 34 of 2,118 | 76.5% | 16.2% | fail |
+| 16 and 21 (primary) | 27.5% | 38 of 2,124 | 65.8% | 2.5% | fail |
+| 19 and 37 | 70.0% | 38 of 2,124 | 100% | 2.6% | pass |
+
+* The primary pair passes the error-reduction rule by 7.5 percentage points and fails the detection rule. Either rule is enough to continue
+* The 19 and 37 pair contains the model 9 population itself, so its difference is tied to the error by construction. Do not treat its scores as evidence that it is the better test
+* Every breathing bin of the primary pair is inconclusive, with 5 to 17 high-error cases
+* With the held-out settings, the same training runs give error reductions of 21.0%, 26.8% and 67.2%, and the same verdicts over all gradients
 
 ### Case counts per breathing-gradient bin (`#94`)
 
-Observed breathing gradients $|\partial u / \partial z|$ are fitted linearly across $|z| \le 800$ pc on the colder population.
+Gradients $|\partial u / \partial z|$ are fitted linearly across $|z| \le 800$ pc on the colder population. These counts are for the cold and hot populations of all pairs.
 
 | Gradient bin (km/s/kpc) | Total records | Cold `|e| > 10%` | Hot `|e| > 10%` | 95% Wilson width (at 80% det., cold) |
 |---|---|---|---|---|
-| 0 to 1 | 3,626 | 27 | 1 | 0.285 |
-| 1 to 2 | 164 | 15 | 1 | 0.381 |
-| 2 to 5 | 26 | 8 | 1 | 0.519 |
-| 5 to 8 | 0 | 0 | 0 | 1.000 |
-| > 8 | 0 | 0 | 0 | 1.000 |
+| 0 to 1 | 5,854 | 145 | 5 | 0.129 |
+| 1 to 2 | 364 | 85 | 15 | 0.168 |
+| 2 to 5 | 134 | 57 | 11 | 0.202 |
+| 5 to 8 | 14 | 12 | 4 | 0.401 |
+| > 8 | 6 | 5 | 3 | 0.588 |
 
-**Design gap found:** most post-kick records (`t ≥ 100` Myr) decay into the 0–1 km/s/kpc bin, and **no** training records fall in 5–8 km/s/kpc. Only **3** hot-population records exceed `|e| > 10%`. Before locking the held-out catalog in `#94`, stronger breathing kicks (roughly 6–10 km/s) or early-window sampling should be added so the 2–5 and 5–8 km/s/kpc bins have enough high-error cases for a narrow confidence interval.
+The stronger kicks did not fill the 5 to 8 bin. A kick leaves that gradient only briefly, and records at `t < 100` Myr are not used. Kicks alone are unlikely to fill it.
 
-### Detection rate and separate false-positive rates (`#89`, `#122`)
+### Detection rate and false-positive rates (`#89`, `#122`)
 
-For disturbed training records (`n = 3,816`, `n_high = 50` cold, `n_high = 3` hot):
+Cold and hot populations, disturbed training records (`n = 6,372`, `n_high = 304` cold, `38` hot):
 
 | Threshold $T$ | Cold det. rate (`|e| > 10%`) | Disturbed-but-accurate FPR (cold) | Hot det. rate (`|e| > 10%`) | Disturbed-but-accurate FPR (hot) |
 |---|---|---|---|---|
-| 2% | 96.0% | 10.4% | 66.7% | 11.5% |
-| 3% | 94.0% | 5.9% | 66.7% | 7.1% |
-| 5% | 90.0% | 2.4% | 0.0% | 3.6% |
-| 8% | 76.0% | 0.5% | 0.0% | 1.5% |
-| 10% | 64.0% | 0.1% | 0.0% | 0.9% |
+| 2% | 96.7% | 16.3% | 76.3% | 19.8% |
+| 3% | 95.7% | 9.7% | 73.7% | 13.4% |
+| 5% | 93.8% | 4.2% | 63.2% | 8.1% |
+| 8% | 83.6% | 0.9% | 50.0% | 4.6% |
+| 10% | 68.8% | 0.3% | 36.8% | 3.3% |
 
-Because `n_high = 3` for the hot population, its detection rate CI spans 20.8%–93.9% at $T = 2\%$–3%.
-
-Analytical steady-state false-positive rates (folded-normal exceedance with benchmark Jeans difference SE `0.04 √(10,000 / N)`):
+Analytical steady-state false-positive rates (folded-normal exceedance with benchmark Jeans difference standard error `0.04 √(10,000 / N)`):
 
 | Stars $N$ | $T = 2\%$ | $T = 3\%$ | $T = 5\%$ | $T = 10\%$ |
 |---|---|---|---|---|
@@ -97,7 +121,7 @@ Analytical steady-state false-positive rates (folded-normal exceedance with benc
 | 35,000 | 35.0% | 16.1% | 1.9% | 0.0% |
 | 2,500 | 80.3% | 70.8% | 53.2% | 21.1% |
 
-At `N = 2,500` (small real-data bins), a fixed 5% threshold produces a 53.2% steady-state FPR. Thresholds must therefore be quoted as significance ratios (e.g. `> 2σ` or `> 3σ`) alongside absolute fractions when star counts are finite.
+At `N = 2,500` (small real-data bins), a fixed 5% threshold produces a 53.2% steady-state FPR. Thresholds must therefore be quoted as significance ratios (for example `> 2σ` or `> 3σ`) alongside absolute fractions when star counts are finite.
 
 ### Conditional upper envelope (`#122`)
 
@@ -105,16 +129,16 @@ When populations agree within $X\%$, the true error on disturbed training record
 
 | Cap $X$ | Cases below | Cold $Y_{90}$ | Cold $Y_{95}$ | Cold $Y_{\max}$ | Hot $Y_{90}$ | Hot $Y_{95}$ | Hot $Y_{\max}$ |
 |---|---|---|---|---|---|---|---|
-| 2% | 3,375 (88.4%) | 1.5% | 1.9% | 12.4% | 0.6% | 1.1% | 13.2% |
-| 5% | 3,680 (96.4%) | 2.3% | 3.3% | 14.7% | 0.8% | 1.3% | 13.2% |
-| 10% | 3,781 (99.1%) | 2.7% | 4.2% | 17.6% | 0.8% | 1.4% | 13.2% |
-| 15% | 3,801 (99.6%) | 2.8% | 4.5% | 17.6% | 0.9% | 1.5% | 13.2% |
+| 2% | 5,086 (79.8%) | 1.8% | 2.3% | 28.0% | 0.8% | 1.3% | 28.7% |
+| 5% | 5,834 (91.6%) | 3.0% | 4.2% | 28.0% | 1.1% | 1.7% | 28.7% |
+| 10% | 6,147 (96.5%) | 4.1% | 6.5% | 37.1% | 1.2% | 2.1% | 28.7% |
+| 15% | 6,251 (98.1%) | 4.6% | 7.5% | 37.1% | 1.3% | 2.2% | 28.7% |
 
-Notice the gap between $Y_{95}$ and $Y_{\max}$: agreement within 2% keeps 95% of hot errors below 1.1%, yet the worst missed error reaches **13.2%** (from shared uniform-kick errors where both populations fail together).
+Agreement within 2% keeps 95% of hot errors below 1.3%, yet the worst missed error reaches **28.7%**. This table is for the cold and hot populations. It has not been made for model 9.
 
 ### Model 8 velocity-test benchmark (400 pc fixed potential)
 
-Representative Model 8 (`expected_velocity_test`) signal magnitudes and sampling standard errors (fractional relative to the true 400 pc pull):
+Representative Model 8 (`expected_velocity_test`) signal magnitudes and sampling standard errors (SE), expressed as fractions of the true 400 pc pull:
 
 | Kick | $t$ (Myr) | $\sigma$ (km/s) | `|signal|` | Jeans `|err|` | SE (`350k`) | SE (`35k`) | SE (`2.5k`) |
 |---|---|---|---|---|---|---|---|
@@ -126,47 +150,71 @@ Representative Model 8 (`expected_velocity_test`) signal magnitudes and sampling
 | Breathing 3 km/s | 220 | 12 | 3.3% | 4.1% | 0.73% | 2.31% | 8.64% |
 | Mixed 4 km/s | 220 | 12 | 3.1% | 7.5% | 0.66% | 2.07% | 7.75% |
 
-For the 25 km/s population, Model 8's sampling error at `N = 35k` is **7.5%**, large enough to mask 3%–5% signals, whereas at `N = 350k` for 12 km/s it drops to **0.7%**. The steady-state Jeans error of ~1.0%–1.5% reflects the coarse 5-point Simpson window (`[300, 500]` pc).
+For the 25 km/s population, Model 8’s sampling error at `N = 35k` is **7.5%**, large enough to mask 3%–5% signals. At `N = 350k` for 12 km/s it drops to **0.7%**. The steady-state Jeans error of about 1.0%–1.5% reflects the coarse five-point Simpson window (`[300, 500]` pc).
 
 ## Model 3 and Model 9 population selection rule
 
 `population_error_budget()` combines four fractional error terms in quadrature at 400 pc (`N = 35,000` stars):
 
-* **Disequilibrium RMS** measured from the disturbed training runs: 2.19% (12 km/s), 1.28% (16 km/s), 0.90% (19 km/s), 0.73% (21 km/s), 0.52% (25 km/s), 0.30% (37 km/s).
+* **Disequilibrium RMS** measured from the disturbed training runs: 4.42% (12 km/s), 2.46% (16 km/s), 1.65% (19 km/s), 1.31% (21 km/s), 0.89% (25 km/s), 0.32% (37 km/s).
 * **Tilt residual** using `dualgrav.tilt.aligned_cross_term` with $\sigma_R = 2\sigma_z$, $R_\odot = 8{,}200$ pc, $h_\nu = h_C = 2{,}500$ pc, scaled by the uncorrected fraction `tilt_fraction`.
 * **Selection error** growing linearly above 15 km/s at `selection_slope_per_10kms` per 10 km/s.
 * **Sampling error** `0.02 × (σ / 12) × √(10,000 / N)`.
 
 | `tilt_fraction` | Selection slope (/ 10 km/s) | Chosen $\sigma$ (km/s) | Chosen total RMS | Fixed 25 km/s RMS |
 |---|---|---|---|---|
-| 0.0 | 0.00 | 19.0 | 1.91% | 2.29% |
-| 0.0 | 0.02 | 16.0 | 1.93% | 3.04% |
-| 0.0 | 0.05 | 16.0 | 1.98% | 5.50% |
-| 0.1 | 0.00 | 16.0 | 1.93% | 2.32% |
-| 0.1 | 0.02 | 16.0 | 1.94% | 3.07% |
-| 0.3 | 0.00 | 16.0 | 1.98% | 2.60% |
-| 0.3 | 0.02 | 16.0 | 1.99% | 3.28% |
-| 0.5 | 0.00 | 16.0 | 2.10% | 3.08% |
-| 0.5 | 0.05 | 16.0 | 2.16% | 5.87% |
+| 0.0 | 0.00 | 21.0 | 2.29% | 2.40% |
+| 0.0 | 0.02 | 19.0 | 2.50% | 3.12% |
+| 0.0 | 0.05 | 16.0 | 2.89% | 5.55% |
+| 0.1 | 0.00 | 21.0 | 2.30% | 2.43% |
+| 0.1 | 0.02 | 19.0 | 2.51% | 3.15% |
+| 0.3 | 0.00 | 21.0 | 2.45% | 2.70% |
+| 0.3 | 0.02 | 19.0 | 2.60% | 3.36% |
+| 0.5 | 0.00 | 19.0 | 2.65% | 3.16% |
+| 0.5 | 0.05 | 16.0 | 3.01% | 5.92% |
 
-Across almost the entire grid of illustrative tilt and selection assumptions, **16 km/s** minimises total RMS error (~1.9%–2.2%), beating the fixed 25 km/s reference (2.3%–5.9%) because finite-sample variance, tilt and selection all grow with $\sigma_z$. Report the fixed **25 km/s** population alongside the chosen baseline in every comparison.
+The choice runs from **16 to 21 km/s** with the assumed tilt and selection, and depends on the mix of kicks in the training set. At the nominal values (`tilt_fraction = 0.30`, slope 0.02) it is **19 km/s**. Report the fixed **25 km/s** population alongside it in every comparison.
 
-## Proposed updates to the study design
+## The primary pair and the decision rules
 
-For human review in [#89](https://github.com/Joe-Heffer/dualgrav/issues/89), [#94](https://github.com/Joe-Heffer/dualgrav/issues/94) and [#122](https://github.com/Joe-Heffer/dualgrav/issues/122) (do **not** edit `docs/study/` until approved):
+The rules are in [Stage 1 decision](../study/stages.md#stage-1-decision). `decision_scores` in `scripts/stage1_training_design.py` applies them.
 
-1. **Expand held-out breathing amplitudes (`#94`):** add stronger breathing and mixed kicks (6–10 km/s) so the 2–5 and 5–8 km/s/kpc bins each contain enough high-error cases (target ≥ 30 per population and bin, giving 95% Wilson CI width ≤ 0.30).
-2. **Threshold and FPR split (`#89`, `#122`):**
-   * Primary flagging threshold: $T = 5\%$ (at `N ≥ 35,000`) or `max(5%, 3σ_noise)` at smaller `N`.
-   * Report **steady-state FPR** (target ≤ 5%) and **disturbed-but-accurate FPR** (target ≤ 10%) separately.
-   * Report **detection rate** with 95% Wilson CI and exact `n_high` for `|e| > 10%` (target ≥ 80% for cold errors; report hot separately without collapsing).
-   * Always report the **conditional upper envelope** $(X\%, Y_{90}, Y_{95}, Y_{\max})$ for $X \in \{2\%, 5\%, 10\%, 15\%\}$.
-3. **Margin over Model 8 (`#89`):** require the population difference to beat Model 8 (at matched total star count `N`) by at least **+0.05 in ROC AUC** or **≥ 10 percentage points in detection rate at fixed FPR = 5%** before claiming Stage 1 superiority.
-4. **Model 3 and Model 9 selection rule (`#3`):** adopt `population_error_budget` at nominal `tilt_fraction = 0.30` and `selection_slope_per_10kms = 0.02` (choosing 16 km/s here), re-run with real-data selection/tilt estimates once Stage 3 provides them, and always report the fixed **25 km/s** reference beside it.
+### Why 16 and 21 km/s
+
+* **Both populations can be measured.** They are the two halves of the low-α red clump stars at 400 pc, split by [α/M] ([measured dispersions](../results/errors-and-selection.md#dispersions-and-a-third-population)). The 12 and 25 km/s pair is a [reference for simulations](../study/data.md#velocity-dispersion), and very cold samples are likely to be young
+* **Neither is the model 9 population.** The 19 and 37 km/s pair is closest to the main chemical split, but it contains the 19 km/s population, which ties its difference to the error of model 9 by construction
+* **One pair is named before the held-out runs**, so that the best of three cannot be picked afterwards
+
+What counts against it:
+
+* **It was chosen after its training scores were seen.** It was not chosen blind
+* **It does not make Stage 1 harder to pass.** It fails the detection rule on training runs, where 12 and 25 also fails. It passes the error-reduction rule by a wider margin than 12 and 25 does (27.5% against 21.6%)
+* **It exists near the plane only.** At 800 pc the two halves do not differ in dispersion, but the decision pools 400 and 800 pc. The 800 pc cases therefore rest on a pair that the data do not supply
+* **The dispersions depend on the catalogue** ([data page](../study/data.md#velocity-dispersion))
+
+### Choices behind the other rules
+
+* **The false-alarm limit.** The earlier plan had one limit of 5%. The 10% limit on disturbed cases is looser
+* **The minimum case count.** At 30 cases and 80% detection, the 95% Wilson interval is 0.63 to 0.90, so a pass does not show that the rate is above 80%. Snapshots of one run are not independent, so the interval is too narrow. The 5-disturbance rule limits this, and is a judgement
+* **Close to the minimum.** The primary pair has 38 training cases above 10%, so the held-out test may be inconclusive
+* **Model 3 and 9.** Use `population_error_budget` at `tilt_fraction = 0.30` and a selection slope of 0.02 per 10 km/s, and redo it with measured values in Stage 3
+
+### Changing a choice
+
+Before the `v0.2.0` release, edit the constant in `src/dualgrav/calibration.py` and the study page, rerun the training script, and say here what had been seen. The pair is `PRIMARY_PAIR_KMS`. All three pairs are scored in every run, so the others are reported whichever is primary.
+
+The release fixes `src/`, `scripts/`, `docs/study/` and `uv.lock`. Do not change a threshold or the primary pair after a held-out result has been seen. A different analysis run afterwards must be reported as exploratory.
+
+### Steps to unlock
+
+1. Run the training script and keep its JSON, which holds the fitted factors. It is not tracked by git, so record the factors in the release notes
+2. Enable Zenodo and publish the `v0.2.0` release
+3. Run `uv run python scripts/stage1_held_out.py` once
 
 ## What this does not show
 
-* These numbers come from **training-only 1D simulations** without radial motion, spiral-arm horizontal forces, dust extinction, or parallax errors.
+* These numbers come from **training-only 1D simulations** without radial motion, spiral-arm horizontal forces, dust extinction or parallax errors.
 * The self-gravity training runs use `n_particles = 25,000` (giving a 0.921% steady-state difference floor) and stop at 600 Myr.
-* The Model 8 benchmark uses only 4 fixed-potential kicks on a coarse 5-point window; matched full-catalog Model 8 scoring belongs in the locked held-out run.
+* The held-out script has been run on the training split only, by calling its functions. Its own path through the held-out specifications has not been run.
+* The Model 8 benchmark uses only four fixed-potential kicks on a coarse five-point window; matched full-catalogue Model 8 scoring belongs in the locked held-out run.
 * The Model 3/9 selection rule uses illustrative linear selection and constant-fraction tilt models rather than Gaia-measured systematics.

@@ -25,7 +25,7 @@ The idea of comparing populations is not new. This page covers what others have 
 * **Cheng et al. (2024)** ([arXiv:2309.17405](https://arxiv.org/abs/2309.17405)) found different surface densities from chemically selected thin and thick disc stars. Changing the density law and the dispersion fit did not explain it. They found no significant change with Galactic longitude. They discuss disequilibrium only qualitatively.
     * Their main equation already includes the coupling between radial and vertical motion (tilt). They then tried an integral form of the equations, also with tilt. This reversed which disc gave a dark matter density near the usual value. The reversal came with the change of method, so it does not show the effect of tilt.
     * The integral form gave dark matter densities of 0.0158 ± 0.0011 (thin) and 0.0013 ± 0.0009 M⊙/pc³ (thick). Taken as independent Gaussian errors, these differ by about $10\sigma$. Do not quote that as the significance of the disagreement. The quoted errors are far smaller than the change between methods, so they do not cover the choice of method.
-* **Donlon, Widrow and Chakrabarti (2026)** call disequilibrium an “entirely plausible” explanation for the Cheng result.
+* **Donlon, Widrow and Chakrabarti (2026)** call disequilibrium an ‘entirely plausible’ explanation for the Cheng result.
 
 ### A cold and hot comparison in density
 
@@ -165,7 +165,7 @@ Papers that bear on the project and are not discussed above. Some repeat a name 
 ### Orbital Torus Imaging
 
 * [arXiv:2312.07664](https://arxiv.org/abs/2312.07664): Horta et al. (2024). Vertical acceleration and dark matter density from abundances
-* Price-Whelan et al. (2025), ApJ, “Data-driven Dynamics with Orbital Torus Imaging”. The general vertical model. Abstract only checked
+* Price-Whelan et al. (2025), ApJ, ‘Data-driven Dynamics with Orbital Torus Imaging’. The general vertical model. Abstract only checked
 * [arXiv:2505.05590](https://arxiv.org/abs/2505.05590): Oeur et al. (2025). Test on a FIRE-2 galaxy
 * [arXiv:2601.18876](https://arxiv.org/abs/2601.18876): Horta et al. (2026). Rotation curve from abundances
 

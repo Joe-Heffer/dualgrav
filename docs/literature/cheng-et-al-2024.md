@@ -2,7 +2,7 @@
 
 Xinlun Cheng, Borja Anguiano, Steven R. Majewski and Phil Arras. *The surface mass density of the Milky Way: does the traditional K<sub>Z</sub> approach work in the context of new surveys?* MNRAS 527, 959–976. [doi:10.1093/mnras/stad3013](https://doi.org/10.1093/mnras/stad3013), [arXiv:2309.17405](https://arxiv.org/abs/2309.17405). Published online in 2023.
 
-Summary written from the published MNRAS version. Values marked “about” were read by eye from figures.
+Summary written from the published MNRAS version. Values marked ‘about’ were read by eye from figures.
 
 ## In brief
 
@@ -55,7 +55,7 @@ The reference model is a baryonic disc with an NFW halo of local scale density 0
 | sech² density in place of exponential | No jump at the mid-plane, but $\Sigma$ reaches zero above it and the discs still disagree (Figure 9) |
 | Spline fit to the dispersions | Parts of $\Sigma(Z)$ slope downwards, which is unphysical |
 | Quadratic or tanh dispersion, with sech² density | The discs still disagree, and neither matches the reference model (Appendix B) |
-| Integral form of Kuijken and Gilmore, with tilt | Both discs fit well but give very different dark matter densities (Figure 10) |
+| Integral form of Kuijken and Gilmore, with tilt | Both discs fit well but give sharply different dark matter densities (Figure 10) |
 | Integral form with two disc components | Negative disc density |
 | Comparison of longitudes at the solar radius | No significant difference within the uncertainties |
 
@@ -100,7 +100,7 @@ The paper does not give these:
 ## Check before quoting
 
 * **The thin disc at the mid-plane.** Putting the fits in Figure A1(e), with $h_Z$ = 0.3 kpc, into the equation above gives about 24 M⊙/pc² at $Z$ = 0 and $R$ = 8.5 kpc. Figure 7 shows about 32. The same calculation matches Figure 7 at 1 kpc, and matches the thick disc at both heights. The cause is not known
-* **“Independent of the Galactic radius”.** The abstract says that the thick disc gives the larger density at all radii. This holds near the mid-plane. At 1 kpc the thin disc is higher in some panels of Figures 7 and 8
+* **‘Independent of the Galactic radius’.** The abstract says that the thick disc gives the larger density at all radii. This holds near the mid-plane. At 1 kpc the thin disc is higher in some panels of Figures 7 and 8
 * **The reference curve in Figure B3.** It is higher than the one for $R$ = 8.5 kpc in Figure 7. The caption gives no radius
 * **About 10σ.** Treating the two integral form densities as independent with Gaussian errors gives this. The change between methods is far larger than the quoted errors, so do not quote it as a significance
 * **Ripples in the dispersions.** The conclusions call them statistically significant. No test is reported, and Section 3 says that some may come from selection effects
