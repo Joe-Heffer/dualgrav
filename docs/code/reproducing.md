@@ -9,7 +9,7 @@ uv sync --locked
 scripts/reproduce.sh
 ```
 
-This runs every script that needs no survey data, and writes to `results/`. It takes over two hours on four cores. `--list` shows the steps and `--output-dir` changes the folder. It carries on after a failure, and lists the failures at the end. [Getting started](getting-started.md) says what each script writes.
+This runs every script that needs no survey data, and writes to `results/`. It takes over three hours on four cores. The Stage 1 training runs at the held-out settings need about 12 GB of memory. `--list` shows the steps and `--output-dir` changes the folder. It carries on after a failure, and lists the failures at the end. [Getting started](getting-started.md) says what each script writes.
 
 It never runs the [locked Stage 1 held-out runs](../methods/stage1-design.md#what-is-settled-and-what-is-left), and it downloads no data.
 
