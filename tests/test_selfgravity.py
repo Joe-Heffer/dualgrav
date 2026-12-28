@@ -229,27 +229,35 @@ def test_hot_errors_match_plan(runs, kick, expected):
     assert actual == pytest.approx(expected, abs=TOLERANCE)
 
 
+def population_difference(run):
+    """Return the RMS cold–hot difference south and north, with least squares."""
+    return published_window(run, error(run, COLD_SIGMA_KMS) - error(run, HOT_SIGMA_KMS))
+
+
 @pytest.mark.parametrize(
-    ("kick", "expected"),
-    [
-        ("uniform", 0.002),
-        ("breathing", 0.137),
-        pytest.param(
-            "mixed",
-            0.074,
-            marks=pytest.mark.xfail(
-                strict=True,
-                reason="unexplained: this model gives 0.087 north and 0.070 south",
-            ),
-        ),
-    ],
+    ("kick", "expected"), [("uniform", 0.002), ("breathing", 0.137)]
 )
 def test_population_difference_matches_plan(runs, kick, expected):
     """The plan does not say which side it used, so either may match."""
-    run = runs[kick]
-    difference = error(run, COLD_SIGMA_KMS) - error(run, HOT_SIGMA_KMS)
-    actual = published_window(run, difference)
+    actual = population_difference(runs[kick])
     assert np.abs(actual - expected).min() < TOLERANCE
+
+
+def test_mixed_kick_difference_is_not_the_published_figure(runs):
+    """The published 0.074 fits the two-sided cold error, and not the difference.
+
+    This records a mismatch whose cause cannot be checked, because the script that
+    gave the figure is lost. See "Averaging the two sides of the plane" in
+    docs/results/toy-models.md.
+    """
+    published = 0.074
+    run = runs["mixed"]
+    difference = population_difference(run)
+    assert difference == pytest.approx([0.070, 0.087], abs=TOLERANCE)
+    assert np.abs(difference - published).min() > TOLERANCE
+    cold = error(run, COLD_SIGMA_KMS)
+    averaged = (cold[:, NORTH] - cold[:, SOUTH]) / 2
+    assert published_window(run, averaged) == pytest.approx(published, abs=TOLERANCE)
 
 
 @pytest.mark.parametrize("kick", ["uniform", "breathing"])

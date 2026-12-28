@@ -128,11 +128,11 @@ The project draws on scripts and notes from an earlier folder. Only two of the s
 |---|---|---|
 | `dual-species-toy-simulation.py` | The original particle simulation | [Yes](https://github.com/Joe-Heffer/dualgrav/blob/main/archive/dual-species-toy-simulation.py) |
 | `dual-species-diagnostic-checks.py` | The noise-free check, false-signal estimates and $\sigma^2$ fit | [Yes](https://github.com/Joe-Heffer/dualgrav/blob/main/archive/dual-species-diagnostic-checks.py) |
-| `phase-winding-check.py` | How far the spiral should wind at each velocity dispersion | No |
+| `phase-winding-check.py` | How far the spiral should wind at each velocity dispersion | No, but its figures are [reproduced](toy-models.md#how-far-the-spiral-winds) |
 | `abundance-contour-check.py` | Pointwise errors for each population, and an abundance-based estimate | No |
 | `baseline-population-check.py` | Error against velocity dispersion, with selection, tilt and noise added | No |
-| `driven-disturbance-check.py` | Errors under a continuing spiral-like force | No |
-| `north-south-averaging-checks.py` | Averaging the two sides of the plane, with and without self-gravity | No |
+| `driven-disturbance-check.py` | Errors under a continuing spiral-like force | No, but its table is [partly reproduced](toy-models.md#continuing-force) |
+| `north-south-averaging-checks.py` | Averaging the two sides of the plane, with and without self-gravity | No, but its figures are reproduced [except one](toy-models.md#the-mixed-kick-figure) |
 | `conditional-method-check.py` | Fits with the density left free, and two populations with shared selection | No |
 | `li-widrow-force-check.py` | Accelerations from the published cold and hot fits | No |
 | `observed-breathing-check.py` | Errors and population differences for weak breathing and realistic dispersions | No |

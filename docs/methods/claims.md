@@ -88,7 +88,8 @@ The proof does not cover an RMS error over several times, an integral over veloc
 | Both 1D models solve their equations accurately | [Numerical convergence](convergence.md). Self-gravity to 600 Myr (including the mixed kick) passes with `n_v` = 2,401; self-gravity from 600 to 1,500 Myr remains under [#93](https://github.com/Joe-Heffer/dualgrav/issues/93) |
 | Both models respond correctly to a force that changes with time | Numerical, against driven oscillators in a uniform halo, in `test_forcing.py` |
 | The early table for a continuing force | **Partly reproduced**, and only with a gradual start that was [found afterwards](../results/toy-models.md#continuing-force) |
-| The mixed-kick difference is 0.074 | **Not reproduced**, [#24](https://github.com/Joe-Heffer/dualgrav/issues/24) |
+| The mixed-kick difference is 0.074 | **Not reproduced.** The figure fits a [different quantity](../results/toy-models.md#the-mixed-kick-figure). `test_selfgravity.py` records the mismatch |
+| The spiral makes about 0.8, 1.5 and 2.0 turns in 500 Myr at 12, 18 and 25 km/s | Reproduced in `test_mixing.py`, with a [definition found by search](../results/toy-models.md#how-far-the-spiral-winds) |
 | Other figures under [Early checks](../results/early-checks.md) | Mostly open. Many of the scripts are not in the repository |
 
 ## What this does not show

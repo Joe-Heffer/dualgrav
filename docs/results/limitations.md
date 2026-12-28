@@ -5,7 +5,7 @@ Nothing here yet supports a claim about the Milky Way’s gravity. A [first pass
 ## The toy models
 
 * **The fixed potential exaggerates the difference after a uniform kick.** With self-gravity, both populations have the same error, so their difference disappears. This holds for least squares and for the main Jeans estimator. The second Jeans form still shows a difference, because the disc’s own motion adds to $\langle v^2\rangle$.
-* **One early figure is not reproduced.** For the mixed kick, the early check gave a cold–hot difference of 0.074 km/s/Myr. This model gives 0.087 north of the plane and 0.070 south. The cause is [unknown](https://github.com/Joe-Heffer/dualgrav/issues/24).
+* **One early figure is not reproduced.** For the mixed kick, the early check gave a cold–hot difference of 0.074 km/s/Myr. This model gives 0.087 north of the plane and 0.070 south. The [early figure probably shows another quantity](toy-models.md#the-mixed-kick-figure), but its script is lost.
 * **Self-gravity is not accurate enough at late times.** Between 300 and 600 Myr, the default velocity step misses the project’s [limit on numerical error](../methods/convergence.md#results).
 * **The halo does not respond.** Its density is uniform and it stays still.
 * **The models have one dimension.** They leave out tilt, the coupling between vertical and radial motion. [Büdenbender et al. (2015)](https://arxiv.org/abs/1407.4808) conclude that it cannot be ignored near the Sun.
