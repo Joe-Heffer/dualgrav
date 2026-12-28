@@ -61,14 +61,15 @@ Largest change over the two heights after a breathing kick, for the Jeans estima
 | Finite volume | 5 | 0.014 | 0.088 | 0.141 | 729 s |
 | DG p = 2, as shipped | 20 | **0.0001** | **0.0018** | 0.026 | 206 s |
 | DG p = 2, control | 20 | **0.0002** | **0.0017** | 0.025 | 223 s |
-| DG p = 2, as shipped | 10 | run not finished | run not finished | run not finished | |
+| DG p = 2, as shipped | 10 | **0.0001** | **0.0002** | 0.0020 | 1,670 s |
 | `simulate` defaults, against a finer run | 2 | **0.0002** | **0.0002** | **0.0003** | 1.2 s |
 
 Bold values are within the limit. For scale, the RMS steady-state error that the project studies is about 0.49, 0.50 and 0.25 in the three windows.
 
 * **Finite volume fails at every grid tried**, in every window
 * **DG at 20 pc passes to 300 Myr for the Jeans estimators, then fails.** Correcting the velocity barely changes this, so resolution sets the error here
-* **DG fails with least squares.** At 20 pc its changes are 0.86, 0.84 and 0.54. That fit divides by f, and the scheme lets f go slightly negative in the tails. At 40 pc, leaving out velocities where f is below 10⁻⁴ of its peak cut the change from 1.20 to 0.0008 in the first window and from 0.85 to 0.027 in the second. It did not help after 300 Myr
+* **DG at 10 pc is close to the limit after 300 Myr.** With the mean subtracted, the change of 0.00203 is just over it. The other Jeans form, at 0.0027, is over. This took 28 minutes, and only the breathing kick was run
+* **DG fails with least squares.** At 20 pc its changes are 0.86, 0.84 and 0.54, and at 10 pc 1.52, 0.19 and 0.09. That fit divides by f, and the scheme lets f go slightly negative in the tails. At 40 pc, leaving out velocities where f is below 10⁻⁴ of its peak cut the change from 1.20 to 0.0008 in the first window and from 0.85 to 0.027 in the second. It did not help after 300 Myr
 * **Other cases:** a uniform kick gives the same verdicts at 20 pc for DG, and at 20 and 10 pc for finite volume. The hot population was run with finite volume only, at 40 and 20 pc, and failed
 
 **Why tracing wins.** In a collisionless disc the density wraps into ever finer stripes. A grid must resolve them or smear them out. [Tracing orbits backwards](../../methods/toy-models.md) finds f at any point without a grid, so it has no such smearing.
