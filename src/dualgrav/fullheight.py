@@ -239,25 +239,37 @@ def _mixture_shares(
         return float(x.sum() - share @ np.log(density @ x))
 
     x, value = start, loss(start)
-    for _ in range(100):
+    for _ in range(200):
         pull = share / (density @ x)
         slope = 1 - pull @ density
         curve = (density * (pull**2 / share)[:, None]).T @ density
-        curve[np.diag_indices_from(curve)] += 1e-10 * np.trace(curve)
-        root_curve = np.linalg.cholesky(curve)
-        wanted = np.linalg.solve(root_curve, curve @ x - slope)
-        step = nnls(root_curve.T, wanted)[0] - x
+        # Each part is steadied by its own curvature. A few stars far from the rest
+        # can make one part's curvature huge, and a shared amount would then hold the
+        # other shares almost still.
+        curve[np.diag_indices_from(curve)] *= 1 + 1e-10
+        # Give each part a curvature of one, so that huge and small ones can be solved
+        # together.
+        scale = 1 / np.sqrt(np.diag(curve))
+        root_curve = np.linalg.cholesky(curve * np.outer(scale, scale))
+        wanted = np.linalg.solve(root_curve, scale * (curve @ x - slope))
+        step = scale * nnls(root_curve.T, wanted, maxiter=1000)[0] - x
         # Neighbouring parts are nearly alike, so their shares are poorly known. The
         # gain that is left is not, and it says when to stop. This limit moves the
-        # strength by about 5e-6, far less than any sampling error.
-        if -(slope @ step) < 1e-12:
+        # strength by about 5e-6, far less than any sampling error. The loss is convex
+        # and the best shares add up to one, so the steepest downward slope is the most
+        # that could still be gained. It must be small too.
+        done = -slope.min() < 1e-6
+        if done and -(slope @ step) < 1e-12:
             return x / x.sum()
-        size = 1.0
+        # A share of zero could leave a star with no density at all, so stop short.
+        size = 0.99
         while (new := loss(x + size * step)) > value + 1e-4 * size * (slope @ step):
             size /= 2
             if size < 1e-10:
-                # The loss is flat to rounding.
-                return x / x.sum()
+                if done:
+                    # The loss is flat to rounding.
+                    return x / x.sum()
+                raise RuntimeError("the shares of the mixture did not settle")
         x, value = x + size * step, new
     raise RuntimeError("the shares of the mixture did not settle")
 

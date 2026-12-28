@@ -10,6 +10,8 @@ import pytest
 from dualgrav.dynamics import leapfrog
 from dualgrav.estimators import _window, jeans_from_stars
 from dualgrav.fullheight import (
+    MIXTURE_SIGMAS_KMS,
+    _mixture_shares,
     fit_isothermal,
     fit_mixture,
     jeans_smooth,
@@ -335,3 +337,27 @@ def test_tracer_summary_counts_both_sides_and_respects_limits():
     assert near["high_alpha_outside"] == 55
     assert found["giants", 3000.0, 13]["stars_in_slice"] == 110
     assert found["giants", 3000.0, 14]["stars_in_slice"] == 1110
+
+
+@pytest.mark.parametrize("cold", [(16,), (16, 19), (12, 25)])
+@pytest.mark.parametrize("hot", [40, 70])
+@pytest.mark.parametrize("trace", [1e-5, 1e-7, 1e-9])
+def test_mixture_shares_are_the_best_with_a_trace_of_fast_stars(cold, hot, trace):
+    """At the best shares, no part can gain, and each part in use has no slope.
+
+    A trace of stars far from the rest once stopped the steps from settling, or made
+    them end at the wrong shares without an error.
+    """
+    v = np.linspace(-240, 240, 601)
+    parts = np.array(MIXTURE_SIGMAS_KMS)
+    stars = trace * np.exp(-(v**2) / (2 * hot**2)) / hot
+    stars += sum(np.exp(-(v**2) / (2 * c**2)) / c for c in cold)
+    kept = stars > 1e-13 * stars.max()
+    share = stars[kept] / stars[kept].sum()
+    density = np.exp(-(v[kept, None] ** 2) / (2 * parts**2)) / parts
+    density /= density.max(axis=1, keepdims=True)
+    x = _mixture_shares(density, share, np.full(parts.size, 1 / parts.size))
+    slope = 1 - (share / (density @ x)) @ density
+    assert x.min() >= 0
+    assert slope.min() > -1e-6
+    assert abs(slope @ x) < 1e-6
