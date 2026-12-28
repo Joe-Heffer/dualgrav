@@ -257,8 +257,11 @@ theorem answer_eq_sum_pointwise (c g s : V → ℝ) (h : 0 < strength c s) :
   refine Finset.sum_congr rfl fun j _ => ?_
   by_cases hs : s j = 0
   · simp [velocityShare, pointwiseAnswer, hs]
-  · rw [velocityShare, pointwiseAnswer, mul_right_comm, div_mul_cancel₀ _ h.ne',
-      ← mul_div_assoc, show c j * s j ^ 2 * -g j = -(c j * g j * s j) * s j by ring,
+  · rw [velocityShare, pointwiseAnswer]
+    have h1 : c j * s j ^ 2 / strength c s * (-g j / s j) * strength c s
+        = (c j * s j ^ 2 / strength c s * strength c s) * (-g j / s j) := by ring
+    rw [h1, div_mul_cancel₀ _ h.ne', ← mul_div_assoc,
+      show c j * s j ^ 2 * -g j = -(c j * g j * s j) * s j by ring,
       mul_div_cancel_right₀ _ hs]
 
 open scoped Classical in
@@ -314,21 +317,24 @@ theorem opposite_signs_not_sufficient :
   let g : Fin 2 → Unit → ℝ := fun k _ => Fin.cases (-4 : ℝ) (fun _ => 1) k
   have hg0 : ∀ j, g 0 j = -4 := fun _ => rfl
   have hg1 : ∀ j, g 1 j = 1 := fun _ => rfl
-  have hstr : ∀ k, strength (c k) (s k) = 1 := fun k => by
+  have hstr : ∀ k, strength (c k) (s k) = 1 := fun _ => by
     simp only [strength, Fintype.sum_unique, c, s]; norm_num
+  have hans0 : answer (c 0) (g 0) (s 0) = 4 := by
+    rw [answer, hstr]; simp only [Fintype.sum_unique, c, s, hg0]; norm_num
+  have hans1 : answer (c 1) (g 1) (s 1) = -1 := by
+    rw [answer, hstr]; simp only [Fintype.sum_unique, c, s, hg1]; norm_num
   have hsum_pos : 0 < ∑ k, strength (c k) (s k) := by
     simp only [Fin.sum_univ_two, hstr]; norm_num
   refine ⟨c, g, s, (3 : ℝ) / 2, 0, fun _ _ => zero_le_one, hsum_pos, ?_, ?_, ?_, ?_, ?_,
-    1, ?_, ?_⟩
+    ⟨1, ?_, ?_⟩⟩
   · rw [minimises_iff (fun _ _ => zero_le_one) g s hsum_pos]
-    simp only [sharedAnswer, share, answer, Fin.sum_univ_two, Fintype.sum_unique, hstr, c, s,
-      hg0, hg1]
+    simp only [sharedAnswer, share, Fin.sum_univ_two, hstr, hans0, hans1]
     norm_num
   · rw [hstr]; exact zero_lt_one
   · rw [hstr]; exact zero_lt_one
-  · simp only [answer, Fintype.sum_unique, hstr, c, s, hg1]; norm_num
-  · simp only [answer, Fintype.sum_unique, hstr, c, s, hg0]; norm_num
+  · rw [hans1]; norm_num
+  · rw [hans0]; norm_num
   · rw [hstr]; exact zero_lt_one
-  · simp only [answer, Fintype.sum_unique, hstr, c, s, hg1]; norm_num
+  · rw [hans1]; norm_num
 
 end Dualgrav.SharedFit
