@@ -65,7 +65,7 @@ The [rules for comparing](../methods/estimators.md#rules-for-comparing) also app
 * **Error recovered.** The fractional reduction in RMS error, on held-out simulations, when the population difference is used to correct model 9. Zero means that the difference adds nothing. Report uniform, breathing and mixed disturbances separately
 * **Gain over one population.** The error recovered by the population difference, minus the error recovered by model 8 with the same number of stars
 * **Error missed.** The size of the true error when the populations agree within 2%, 5%, 10% and 15%. Report the 90th and 95th percentiles and the largest error, for model 9 and for the cold and hot populations, by type of disturbance
-* **False-alarm rates.** Give two, each with a 95% Wilson interval: the rate in steady discs, and the rate among disturbed cases whose error is 10% or less. The limits are in the [Stage 1 decision](stages.md#stage-1-decision)
+* **False-alarm rates.** Give two: the rate in steady discs, and the rate among disturbed cases whose error is 10% or less. Give a 95% Wilson interval with each rate that is counted from cases. The steady rate from star noise is calculated from the size of the noise, so state that size. The limits are in the [Stage 1 decision](stages.md#stage-1-decision)
 * **Coverage** of the stated uncertainties
 * **Agreement with pulsar accelerations**
 
