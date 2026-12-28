@@ -46,6 +46,31 @@ Steady and single-kick runs with self-gravity go to 1,500 Myr [under conditions]
 
 The training script uses coarse settings. The held-out script uses `HELD_OUT_SETTINGS`: the default grid in the fixed potential, and the [candidate settings](convergence.md#a-candidate-for-600-to-1500-myr) with self-gravity (`dt` = 0.25 Myr, `dz` = 1 pc, `n_v` = 9,601, a 2.5 pc table and 1,600,000 particles). These follow [Numerical convergence](convergence.md), for the Jeans estimators. The convergence runs used kicks of 5 km/s and did not include forcing, so the 6 to 10 km/s kicks and forced self-gravity runs have not been checked.
 
+### Catalogue choices and rejected alternatives (`#94`)
+
+The catalogue is fixed at the 132 runs above, and no more are added before the held-out runs. These choices were written down after the training results on this page had been seen. No held-out run has been made.
+
+**Choices kept:**
+
+* **A limit of 8 km/s/kpc on the breathing gradient.** This is a cautious upper bound, and not a measured value. It is the top of the 4 to 8 km/s/kpc that [Banik, Widrow and Dodelson (2017)](https://doi.org/10.1093/mnras/stw2603) quote. The gradients [measured near the Sun](../project/prior-work.md#vertical-motion-by-population) are smaller: 1.0 to 2.3 in Ghosh et al. (2022), and up to about 3.7 in Ding et al. (2021), whose 5 km/s at 1 kpc also suggests about 5
+* **Kicks of 6 to 10 km/s.** Without them, only 3 training cases of the primary pair have a model 9 error above 10%, all from one kick. With them there are 37, from 6 kicks. They are stronger than the 5 km/s kicks used to check convergence
+* **Self-gravity to 1,500 Myr,** except with a spiral force. The reasons and conditions are [below](#running-self-gravity-to-1500-myr)
+
+**Alternatives rejected:**
+
+* **Kicks above 10 km/s.** A 5 km/s breathing kick [starts at 10 km/s/kpc](../results/early-checks.md), so a 10 km/s one starts at about 20, far above the limit. In the 12 km/s population it is still above 8 at 180 Myr. Stronger kicks would also move further from the convergence checks, and 10 km/s is already close to the dispersion of that population
+* **Times before 100 Myr.** Estimates of the age of the Milky Way’s disturbance [run from about 300 Myr to 1.2 Gyr](../study/data.md#precision-needed). Earlier snapshots would add large errors from a disturbance younger than the evidence suggests
+* **A spiral force of 20% of the disc’s pull.** The [review of spiral arms](../literature/spiral-arms.md#should-our-disturbance-choices-change) suggested this as an option, because 10% is about half the Local Arm’s estimated strength. The study design matches the force to observed breathing instead. At 10%, the fixed-potential run with a 150 Myr period already reaches 1.5 to 1.6 km/s/kpc, inside the range of Ghosh et al. The slower ones reach only 0.3 to 0.6, so a stronger slow force is not ruled out. It is left for a later test, to avoid another change to the catalogue after seeing its scores
+
+**What this leaves uncovered:**
+
+* **The primary pair has no training case above 5 km/s/kpc.** The gradient is measured in the colder population of each pair. All 14 cases from 5 to 8 belong to the 12 and 25 km/s pair, and come from 3 kicks. The largest gradient for the primary pair is 3.6. The strongest held-out kick is weaker, at 9 km/s against 10, so that bin will probably be empty there too. Stage 1 could then say nothing about the primary pair at 5 to 8 km/s/kpc, not even the largest error
+* **The held-out detection test may be inconclusive overall.** It needs 30 cases above 10%, from at least 5 disturbances. In training, these came only from breathing kicks of 5 km/s or more and mixed kicks of 8 km/s or more. The held-out split has three kicks that strong: breathing at 7 and 9 km/s, and mixed at 9 km/s. Breathing at 4 km/s and mixed at 7 km/s lie between training kicks that did and did not give such errors. The error-reduction rule has no minimum, and may decide the result alone
+* **No spiral-force run tests detection.** Their largest model 9 error in training is 6.4%, below the 10% that counts
+* **Old disturbances with both self-gravity and a spiral force** are not covered after 600 Myr
+
+*The counts by disturbance and the largest values here come from the records of `scripts/stage1_training_design.py`, run at commit `f64afbb`. It gives the same scores as the tables below.*
+
 ### Running self-gravity to 1,500 Myr
 
 **The project owner decided on 28 December 2026 to run self-gravity to 1,500 Myr, on the four conditions below.** This is an exception to the plan that held-out runs use settings that meet the [limit on numerical error](convergence.md#the-limit). The limit stays at 0.002 km/s/Myr, and the settings are reported as missing it.
@@ -69,17 +94,6 @@ The training script uses coarse settings. The held-out script uses `HELD_OUT_SET
 
 **The alternative** was to stop at 1,200 Myr, where the uniform and breathing kicks meet the limit. It was not chosen, because it falls short of the study design.
 
-### Catalogue choices and rejected alternatives (`#94`)
-
-The 132-run catalogue above is locked for the held-out Stage 1 suite without further expansion:
-
-* **Breathing-gradient ceiling of 8 km/s/kpc.** Observed solar-neighbourhood breathing gradients are 1.0 to 2.3 km/s/kpc across age bins ([Ghosh et al. (2022)](https://arxiv.org/abs/2009.02343)), about 5 km/s/kpc in Ding et al. (2021), and 4 to 8 km/s/kpc quoted by [Banik, Widrow and Dodelson (2017)](https://doi.org/10.1093/mnras/stw2603). Capping disturbed cases at 8 km/s/kpc keeps the calibration within the range observed in the Milky Way.
-* **Keep the 6 to 10 km/s kicks, and accept inconclusive binary verdicts in the 5 to 8 km/s/kpc bin.** Adding 6 to 10 km/s kicks populated the 2 to 5 km/s/kpc bin (134 training records, 57 cold high-error cases) and raised the primary pair’s overall high-error count to 38 (above the 30-case minimum). The 5 to 8 km/s/kpc bin still has only 14 training records, so its binary detection test will be inconclusive. Under [Stage 1 decision](../study/stages.md#stage-1-decision), inconclusive bins report the largest error allowed by breathing of that size, which directly answers the core calibration question.
-* **Rejected: kicks above 10 km/s.** Larger impulsive kicks approach the full vertical velocity dispersion of the cold disc (12 to 16 km/s), still damp out of 5 to 8 km/s/kpc quickly, and move further beyond the 5 km/s [convergence checks](convergence.md#what-this-does-not-show_1).
-* **Rejected: lowering the time cut below 100 Myr.** Estimates of the Milky Way’s phase-spiral age are several hundred Myr ([Antoja et al. 2018](https://arxiv.org/abs/1804.10196); [Gaia DR3 spiral ages](https://arxiv.org/abs/2212.11987)). Including `t < 100` Myr would inflate detection rates with young, unmixed transients that do not represent the solar neighbourhood.
-* **Rejected: adding stronger spiral forcing (`0.20 × F_disc`) before held-out.** Although [Widmark and Naik (2024)](https://arxiv.org/abs/2401.04571) measure a roughly 20% Local Arm surface-density over-density, expanding the catalogue again after seeing the training scores would shift the training distribution and require re-fitting Model 9.
-* **Self-gravity capped at 600 Myr (not waiting on `#93`).** Self-gravity convergence to 0.002 km/s/Myr is verified to 600 Myr, whereas the 600 to 1,500 Myr sweep found no passing setting by rule ([late-time self-gravity convergence](convergence.md#late-times-600-to-1500-myr-self-gravity)). Self-gravity’s main effect on population differences occurs in the first few hundred Myr, when it delays phase winding ([Asano and Antoja 2026](https://arxiv.org/abs/2510.11801)) and separates when the hot and cold populations start mixing (58 Myr in our test). Stopping self-gravity at 600 Myr keeps the held-out suite within verified accuracy and avoids a ~30–40× cost increase; the 600 to 1,500 Myr self-gravity gap is stated as a limitation.
-
 ## Training-only results
 
 Across the 66 training runs (times `t ≥ 100` Myr, two-sided averages at 400 and 800 pc), with the coarse settings:
@@ -102,12 +116,12 @@ This is what the decision rules score. Model 9 is the 19 km/s population average
 
 * The primary pair passes the error-reduction rule by 7.6 percentage points and fails the detection rule. Either rule is enough to continue
 * The 19 and 37 pair contains the model 9 population itself, so its difference is tied to the error by construction. Do not treat its scores as evidence that it is the better test
-* Every breathing bin of the primary pair is inconclusive, with 5 to 16 high-error cases
+* Every breathing bin of the primary pair with any cases is inconclusive, with 5 to 16 high-error cases. The 5 to 8 km/s/kpc bin [has none](#catalogue-choices-and-rejected-alternatives-94)
 * An earlier version of the held-out settings, with self-gravity to 600 Myr, gave error reductions of 21.0%, 26.8% and 67.2% on the training runs, and the same verdicts over all gradients. This has not been repeated with the present settings, which take hours
 
 ### With and without late self-gravity
 
-Condition 3 [below](#running-self-gravity-to-1500-myr) asks for the rules to be applied without the self-gravity records from 1,200 Myr. The factor is fitted again.
+Condition 3 [above](#running-self-gravity-to-1500-myr) asks for the rules to be applied without the self-gravity records from 1,200 Myr. The factor is fitted again.
 
 | Pair (km/s) | Error reduction | Cases with `|e| > 10%` | Detection at 5% | Disturbed false alarms | Verdict on detection |
 |---|---|---|---|---|---|
