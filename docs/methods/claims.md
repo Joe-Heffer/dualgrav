@@ -39,7 +39,7 @@ The symbolic and arithmetic checks are in `tests/test_symbolic.py`. Each one als
 | Unmodelled selection adds $\sigma^2\,\partial\ln(S_\text{true}/S_\text{model})/\partial z$ | Selection depends on height and not on velocity. $S_\text{true}$, $S_\text{model}$ and $\nu$ are positive and can be differentiated in $z$. Exact for `jeans_central` | Yes | |
 | The [velocity test](velocity-test.md) is zero in a steady state | One dimension and one isothermal population. $f$ vanishes at high velocity, and the window vanishes at its edges. A mixture of populations gives a small signal | Yes, that each part satisfies the steady equation, for the integrand only | [`test_velocitytest.py`](../results/estimator-checks.md#steady-state) |
 
-For least squares, “exactly Gaussian” matters. If the velocities are skewed and the skewness is changing, there can be an error even when the mean velocity is steady. The symbolic checks include an example, with a density that is positive at every velocity. After a kick the velocities are often far from Gaussian, so use the [general formula](error-formulae.md#least-squares).
+For least squares, ‘exactly Gaussian’ matters. If the velocities are skewed and the skewness is changing, there can be an error even when the mean velocity is steady. The symbolic checks include an example, with a density that is positive at every velocity. After a kick the velocities are often far from Gaussian, so use the [general formula](error-formulae.md#least-squares).
 
 ## Study design
 

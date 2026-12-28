@@ -17,17 +17,17 @@ Most of these estimates assume that the Galaxy has settled into a steady state (
 
 Here, a disturbance is anything that leaves the stars’ vertical motions out of balance with the gravity acting on them now. The disc may move up or down as a whole, which is called bending. Its two sides may move away from the plane and back, which is called breathing. A passing dwarf galaxy ([Widrow et al. (2014)](https://arxiv.org/abs/1404.4069)) or a spiral arm ([Ghosh et al. (2022)](https://arxiv.org/abs/2009.02343)) could cause motions like these.
 
-The models in this project stand in for a disturbance with a “kick”, a sudden change in the vertical velocity of every star. The kicks do not reproduce any particular event and are not fitted to the Milky Way. The [models page](docs/methods/toy-models.md) describes them.
+The models in this project stand in for a disturbance with a ‘kick’, a sudden change in the vertical velocity of every star. The kicks do not reproduce any particular event and are not fitted to the Milky Way. The [models page](docs/methods/toy-models.md) describes them.
 
 A poor choice of stars or a flaw in the method can also make estimates wrong. This project does not count these as disturbances.
 
 ## The idea
 
-Take two groups of stars in the same place: a “cold” group with slow vertical motions, and a “hot” group with faster ones. Both feel the same gravity, so both should give the same answer. If they disagree, something has gone wrong. The disturbance could be to blame, or the way the stars were selected, or the method itself.
+Take two groups of stars in the same place: a ‘cold’ group with slow vertical motions and a ‘hot’ group with faster ones. Both feel the same gravity, so both should give the same answer. If they disagree, something has gone wrong. The disturbance could be to blame, or the way the stars were selected, or the method itself.
 
 There is a catch. Both groups can be wrong by the same amount, and then they agree on the wrong answer.
 
-This project asks how much of the disagreement comes from the disturbance, and how much of the error the comparison misses. [Banik, Widrow and Dodelson (2017)](https://doi.org/10.1093/mnras/stw2603) proposed using disagreement between populations to reveal disequilibrium, building on the multiple-population method of [Bovy and Rix (2013)](https://doi.org/10.1088/0004-637X/779/2/115). Their one-dimensional example also showed that populations can agree closely while all being wrong.
+This project asks how much of the disagreement comes from the disturbance and how much of the error the comparison misses. [Banik, Widrow and Dodelson (2017)](https://doi.org/10.1093/mnras/stw2603) proposed using disagreement between populations to reveal disequilibrium, building on the multiple-population method of [Bovy and Rix (2013)](https://doi.org/10.1088/0004-637X/779/2/115). Their one-dimensional example also showed that populations can agree closely while all being wrong.
 
 ## The aim
 

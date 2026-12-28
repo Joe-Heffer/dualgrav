@@ -2,7 +2,7 @@
 
 *Galactoseismology and the local density of dark matter.* MNRAS 464, 3775–3783. [doi:10.1093/mnras/stw2603](https://doi.org/10.1093/mnras/stw2603), [arXiv:1608.03338](https://arxiv.org/abs/1608.03338). Published online in 2016.
 
-Summary written from the published MNRAS version. Values marked “about” were read by eye from figures. The arXiv source was used later to read values from the vector figures.
+Summary written from the published MNRAS version. Values marked ‘about’ were read by eye from figures. The arXiv source was used later to read values from the vector figures.
 
 ## In brief
 
@@ -37,7 +37,7 @@ The authors also show a simpler case analytically. In a uniform-density potentia
 
 * One population can give a force that is wrong by 10% or more. This means about 25% in the local dark matter density
 * Disagreement between populations shows that the steady-state model is wrong
-* Agreement between populations means that “we can be confident” in the model and its results
+* Agreement between populations means that ‘we can be confident’ in the model and its results
 
 ## Relevance to this project
 
@@ -54,8 +54,8 @@ This paper proposed the test that the project examines. The points below are thi
 
 * **ε = 0.2.** The oscillations in Figure 3 are 5 to 9%, where this strength should give about 20%. The [repeat](../results/toy-models.md#repeating-banik-et-al) needs ε of about 0.05 to match
 * **The moments in section 2.2.** The signs of $\epsilon\cos\gamma$ in $\langle v^2\rangle$ and $\langle z^2\rangle$ are opposite to what the paper’s own $f_1$ gives. The error of $-2\epsilon\cos\gamma$ quoted above then changes sign too
-* **“20 per cent” from the truth.** Section 4 says that the three fits at 150 Myr differ from the truth by 20% and from each other by about 5%. Neither figure holds at all heights. In Figure 9, all three are about 10% high at 1 to 2 kpc. All three are low near 200 pc, by about 10 to 20%, with the 20 km/s fit worst
+* **‘20 per cent’ from the truth.** Section 4 says that the three fits at 150 Myr differ from the truth by 20% and from each other by about 5%. Neither figure holds at all heights. In Figure 9, all three are about 10% high at 1 to 2 kpc. All three are low near 200 pc, by about 10 to 20%, with the 20 km/s fit worst
 * **The 5% difference depends on height.** In the lower panel of Figure 9, the 50 and 20 km/s fits differ by about 15% near 200 pc, and by more closer to the plane
-* **“A factor of 2” in dark matter density.** Section 3 says this of the 35 km/s fit. Figure 5 shows about 0.0075 against 0.0114 M⊙/pc³, a factor of about 1.5
+* **‘A factor of 2’ in dark matter density.** Section 3 says this of the 35 km/s fit. Figure 5 shows about 0.0075 against 0.0114 M⊙/pc³, a factor of about 1.5
 * **Figure 5 caption.** It swaps the colours. The legend and text show that blue is unperturbed and orange is perturbed
 * **25% in dark matter density.** This converts a 10% force error using a halo share of 36% at 1.1 kpc. It is not the error of the fitted $\rho_\text{DM}$

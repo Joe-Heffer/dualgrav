@@ -79,7 +79,7 @@ The model leaves out the horizontal pull of the arms, and its size and shape are
 The [early check](../results/early-checks.md#continuing-disturbance-check) used a force like this, but its script is lost. These choices were written down before the first comparison run. Only the known-answer tests in `tests/test_forcing.py` had been run.
 
 * **Assumed, because the page does not say:** the $\tanh$ shape, $\phi$ = 0°, the least-squares estimator, and the window from 300 to 600 Myr. That window holds a whole number of cycles of 100, 150 and 300 Myr
-* **A match** is an RMS value within 0.002 km/s/Myr, or a correlation within 0.02. A difference given as “under 0.001” is entered as 0.001
+* **A match** is an RMS value within 0.002 km/s/Myr, or a correlation within 0.02. A difference given as ‘under 0.001’ is entered as 0.001
 * **The RMS tolerance is weak at a period of 300 Myr,** where the errors themselves are only 0.003 to 0.007
 * **If figures do not match,** other windows, phases and estimators may be tried to find the cause. These are labelled as tried afterwards, and do not count as a match
 * **Numerical check:** every setting is made twice as fine together. The change must stay below the [limit](convergence.md#the-limit) of 0.002 km/s/Myr, by the method used there

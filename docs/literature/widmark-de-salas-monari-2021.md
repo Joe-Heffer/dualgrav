@@ -2,7 +2,7 @@
 
 *Weighing the Galactic disk in sub-regions of the solar neighbourhood using Gaia DR2.* A&A 646, A67. [doi:10.1051/0004-6361/202039852](https://doi.org/10.1051/0004-6361/202039852), [arXiv:2011.02490](https://arxiv.org/abs/2011.02490). Published online in 2021.
 
-Summary written from the published A&A version. Values marked “about” were read by eye from figures.
+Summary written from the published A&A version. Values marked ‘about’ were read by eye from figures.
 
 ## In brief
 
@@ -21,7 +21,7 @@ The authors measured the vertical potential near the Sun in 40 separate areas, a
 
 * The model is one-dimensional, in a steady state and symmetric about the plane. The height and vertical velocity of the Sun, $Z_\odot$ and $W_\odot$, are free
 * The potential is $\Phi(z) = 4\pi G\sum_h \rho_h h^2\ln\cosh(z/h)$, with $h$ = 40, 80, 160 and 320 pc and free densities $\rho_h \geq 0$. The density therefore falls with height
-* The velocity distribution is a mixture of 10 Gaussians in three dimensions. Using 20 did not change the results notably
+* The velocity distribution is a mixture of 10 Gaussians in three dimensions. Using 20 barely changed the results
 * The comparison model has gas, stars and remnants with 0.0889 ± 0.0071 M⊙/pc³ at the plane (Table 1), and a uniform halo of 0.011 ± 0.003 M⊙/pc³
 * The radial term left out of the Poisson equation is about −0.0016 M⊙/pc³
 
@@ -59,8 +59,8 @@ The points below are this project’s reading, not claims of the paper.
 
 ## Check before quoting
 
-* **“All” samples.** The paper says “almost all”. B8 and some areas in region D stand out
-* **“Agrees near 400 pc”.** This is about the potential. The fitted density there is much lower than expected
+* **‘All’ samples.** The paper says ‘almost all’. B8 and some areas in region D stand out
+* **‘Agrees near 400 pc’.** This is about the potential. The fitted density there is much lower than expected
 * **5% amplitude.** It comes from swapping in the expected potential with other parameters fixed. It is not a fitted breathing mode
 * **Effective height.** Samples cut at 200 or 300 pc are plotted beyond their limits in places. Those parts are extrapolations
 * **Scale length.** The best value of 3.7 kpc has a large uncertainty
