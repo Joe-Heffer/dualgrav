@@ -126,6 +126,8 @@ The [early check](../results/early-checks.md#realistic-breathing-strengths-and-d
 
 **A second run with a fitted strength.** The swings in Figure 3 are only 5 to 9%. In a uniform halo, $\epsilon$ = 0.2 would give 20%. This was noticed before the first run. So the comparison is repeated with one number, $\epsilon$, fitted to Figure 3 up to 100 Myr. Figures 9 and 11 then test it. This run is reported separately, and does not replace the first.
 
+**Changed after the first results.** The first run failed the numerical check, with a change of 0.2 M⊙/pc². The script now lists the change for each population and time, and makes the same check on the run with a fitted strength. The limit and every other choice are as they were.
+
 ## Mock star samples
 
 A survey gives a finite list of stars. The mocks imitate this by drawing stars at random from model 1, kicking them and moving them along their orbits. They have sampling noise, but no measurement errors or selection effects. They test the code that will be used on real stars.

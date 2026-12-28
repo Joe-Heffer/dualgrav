@@ -265,6 +265,23 @@ def compare_forces(label: str, rows: list[dict]) -> list[dict]:
     return comparison
 
 
+def compare_finer(label: str, rows: list[dict], finer: list[dict]) -> list[dict]:
+    """List how far the force at 1.1 kpc moves when every setting is finer."""
+    return [
+        {
+            "run": label,
+            "time_myr": row["time_myr"],
+            "sigma_kms": row["sigma_kms"],
+            "force_msun_per_pc2": row["force_msun_per_pc2"],
+            "change": round(
+                abs(row["force_msun_per_pc2"] - other["force_msun_per_pc2"]), 3
+            ),
+        }
+        for row, other in zip(rows, finer, strict=True)
+        if row["height_pc"] == HEIGHT
+    ]
+
+
 def main_claim(rows: list[dict]) -> dict:
     """Judge the claim that populations agree better with each other."""
     errors = [
@@ -307,17 +324,26 @@ def main() -> None:
         steady_run = pool.submit(simulate_mode, 0.0, settings, SIGMAS, True)
         steady, steady_rows = steady_run.result()
         fitted_epsilon = pool.submit(fit_epsilon, settings, steady).result()
-        fitted = pool.submit(
-            simulate_mode, fitted_epsilon, settings, SIGMAS, True
-        ).result()
-        runs = {"planned": planned.result(), "fitted": fitted}
-        finer_rows = finer.result()[1]
+        fitted = pool.submit(simulate_mode, fitted_epsilon, settings, SIGMAS, True)
+        finer_fitted = pool.submit(
+            simulate_mode, fitted_epsilon, settings.finer(), SIGMAS, True
+        )
+        runs = {"planned": planned.result(), "fitted": fitted.result()}
+        finer_rows = {
+            "planned": finer.result()[1],
+            "fitted": finer_fitted.result()[1],
+        }
 
-    change = max(
-        abs(a["force_msun_per_pc2"] - b["force_msun_per_pc2"])
-        for a, b in zip(runs["planned"][1], finer_rows, strict=True)
-        if a["height_pc"] == HEIGHT
-    )
+    changes = [
+        row
+        for label, (_, rows) in runs.items()
+        for row in compare_finer(label, rows, finer_rows[label])
+    ]
+    largest = {
+        label: max(row["change"] for row in changes if row["run"] == label)
+        for label in runs
+    }
+    write_csv(args.output_dir / "banik_finer.csv", changes)
     write_csv(
         args.output_dir / "banik_fits.csv",
         [
@@ -362,8 +388,10 @@ def main() -> None:
         },
         seed=None,
     )
-    metadata["largest_change_when_finer_msun_per_pc2"] = round(change, 4)
-    metadata["numerically_converged"] = change < FINER_LIMIT
+    metadata["largest_change_when_finer_msun_per_pc2"] = largest
+    metadata["numerically_converged"] = {
+        label: change < FINER_LIMIT for label, change in largest.items()
+    }
     metadata["main_claim"] = {
         label: main_claim(rows) for label, (_, rows) in runs.items()
     }
