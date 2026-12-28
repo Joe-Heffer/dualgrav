@@ -61,3 +61,5 @@ The [marks are unchanged](full-height-fit.md#pass-marks), and apply to the mixtu
 ## What had been seen
 
 Everything on the [full-height results page](../results/full-height-fit.md), and the [DR4 counts](../results/errors-and-selection.md#star-counts-in-gaia-dr4) of red clump stars. While the code was being checked, all three new estimators were run on isothermal populations only. The mixture first had 12 parts in steps of 23%, which gave a bias of up to 3%. The finer steps were chosen to bring that below 0.4%. The smooth Jeans estimate was also run on one mixture, of 16 and 40 km/s, to check its polynomials and the height step. With orders 3 and 2 it was 2.6% too high there. No other mixed case, and no kick or count of other stars had been seen.
+
+**Change to the solver.** The first full run stopped, because the shares of the mixture did not settle to the limit set for them. The limit was raised, which moves the strength by about 5 parts in a million. The noise-free steady results had been seen by then. No mock, kick or count had been.

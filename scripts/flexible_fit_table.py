@@ -47,6 +47,7 @@ BROAD = {
 }
 STEADY_STEP_PC = 2.5
 """Height step of the steady models. With 10 pc, polynomials are up to 0.4% wrong."""
+STEADY_GRID = Grid(n_v=151)
 SIZES = ("first_pass", "five_times")
 KICKS = ("breathing_5", "uniform_5")
 # Coarser in velocity and time than in full_height_table.py, to save time.
@@ -106,8 +107,8 @@ def steady_point(job: tuple[str, str, float]) -> dict[str, NDArray]:
     """Run the estimators on one smooth steady population."""
     case, population, scale_height = job
     shares, at_plane = cases()[case][population]
-    z, v = base.grid_points(STEADY_STEP_PC)
-    weights = base.smooth_steady(shares, at_plane, STEADY_STEP_PC)
+    z, v = base.grid_points(STEADY_STEP_PC, STEADY_GRID)
+    weights = base.smooth_steady(shares, at_plane, STEADY_STEP_PC, STEADY_GRID)
     kept = weights > 1e-9 * weights.max()
     assumed = replace(base.POTENTIAL, scale_height=scale_height)
     found = strengths(
@@ -334,6 +335,7 @@ def main() -> None:
             },
             "star_numbers": {size: base.STAR_NUMBERS[size] for size in SIZES},
             "steady_height_step_pc": STEADY_STEP_PC,
+            "steady_velocities": STEADY_GRID.n_v,
             "kicks": KICKS,
             "self_gravitating_disc": asdict(base.DISC),
             "fixed_grid": asdict(FIXED_GRID),

@@ -248,8 +248,9 @@ def _mixture_shares(
         wanted = np.linalg.solve(root_curve, curve @ x - slope)
         step = nnls(root_curve.T, wanted)[0] - x
         # Neighbouring parts are nearly alike, so their shares are poorly known. The
-        # gain that is left is not, and it says when to stop.
-        if -(slope @ step) < 1e-13:
+        # gain that is left is not, and it says when to stop. This limit moves the
+        # strength by about 5e-6, far less than any sampling error.
+        if -(slope @ step) < 1e-12:
             return x / x.sum()
         size = 1.0
         while (new := loss(x + size * step)) > value + 1e-4 * size * (slope @ step):

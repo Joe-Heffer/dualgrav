@@ -197,16 +197,19 @@ def all_estimates(
 
 
 def smooth_steady(
-    shares: dict[float, float], at_plane: bool, step: float = HEIGHT_STEP
+    shares: dict[float, float],
+    at_plane: bool,
+    step: float = HEIGHT_STEP,
+    grid: Grid = FIXED_GRID,
 ) -> NDArray:
     """Return a steady population on the grid, as weights that add up to 1."""
-    z, v = np.meshgrid(height_grid(step), FIXED_GRID.velocities, indexing="ij")
+    z, v = grid_points(step, grid)
     total = np.zeros_like(z)
     for sigma, share in shares.items():
         f = isothermal(z, v, sigma, POTENTIAL)
         # At the plane, the number of stars is the peak of f times σ.
         total += share * f / (sigma if at_plane else f.sum())
-    return (total / total.sum()).ravel()
+    return total / total.sum()
 
 
 def in_range_shares(shares: dict[float, float], at_plane: bool) -> dict[float, float]:
@@ -230,9 +233,11 @@ def steady_cases() -> dict[str, dict[str, tuple[dict[float, float], bool]]]:
     return cases
 
 
-def grid_points(step: float = HEIGHT_STEP) -> tuple[NDArray, NDArray]:
+def grid_points(
+    step: float = HEIGHT_STEP, grid: Grid = FIXED_GRID
+) -> tuple[NDArray, NDArray]:
     """Return the height and velocity of every point of the smooth model."""
-    z, v = np.meshgrid(height_grid(step), FIXED_GRID.velocities, indexing="ij")
+    z, v = np.meshgrid(height_grid(step), grid.velocities, indexing="ij")
     return z.ravel(), v.ravel()
 
 
@@ -309,9 +314,7 @@ def fixed_kick(
         Times in Myr, and estimates as multiples of the truth, with axes (time,
         population, estimator, height).
     """
-    z, v = (
-        x.ravel() for x in np.meshgrid(height_grid(), grid.velocities, indexing="ij")
-    )
+    z, v = grid_points(grid=grid)
     n_outputs = round(grid.t_max / grid.t_output)
     every = round(grid.t_output / grid.dt)
     rows: list[list[list[NDArray]]] = []
