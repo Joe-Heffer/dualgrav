@@ -22,7 +22,7 @@ from dualgrav.simulation import Snapshots
 from dualgrav.units import KMS_TO_PC_PER_MYR
 
 
-def _gradients(
+def gradients(
     f: NDArray[np.float64], velocities: NDArray[np.float64], dz: float
 ) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
     """Return ∂f/∂z and ∂f/∂v at the central height."""
@@ -39,7 +39,7 @@ def pointwise(
     The result keeps the velocity axis. It is unreliable where ∂f/∂v is close to
     zero, and is NaN where ∂f/∂v is exactly zero.
     """
-    df_dz, df_dv = _gradients(f, velocities, dz)
+    df_dz, df_dv = gradients(f, velocities, dz)
     return np.divide(
         -velocities * df_dz, df_dv, out=np.full_like(df_dv, np.nan), where=df_dv != 0
     )
@@ -54,7 +54,7 @@ def least_squares(
     remainder over velocity, with weight 1/f. That is the weighting for star
     counts, whose variance is proportional to f.
     """
-    df_dz, df_dv = _gradients(f, velocities, dz)
+    df_dz, df_dv = gradients(f, velocities, dz)
     centre = f[..., 1, :]
     # Far from the peak f underflows, so a floor keeps the weight finite.
     floor = 1e-12 * centre.max(axis=-1, keepdims=True)
