@@ -115,7 +115,7 @@ Do this before any 3D work.
 
 ## Stage 4: realistic simulated galaxies
 
-* First, check each proposed constraint for model 5. Add a known false acceleration by changing $\partial f_k/\partial t$ by $-b\,\partial f_k/\partial v$ in every population, and measure how much of it the fit absorbs. Set the largest acceptable share before running, and reject constraints that exceed it
+* First, screen the adopted **C3b** basis for model 5 ([H3 disturbance classes](../methods/h3-disturbance-class.md#pre-registered-stage-4-protocol)). Add known false accelerations (halo density, disc surface density and scale height) by changing $\partial f_k/\partial t$ by $-b\,\partial f_k/\partial v$ in every population, and measure the absorption fraction $A(b; G)$ under the exact inference weighting. Reject any basis size or training bank with $A(b; G) > 0.90$
 * Test model 5 on disturbances outside its named class, and report how the error changes
 * Add dust, crowding, distance errors and selection to disturbed simulated galaxies
 * Run null test 3

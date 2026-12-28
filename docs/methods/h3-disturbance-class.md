@@ -49,7 +49,7 @@ Using probabilists’ Hermite polynomials $z^p\,\mathrm{He}_n(v/\sigma_k)\,f_k(z
 
 Because $\partial_v f_k = -(1/\sigma_k)\,\mathrm{He}_1(v/\sigma_k)\,f_k$, allowing $n = 1$ freely per population fails completely. Restricting to $n \ge 2$ passes Theorem 1 algebraically (linearly independent of $\mathrm{He}_1 f_k$ and orthogonal under Poisson $1/f$ weighting), though it still overlaps with $\mathrm{He}_1 f_k$ under unweighted $L^2$ because $\mathrm{He}_3$ is odd in $v$. Every mode with $n \ge 2$ also has $\int v g_k\,dv = 0$, so it cannot represent the main Jeans disequilibrium error $-\partial u_k/\partial t$.
 
-### C3b: Shared-parameter linearised response subspace (proposed H3 class)
+### C3b: Shared-parameter linearised response subspace (adopted H3 class)
 
 Let $G = \operatorname{span}\{\Phi_1, \dots, \Phi_M\}$, where each basis element $\Phi_m = (\partial_t f_1^{(m)}, \dots, \partial_t f_K^{(m)})$ is a multi-population rate field from a small-amplitude kick or forcing response (or a singular value decomposition (SVD) mode of a training bank of such responses), with coefficients **shared** across populations.
 
@@ -91,13 +91,29 @@ With only breathing and mixed kicks over 100 to 300 Myr, two-population absorpti
 
 A spiral family parametrised freely by age $\tau$ and phase $\phi_0$ is **nonlinear**, so Theorem 1 does not apply directly. As an illustrative local check, the 2D tangent space of a 2 km/s breathing kick at $t = 200$ Myr (rate and derivative with respect to age) absorbs only 0.15% of $b(z) \propto z$. Global uniqueness would require checking pairwise differences across the whole $(\tau, \phi_0)$ manifold.
 
-## Proposed addition to the study design
+## Decision: adopting C3b for H3
 
-For human approval in [#90](https://github.com/Joe-Heffer/dualgrav/issues/90) (do not edit `docs/study/` until approved):
+**C3b** is adopted as the pre-registered H3 disturbance class for model 5 in Stage 4 ([#90](https://github.com/Joe-Heffer/dualgrav/issues/90)).
 
-* Adopt **C3b** as the H3 disturbance class for Stage 4: a finite-dimensional, shared-parameter linearised response subspace built via SVD of a training bank of kick and forcing responses, with amplitudes shared across populations.
-* Report both the Theorem 1 rank check and the numerical false-acceleration absorption fraction $A(b; G)$ under the inference weighting (such as Poisson $1/f$ or fixed quadrature), separately for one population and for all populations combined.
-* Treat a disturbance class as **failing** the pre-inference uniqueness screen if $A(b; G)$ approaches 1 (for example above 0.90) for any physically relevant trial error $b(z)$ (halo density, disc surface density or scale height).
+### Why C3b
+
+* **Linearity.** C3b is a finite-dimensional linear space $G$, so Theorem 1 of [Uniqueness proofs](uniqueness.md) applies directly without nonlinear manifold checks (unlike C4, such as the phase-spiral models of [Widmark et al. (2021)](https://arxiv.org/abs/2102.08955)).
+* **Physical coverage.** Unlike C3a with $n \ge 2$ (where $\int v g_k\,dv = 0$), C3b represents the mean-velocity rate $-\partial u_k/\partial t$ that drives the main Jeans disequilibrium error, and covers both bending and breathing modes.
+* **Uniqueness under shared parameters.** Unlike C1 (100% absorption by Theorem 2) and C2 (100% absorption for breathing), linking populations with shared mode amplitudes gives low absorption on both halo and disc trial errors.
+
+### Literature context
+
+* [An et al. (2021)](https://arxiv.org/abs/2106.05981) establish when a steady-state distribution fixes the potential; Theorem 1 extends that uniqueness condition to a linear disturbance class $G$ across several populations.
+* [Kipper et al. (2021)](https://arxiv.org/abs/2106.07076) fit a local acceleration field with a time-dependent disequilibrium term, showing why any allowed $\partial f/\partial t$ must be screened against absorbing a false acceleration.
+* [Widrow et al. (2014)](https://arxiv.org/abs/1404.4069) and [Banik, Widrow and Dodelson (2017)](../literature/banik-widrow-dodelson-2017.md) show that satellite-driven bending and breathing modes couple populations of different velocity dispersions through the same underlying perturbation, motivating shared mode amplitudes across populations.
+* [Asano and Antoja (2026)](https://arxiv.org/abs/2510.11801) show that self-gravity modifies vertical phase-space winding, which is why C3b must be built and screened on the target self-gravitating model rather than a fixed potential alone.
+
+### Pre-registered Stage 4 protocol
+
+* **Subspace construction.** Build $G = \operatorname{span}\{\Phi_1, \dots, \Phi_M\}$ via SVD of a training bank of multi-population rate fields $\partial_t f_k$ from kick and forcing responses, with amplitudes shared across populations. Keep the training bank strictly separate from held-out test runs.
+* **Pre-inference uniqueness screen.** Before any held-out Stage 4 run, report both the Theorem 1 rank check and the weighted absorption fraction $A(b; G)$ (with principal angle) under the exact inference weighting (such as Poisson $1/f$ or fixed quadrature), separately for one population and for all populations combined.
+* **Trial errors and ceiling.** Screen against physically relevant trial errors $b(z)$: linear halo density ($b \propto z$), disc surface density ($b \propto \tanh(z/h)$) and disc scale height. Reject any basis size $M$ or training bank with $A(b; G) > 0.90$ for any trial error.
+* **Sensitivity and out-of-class tests.** Repeat model 5 with at least two distinct training banks and report how the inferred acceleration changes. Test model 5 on disturbances outside the training bank (such as held-out forcing periods or larger nonlinear amplitudes) to measure model-mismatch bias.
 
 ## What this does not show
 
