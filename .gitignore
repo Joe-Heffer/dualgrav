@@ -22,6 +22,9 @@ __pycache__/
 /site/
 .cache/
 
+# Built paper outputs
+/paper/build/
+
 # Hypothesis
 .hypothesis/
 
