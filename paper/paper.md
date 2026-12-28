@@ -725,10 +725,10 @@ calibration checklist (#168) to unlock the held-out runs, late-time
 self-gravity convergence (#93), specialist review of the formal proofs (#96 and
 #139), extending the calibration to three-dimensional simulations, and testing
 higher-density Gaia DR4 tracers and non-isothermal full-height models (#119).
-Real Gaia DR3 and DR4 analysis—dust and selection modelling, Null Test 2,
-published-disagreement attribution and full-sky runs outside the development
-slice once choices are locked—runs in parallel as a primary track for the
-combined paper alongside Stage 1 simulation calibration.
+The analysis of real Gaia DR3 and DR4 data runs in parallel with the simulation
+calibration, and will form part of the same paper. It covers dust and selection
+modelling, null tests 1 and 2, and the causes of published disagreements. Runs
+outside the development slice start only once the analysis choices are locked.
 
 ## Use of AI and reproducibility
 

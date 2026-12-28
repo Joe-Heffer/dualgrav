@@ -2,7 +2,16 @@
 
 > When stellar populations disagree about the Milky Way’s gravity, how much of the disagreement is caused by disequilibrium, and how much of the true error does it miss?
 
-This page, the [theory](theory.md) and the [study design](../study/stages.md) define the research. Version 3.2, 28 December 2026. This revision makes real Gaia DR3 and DR4 analysis (Stages 2, 3 and 5) a primary goal alongside simulation calibration (Stages 0 and 1), decouples Jeans-based real-data work from the Stage 1 flow gate while keeping the 60° to 120° development-slice rule intact, and combines simulation calibration and real Gaia results into one main paper. It was made after seeing the toy-model results, the training-only 1D runs and the development-slice audits; no held-out simulation runs and no Gaia data outside the development slice have been viewed. The hypotheses, methods, cuts and quantitative decision thresholds are unchanged since version 2.19 of the plan. Earlier versions are in the git history.
+This page, the [theory](theory.md) and the [study design](../study/stages.md) define the research. Version 3.2, 28 December 2026. This revision makes real Gaia DR3 and DR4 analysis (Stages 2, 3 and 5) a primary goal alongside simulation calibration (Stages 0 and 1), decouples Jeans-based real-data work from the Stage 1 flow gate while keeping the 60° to 120° development-slice rule intact, and combines simulation calibration and real Gaia results into one main paper. Earlier versions are in the git history.
+
+**What had been seen before version 3.2.** No held-out simulation run had been viewed, and no survey data outside the development slice beyond the [streaming exception](../methods/sample.md#data-sources). These had been seen:
+
+* The [toy-model results](../results/toy-models.md)
+* The training-only 1D runs. The primary pair [passes the error-reduction rule and fails the detection rule](../methods/stage1-design.md#against-model-9) on them
+* The [first-pass accelerations](../results/first-pass.md#result) of real stars in the slice, where the two populations disagree in one of four height windows
+* The [count audit](../results/count-audit.md), the [error and purity checks](../results/errors-and-selection.md), and the [precision estimate](../results/full-height-fit.md), which finds too few high-α red clump stars for the target
+
+**What changed.** Failing the Stage 1 decision used to stop the project. It now stops only the flows and Stage 4. The hypotheses, the sample cuts and the numerical thresholds are the same as before this revision. The Stage 1 decision rules did change after version 3.1, and the [design page](../methods/stage1-design.md#disclosure-of-what-has-been-seen) records what had been seen then.
 
 ## Purpose
 
@@ -26,7 +35,7 @@ The project is complete when it has produced these four things:
 
 The aim is a statement that other researchers can use: “If two populations agree to within X%, the acceleration could still be wrong by up to Y%, for disturbances of this kind.” X and Y are not known yet. One rule may not hold for every disturbance, and that would also be a result.
 
-A negative simulation calibration or a real-data upper limit still completes the project. The core outputs do not depend on a correction method (joint fit) that works, or on a positive detection of disequilibrium in Gaia.
+A negative simulation calibration or a real-data upper limit still completes the project, however weak the limit is. The paper must then say what size of difference the data could have detected. The core outputs do not depend on a correction method (joint fit) that works, or on a positive detection of disequilibrium in Gaia.
 
 ### Possible follow-ups
 
