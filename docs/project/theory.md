@@ -80,21 +80,23 @@ An et al. (2021) show that a known, steady distribution fixes the acceleration. 
 
 The same holds for several populations. Let $g_k = \partial f_k/\partial t$ for population $k$. If the $g_k$ are free, any acceleration fits the snapshot.
 
-**The joint test.** Suppose the allowed sets $(g_1, \ldots, g_K)$ form a linear class $G$. The acceleration is unique if and only if no non-zero $b(x)$ has
+**The joint test.** Suppose the allowed sets $(g_1, \ldots, g_K)$ form a linear space $G$, and the allowed changes in acceleration form a linear space $B$. In one dimension $B$ is every continuous $b(z)$. In three it is every gradient of a potential. Suppose also that at least one allowed acceleration fits the snapshot. It is unique if and only if no non-zero $b$ in $B$ has
 
 $$
-\left(b\,\frac{\partial f_1}{\partial v}, \ldots, b\,\frac{\partial f_K}{\partial v}\right) \in G
+\left(b\cdot\nabla_v f_1, \ldots, b\cdot\nabla_v f_K\right) \in G
 $$
+
+In one dimension, $b\cdot\nabla_v f_k$ is $b\,\partial f_k/\partial v$. If the test passes but the existence of a fit is not assumed, there is at most one.
 
 Testing each population separately is not enough when the constraint links them.
 
-* **One common disturbance does not pass** when every population is a function of the same distorted quantity $Q$. Changing $\partial Q/\partial t$ absorbs any change in acceleration, for any number of populations.
+* **One common disturbance does not pass** when every population is a function of the same distorted quantity $Q$. Changing $\partial Q/\partial t$ absorbs any change in acceleration, for any number of populations. If the change in $Q$ is limited instead of free, one population whose density always varies with $Q$ gives the same result as several.
 * **Agreement does not limit the shared error.** Isothermal populations that all start to accelerate together look the same as a steady state in a different potential. The uniform kick with self-gravity is an example.
 * **A limit on the size of $g_k$ gives a range.** It does not give a single answer, and the limit must come from outside the snapshot.
 
 No paper found treats several populations with unknown rates of change. The search was targeted, and two likely sources have not been read.
 
-The argument still needs a [full proof with every assumption stated](https://github.com/Joe-Heffer/dualgrav/issues/32).
+The [full proofs](../methods/uniqueness.md) state every assumption, including smoothness. They have [not yet been checked by a person](https://github.com/Joe-Heffer/dualgrav/issues/32).
 
 ## Selection errors
 
