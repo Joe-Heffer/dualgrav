@@ -308,7 +308,7 @@ def detection_verdict(
     n_disturbances_high: int,
     steady_false_alarm_rate: float,
 ) -> Verdict:
-    """Judge the detection criterion of the Stage 1 decision (proposed rules).
+    """Judge the detection criterion of the Stage 1 decision.
 
     The test is inconclusive with fewer than ``MIN_HIGH_CASES`` high-error
     cases, or if they come from fewer than ``MIN_HIGH_DISTURBANCES`` separate
@@ -440,19 +440,99 @@ MAX_MILKY_WAY_GRADIENT = 8.0
 DECISION_STARS = 35_000
 
 
-def flag_threshold(sigma_noise: float | None = None) -> float:
+def flag_threshold(n_stars: int, sigma_noise: float | None = None) -> float:
     """Return the locked flagging threshold for a population difference.
 
-    Uses ``FLAG_THRESHOLD`` (5%) for large samples (``N >= 35,000``) and
-    ``max(FLAG_THRESHOLD, FLAG_NOISE_SIGMA * sigma_noise)`` when finite-N
-    sampling noise ``sigma_noise`` (fractional standard error of the
-    difference) is supplied.
+    It is ``FLAG_THRESHOLD`` from ``DECISION_STARS`` stars upwards. Smaller samples
+    use ``max(FLAG_THRESHOLD, FLAG_NOISE_SIGMA * sigma_noise)``, so the threshold
+    steps down at ``DECISION_STARS`` if the noise is still large there.
+
+    Args:
+        n_stars: Stars in the two populations and on both sides of the plane.
+        sigma_noise: Standard error of the fractional difference, from sampling
+            noise. Needed below ``DECISION_STARS`` only.
     """
-    if sigma_noise is None:
-        return FLAG_THRESHOLD
-    if sigma_noise < 0.0 or not math.isfinite(sigma_noise):
+    if n_stars < 1:
+        raise ValueError("n_stars must be at least 1.")
+    if sigma_noise is not None and not (
+        math.isfinite(sigma_noise) and sigma_noise >= 0.0
+    ):
         raise ValueError("sigma_noise must be finite and non-negative.")
+    if n_stars >= DECISION_STARS:
+        return FLAG_THRESHOLD
+    if sigma_noise is None:
+        raise ValueError(f"sigma_noise is needed below {DECISION_STARS} stars.")
     return max(FLAG_THRESHOLD, FLAG_NOISE_SIGMA * sigma_noise)
+
+
+@dataclass(frozen=True)
+class NoisyScore:
+    """How well a noisy signal separates high-error cases from accurate ones."""
+
+    auc: float
+    detection_rate: float
+
+
+def noisy_score(
+    signal: ArrayLike,
+    noise: ArrayLike,
+    positive: ArrayLike,
+    false_alarm_rate: float = MODEL8_FIXED_FPR,
+    n_thresholds: int = 4001,
+) -> NoisyScore:
+    """Score the size of a signal, averaged over Gaussian noise in it.
+
+    A case is flagged when ``|signal + noise|`` exceeds a threshold. The chance of
+    that is known exactly, so no random numbers are drawn.
+
+    Args:
+        signal: Noise-free signed signal of each case.
+        noise: Standard error of each signal. Must be positive.
+        positive: True for the cases that should be flagged.
+        false_alarm_rate: Rate among the other cases at which to read off the
+            detection rate.
+        n_thresholds: Number of thresholds on the ROC curve.
+    """
+    size = np.abs(np.asarray(signal, dtype=float).ravel())
+    error = np.asarray(noise, dtype=float).ravel()
+    pos = np.asarray(positive, dtype=bool).ravel()
+    if size.shape != error.shape or size.shape != pos.shape:
+        raise ValueError("signal, noise and positive must have the same shape.")
+    if not np.any(pos) or np.all(pos):
+        raise ValueError("Both positive and negative classes must be non-empty.")
+    if not np.all(np.isfinite(size)) or not np.all(np.isfinite(error) & (error > 0)):
+        raise ValueError("signal must be finite, and noise finite and positive.")
+    if not 0.0 < false_alarm_rate < 1.0:
+        raise ValueError("false_alarm_rate must lie strictly between 0 and 1.")
+    # From high to low, so that both rates rise along the curve.
+    thresholds = np.linspace(float(np.max(size + 8.0 * error)), 0.0, n_thresholds)
+    tpr, fpr = np.empty(n_thresholds), np.empty(n_thresholds)
+    for i, threshold in enumerate(thresholds):
+        flagged = norm.sf((threshold - size) / error) + norm.sf(
+            (threshold + size) / error
+        )
+        tpr[i], fpr[i] = flagged[pos].mean(), flagged[~pos].mean()
+    return NoisyScore(
+        auc=float(np.trapezoid(tpr, fpr)),
+        detection_rate=float(np.interp(false_alarm_rate, fpr, tpr)),
+    )
+
+
+def beats_model8(two: NoisyScore, model8: Sequence[NoisyScore]) -> bool:
+    """Say whether two populations beat every version of model 8 by the margin.
+
+    Each measure is compared with the best model 8 version on that measure. Either
+    margin is enough. This is the gate on held-out 3D runs. In 1D it is a benchmark.
+    """
+    if not model8:
+        raise ValueError("model8 must be non-empty.")
+    # The allowance is for rounding in the subtraction only.
+    auc_gain = two.auc - max(score.auc for score in model8)
+    detection_gain = two.detection_rate - max(s.detection_rate for s in model8)
+    return (
+        auc_gain >= MODEL8_MIN_AUC_GAIN - 1e-12
+        or detection_gain >= MODEL8_MIN_DETECTION_GAIN - 1e-12
+    )
 
 
 STAGE1_PAIRS: tuple[tuple[float, float], ...] = (

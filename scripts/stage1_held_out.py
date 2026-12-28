@@ -14,7 +14,9 @@ from pathlib import Path
 from stage1_training_design import (
     RunSettings,
     decision_scores,
+    envelope_scores,
     extract_records,
+    model8_scores,
     run_configs,
 )
 
@@ -26,12 +28,14 @@ TAG = "v0.2.0"
 FROZEN_PATHS = ("src", "scripts", "docs/study", "uv.lock")
 ROOT = Path(__file__).resolve().parents[1]
 
-# Converged settings, from docs/methods/convergence.md. Jeans estimators only.
+# Converged settings, from docs/methods/convergence.md, for the Jeans estimators. The
+# check of window_n_v is in docs/methods/stage1-design.md.
 HELD_OUT_SETTINGS = RunSettings(
     fixed=Grid(t_max=1500.0, t_output=20.0),
     forced=Grid(t_max=1500.0, t_output=20.0),
     self_gravity=Grid(dt=0.5, t_max=600.0, t_output=20.0),
     n_particles=400_000,
+    window_n_v=601,
 )
 
 
@@ -62,6 +66,8 @@ def main() -> None:
     records, _ = extract_records(specs, run_configs(specs, HELD_OUT_SETTINGS))
     payload = {
         "decision": decision_scores(records, coefficients),
+        "model8_comparison": model8_scores(records),
+        "envelope": envelope_scores(records),
         "records": records,
         "coefficients_from": training["provenance"],
         "provenance": run_metadata(
@@ -73,6 +79,7 @@ def main() -> None:
     out_path = args.output_dir / "stage1_held_out.json"
     out_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(payload["decision"], indent=2))
+    print(json.dumps(payload["model8_comparison"], indent=2))
     print(f"Wrote {out_path}")
 
 

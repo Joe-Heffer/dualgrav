@@ -23,6 +23,12 @@ A later revision changed the design after its first training results had been se
 * **The model 9 choice moved from 16 to 19 km/s** after the first run with the stronger kicks, because the selection rule was applied again to the new training set. The scores at 16 km/s had been seen. With 16 km/s, the 16 and 21 pair passed the detection rule. With 19 km/s it fails
 * **The primary pair changed from 12 and 25 to 16 and 21 km/s** after the training scores of all three pairs against model 9 had been seen. The reasons are [below](#why-16-and-21-kms)
 
+A third revision locked the remaining rules:
+
+* **The $3\sigma_\text{noise}$ floor, the model 8 margin and the use of 1D as a benchmark only** were fixed after the training tables on this page had been seen. These include the 53.2% steady false-alarm rate at 2,500 stars and the small [model 8 table](#model-8-velocity-test-benchmark-400-pc-fixed-potential)
+* **The details of the [comparison with model 8](#comparison-with-model-8)** were written before its first run. The margin was not changed afterwards
+* **The noise in the [windowed difference](#noise-in-the-difference)** was found by that run. No rule has been changed because of it
+
 ## 1D run catalogue (`#94`)
 
 `build_stage1_1d_design()` defines **132** deterministic run specifications (**66 train**, **66 held-out**), separated at the run level (never splitting snapshots of the same run across sets) with disjoint non-zero disturbance parameters (the steady runs are identical in both) and disjoint seed ranges (`train`: 1000–1999; `held_out`: 2000–2999).
@@ -104,7 +110,7 @@ Analytical steady-state false-positive rates (folded-normal exceedance with benc
 | 35,000 | 35.0% | 16.1% | 1.9% | 0.0% |
 | 2,500 | 80.3% | 70.8% | 53.2% | 21.1% |
 
-At `N = 2,500` (small real-data bins), a fixed 5% threshold produces a 53.2% steady-state FPR. Thresholds must therefore be quoted as significance ratios (for example `> 2σ` or `> 3σ`) alongside absolute fractions when star counts are finite.
+At `N = 2,500` (small real-data bins), a fixed 5% threshold produces a 53.2% steady-state FPR. Below 35,000 stars the threshold is therefore raised to three standard errors, as `flag_threshold()` does. It is flat from 35,000 stars upwards, so with this formula it steps from 6.4% to 5% there. Quote thresholds as significance ratios (for example `> 2σ` or `> 3σ`) alongside absolute fractions when star counts are finite.
 
 ### Conditional upper envelope (`#122`)
 
@@ -117,7 +123,19 @@ When populations agree within $X\%$, the true error on disturbed training record
 | 10% | 6,147 (96.5%) | 4.1% | 6.5% | 37.1% | 1.2% | 2.1% | 28.7% |
 | 15% | 6,251 (98.1%) | 4.6% | 7.5% | 37.1% | 1.3% | 2.2% | 28.7% |
 
-Agreement within 2% keeps 95% of hot errors below 1.3%, yet the worst missed error reaches **28.7%**. This table is for the cold and hot populations. It has not been made for model 9.
+Agreement within 2% keeps 95% of hot errors below 1.3%, yet the worst missed error reaches **28.7%**. This table is for the cold and hot populations. It covers all pairs.
+
+For the primary pair and the cases of the decision rules, `envelope_scores` gives the error in model 9:
+
+| Disturbance | $Y_{90}$, $X$ = 2% | $Y_{95}$, $X$ = 2% | $Y_{\max}$, $X$ = 2% | $Y_{90}$, $X$ = 5% | $Y_{95}$, $X$ = 5% | $Y_{\max}$, $X$ = 5% |
+|---|---|---|---|---|---|---|
+| All | 1.6% | 2.2% | 29.9% | 2.3% | 3.4% | 29.9% |
+| Uniform | 0.4% | 0.9% | 4.0% | 0.6% | 1.3% | 4.0% |
+| Breathing | 1.9% | 2.4% | 29.9% | 2.6% | 3.7% | 29.9% |
+| Mixed | 1.4% | 2.2% | 11.3% | 2.3% | 3.8% | 11.3% |
+| Forcing | 1.4% | 2.5% | 6.4% | 1.4% | 2.5% | 6.4% |
+
+The percentiles depend on the mix of kicks and times in the catalogue. The output also holds $X$ = 10% and 15%, the cold and hot populations, and the other pairs. The differences here have no noise.
 
 ### Model 8 velocity-test benchmark (400 pc fixed potential)
 
@@ -134,6 +152,45 @@ Representative Model 8 (`expected_velocity_test`) signal magnitudes and sampling
 | Mixed 4 km/s | 220 | 12 | 3.1% | 7.5% | 0.66% | 2.07% | 7.75% |
 
 For the 25 km/s population, Model 8’s sampling error at `N = 35k` is **7.5%**, large enough to mask 3%–5% signals. At `N = 350k` for 12 km/s it drops to **0.7%**. The steady-state Jeans error of about 1.0%–1.5% reflects the coarse five-point Simpson window (`[300, 500]` pc).
+
+### Comparison with model 8
+
+`model8_scores` in `scripts/stage1_training_design.py` compares the population difference with model 8. The held-out script makes the same comparison and saves the signals. The definitions are:
+
+* **Cases.** Those of the detection rule, at both heights. Positives have a model 9 error above 10%. Negatives are the other disturbed cases, so the 5% false-alarm rate here is among disturbed cases, not steady discs
+* **Stars.** 35,000 at each height, in total, with half on each side of the plane. The difference and the combined sample take half from each population
+* **Signals.** Each uses the 400 pc [window](velocity-test.md#the-statistic). The difference is between the windowed Jeans estimates. The value in an undisturbed disc is subtracted, because cold stars sit lower in the window
+* **Noise.** Scores are averaged over Gaussian sampling noise, using the standard error of each signal. No random numbers are drawn. There are no measurement errors
+* **Versions of model 8.** The cold population, the hot population and the combined sample. Two populations must beat the best of the three on ROC AUC or on detection rate. The ClearPotential measure is not in the package, so it is not included
+
+On the training runs, with coarse settings:
+
+| Pair (km/s) | Score | Difference | Model 8, cold | Model 8, hot | Model 8, combined |
+|---|---|---|---|---|---|
+| 12 and 25 | AUC | 0.775 | 0.976 | 0.833 | 0.797 |
+| | Detection | 47% | 88% | 56% | 52% |
+| 16 and 21 (primary) | AUC | 0.665 | 0.917 | 0.804 | 0.857 |
+| | Detection | 28% | 77% | 54% | 62% |
+| 19 and 37 | AUC | 0.636 | 0.829 | 0.666 | 0.679 |
+| | Detection | 20% | 62% | 25% | 28% |
+
+**The difference does worse than every version of model 8 for all three pairs.** This is in 1D, on training runs with 34 to 38 high-error cases from 7 disturbances. The gate is on held-out 3D runs, so this decides nothing. It is a warning that the difference may not pass that gate.
+
+With the held-out settings, the same training runs give scores within 0.02 of these, and the same order for every pair.
+
+The held-out settings use 601 velocities in the window. After a 10 km/s mixed kick in the fixed potential, up to 1,500 Myr, no signal moved by more than 0.0017 km/s/Myr when the velocity step and the time step were both halved from 601 velocities and 0.5 Myr. The [limit](convergence.md#the-limit) is 0.002. Self-gravity and forcing have not been checked for these signals.
+
+### Noise in the difference
+
+The false-alarm table above assumes a standard error of `0.04 √(10,000 / N)`, which is 2.1% at 35,000 stars. In a steady disc in the fixed potential, the windowed difference has more noise with the same total:
+
+| Pair (km/s) | Standard error, 400 pc | Standard error, 800 pc | Steady false alarms at 5%, 400 pc | Steady false alarms at 5%, 800 pc |
+|---|---|---|---|---|
+| 12 and 25 | 5.0% | 4.4% | 32% | 25% |
+| 16 and 21 (primary) | 4.1% | 3.6% | 22% | 17% |
+| 19 and 37 | 10.7% | 9.1% | 64% | 58% |
+
+**With this noise, the 5% cap on steady false alarms is not met at 35,000 stars.** `decision_scores` still uses the formula, so its verdict on detection assumes a more precise measurement than this window gives. The primary pair would need about 90,000 stars at 400 pc for a false-alarm rate of 5%. The scripts report both rates. **Settle which one the rule uses before the `v0.2.0` release.**
 
 ## Model 3 and Model 9 population selection rule
 
@@ -179,7 +236,9 @@ What counts against it:
 
 The locked Stage 1 thresholds (`#89`, `#122`) combine physical scales from the literature with pre-registered design judgements:
 
-* **Physical scales from the literature.** The 10% true-error cutoff and 5% flagging scale follow [Banik, Widrow and Dodelson (2017)](../literature/banik-widrow-dodelson-2017.md), where a breathing mode biases $K_{1.1}$ by about 10% while populations differ by about 5%, and [Sivertsson et al. (2022)](https://arxiv.org/abs/2201.01822), who put time-dependent terms below 10% of the dark matter density. The conditional upper envelope $(X\%, Y_{90}, Y_{95}, Y_{\max})$ directly tests the agreement claim in Banik et al. and [Schutz et al. (2018)](https://arxiv.org/abs/1711.03103). Gating H6 on 3D runs (while reporting 1D as a benchmark) reflects [Haines et al. (2019)](../literature/haines-et-al-2019.md), [Büdenbender et al. (2015)](../literature/budenbender-et-al-2015.md) and [ClearPotential](https://arxiv.org/abs/2512.09989), since 1D lacks radial–vertical tilt and 3D phase-space dilution
+* **Physical scales from the literature.** The 10% error cutoff and 5% flagging threshold are close to the sizes in [Banik, Widrow and Dodelson (2017)](../literature/banik-widrow-dodelson-2017.md). There, a breathing mode biases $K_{1.1}$ by about 10%, and populations typically differ by about 5%, though by more than 10% at 200 Myr. That is one disturbance at one amplitude. It shows that these sizes are relevant, and not that 5% is the best threshold.
+* **The envelope.** The conditional upper envelope $(X\%, Y_{90}, Y_{95}, Y_{\max})$ tests the agreement claim in Banik et al. and [Schutz et al. (2018)](https://arxiv.org/abs/1711.03103).
+* **H6 in 3D.** H6 is judged on 3D runs because 1D has no radial motion, tilt or 3D phase mixing. The importance of these is discussed by [Haines et al. (2019)](../literature/haines-et-al-2019.md) and [Büdenbender et al. (2015)](../literature/budenbender-et-al-2015.md)
 * **Standard statistical conventions.** The 5% steady-state false-alarm cap ($\alpha = 0.05$), the $3\sigma_\text{noise}$ floor for small $N$, and 95% Wilson score intervals are standard frequentist choices
 * **Pre-registered design judgements.** No prior Galactic-dynamics paper sets the 80% detection target, the 10% disturbed-but-accurate false-alarm cap, or the Model 8 margin (+0.05 ROC AUC or +10 percentage points in detection rate at 5% FPR). They are fixed in advance so the go/no-go gate is objective. The earlier plan had one false-alarm limit of 5%; the 10% limit on disturbed cases is looser
 * **The minimum case count.** At 30 cases and 80% detection, the 95% Wilson interval is 0.63 to 0.90, so a pass does not show that the rate is above 80%. Snapshots of one run are not independent, so the interval is too narrow. The 5-disturbance rule limits this, and is a judgement
@@ -203,5 +262,5 @@ The release fixes `src/`, `scripts/`, `docs/study/` and `uv.lock`. Do not change
 * These numbers come from **training-only 1D simulations** without radial motion, spiral-arm horizontal forces, dust extinction or parallax errors.
 * The self-gravity training runs use `n_particles = 25,000` (giving a 0.921% steady-state difference floor) and stop at 600 Myr.
 * The held-out script has been run on the training split only, by calling its functions. Its own path through the held-out specifications has not been run.
-* The Model 8 benchmark uses only four fixed-potential kicks on a coarse five-point window; matched full-catalogue Model 8 scoring belongs in the locked held-out run.
+* The first Model 8 table uses only four fixed-potential kicks on a coarse five-point window. The [comparison](#comparison-with-model-8) uses every run and a finer window, but leaves out the ClearPotential measure.
 * The Model 3/9 selection rule uses illustrative linear selection and constant-fraction tilt models rather than Gaia-measured systematics.

@@ -8,11 +8,14 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 
 from dualgrav.calibration import (
+    DECISION_STARS,
     FLAG_NOISE_SIGMA,
     FLAG_THRESHOLD,
     MODEL8_FIXED_FPR,
     MODEL8_MIN_AUC_GAIN,
     MODEL8_MIN_DETECTION_GAIN,
+    NoisyScore,
+    beats_model8,
     breathing_gradient_kms_kpc,
     build_stage1_1d_design,
     choose_baseline_population,
@@ -20,6 +23,7 @@ from dualgrav.calibration import (
     detection_metrics,
     filter_runs_by_split,
     flag_threshold,
+    noisy_score,
     population_error_budget,
     rms_error_recovered,
     roc_curve_and_auc,
@@ -235,10 +239,61 @@ def test_flag_threshold_and_locked_constants():
     assert math.isclose(MODEL8_MIN_DETECTION_GAIN, 0.10)
     assert math.isclose(MODEL8_FIXED_FPR, 0.05)
 
-    assert flag_threshold() == pytest.approx(0.05)
-    assert flag_threshold(0.01) == pytest.approx(0.05)
-    assert flag_threshold(0.03) == pytest.approx(0.09)
-    with pytest.raises(ValueError, match="non-negative"):
-        flag_threshold(-0.01)
-    with pytest.raises(ValueError, match="finite"):
-        flag_threshold(float("nan"))
+
+def test_flag_threshold_depends_on_the_star_count():
+    # From 35,000 stars the threshold is flat, even where 3 sigma is above 5%.
+    assert flag_threshold(DECISION_STARS) == FLAG_THRESHOLD
+    assert flag_threshold(DECISION_STARS, 0.0214) == FLAG_THRESHOLD
+    assert flag_threshold(DECISION_STARS - 1, 0.0214) == pytest.approx(0.0642)
+    assert flag_threshold(2_500, 0.08) == pytest.approx(0.24)
+    assert flag_threshold(2_500, 0.01) == FLAG_THRESHOLD
+    with pytest.raises(ValueError, match="needed below"):
+        flag_threshold(2_500)
+    with pytest.raises(ValueError, match="at least 1"):
+        flag_threshold(0)
+    for bad in (-0.01, float("nan")):
+        with pytest.raises(ValueError, match="finite and non-negative"):
+            flag_threshold(DECISION_STARS, bad)
+
+
+def test_noisy_score_limits():
+    signal = np.array([0.3, -0.2, 0.25, 0.01, -0.12, 0.0])
+    positive = np.array([True, True, False, False, False, False])
+    # With almost no noise it is the ordinary ROC curve of the signal's size.
+    clean = noisy_score(signal, np.full(6, 1e-3), positive)
+    assert clean.auc == pytest.approx(
+        roc_curve_and_auc(np.abs(signal), positive)[2], abs=1e-6
+    )
+    # With nothing but noise, flagging is no better than chance.
+    chance = noisy_score(np.zeros(6), np.full(6, 0.1), positive)
+    assert chance.auc == pytest.approx(0.5, abs=1e-6)
+    assert chance.detection_rate == pytest.approx(MODEL8_FIXED_FPR, abs=1e-6)
+
+
+def test_noisy_score_of_a_known_case():
+    # At a 5% false-alarm rate the threshold is 1.96 standard errors, so a signal
+    # of that size is flagged half the time, plus a tiny part from the other sign.
+    score = noisy_score([1.959964, 0.0], [1.0, 1.0], [True, False])
+    assert score.detection_rate == pytest.approx(0.5000443, abs=1e-5)
+
+
+def test_noisy_score_rejects_bad_input():
+    for args, message in (
+        (([1.0], [1.0, 1.0], [True]), "same shape"),
+        (([1.0, 2.0], [1.0, 1.0], [True, True]), "Both positive"),
+        (([1.0, 2.0], [1.0, 0.0], [True, False]), "noise finite and positive"),
+    ):
+        with pytest.raises(ValueError, match=message):
+            noisy_score(*args)
+    with pytest.raises(ValueError, match="false_alarm_rate"):
+        noisy_score([1.0, 2.0], [1.0, 1.0], [True, False], false_alarm_rate=0.0)
+
+
+def test_model8_margin_uses_the_best_version():
+    versions = [NoisyScore(0.80, 0.50), NoisyScore(0.70, 0.60)]
+    assert beats_model8(NoisyScore(0.85, 0.0), versions)
+    assert beats_model8(NoisyScore(0.0, 0.70), versions)
+    # Beats the second version on AUC and the first on detection, but not the best.
+    assert not beats_model8(NoisyScore(0.84, 0.69), versions)
+    with pytest.raises(ValueError, match="non-empty"):
+        beats_model8(NoisyScore(1.0, 1.0), [])

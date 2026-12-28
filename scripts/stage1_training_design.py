@@ -11,7 +11,7 @@ import json
 import math
 import os
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 
 import numpy as np
@@ -21,13 +21,14 @@ from scipy.stats import norm
 from dualgrav.calibration import (
     DECISION_STARS,
     ERROR_CUTOFF,
-    FLAG_THRESHOLD,
     MAX_MILKY_WAY_GRADIENT,
     MIN_ERROR_REDUCTION,
     MODEL9_SIGMA_KMS,
     PRIMARY_PAIR_KMS,
     STAGE1_HEIGHTS_PC,
+    STAGE1_PAIRS,
     Stage1RunSpec,
+    beats_model8,
     breathing_gradient_kms_kpc,
     build_stage1_1d_design,
     choose_baseline_population,
@@ -37,6 +38,8 @@ from dualgrav.calibration import (
     error_reduction,
     filter_runs_by_split,
     fit_correction,
+    flag_threshold,
+    noisy_score,
     population_error_budget,
     rms_error_recovered,
     roc_curve_and_auc,
@@ -59,11 +62,12 @@ from dualgrav.provenance import run_metadata
 from dualgrav.selfgravity import (
     SelfGravitatingDisc,
     Table,
-    simulate_self_gravitating,
+    evolve,
+    follow_populations,
 )
 from dualgrav.simulation import Grid, Snapshots, forcing_history
 from dualgrav.units import KMS_TO_PC_PER_MYR
-from dualgrav.velocitytest import expected_velocity_test
+from dualgrav.velocitytest import VelocityTest, expected_velocity_test
 
 ALL_SIGMAS_KMS: tuple[float, ...] = (12.0, 16.0, 19.0, 21.0, 25.0, 37.0)
 GRAD_BINS: tuple[tuple[str, float, float], ...] = (
@@ -75,7 +79,19 @@ GRAD_BINS: tuple[tuple[str, float, float], ...] = (
 )
 NOISE_COUNTS: tuple[int | None, ...] = (None, 350_000, 35_000, 2_500)
 ConfigKey = tuple[str, str, float, float | None]
-ConfigOutput = tuple[dict[float, Snapshots], NDArray[np.float64], NDArray[np.float64]]
+WindowSignals = dict[str, NDArray[np.float64]]
+"""Two-sided signals in pc/Myr², and their variances for one star in total, with
+axes (time, height). Keys are ``<pair>/<predictor>`` with ``/variance`` added."""
+ConfigOutput = tuple[
+    dict[float, Snapshots], NDArray[np.float64], NDArray[np.float64], WindowSignals
+]
+# The window of docs/methods/velocity-test.md.
+WINDOW_CENTRES_PC = (400.0, 800.0)
+WINDOW_HALF_WIDTH_PC = 200.0
+WINDOW_STEP_PC = 20.0
+MODEL8_VERSIONS = ("model8_cold", "model8_hot", "model8_combined")
+PREDICTORS = ("difference", *MODEL8_VERSIONS)
+ENVELOPE_CAPS = (0.02, 0.05, 0.10, 0.15)
 
 
 def _make_kick(kind: str, amplitude: float) -> Kick:
@@ -137,10 +153,91 @@ def _fixed_start_grid(
     return z_start, v_start
 
 
+def _pair_label(pair: tuple[float, float]) -> str:
+    """Return the name of a population pair, such as ``16v21``."""
+    return "v".join(str(int(sigma)) for sigma in pair)
+
+
+def _window_centres() -> tuple[float, ...]:
+    """Return every third window height, for grids with a step of 20 pc.
+
+    Snapshots hold z - dz, z and z + dz, so these fill all four windows. The order
+    is +400, -400, +800 and -800 pc.
+    """
+    n_heights = round(2 * WINDOW_HALF_WIDTH_PC / WINDOW_STEP_PC) + 1
+    offsets = np.linspace(-WINDOW_HALF_WIDTH_PC, WINDOW_HALF_WIDTH_PC, n_heights)
+    return tuple(
+        float(side * centre + offset)
+        for centre in WINDOW_CENTRES_PC
+        for side in (1, -1)
+        for offset in offsets[1::3]
+    )
+
+
+def window_signals(snaps: dict[float, Snapshots]) -> WindowSignals:
+    """Apply the velocity test and the windowed population difference.
+
+    Every predictor uses the same total number of stars, half on each side of the
+    plane. The difference and the combined sample take half from each population.
+    ``snaps`` must hold the heights of ``_window_centres`` at a step of 20 pc.
+    """
+    first = next(iter(snaps.values()))
+    n_times, n_v = first.times.size, first.velocities.size
+    offsets = first.dz * np.array([-1.0, 0.0, 1.0])
+    heights = (first.heights[:, None] + offsets).reshape(4, -1)
+    densities = {
+        sigma: s.f.reshape(n_times, 4, heights.shape[1], n_v)
+        for sigma, s in snaps.items()
+    }
+    out: WindowSignals = {}
+    for pair in STAGE1_PAIRS:
+        for name in PREDICTORS:
+            for suffix in ("", "/variance"):
+                out[f"{_pair_label(pair)}/{name}{suffix}"] = np.zeros((n_times, 2))
+    for i_time in range(n_times):
+        for i_window, z in enumerate(heights):
+            cell = (i_time, i_window // 2)
+            side = 1 - 2 * (i_window % 2)
+
+            def test(
+                density: NDArray[np.float64], z: NDArray[np.float64] = z
+            ) -> VelocityTest:
+                return expected_velocity_test(density, z, first.velocities, 1)
+
+            shares = {
+                sigma: f[i_time, i_window] / f[i_time, i_window].sum()
+                for sigma, f in densities.items()
+            }
+            alone = {sigma: test(share) for sigma, share in shares.items()}
+            for cold, hot in STAGE1_PAIRS:
+                label = _pair_label((cold, hot))
+                combined = test(shares[cold] + shares[hot])
+                for name, result in zip(
+                    MODEL8_VERSIONS, (alone[cold], alone[hot], combined), strict=True
+                ):
+                    # The two-sided average is (north - south) / 2. Each side has
+                    # half the stars, so a variance of 2 per star.
+                    out[f"{label}/{name}"][cell] += side * result.signal / 2
+                    out[f"{label}/{name}/variance"][cell] += result.signal_error**2 / 2
+                gap = alone[cold].jeans - alone[hot].jeans
+                out[f"{label}/difference"][cell] += side * gap / 2
+                # Each population has half the stars again.
+                out[f"{label}/difference/variance"][cell] += (
+                    alone[cold].jeans_error ** 2 + alone[hot].jeans_error ** 2
+                )
+    return out
+
+
+def _window_grid(grid: Grid, window_n_v: int) -> Grid:
+    """Return the settings for the windows of the velocity test."""
+    return replace(grid, dz=WINDOW_STEP_PC, n_v=window_n_v)
+
+
 def _run_fixed_unforced(
     keys: list[ConfigKey],
     pot: DiscHaloPotential,
     grid: Grid,
+    window_n_v: int,
 ) -> dict[ConfigKey, ConfigOutput]:
     """Trace unforced fixed-potential orbits once and reuse for all kicks/σ."""
     z_start, v_start = _fixed_start_grid(STAGE1_HEIGHTS_PC, grid)
@@ -149,6 +246,12 @@ def _run_fixed_unforced(
     traced = list(trace_back(z_start, v_start, pot, grid.dt, every, n_outputs))
     z0_all = np.array([z for z, _ in traced])
     v0_all = np.array([v for _, v in traced])
+    window_grid = _window_grid(grid, window_n_v)
+    centres = _window_centres()
+    z_window, v_window = _fixed_start_grid(centres, window_grid)
+    traced = list(trace_back(z_window, v_window, pot, grid.dt, every, n_outputs))
+    z0_window = np.array([z for z, _ in traced])
+    v0_window = np.array([v for _, v in traced])
     times = np.arange(n_outputs + 1, dtype=float) * grid.t_output
     z_arr = np.asarray(STAGE1_HEIGHTS_PC, dtype=float)
     truth = np.broadcast_to(
@@ -169,15 +272,26 @@ def _run_fixed_unforced(
             )
             for sig in ALL_SIGMAS_KMS
         }
-        out[key] = (snaps, times, truth)
+        windows = {
+            sig: Snapshots(
+                isothermal(z0_window, v0_window - kick(z0_window), sig, pot),
+                times,
+                np.asarray(centres),
+                window_grid.velocities,
+                window_grid.dz,
+            )
+            for sig in ALL_SIGMAS_KMS
+        }
+        out[key] = (snaps, times, truth, window_signals(windows))
     return out
 
 
 def _run_parallel_worker(
-    task: tuple[ConfigKey, Grid, int],
+    task: tuple[ConfigKey, Grid, int, int],
 ) -> tuple[ConfigKey, ConfigOutput]:
     """Run one forced fixed-potential or self-gravity config in a worker."""
-    key, grid, n_particles = task
+    key, grid, n_particles, window_n_v = task
+    window_grid = _window_grid(grid, window_n_v)
     gravity, kind, amp, period = key
     pot = DiscHaloPotential()
     z_arr = np.asarray(STAGE1_HEIGHTS_PC, dtype=float)
@@ -188,31 +302,35 @@ def _run_parallel_worker(
         every = round(grid.t_output / grid.dt)
         n_outputs = round(grid.t_max / grid.t_output)
         times = np.arange(n_outputs + 1, dtype=float) * grid.t_output
-        z_start, v_start = _fixed_start_grid(STAGE1_HEIGHTS_PC, grid)
 
         def total_accel(z: NDArray[np.float64], step: int) -> NDArray[np.float64]:
             return pot.acceleration(z) + forcing(z, step * grid.dt)
 
-        z0_all = np.empty((n_outputs + 1, *z_start.shape))
-        v0_all = np.empty((n_outputs + 1, *v_start.shape))
-        for output in range(n_outputs + 1):
-            z0_all[output], v0_all[output] = trace_back_changing(
-                z_start, v_start, total_accel, grid.dt, output * every
-            )
-        snaps = {
-            sig: Snapshots(
-                isothermal(z0_all, v0_all, sig, pot),
-                times,
-                z_arr,
-                grid.velocities,
-                grid.dz,
-            )
-            for sig in ALL_SIGMAS_KMS
-        }
+        def follow(heights: tuple[float, ...], numbers: Grid) -> dict[float, Snapshots]:
+            z_start, v_start = _fixed_start_grid(heights, numbers)
+            z0_all = np.empty((n_outputs + 1, *z_start.shape))
+            v0_all = np.empty((n_outputs + 1, *v_start.shape))
+            for output in range(n_outputs + 1):
+                z0_all[output], v0_all[output] = trace_back_changing(
+                    z_start, v_start, total_accel, numbers.dt, output * every
+                )
+            return {
+                sig: Snapshots(
+                    isothermal(z0_all, v0_all, sig, pot),
+                    times,
+                    np.asarray(heights),
+                    numbers.velocities,
+                    numbers.dz,
+                )
+                for sig in ALL_SIGMAS_KMS
+            }
+
+        snaps = follow(STAGE1_HEIGHTS_PC, grid)
+        signals = window_signals(follow(_window_centres(), window_grid))
         truth = pot.acceleration(z_arr)[None, :] + forcing_history(
             forcing, z_arr, times
         )
-        return key, (snaps, times, truth)
+        return key, (snaps, times, truth, signals)
 
     disc = SelfGravitatingDisc(
         sigmas_kms=(12.0, 25.0),
@@ -222,20 +340,30 @@ def _run_parallel_worker(
     kick = _make_kick(kind, amp)
     forcing_sg = _make_forcing(amp, period, pot) if period is not None else None
     table = Table(z_max=8500.0, n_z=1701)
-    res = simulate_self_gravitating(
-        disc, kick, STAGE1_HEIGHTS_PC, grid, table, n_particles, forcing_sg
+    n_steps = round(grid.t_max / grid.dt)
+    history = evolve(disc, kick, grid.dt, n_steps, table, n_particles, forcing_sg)
+    res = follow_populations(disc, kick, history, STAGE1_HEIGHTS_PC, grid)
+    windows = follow_populations(disc, kick, history, _window_centres(), window_grid)
+    return key, (
+        res.snapshots,
+        res.snapshots[12.0].times,
+        res.true_acceleration,
+        window_signals(windows.snapshots),
     )
-    return key, (res.snapshots, res.snapshots[12.0].times, res.true_acceleration)
 
 
 @dataclass(frozen=True)
 class RunSettings:
-    """Numerical settings for the three kinds of run."""
+    """Numerical settings for the three kinds of run.
+
+    ``window_n_v`` is the number of velocities in the windows of the velocity test.
+    """
 
     fixed: Grid
     forced: Grid
     self_gravity: Grid
     n_particles: int
+    window_n_v: int
 
 
 # Coarse and fast, for exploring the design.
@@ -244,12 +372,14 @@ TRAINING_SETTINGS = RunSettings(
     forced=Grid(n_v=481, dt=1.0, t_max=1500.0, t_output=50.0),
     self_gravity=Grid(n_v=481, dt=1.0, t_max=600.0, t_output=40.0),
     n_particles=25_000,
+    window_n_v=481,
 )
 QUICK_SETTINGS = RunSettings(
     fixed=Grid(n_v=481, dt=2.0, t_max=600.0, t_output=40.0),
     forced=Grid(n_v=481, dt=2.0, t_max=600.0, t_output=50.0),
     self_gravity=Grid(n_v=481, dt=2.0, t_max=200.0, t_output=40.0),
     n_particles=15_000,
+    window_n_v=481,
 )
 
 
@@ -273,16 +403,16 @@ def run_configs(
             unique_keys.append(key)
 
     unforced_keys = [k for k in unique_keys if k[0] == "fixed" and k[1] != "forcing"]
-    cache = _run_fixed_unforced(unforced_keys, pot, settings.fixed)
+    cache = _run_fixed_unforced(unforced_keys, pot, settings.fixed, settings.window_n_v)
 
-    tasks: list[tuple[ConfigKey, Grid, int]] = []
+    tasks: list[tuple[ConfigKey, Grid, int, int]] = []
     for key in unique_keys:
         if key in cache:
             continue
         if quick and key[0] == "self_gravity" and key[1] not in ("steady", "breathing"):
             continue
         grid = settings.forced if key[0] == "fixed" else settings.self_gravity
-        tasks.append((key, grid, settings.n_particles))
+        tasks.append((key, grid, settings.n_particles, settings.window_n_v))
 
     if tasks:
         max_workers = min(4, os.cpu_count() or 1, len(tasks))
@@ -310,8 +440,11 @@ def extract_records(
         )
         if key not in cache:
             continue
-        snaps_map, times, truth = cache[key]
+        snaps_map, times, truth, signals = cache[key]
         cold, hot = spec.pair_sigmas_kms
+        # With no disturbance, the difference and the combined signal are not zero,
+        # because cold stars sit lower in the window. Take that offset away.
+        calm = cache[(spec.gravity_model, "steady", 0.0, None)][3]
         t400, t800 = _two_sided_avg(truth, STAGE1_HEIGHTS_PC)
         c400, c800 = _two_sided_avg(
             jeans_central(
@@ -354,10 +487,22 @@ def extract_records(
             )
 
         for i in np.flatnonzero(valid_t):
-            for h_lbl, t_h, c_h, h_h, rc_h, rh_h, nine_h in (
-                ("400", t400[i], c400[i], h400[i], rc400[i], rh400[i], nine400[i]),
-                ("800", t800[i], c800[i], h800[i], rc800[i], rh800[i], nine800[i]),
+            for i_height, (h_lbl, t_h, c_h, h_h, rc_h, rh_h, nine_h) in enumerate(
+                (
+                    ("400", t400[i], c400[i], h400[i], rc400[i], rh400[i], nine400[i]),
+                    ("800", t800[i], c800[i], h800[i], rc800[i], rh800[i], nine800[i]),
+                )
             ):
+                label = _pair_label(spec.pair_sigmas_kms)
+                predictors: dict[str, float | str] = {}
+                for name in PREDICTORS:
+                    column = f"{label}/{name}"
+                    value = signals[column][i, i_height] - calm[column][0, i_height]
+                    variance = signals[f"{column}/variance"][i, i_height]
+                    predictors[f"window_{name}"] = float(value / t_h)
+                    predictors[f"window_{name}_error"] = float(
+                        math.sqrt(variance / DECISION_STARS) / abs(t_h)
+                    )
                 err_c = abs(float((c_h - t_h) / t_h))
                 err_h = abs(float((h_h - t_h) / t_h))
                 records.append(
@@ -375,6 +520,7 @@ def extract_records(
                         "disturbance": "/".join(str(part) for part in key),
                         "signed_difference": float((c_h - h_h) / t_h),
                         "signed_err_model9": float((nine_h - t_h) / t_h),
+                        **predictors,
                     }
                 )
 
@@ -515,27 +661,121 @@ def _safe_auc(ind: NDArray[np.float64], mask: NDArray[np.bool_]) -> float:
     return math.nan
 
 
+def _decision_cases(
+    records: list[dict[str, float | str]], pair: str
+) -> list[dict[str, float | str]]:
+    """Select the disturbed cases of one pair that the decision rules score."""
+    return [
+        r
+        for r in records
+        if r["pair"] == pair
+        and r["kind"] != "steady"
+        and float(r["grad_kms_kpc"]) <= MAX_MILKY_WAY_GRADIENT
+    ]
+
+
+def _column(records: list[dict[str, float | str]], name: str) -> NDArray[np.float64]:
+    """Return one numerical field of every record."""
+    return np.array([float(r[name]) for r in records])
+
+
+def model8_scores(
+    records: list[dict[str, float | str]],
+) -> dict[str, dict[str, object]]:
+    """Compare the population difference with model 8, at the same star number.
+
+    The cases are those of the detection rule. Positives have a model 9 error above
+    ``ERROR_CUTOFF``, and negatives are the other disturbed cases. Noise is that of
+    ``DECISION_STARS`` stars at each height. In 1D this is a benchmark, not a gate.
+    The steady false-alarm rate here uses that noise. ``decision_scores`` uses the
+    formula in docs/methods/stage1-design.md, which gives less noise.
+    """
+    out: dict[str, dict[str, object]] = {}
+    for pair in sorted({str(r["pair"]) for r in records}):
+        rows = _decision_cases(records, pair)
+        high = np.abs(_column(rows, "signed_err_model9")) > ERROR_CUTOFF
+        steady = [r for r in records if r["pair"] == pair and r["kind"] == "steady"]
+        noise = _column(steady, "window_difference_error")
+        steady_rate = float(
+            np.mean(2.0 * norm.sf(flag_threshold(DECISION_STARS) / noise))
+        )
+        if not np.any(high) or np.all(high):
+            out[pair] = {"n_cases": len(rows), "n_high": int(high.sum())}
+            continue
+        scores = {
+            name: noisy_score(
+                _column(rows, f"window_{name}"),
+                _column(rows, f"window_{name}_error"),
+                high,
+            )
+            for name in PREDICTORS
+        }
+        out[pair] = {
+            "n_stars": DECISION_STARS,
+            "n_cases": len(rows),
+            "n_high": int(high.sum()),
+            "difference_noise_steady": float(np.mean(noise)),
+            "steady_false_alarm_rate": steady_rate,
+            "scores": {name: asdict(score) for name, score in scores.items()},
+            "difference_beats_model8": beats_model8(
+                scores["difference"], [scores[name] for name in MODEL8_VERSIONS]
+            ),
+        }
+    return out
+
+
+def envelope_scores(
+    records: list[dict[str, float | str]],
+) -> dict[str, dict[str, object]]:
+    """Report the error left when each pair agrees, by kind of disturbance.
+
+    The cases are those of the detection rule. Errors are those of model 9 and of
+    the cold and hot populations.
+    """
+    out: dict[str, dict[str, object]] = {}
+    for pair in sorted({str(r["pair"]) for r in records}):
+        cases = _decision_cases(records, pair)
+        out[pair] = {}
+        for kind in ("all", *sorted({str(r["kind"]) for r in cases})):
+            rows = [r for r in cases if kind in ("all", r["kind"])]
+            out[pair][kind] = {
+                name: [
+                    # None rather than NaN, which is not valid JSON.
+                    {
+                        key: None if math.isnan(value) else value
+                        for key, value in asdict(row).items()
+                    }
+                    for row in conditional_upper_envelope(
+                        np.abs(_column(rows, "signed_difference")),
+                        np.abs(_column(rows, column)),
+                        ENVELOPE_CAPS,
+                    )
+                ]
+                for name, column in (
+                    ("model9", "signed_err_model9"),
+                    ("cold", "err_cold"),
+                    ("hot", "err_hot"),
+                )
+            }
+    return out
+
+
 def decision_scores(
     records: list[dict[str, float | str]],
     coefficients: dict[str, float] | None = None,
 ) -> dict[str, dict[str, object]]:
-    """Score each population pair by the proposed Stage 1 decision rules.
+    """Score each population pair by the Stage 1 decision rules.
 
     The error is that of model 9. ``coefficients`` holds the correction factor
     of each pair fitted on training runs. Leave it out to fit on ``records``,
     which is right only for training runs.
     """
     noise_se = 0.04 * math.sqrt(10_000.0 / DECISION_STARS)
-    steady_noise_rate = float(2.0 * norm.sf(FLAG_THRESHOLD / noise_se))
+    threshold = flag_threshold(DECISION_STARS)
+    steady_noise_rate = float(2.0 * norm.sf(threshold / noise_se))
     out: dict[str, dict[str, object]] = {}
     for pair in sorted({str(r["pair"]) for r in records}):
-        rows = [
-            r
-            for r in records
-            if r["pair"] == pair
-            and r["kind"] != "steady"
-            and float(r["grad_kms_kpc"]) <= MAX_MILKY_WAY_GRADIENT
-        ]
+        rows = _decision_cases(records, pair)
         steady = [r for r in records if r["pair"] == pair and r["kind"] == "steady"]
         diff = np.array([float(r["signed_difference"]) for r in rows])
         err = np.array([float(r["signed_err_model9"]) for r in rows])
@@ -547,9 +787,7 @@ def decision_scores(
         steady_rate = max(
             steady_noise_rate,
             float(
-                np.mean(
-                    [float(r["diff_jeans_central"]) > FLAG_THRESHOLD for r in steady]
-                )
+                np.mean([float(r["diff_jeans_central"]) > threshold for r in steady])
             ),
         )
         bins: dict[str, object] = {}
@@ -559,7 +797,7 @@ def decision_scores(
             if not np.any(mask):
                 continue
             metrics = detection_metrics(
-                np.abs(diff[mask]), np.abs(err[mask]), FLAG_THRESHOLD, ERROR_CUTOFF
+                np.abs(diff[mask]), np.abs(err[mask]), threshold, ERROR_CUTOFF
             )
             high = {
                 str(r["disturbance"])
@@ -572,6 +810,14 @@ def decision_scores(
                 "n_disturbances_high": len(high),
                 # None rather than NaN, which is not valid JSON.
                 "detection_rate": metrics.detection_rate if metrics.n_high else None,
+                "detection_interval": [
+                    metrics.detection_ci_low,
+                    metrics.detection_ci_high,
+                ],
+                "disturbed_false_alarm_interval": [
+                    metrics.fpr_ci_low,
+                    metrics.fpr_ci_high,
+                ],
                 "disturbed_false_alarm_rate": (
                     metrics.false_positive_rate if metrics.n_low else None
                 ),
@@ -579,7 +825,7 @@ def decision_scores(
                 "verdict": detection_verdict(metrics, len(high), steady_rate),
             }
         out[pair] = {
-            "primary": pair == "v".join(str(int(s)) for s in PRIMARY_PAIR_KMS),
+            "primary": pair == _pair_label(PRIMARY_PAIR_KMS),
             "coefficient": coefficient,
             "error_reduction": reduction,
             "reduction_passes": reduction >= MIN_ERROR_REDUCTION,
@@ -620,6 +866,8 @@ def run_training_design(quick: bool = False) -> dict[str, object]:
             "quick": quick,
         },
         "decision": decision_scores(records),
+        "model8_comparison": model8_scores(records),
+        "envelope": envelope_scores(records),
         "rms_ratio": {
             "vs_cold": rms_error_recovered(ind, err_cold),
             "vs_hot": rms_error_recovered(ind, err_hot),
@@ -687,8 +935,11 @@ def _print_summary(result: dict[str, object]) -> None:
         f"hot={float(auc['hot_gt_10pct']):.3f}"
     )
 
-    print("\nProposed decision rules, against model 9:")
+    print("\nDecision rules, against model 9:")
     print(json.dumps(result["decision"], indent=1))
+
+    print("\nPopulation difference and model 8, with the same number of stars:")
+    print(json.dumps(result["model8_comparison"], indent=1))
 
     gbins = result["gradient_bins"]
     if isinstance(gbins, list):

@@ -61,10 +61,10 @@ def _split_estimates(
     x = (z - height) / half_width
     kernel, slope = 1 - x**2, -2 * x / half_width
     # Subtract a straight line in height, as jeans_from_stars does.
-    design = np.column_stack([np.ones_like(x), x])
-    root = np.sqrt(share)
-    coeffs = np.linalg.lstsq(design * root[:, None], v * root, rcond=None)[0]
-    v = v - design @ coeffs
+    x_centred = x - share @ x
+    spread = float(share @ x_centred**2)
+    line_slope = float(share @ (x_centred * v)) / spread if spread > 0 else 0.0
+    v = v - share @ v - line_slope * x_centred
     variance = float(share @ v**2)
     if variance <= 0:
         raise ValueError("velocity dispersion is zero")

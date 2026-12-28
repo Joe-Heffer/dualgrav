@@ -1,22 +1,41 @@
-"""Tests for the held-out lock and the proposed Stage 1 decision rules."""
+"""Tests for the held-out lock, the Stage 1 decision rules and their reports."""
 
 import subprocess
 import sys
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 from stage1_held_out import FROZEN_PATHS, TAG
+from stage1_training_design import (
+    ALL_SIGMAS_KMS,
+    MODEL8_VERSIONS,
+    PREDICTORS,
+    RunSettings,
+    _window_centres,
+    envelope_scores,
+    extract_records,
+    model8_scores,
+    run_configs,
+    window_signals,
+)
 
 from dualgrav.calibration import (
+    DECISION_STARS,
+    build_stage1_1d_design,
     detection_metrics,
     detection_verdict,
     error_reduction,
+    filter_runs_by_split,
     fit_correction,
 )
+from dualgrav.disturbances import no_kick
+from dualgrav.potentials import DiscHaloPotential
 from dualgrav.provenance import lock_reasons
+from dualgrav.simulation import Grid, simulate
 
 
 def _git(root: Path, *args: str) -> None:
@@ -77,3 +96,48 @@ def test_detection_verdict():
     assert detection_verdict(few, 5, 0.0) == "inconclusive"
     missed = detection_metrics([0.0] * 30, [0.2] * 30, 0.05)
     assert detection_verdict(missed, 5, 0.0) == "fail"
+
+
+def test_window_signals_of_a_steady_disc():
+    grid = Grid(n_v=481, dz=20.0, dt=0.5, t_max=20.0, t_output=20.0)
+    snaps = {
+        sigma: simulate(sigma, no_kick, DiscHaloPotential(), _window_centres(), grid)
+        for sigma in ALL_SIGMAS_KMS
+    }
+    signals = window_signals(snaps)
+    pull = -DiscHaloPotential().acceleration(400.0)
+    for pair in ("12v25", "16v21", "19v37"):
+        # One population alone gives no signal. Two have different mean heights in
+        # the window, so their difference is a small offset that does not change.
+        for name in ("model8_cold", "model8_hot"):
+            assert np.abs(signals[f"{pair}/{name}"]).max() < 1e-3 * pull
+        for name in PREDICTORS:
+            values = signals[f"{pair}/{name}"]
+            assert values[1] == pytest.approx(values[0], abs=1e-3 * pull)
+            assert np.all(signals[f"{pair}/{name}/variance"] > 0)
+
+
+def test_reports_from_training_runs():
+    grid = Grid(n_v=481, dt=0.5, t_max=200.0, t_output=20.0)
+    settings = RunSettings(grid, grid, grid, n_particles=1_000, window_n_v=481)
+    specs = [
+        s
+        for s in filter_runs_by_split(build_stage1_1d_design(), "train")
+        if s.gravity_model == "fixed" and s.disturbance_kind in ("steady", "mixed")
+    ]
+    records, _ = extract_records(specs, run_configs(specs, settings))
+    # With no disturbance every signal is zero once the offset is taken away.
+    for r in records:
+        if r["kind"] == "steady":
+            for name in PREDICTORS:
+                assert abs(float(r[f"window_{name}"])) < 2e-3
+
+    result = model8_scores(records)["16v21"]
+    assert result["n_stars"] == DECISION_STARS
+    scores = result["scores"]
+    assert isinstance(scores, dict)
+    assert set(scores) == {"difference", *MODEL8_VERSIONS}
+
+    envelope = envelope_scores(records)["16v21"]
+    assert set(envelope) == {"all", "mixed"}
+    assert envelope["all"] == envelope["mixed"]
