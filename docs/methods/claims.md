@@ -7,7 +7,7 @@ This page lists the claims that the project’s conclusions rest on, and what ch
 | Check | What it shows |
 |---|---|
 | Symbolic | Computer algebra finds that the formula follows from the stated assumptions, for the continuous equations |
-| Lean | A formal proof in `lean/` compiles without `sorry` and uses only standard Lean and Mathlib axioms. A person still has to check that the statement matches the claim |
+| Lean | A formal proof in `lean/` compiles without `sorry` and uses only standard Lean and Mathlib axioms. A person still has to check that the statement matches the claim. See [formal verification choice](formal-verification.md) |
 | Arithmetic | A figure quoted in the docs follows from its formula and the stated inputs, to the precision quoted. It does not check the formula |
 | Numerical | The code agrees with the claim in the cases that were run, within a tolerance |
 | Generated inputs | The code obeys an exact rule for the inputs that Hypothesis chose, within a tolerance set from rounding arguments. It says nothing about other inputs |

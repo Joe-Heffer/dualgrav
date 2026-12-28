@@ -1,6 +1,6 @@
 # Lean proofs
 
-This directory holds formal Lean 4 proofs of theoretical claims used by `dualgrav`. It is kept separate from the Python package.
+This directory holds formal Lean 4 proofs of theoretical claims used by `dualgrav`. It is kept separate from the Python package. See [the formal verification choice](../docs/methods/formal-verification.md) for why Lean 4 with Mathlib is used alongside SymPy and Hypothesis.
 
 Lean and Mathlib versions are pinned in `lean-toolchain`, `lakefile.toml` and `lake-manifest.json`.
 
