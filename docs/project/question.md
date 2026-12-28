@@ -120,7 +120,7 @@ A preprint from May 2026 ([arXiv:2605.10857](https://arxiv.org/abs/2605.10857)) 
 
 ## What this project would add
 
-No paper found so far completes any of these. Several are partly done, so the claims are limited to what remains. This is provisional until the citation lists are checked in NASA ADS. [Prior work](prior-work.md) gives the evidence.
+No paper found so far completes any of these. Several are partly done, so the claims are limited to what remains. The Banik et al. and Cheng et al. citation lists have been checked in NASA ADS; the remaining checks are tracked in [Stage 0](../study/stages.md#stage-0-novelty). [Prior work](prior-work.md) gives the evidence.
 
 1. **Error captured.** Measure how much of the true error the population difference captures in 3D simulations, over many snapshots, with false-alarm rates, selection and measurement errors. Banik et al. measured one 1D case, so the existence of shared error is not a new finding
 2. **Flow maps.** Apply the test to 3D acceleration maps made with normalising flows. Buckley et al. (2022), from the ClearPotential group, suggested comparing tracer subpopulations but did not do it
