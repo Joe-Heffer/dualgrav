@@ -17,7 +17,9 @@ from stage1_training_design import (
     MODEL8_VERSIONS,
     PREDICTORS,
     RunSettings,
+    _raw_window_estimate,
     _window_centres,
+    _window_errors,
     decision_reports,
     decision_scores,
     envelope_scores,
@@ -26,6 +28,7 @@ from stage1_training_design import (
     model8_scores,
     population_scores,
     run_configs,
+    window_envelope_scores,
     window_signals,
 )
 
@@ -126,6 +129,42 @@ def test_window_signals_of_a_steady_disc():
             values = signals[f"{pair}/{name}"]
             assert values[1] == pytest.approx(values[0], abs=1e-3 * pull)
             assert np.all(signals[f"{pair}/{name}/variance"] > 0)
+    for sigma in ALL_SIGMAS_KMS:
+        # With no mean motion the two forms are the same, and near the true pull.
+        jeans = signals[f"{int(sigma)}/jeans"]
+        assert signals[f"{int(sigma)}/raw"] == pytest.approx(jeans, abs=1e-6 * pull)
+        assert -jeans[:, 0] == pytest.approx(pull, rel=0.1)
+
+
+def test_raw_window_estimate_keeps_the_mean_velocity():
+    """Stars that all drift at u read ⟨v²⟩ = s² + u², for a density exp(-z/h)."""
+    z, v = np.linspace(380.0, 420.0, 21), np.linspace(-100.0, 100.0, 401)
+    s, u, h = 10.0, 6.0, 300.0
+    density = np.exp(-z / h)[:, None] * np.exp(-((v - u) ** 2) / (2 * s**2))
+    # Integrating by parts, the estimate is exact for an exponential.
+    assert _raw_window_estimate(density, z, v) == pytest.approx(
+        -(s**2 + u**2) / h, rel=1e-4
+    )
+
+
+def test_window_errors_take_away_the_calm_offset():
+    """An estimate off by a constant has no error, even if the true pull moves."""
+    calm_truth = np.full((3, 2), -2.0)
+    truth = np.array([[-2.0, -2.0], [-2.5, -2.0], [-1.6, -2.0]])
+    calm = {
+        f"{int(s)}/{f}": calm_truth + 0.3
+        for s in ALL_SIGMAS_KMS
+        for f in ("jeans", "raw")
+    }
+    signals = dict.fromkeys(calm, truth + 0.3)
+    signals["16/jeans"] = signals["16/jeans"] + 0.1 * truth
+    out = _window_errors(signals, calm, truth, calm_truth, truth / 2, (16.0, 21.0))
+    assert out["window_err_model9"] == pytest.approx(0.0, abs=1e-12)
+    assert out["window_err_model9_raw"] == pytest.approx(0.0, abs=1e-12)
+    assert out["window_err_16"] == pytest.approx(0.1)
+    assert out["window_difference_smooth"] == pytest.approx(0.2)
+    # The true pull is twice the smooth one here, so the error is 100%.
+    assert out["window_err_model9_smooth"] == pytest.approx(1.0)
 
 
 def test_reports_from_training_runs():
@@ -156,6 +195,14 @@ def test_reports_from_training_runs():
     assert isinstance(scores, dict)
     assert set(scores) == {"difference", *MODEL8_VERSIONS}
 
+    for r in records:
+        if r["kind"] == "steady":
+            assert abs(float(r["window_err_model9"])) < 2e-3
+        # The windowed errors and differences must agree with each other.
+        cold, hot = str(r["pair"]).split("v")
+        gap = float(r[f"window_err_{cold}"]) - float(r[f"window_err_{hot}"])
+        assert gap == pytest.approx(float(r["window_difference"]), abs=1e-12)
+
     envelope = envelope_scores(records)["16v21"]
     assert set(envelope) == {"all", "mixed"}
     assert envelope["all"] == envelope["mixed"]
@@ -180,7 +227,12 @@ def _made_up_records() -> list[dict[str, float | str]]:
             for suffix in ("", "_raw", "_smooth"):
                 row[f"signed_difference{suffix}"] = 2 * error
                 row[f"signed_err_model9{suffix}"] = error
+            for suffix in ("_raw", "_smooth"):
+                row[f"window_difference{suffix}"] = error
+                row[f"window_err_model9{suffix}"] = error / 4
+            row["window_err_model9"] = error / 4
             for sigma in ALL_SIGMAS_KMS:
+                row[f"window_err_{int(sigma)}"] = error / 8
                 row[f"err_two_sided_{int(sigma)}"] = error / 2
                 row[f"err_north_{int(sigma)}"] = 3 * error
                 row[f"err_south_{int(sigma)}"] = -4 * error
@@ -197,20 +249,28 @@ def test_reports_of_known_errors():
     records = _made_up_records()
     reports = decision_reports(records)
     assert tuple(reports) == DECISION_REPORTS
+    # Only the reduction moves to the window. Its factor there is 1/4, and 1/2 at
+    # a single height.
     main = reports["decision"]["16v21"]
-    assert main["coefficient"] == pytest.approx(0.5)
+    assert main["coefficient"] == pytest.approx(0.25)
+    single = reports["single_height"]["16v21"]
+    assert single["coefficient"] == pytest.approx(0.5)
+    assert single["detection"] == main["detection"]
+    assert main["detection"]["all"]["n_high"] == 2
+    # Windowed errors are 2.5% and 5%, so none is above 10%.
+    assert reports["in_window"]["16v21"]["detection"]["all"]["n_high"] == 0
     by_kind = main["error_reduction_by_kind"]
     assert isinstance(by_kind, dict)
     assert set(by_kind) == {"uniform", "breathing"}
     for kind, size in (("uniform", 0.1), ("breathing", 0.2)):
-        assert by_kind[kind]["rms_error"] == pytest.approx(size)
+        assert by_kind[kind]["rms_error"] == pytest.approx(size / 4)
         assert by_kind[kind]["error_reduction"] == pytest.approx(1.0)
-        # Only the noise is left, which is 0.5 x 0.01.
+        # Only the noise is left, which is 0.25 x 0.01.
         assert by_kind[kind]["error_reduction_with_noise"] == pytest.approx(
-            1 - 0.005 / size
+            1 - 0.01 / size
         )
     # The 25 km/s errors are half as large, so the fitted factor is too.
-    assert reports["reference_25kms"]["16v21"]["coefficient"] == pytest.approx(0.25)
+    assert reports["reference_25kms"]["16v21"]["coefficient"] == pytest.approx(0.125)
     # Factors from training runs are used as given.
     fixed = decision_reports(records, {n: {"16v21": 0.0} for n in DECISION_REPORTS})
     assert all(r["16v21"]["error_reduction"] == 0.0 for r in fixed.values())
@@ -229,6 +289,17 @@ def test_reports_of_known_errors():
     # Least squares by hand: factor 1.5, and residuals of 0.05 and 0.05.
     assert over["model8_cold"] == pytest.approx(np.sqrt(0.1))
     assert gain_scores(records, gain_scores(records)) == gain_scores(records)
+
+    envelope = window_envelope_scores(records)["16v21"]
+    assert set(envelope) == {"no_noise", "35000", "200000"}
+    clean = envelope["no_noise"]
+    assert isinstance(clean, dict)
+    assert set(clean) == {"all", "uniform", "breathing", "400", "800"}
+    # Within 10%, only the uniform case agrees. Its error at 19 km/s
+    # is an eighth of 10%.
+    within = {row["cap"]: row for row in clean["400"]["model9"]}
+    assert within[0.10]["agreeing_fraction"] == pytest.approx(0.5)
+    assert within[0.10]["max_error"] == pytest.approx(0.0125)
 
 
 def test_one_sided_and_spiral_force_errors():

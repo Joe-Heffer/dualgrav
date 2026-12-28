@@ -51,7 +51,14 @@ A third revision fixed the remaining rules:
 * **The noise in the [windowed difference](#noise-in-the-difference)** was found by that run. The rule had been a flat 5% from 35,000 stars upwards, and assumed 2.1% noise. The three-standard-error floor was then applied at every sample size. The scores at 5% had been seen, and the scores with the floor had not. The floor makes the detection rule harder to pass
 * **The error reduction with noise** was calculated after that. The project owner then decided on 28 December 2026 to keep judging this rule without noise. The training results with and without noise had been seen: 27.6% without, and an error 44% larger with it. The figure with noise is always reported beside the result
 
-* **The [other reports](#other-reports-beside-the-decision)** were added last, after every training result on this page had been seen. They change no rule and no score of the decision
+* **The [other reports](#other-reports-beside-the-decision)** were added after every training result on this page at the time had been seen. They changed no rule
+
+A fourth revision, on 28 December 2026, moved the error-reduction rule to a window:
+
+* **What changed.** The rule had scored the difference and the error at a single height. It now scores both in the ±200 pc window. The project owner decided this, because real stars must be counted in a window. The 20% limit and the detection rule did not change
+* **What had been seen.** The training score at a single height, 27.6% for the primary pair, which passed. A quick check of fixed-potential training kicks up to 600 Myr had given 6% in this window, 17% in one of ±100 pc, and 60% for the 19 and 37 pair in this window. So the change was known to turn a likely pass into a likely fail
+* **What was not chosen.** The narrower window scored better without noise and was not adopted. It has nearly three times the noise
+* **The [agreement table for windows](#when-windowed-estimates-agree)** was added at the same time. It is a report, not a rule
 
 ## 1D run catalogue (`#94`)
 
@@ -161,18 +168,21 @@ These results replace those of a version whose self-gravity runs all stopped at 
 
 This is what the decision rules score. Model 9 is the 19 km/s population averaged over the two sides. The error reduction is fitted and scored on the same training runs.
 
+* **Error reduction** uses the difference and the error in the ±200 pc [window](velocity-test.md#the-statistic), as for real stars. The true acceleration is that at the centre. A window has an error even in a steady disc, because the density curves across it. That is measured in the undisturbed run and taken away
+* **Detection** uses estimates at a single height, with a threshold set by the noise in the window
+
 | Pair (km/s) | Error reduction | With noise | Cases with `|e| > 10%` | Median threshold | Detection | Disturbed false alarms | Verdict on detection |
 |---|---|---|---|---|---|---|---|
-| 12 and 25 | 21.7% | 11.2% | 33 of 2,210 | 14.6% | 63.6% | 4.0% | fail |
-| 16 and 21 (primary) | 27.6% | −44.4% | 37 of 2,216 | 11.9% | 29.7% | 0.1% | fail |
-| 19 and 37 | 69.4% | −264% | 37 of 2,216 | 30.0% | 5.4% | 0.0% | fail |
+| 12 and 25 | 1.9% | −0.6% | 33 of 2,210 | 14.6% | 63.6% | 4.0% | fail |
+| 16 and 21 (primary) | 6.1% | −31.6% | 37 of 2,216 | 11.9% | 29.7% | 0.1% | fail |
+| 19 and 37 | 61.2% | −370% | 37 of 2,216 | 30.0% | 5.4% | 0.0% | fail |
 
-* **The error reduction that is judged has no noise.** With the noise of 35,000 stars, the correction makes the error of the primary pair larger. The factor is fitted without noise, and a smaller one would do less harm. A pass on this rule shows that the difference carries information about the error, and not that 35,000 stars can use it
+* **The primary pair fails both rules.** The error reduction is 6.1%, against 20% needed. If the held-out runs agree, the project does not move to flows or Stage 4
+* **The error reduction that is judged has no noise.** With the noise of 35,000 stars, the correction makes the error of the primary pair larger. The factor is fitted without noise, and a smaller one would do less harm
 * **At a flat 5%,** which was the rule until the noise was measured, detection was 78.8%, 67.6% and 100%, with disturbed false alarms of 15.5%, 2.4% and 2.5%. The third pair passed
-* The primary pair passes the error-reduction rule by 7.6 percentage points and fails the detection rule. Either rule is enough to continue
 * The 19 and 37 pair contains the model 9 population itself, so its difference is tied to the error by construction. Do not treat its scores as evidence that it is the better test
 * Every breathing bin of the primary pair with any cases is inconclusive, with 5 to 16 high-error cases. The 5 to 8 km/s/kpc bin [has none](#catalogue-choices-and-rejected-alternatives-94)
-* An earlier version of the held-out settings, with self-gravity to 600 Myr, gave error reductions of 21.0%, 26.8% and 67.2% on the training runs. The verdicts over all gradients matched the coarse runs, at a flat 5% and with the present threshold. This has not been repeated with the present settings, which take hours
+* An earlier version of the held-out settings, with self-gravity to 600 Myr, gave the same verdicts on detection as the coarse runs. The error reduction in a window has been run at coarse settings only
 
 ### With and without late self-gravity
 
@@ -180,9 +190,9 @@ Condition 3 [above](#running-self-gravity-to-1500-myr) asks for the rules to be 
 
 | Pair (km/s) | Error reduction | With noise | Cases with `|e| > 10%` | Detection | Disturbed false alarms | Verdict on detection |
 |---|---|---|---|---|---|---|
-| 12 and 25 | 21.8% | 11.4% | 33 of 2,168 | 63.6% | 4.1% | fail |
-| 16 and 21 (primary) | 27.7% | −43.4% | 37 of 2,174 | 29.7% | 0.1% | fail |
-| 19 and 37 | 69.7% | −261% | 37 of 2,174 | 5.4% | 0.0% | fail |
+| 12 and 25 | 1.9% | −0.6% | 33 of 2,168 | 63.6% | 4.1% | fail |
+| 16 and 21 (primary) | 6.1% | −30.9% | 37 of 2,174 | 29.7% | 0.1% | fail |
+| 19 and 37 | 61.2% | −365% | 37 of 2,174 | 5.4% | 0.0% | fail |
 
 **No verdict changes.** None of the late records has an error above 10%. These are training runs at coarse settings, so the check must be repeated on the held-out runs. The held-out script does this.
 
@@ -196,40 +206,44 @@ The [study design](../study/comparisons.md#measures-of-success) asks for these. 
 
 | Disturbance | Cases | RMS error of model 9 | Error reduction | With noise |
 |---|---|---|---|---|
-| Breathing | 910 | 3.9% | 28.1% | −14.0% |
-| Mixed | 768 | 1.9% | 28.0% | −96.7% |
-| Uniform | 342 | 0.6% | 2.0% | −468% |
-| Spiral force | 196 | 1.0% | 7.4% | −257% |
+| Breathing | 910 | 2.5% | 4.9% | −15.4% |
+| Mixed | 768 | 1.2% | 13.7% | −61.8% |
+| Uniform | 342 | 0.4% | −0.9% | −380% |
+| Spiral force | 196 | 0.8% | 1.4% | −120% |
 
-The gain comes from breathing and mixed kicks. With noise, the correction makes the error larger for every type.
+Mixed kicks gain most. With noise, the correction makes the error larger for every type.
 
 **With another error or estimate**, for the primary pair:
 
 | Report | Error reduction | With noise | Cases with `|e| > 10%` | Detection | Verdict on detection |
 |---|---|---|---|---|---|
-| `decision` | 27.6% | −44.4% | 37 | 29.7% | fail |
-| `reference_25kms` | 5.3% | −11.2% | 12 | 8.3% | inconclusive |
-| `raw_form` | 26.8% | −54.0% | 32 | 31.2% | fail |
-| `average_field` | 17.6% | −31.5% | 41 | 26.8% | fail |
+| `decision` | 6.1% | −31.6% | 37 | 29.7% | fail |
+| `single_height` | 27.6% | −44.4% | 37 | 29.7% | fail |
+| `in_window` | 6.1% | −31.6% | 22 | 31.8% | inconclusive |
+| `reference_25kms` | 2.5% | −14.2% | 12 | 8.3% | inconclusive |
+| `raw_form` | 14.3% | −55.5% | 32 | 31.2% | fail |
+| `average_field` | 2.7% | −15.5% | 41 | 26.8% | fail |
 
+* **`single_height`** scores both rules at a single height, as the first three revisions did. It shows that the difference carries information about the error, which the window mostly blurs
+* **`in_window`** scores both rules in the window. Fewer errors reach 10% there, so detection is inconclusive
 * **`reference_25kms`** scores the error of the 25 km/s population. It is less disturbed than the 19 km/s one, so there is less to correct
 * **`raw_form`** uses $\langle v^2\rangle$ in place of the variance, for the difference and for the error. Its noise is taken to be that of the main form, which has not been checked
-* **`average_field`** compares with the field without the spiral’s own force, as [Stage 1](../study/stages.md#stage-1-shared-error) asks. Under self-gravity the disc’s response to the spiral is still included. The RMS error in spiral runs rises from 1.0% to 6.7%, and the error reduction falls below 20%
+* **`average_field`** compares with the field without the spiral’s own force, as [Stage 1](../study/stages.md#stage-1-shared-error) asks. Under self-gravity the disc’s response to the spiral is still included
 
-**Gain over one population.** Each signal corrects model 9 with its own factor. All use the [same window and total stars](#comparison-with-model-8).
+**Gain over one population.** Each signal corrects model 9 with its own factor. The error and all signals use the [same window](#comparison-with-model-8).
 
 | Pair (km/s) | | Difference | Model 8, cold | Model 8, hot | Model 8, combined |
 |---|---|---|---|---|---|
-| 12 and 25 | Without noise | 0.6% | 7.0% | 21.3% | 0.5% |
-| | With noise | −0.2% | 6.0% | −42.0% | 0.0% |
-| 16 and 21 (primary) | Without noise | 0.8% | 2.8% | 4.6% | 0.0% |
-| | With noise | −4.5% | 1.9% | −0.9% | 0.0% |
-| 19 and 37 | Without noise | 30.2% | 0.3% | 29.7% | 22.1% |
-| | With noise | −271% | 0.1% | −247% | −133% |
+| 12 and 25 | Without noise | 1.9% | 0.2% | 38.6% | 2.1% |
+| | With noise | −0.6% | 0.2% | −63.2% | 0.2% |
+| 16 and 21 (primary) | Without noise | 6.1% | 0.0% | 11.5% | 2.2% |
+| | With noise | −31.6% | 0.0% | −2.2% | 0.7% |
+| 19 and 37 | Without noise | 61.2% | 3.4% | 47.0% | 44.9% |
+| | With noise | −370% | 1.0% | −309% | −197% |
 
-**In a window, the primary pair’s difference cuts the error by 0.8%, against 27.6% at a point.** The error is that of the pointwise estimate in both cases. A window averages over the phase spiral, so the windowed difference is smaller and follows the error less closely. The decision rules score the pointwise difference, but real stars must be counted in a window. A pass on the error-reduction rule would therefore not show that a measured difference can correct the error. Which windows would keep more of the signal has not been tested.
+For the primary pair, the hot population’s own signal corrects more of the error than the difference does. With the noise of 35,000 stars, no signal corrects more than 1% of it for any pair.
 
-**Every single population**, as RMS error over the disturbed cases. Model 9 averages the two sides. Model 3 uses one side, and pools north and south here:
+**Every single population**, as RMS error over the disturbed cases, at a single height. Model 9 averages the two sides. Model 3 uses one side, and pools north and south here:
 
 | σ (km/s) | Model 9, 400 pc | Model 3, 400 pc | Model 9, 800 pc | Model 3, 800 pc |
 |---|---|---|---|---|
@@ -303,6 +317,41 @@ For the primary pair and the cases of the decision rules, `envelope_scores` give
 | Forcing | 1.4% | 2.5% | 6.4% | 1.4% | 2.5% | 6.4% |
 
 The percentiles depend on the mix of kicks and times in the catalogue. The output also holds $X$ = 10% and 15%, the cold and hot populations, and the other pairs. The differences here have no noise.
+
+#### When windowed estimates agree
+
+The tables above are for estimates at a single height without noise, which real data do not give. `window_envelope_scores` repeats them for the ±200 pc window. The difference has the sampling noise of a given total of stars at each height. Each case is weighted by its chance of agreeing.
+
+For the primary pair, this is the true error in model 9 when the two estimates agree within $X$:
+
+| Stars | $X$ | Cases that agree | $Y_{90}$ | $Y_{95}$ | $Y_{\max}$ |
+|---|---|---|---|---|---|
+| No noise | 2% | 95.4% | 0.4% | 1.1% | 22.6% |
+| | 5% | 98.1% | 0.5% | 1.6% | 22.6% |
+| | 10% | 99.4% | 0.6% | 1.9% | 23.9% |
+| 200,000 | 2% | 73.9% | 0.4% | 1.2% | 23.9% |
+| | 5% | 97.6% | 0.5% | 1.5% | 23.9% |
+| | 10% | 99.4% | 0.6% | 1.9% | 23.9% |
+| 35,000 | 2% | 38.0% | 0.5% | 1.5% | 23.9% |
+| | 5% | 78.0% | 0.5% | 1.7% | 23.9% |
+| | 10% | 97.9% | 0.6% | 1.9% | 23.9% |
+
+By disturbance and by height, for 35,000 stars that agree within 5%:
+
+| Cases | $Y_{90}$ | $Y_{95}$ | $Y_{\max}$ |
+|---|---|---|---|
+| Breathing | 0.4% | 1.9% | 23.9% |
+| Mixed | 0.6% | 1.8% | 12.1% |
+| Uniform | 0.3% | 0.6% | 2.5% |
+| Spiral force | 1.4% | 2.3% | 5.9% |
+| 400 pc | 0.3% | 0.8% | 13.5% |
+| 800 pc | 1.2% | 2.4% | 23.9% |
+
+* **Agreement does not rule out a large error.** In the worst case the estimates agree and the error is still 23.9%
+* **Agreement adds little information.** Nearly all cases agree within 10%, so the percentiles are close to those of the whole catalogue. They are small because most snapshots are mild and late, and not because the test finds the bad ones
+* **These are errors from disequilibrium only.** Model 9 also has a sampling error of about 2% with 35,000 stars, and tilt and selection errors. Add those before using the table on real data
+* **The largest error** is over cases with at least a 1% chance of agreeing
+* **200,000 stars** is roughly what the low-α stars outside the [development slice](sample.md#the-development-slice) might give at 400 pc, scaled from the 35,247 inside it by longitude alone. At 800 pc the same scaling gives about 29,000. Dust is likely to lower both, and the pair is only [measured at 400 pc](#why-16-and-21-kms)
 
 ### Model 8 velocity-test benchmark (400 pc fixed potential)
 
@@ -413,7 +462,7 @@ The rules are in [Stage 1 decision](../study/stages.md#stage-1-decision). `decis
 What counts against it:
 
 * **It was chosen after its training scores were seen.** It was not chosen blind
-* **It does not make Stage 1 harder to pass.** It fails the detection rule on training runs, where 12 and 25 also fails. It passes the error-reduction rule by a wider margin than 12 and 25 does (27.6% against 21.7%)
+* **It has not made Stage 1 harder to pass.** On training runs, neither this pair nor 12 and 25 passes either rule. Its error reduction is the larger of the two (6.1% against 1.9%). When the pair was chosen, the rule used a single height and it passed (27.6% against 21.7%)
 * **It exists near the plane only.** At 800 pc the two halves do not differ in dispersion, but the decision pools 400 and 800 pc. The 800 pc cases therefore rest on a pair that the data do not supply
 * **The dispersions depend on the catalogue** ([data page](../study/data.md#velocity-dispersion))
 
@@ -423,6 +472,7 @@ None of the thresholds (`#89`, `#122`) was chosen blind. The [disclosure](#discl
 
 * **The 10% error and the 5% flag.** These are close to the example in [Banik, Widrow and Dodelson (2017)](../literature/banik-widrow-dodelson-2017.md), where a breathing mode gives errors of about 10% in the force at 1.1 kpc and populations typically differ by about 5%
 * **Three standard errors.** A flat 5% would [often flag noise](#noise-in-the-difference), so `flag_threshold` uses the larger of 5% and three standard errors at every sample size. Three is a common convention
+* **The 20% error reduction, in a window.** The 20% is a judgement. The window is the one used for the [first pass](../results/first-pass.md) on real stars. The [fourth revision](#disclosure-of-what-has-been-seen) says what had been seen when it was adopted
 * **The false-alarm limits.** The 5% limit for steady discs is a common convention. The earlier plan had only this one. The 10% limit on disturbed cases is looser, and is a judgement
 * **The 80% detection rate and the margin over model 8.** These are judgements. No source is known for them
 * **Model 8 is judged in 3D.** The 1D comparison is reported but decides nothing. In 1D, populations that start as functions of the same energy [give the same pointwise estimates](uniqueness.md), so it tests little more than velocity weighting

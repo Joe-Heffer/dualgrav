@@ -21,6 +21,7 @@ from stage1_training_design import (
     model8_scores,
     population_scores,
     run_configs,
+    window_envelope_scores,
 )
 
 from dualgrav.calibration import build_stage1_1d_design, filter_runs_by_split
@@ -77,6 +78,7 @@ def main() -> None:
         "gain_over_model8": gain_scores(records, training["gain_over_model8"]),
         "model8_comparison": model8_scores(records),
         "envelope": envelope_scores(records),
+        "window_envelope": window_envelope_scores(records),
         "records": records,
         "coefficients_from": training["provenance"],
         "provenance": run_metadata(

@@ -482,13 +482,19 @@ findings follow:
   from shared errors (Table 5).
 * **Decision rules on training runs.** For the primary pair, 16 and 21 km/s,
   subtracting the scaled population difference cuts the RMS error of the 19 km/s
-  population by 27.6%, against a required 20%. A flag at
+  population by 6.1% in windows of $\pm 200$ pc, against a required 20%. At a
+  single height it cuts it by 27.6%, but real stars must be counted in a window.
+  The rule was moved to a window after both training scores were known. A flag at
   three standard errors of the difference, about 12% with 35,000 stars, detects
-  29.7% of its 37 errors above 10%, against a required 80%. The first rule passes
-  and the second fails. Leaving out self-gravity after 1,200 Myr changes neither
-  verdict. The first rule is judged without sampling noise. With the noise of
-  35,000 stars, the same correction increases the RMS error by 44%. The held-out runs
+  29.7% of the 37 single-height errors above 10%, against a required 80%. Both
+  rules fail. Leaving out self-gravity after 1,200 Myr changes neither verdict.
+  The first rule is judged without sampling noise. With the noise of 35,000
+  stars, the same correction increases the RMS error by 32%. The held-out runs
   will decide.
+* **Agreement in windows.** When windowed estimates from 35,000 stars agree
+  within 5%, the error of the 19 km/s population from disequilibrium is below
+  1.7% in 95% of cases, but reaches 23.9% in the worst. Of all cases, 78% agree
+  this well, so agreement does little to pick out the good ones.
 * **Finite-sample false-positive rate and rare cases.** At $N = 2{,}500$ stars,
   a fixed 5% flagging threshold gives a 53.2% analytical steady-state
   false-positive rate. Thresholds must combine absolute fractions with

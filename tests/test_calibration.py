@@ -28,6 +28,7 @@ from dualgrav.calibration import (
     filter_runs_by_split,
     flag_threshold,
     noisy_score,
+    noisy_upper_envelope,
     population_error_budget,
     rms_error_recovered,
     roc_curve_and_auc,
@@ -348,3 +349,43 @@ def test_model8_margin_uses_the_best_version():
     assert not beats_model8(NoisyScore(0.84, 0.69), versions)
     with pytest.raises(ValueError, match="non-empty"):
         beats_model8(NoisyScore(1.0, 1.0), [])
+
+
+def test_noisy_upper_envelope_against_known_weights():
+    # Without noise it is a sharp cut: errors 1 to 10 agree, and 99 does not.
+    difference = np.append(np.zeros(10), 0.5)
+    errors = np.append(np.arange(1.0, 11.0), 99.0)
+    clean = noisy_upper_envelope(difference, np.zeros(11), errors, (0.1,))[0]
+    assert clean.agreeing_fraction == pytest.approx(10 / 11)
+    assert (clean.p90_error, clean.p95_error, clean.max_error) == (9.0, 10.0, 10.0)
+
+    # Two cases, with noise of one. The weights are those of a Gaussian.
+    row = noisy_upper_envelope([0.0, 3.0], [1.0, 1.0], [0.1, 0.4], (1.0,))[0]
+    near, far = 0.682689, 0.022718
+    assert row.agreeing_fraction == pytest.approx((near + far) / 2, abs=1e-5)
+    # The second case has 3.2% of the weight, so it is beyond the 95th percentile.
+    assert row.p95_error == 0.1
+    assert row.max_error == 0.4
+    strict = noisy_upper_envelope(
+        [0.0, 3.0], [1.0, 1.0], [0.1, 0.4], (1.0,), min_probability=0.05
+    )[0]
+    assert strict.max_error == 0.1
+
+    nothing = noisy_upper_envelope([0.5], [0.0], [0.1], (0.1,))[0]
+    assert nothing.agreeing_fraction == 0.0
+    assert nothing.p90_error is None
+    assert nothing.max_error is None
+    with pytest.raises(ValueError, match="same shape"):
+        noisy_upper_envelope([0.5], [0.0, 1.0], [0.1], (0.1,))
+
+
+@settings(derandomize=True, max_examples=50)
+@given(st.floats(0.01, 0.2), st.floats(1e-4, 0.1))
+def test_noisy_upper_envelope_is_even_in_the_difference(cap, noise):
+    difference = np.linspace(-0.3, 0.2, 21)
+    errors = np.linspace(0.0, 0.5, 21)
+    sigma = np.full(21, noise)
+    there = noisy_upper_envelope(difference, sigma, errors, (cap,))[0]
+    back = noisy_upper_envelope(-difference, sigma, errors, (cap,))[0]
+    assert there.agreeing_fraction == pytest.approx(back.agreeing_fraction)
+    assert there.p90_error == back.p90_error

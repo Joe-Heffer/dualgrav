@@ -70,10 +70,10 @@ The primary pair is **16 and 21 km/s**. The [design page](../methods/stage1-desi
 
 **Continue to flows if**, on held-out 1D runs, either of these holds for the primary pair:
 
-* Subtracting the population difference, scaled by one factor fitted on training runs, cuts the RMS error of model 9 by at least 20%
-* The difference, flagged above $\max(5\%, 3\sigma_\text{noise})$, detects at least 80% of cases where the error in model 9 exceeds 10%. False alarms are capped separately: at most 5% in steady discs with 35,000 stars, and at most 10% among disturbed cases where the error is 10% or less
+* Subtracting the population difference, scaled by one factor fitted on training runs, cuts the RMS error of model 9 by at least 20%. Both are measured in a window of ±200 pc, as for real stars
+* The difference, flagged above $\max(5\%, 3\sigma_\text{noise})$, detects at least 80% of cases where the error in model 9 exceeds 10%, both at a single height. False alarms are capped separately: at most 5% in steady discs with 35,000 stars, and at most 10% among disturbed cases where the error is 10% or less
 
-Here $\sigma_\text{noise}$ is the fractional standard error of the difference from sampling 35,000 stars at each height, counting both populations and both sides of the plane. The differences and errors that are scored have no noise. Report beside them the error reduction with that noise included. The [design page](../methods/stage1-design.md#noise-in-the-difference) gives its size.
+Here $\sigma_\text{noise}$ is the fractional standard error of the difference from sampling 35,000 stars at each height, counting both populations and both sides of the plane. The differences and errors that are scored have no noise. Report beside them the error reduction with that noise included, and at a single height. The [design page](../methods/stage1-design.md#noise-in-the-difference) gives its size.
 
 Model 9 is the 19 km/s population. Disturbed cases are those at 100 Myr or later with a breathing gradient of at most 8 km/s/kpc. Beside the primary result, report the other pairs, every breathing bin, and the [error missed](comparisons.md#measures-of-success) when populations agree.
 

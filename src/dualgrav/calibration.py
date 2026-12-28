@@ -216,6 +216,78 @@ class UpperEnvelopeRow:
     max_error: float
 
 
+@dataclass(frozen=True)
+class NoisyEnvelopeRow:
+    """Distribution of ``|e|`` when a noisy difference is within ``cap``.
+
+    ``agreeing_fraction`` is the expected share of cases that agree. An error is
+    ``None`` when no case agrees, or none is likely enough to for the largest.
+    """
+
+    cap: float
+    agreeing_fraction: float
+    p90_error: float | None
+    p95_error: float | None
+    max_error: float | None
+
+
+def noisy_upper_envelope(
+    difference: ArrayLike,
+    noise: ArrayLike,
+    abs_true_error: ArrayLike,
+    caps: Sequence[float],
+    min_probability: float = 0.01,
+) -> list[NoisyEnvelopeRow]:
+    """Summarise missed errors when a difference measured with noise is small.
+
+    Each case is weighted by the probability that its signed ``difference`` plus
+    Gaussian ``noise`` lies within ``±cap``. No random numbers are drawn. A
+    percentile is the smallest error with at least that share of the weight at or
+    below it. The largest error is over cases that agree with a probability of at
+    least ``min_probability``, because noise gives every case some chance.
+
+    Args:
+        difference: Signed fractional difference of each case, without noise.
+        noise: Standard error of each difference. Zero gives a sharp cut.
+        abs_true_error: Size of the true error of each case, without noise.
+        caps: Largest differences that count as agreement.
+        min_probability: Smallest chance of agreeing that counts for the maximum.
+    """
+    d = np.asarray(difference, dtype=float).ravel()
+    s = np.asarray(noise, dtype=float).ravel()
+    err = np.asarray(abs_true_error, dtype=float).ravel()
+    if d.size == 0 or d.shape != s.shape or d.shape != err.shape:
+        raise ValueError("inputs must be non-empty and have the same shape.")
+    if np.any(s < 0.0) or np.any(err < 0.0):
+        raise ValueError("noise and abs_true_error must be non-negative.")
+    order = np.argsort(err)
+    d, s, err = d[order], s[order], err[order]
+    rows: list[NoisyEnvelopeRow] = []
+    for cap in caps:
+        weight = (np.abs(d) <= cap).astype(float)
+        noisy = s > 0.0
+        weight[noisy] = norm.cdf((cap - d[noisy]) / s[noisy]) - norm.cdf(
+            (-cap - d[noisy]) / s[noisy]
+        )
+        total = float(weight.sum())
+        if total <= 0.0:
+            rows.append(NoisyEnvelopeRow(cap, 0.0, None, None, None))
+            continue
+        share = np.cumsum(weight) / total
+        # Rounding can leave the last share just below 1, but not below 0.95.
+        likely = err[weight >= min_probability]
+        rows.append(
+            NoisyEnvelopeRow(
+                cap=cap,
+                agreeing_fraction=total / d.size,
+                p90_error=float(err[np.searchsorted(share, 0.90 - 1e-12)]),
+                p95_error=float(err[np.searchsorted(share, 0.95 - 1e-12)]),
+                max_error=float(likely.max()) if likely.size else None,
+            )
+        )
+    return rows
+
+
 def conditional_upper_envelope(
     indicator: ArrayLike,
     abs_true_error: ArrayLike,
