@@ -185,6 +185,66 @@ def winding_turns(
     return float((fast - slow) * time / (2 * np.pi))
 
 
+def energies_at_shares(
+    sigma_kms: float,
+    potential: Potential,
+    shares: ArrayLike,
+    n_grid: int = 2000,
+) -> NDArray[np.float64]:
+    """Return the energies in pc²/Myr² that have given shares of the stars below them.
+
+    Args:
+        sigma_kms: Velocity dispersion in km/s of a steady isothermal population.
+        potential: Fixed potential with Φ(0) = 0.
+        shares: Shares of the stars, ranked by energy, between 0 and 1.
+        n_grid: Number of midpoint grid points in energy.
+    """
+    wanted = np.asarray(shares, dtype=float)
+    if sigma_kms <= 0:
+        raise ValueError("sigma_kms must be positive")
+    if np.any((wanted <= 0) | (wanted >= 1)):
+        raise ValueError("shares must be between 0 and 1")
+    reach = 8.0
+    _, weight = _population_frequencies(sigma_kms, potential, n_grid, reach)
+    below = np.concatenate([[0.0], np.cumsum(weight)]) / weight.sum()
+    u = np.interp(wanted, below, np.linspace(0, reach, n_grid + 1))
+    return np.asarray(0.5 * (u * sigma_kms * KMS_TO_PC_PER_MYR) ** 2)
+
+
+def winding_age(
+    f: NDArray[np.float64], omega: NDArray[np.float64], arms: int
+) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
+    """Return how long a phase spiral appears to have been winding, in Myr.
+
+    In a fixed potential a star's phase grows as Ω(E) t, so a disturbance that
+    starts in step at every energy has phase -Ω(E) t after a time t. The slope of
+    phase against Ω is then the time since the disturbance. If the disc's own
+    gravity holds the stars in step, the slope is smaller.
+
+    Args:
+        f: Phase-space density with axes (..., energy, orbital phase). The phases
+            are even over a full cycle, starting anywhere, and rise with time.
+        omega: Orbital frequency in rad/Myr at each energy, in order.
+        arms: Number of arms of the spiral. A uniform kick makes one, and a
+            breathing kick makes two.
+
+    Returns:
+        The age in Myr, and the RMS distance of the phase from a straight line in
+        radians. A large distance means that the age is not well defined.
+    """
+    if arms < 1 or f.shape[-1] <= 2 * arms:
+        raise ValueError("arms must be positive, with over two phases for each")
+    if f.shape[-2] != omega.size or omega.size < 3:
+        raise ValueError("omega must match the energy axis of f, with at least three")
+    wave = np.fft.fft(f, axis=-1)[..., arms]
+    phase = np.unwrap(np.angle(wave), axis=-1) / arms
+    offset = omega - omega.mean()
+    centred = phase - phase.mean(axis=-1, keepdims=True)
+    slope = centred @ offset / (offset @ offset)
+    residual = arms * (centred - slope[..., None] * offset)
+    return np.asarray(-slope), np.sqrt(np.mean(residual**2, axis=-1))
+
+
 def mean_velocity(snapshots: Snapshots) -> NDArray[np.float64]:
     """Return the mean vertical velocity u(t, z) in pc/Myr at the central height."""
     f = snapshots.f[..., 1, :]

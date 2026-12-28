@@ -8,12 +8,14 @@ from dualgrav.disturbances import no_kick, uniform_kick
 from dualgrav.dynamics import leapfrog
 from dualgrav.mixing import (
     decay_time,
+    energies_at_shares,
     frequency_spread,
     mean_velocity,
     sliding_rms,
     turning_point,
     vertical_frequency,
     vertical_period,
+    winding_age,
     winding_turns,
 )
 from dualgrav.potentials import DiscHaloPotential
@@ -199,3 +201,39 @@ def test_winding_rejects_bad_input():
         winding_turns(0.0, POTENTIAL, 500.0)
     with pytest.raises(ValueError, match="shares"):
         winding_turns(12.0, POTENTIAL, 500.0, (0.9, 0.1))
+
+
+def test_energies_at_shares_match_the_exact_answer_in_a_thin_sheet():
+    """Speeds at the plane follow a chi distribution with three degrees of freedom."""
+    shares = np.array([0.16, 0.5, 0.84])
+    speed = chi(3).ppf(shares) * 25.0 * KMS_TO_PC_PER_MYR
+    energies = energies_at_shares(25.0, THIN_SHEET, shares)
+    np.testing.assert_allclose(energies, speed**2 / 2, rtol=1e-3)
+    with pytest.raises(ValueError, match="shares"):
+        energies_at_shares(25.0, THIN_SHEET, [0.0, 0.5])
+    with pytest.raises(ValueError, match="sigma_kms"):
+        energies_at_shares(0.0, THIN_SHEET, [0.5])
+
+
+@pytest.mark.parametrize("arms", [1, 2])
+def test_winding_age_is_the_time_since_a_disturbance_in_step(arms):
+    """Each energy turns at its own rate, whatever the strength at that energy."""
+    omega = np.linspace(0.11, 0.05, 121)
+    theta = np.arange(64) * 2 * np.pi / 64
+    times = np.array([0.0, 200.0, 1500.0])
+    angle = theta - omega[:, None] * times[:, None, None]
+    strength = np.linspace(0.1, 0.4, 121)[:, None]
+    age, residual = winding_age(1 + strength * np.sin(arms * angle), omega, arms)
+    np.testing.assert_allclose(age, times, atol=1e-6)
+    np.testing.assert_allclose(residual, 0, atol=1e-6)
+
+    # A spiral that turns without shearing, as a rigid disc does, has no age.
+    rigid = 1 + strength * np.sin(arms * (theta - 0.08 * times[:, None, None]))
+    np.testing.assert_allclose(winding_age(rigid, omega, arms)[0], 0, atol=1e-6)
+
+
+def test_winding_age_rejects_bad_input():
+    with pytest.raises(ValueError, match="arms"):
+        winding_age(np.ones((5, 4)), np.linspace(1, 2, 5), 2)
+    with pytest.raises(ValueError, match="omega"):
+        winding_age(np.ones((5, 8)), np.linspace(1, 2, 4), 2)
