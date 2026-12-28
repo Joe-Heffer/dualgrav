@@ -79,10 +79,10 @@ In the fixed potential, the fit keeps 40% of the 800 pc signal at 100 to 300 Myr
 
 | Potential | Time (Myr) | Fit, one scale | Wide Jeans | Windowed Jeans, 400 pc | Windowed Jeans, 800 pc |
 |---|---|---|---|---|---|
-| Fixed | 100 to 300 | 1.2 | 1.5 | 1.9 | 2.9 |
-| Self-gravity | 100 to 300 | 7.6 | 8.6 | 0.5 | 0.1 |
+| Fixed | 100 to 300 | 1.2 | 1.6 | 1.9 | 2.9 |
+| Self-gravity | 100 to 300 | 7.6 | 0.2 | 0.5 | 0.1 |
 
-**With self-gravity, the full-height estimates show a difference that is not useful.** The disc swings up to about 235 pc through the halo as one body. These estimates assume that the acceleration is centred on z = 0, so a moved mid-plane looks like a population difference. An observer would measure heights from the disc’s own mid-plane, which should remove most of this. That was not tested. Windowed Jeans, averaged over the two sides, does not have the problem. The [mid-plane of the real sample](count-audit.md#north-and-south) is uncertain.
+**With self-gravity, the fit shows a difference that is not useful.** The disc swings up to about 235 pc through the halo as one body. The fit assumes that the acceleration is centred on z = 0, so a moved mid-plane looks like a population difference. An observer would measure heights from the disc’s own mid-plane, which should remove most of this. That was not tested. Both Jeans estimates are averaged over the two sides, and do not have the problem. The [mid-plane of the real sample](count-audit.md#north-and-south) is uncertain.
 
 ## High-α stars outside the slice
 
@@ -110,4 +110,6 @@ Gaia DR4 may not help much inside the same volume. The [count audit](count-audit
 
 No pass mark, case or estimator was changed after the first run. While the script was being written, the steady results were seen before the kicked ones. The self-gravity grid was then made coarser, and the time step of the kicked mocks longer, because the first version was too slow. The check with finer settings was made after the full run, for the 5 km/s breathing kick only. It is not in the script.
 
-*Run at commit `5e76a22` with the default settings of `scripts/full_height_table.py`, random seed 1 and 400 repeats.*
+The wide Jeans estimate was changed after these results were seen. It used to weight each side of the plane by its stars, and now [gives the two sides equal weight](https://github.com/Joe-Heffer/dualgrav/issues/123). The whole script was then run again. Only the wide Jeans values after a uniform kick changed, from 1.5 to 1.6 in the fixed potential and from 8.6 to 0.2 with self-gravity. No pass mark changed its result.
+
+*Run at commit `db78e1e` with the default settings of `scripts/full_height_table.py`, random seed 1 and 400 repeats.*
