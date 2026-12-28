@@ -34,6 +34,7 @@ from select_first_pass_sample import (
 )
 
 from dualgrav.kinematics import CORRELATIONS
+from dualgrav.provenance import load_input
 
 STAR_BAD = 1 << 23
 YOUNG_YEARS = 1.3e9
@@ -50,19 +51,19 @@ def load(data_dir: Path, tier: str) -> Stars:
     Stars without good APOGEE values have NaN there.
     """
     stars = load_tier(data_dir, tier)
-    selected = np.load(data_dir / f"first_pass_{tier}.npz")
+    selected = load_input(data_dir / f"first_pass_{tier}.npz")
     rows, others = match(stars, selected)
     if rows.size != stars["l"].size:
         raise ValueError("Some stars have no chemistry")
     stars |= {name: selected[name][others] for name in ("m_h", "alpha_m")}
-    gaia = np.load(data_dir / "slice_gaia.npy")
+    gaia = load_input(data_dir / "slice_gaia.npy")
     rows, others = match(stars, gaia)
     stars["bp_rp"] = gaia["bp_rp"][others]
-    clump = np.load(data_dir / f"slice_{tier}.npy")
+    clump = load_input(data_dir / f"slice_{tier}.npy")
     rows, others = match(stars, clump)
     for name in ("A_Ks", "DeltaPi1_sigma", "DeltaNu_pred", "logg"):
         stars[name] = clump[name][others].astype(float)
-    apogee = np.load(data_dir / "slice_apogee.npy")
+    apogee = load_input(data_dir / "slice_apogee.npy")
     good = (apogee["aspcapflag"] & STAR_BAD == 0) & (apogee["alpha_m"] > -9)
     apogee = apogee[good & (apogee["m_h"] > -9)]
     rows, others = match(stars, apogee)
