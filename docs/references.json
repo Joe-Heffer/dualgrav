@@ -84,6 +84,60 @@
     "DOI": "10.1111/j.1365-2966.2010.16253.x"
   },
   {
+    "id": "arXiv:1007.0414",
+    "title": "A Survey of Stellar Families: Multiplicity of Solar-Type Stars",
+    "author": [
+      {
+        "family": "Raghavan",
+        "given": "Deepak"
+      },
+      {
+        "family": "McAlister",
+        "given": "Harold A."
+      },
+      {
+        "family": "Henry",
+        "given": "Todd J."
+      },
+      {
+        "family": "Latham",
+        "given": "David W."
+      },
+      {
+        "family": "Marcy",
+        "given": "Geoffrey W."
+      },
+      {
+        "family": "Mason",
+        "given": "Brian D."
+      },
+      {
+        "family": "Gies",
+        "given": "Douglas R."
+      },
+      {
+        "family": "White",
+        "given": "Russel J."
+      },
+      {
+        "family": "Brummelaar",
+        "given": "Theo A. ten"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2010
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:1007.0414",
+    "URL": "https://arxiv.org/abs/1007.0414",
+    "DOI": "10.1088/0067-0049/190/1/1"
+  },
+  {
     "id": "arXiv:1108.2404",
     "title": "A Method for Measuring (Slopes of) the Mass Profiles of Dwarf Spheroidal Galaxies",
     "author": [

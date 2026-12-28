@@ -64,6 +64,7 @@ nav:
           - First-pass estimate: methods/first-pass-jeans.md
           - Errors and selection: methods/errors-and-selection.md
           - Dust and selection packages: methods/dust-and-selection.md
+          - Null Test 2: methods/null-test-2.md
   - Results:
       - Toy models: results/toy-models.md
       - Early checks: results/early-checks.md

@@ -42,6 +42,8 @@ These pages are built from the docstrings in `src/dualgrav/`. Heights are in pc 
 
 ::: dualgrav.systematics
 
+::: dualgrav.nulltest
+
 ::: dualgrav.metrics
 
 ::: dualgrav.mixing
