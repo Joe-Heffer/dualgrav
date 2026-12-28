@@ -8,7 +8,7 @@ This page answers [issue 129](https://github.com/Joe-Heffer/dualgrav/issues/129)
 * **Test one dust map in a script, as an exploratory check.** Use the [Edenhofer et al. (2023)](https://arxiv.org/abs/2308.01295) 2 kpc map, reading only the slice. It gives an estimate of dust that does not come from the red clump catalogue
 * **Keep both out of the package and its runtime dependencies** until the check shows a use for them
 
-Both belong after the Stage 0 and 1 work. Those stages are simulations, and can use a simple model of dust and selection. The check is needed before any claim that rests on the real stars.
+Both belong in the real-data track that runs alongside Stage 1 inside the development slice. That check is needed before locking real-data analysis choices, leaving the slice, or making any claim that rests on real stars.
 
 ## What each can describe
 

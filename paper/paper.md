@@ -728,6 +728,10 @@ Next steps are tracked in GitHub issues. They include human sign-off on the
 calibration checklist (#168) to unlock the held-out runs, specialist review of the formal proofs (#96 and
 #139), extending the calibration to three-dimensional simulations, and testing
 higher-density Gaia DR4 tracers and non-isothermal full-height models (#119).
+The analysis of real Gaia DR3 and DR4 data runs in parallel with the simulation
+calibration, and will form part of the same paper. It covers dust and selection
+modelling, null tests 1 and 2, and the causes of published disagreements. Runs
+outside the development slice start only once the analysis choices are locked.
 
 ## Use of AI and reproducibility
 

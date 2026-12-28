@@ -2,40 +2,48 @@
 
 > When stellar populations disagree about the Milky Way’s gravity, how much of the disagreement is caused by disequilibrium, and how much of the true error does it miss?
 
-This page, the [theory](theory.md) and the [study design](../study/stages.md) define the research. Version 3.1, 27 December 2026. It states the purpose and outputs, and separates the core from possible follow-ups. The hypotheses, methods, cuts and decision thresholds are unchanged since version 2.19 of the plan. Earlier versions are in the git history.
+This page, the [theory](theory.md) and the [study design](../study/stages.md) define the research. Version 3.2, 28 December 2026. This revision makes real Gaia DR3 and DR4 analysis (Stages 2, 3 and 5) a primary goal alongside simulation calibration (Stages 0 and 1), decouples Jeans-based real-data work from the Stage 1 flow gate while keeping the 60° to 120° development-slice rule intact, and combines simulation calibration and real Gaia results into one main paper. Earlier versions are in the git history.
+
+**What had been seen before version 3.2.** No held-out simulation run had been viewed, and no survey data outside the development slice beyond the [streaming exception](../methods/sample.md#data-sources). These had been seen:
+
+* The [toy-model results](../results/toy-models.md)
+* The training-only 1D runs. The primary pair [passes the error-reduction rule and fails the detection rule](../methods/stage1-design.md#against-model-9) on them
+* The [first-pass accelerations](../results/first-pass.md#result) of real stars in the slice, where the two populations disagree in one of four height windows
+* The [count audit](../results/count-audit.md), the [error and purity checks](../results/errors-and-selection.md), and the [precision estimate](../results/full-height-fit.md), which finds too few high-α red clump stars for the target
+
+**What changed.** Failing the Stage 1 decision used to stop the project. It now stops only the flows and Stage 4. The hypotheses, the sample cuts and the numerical thresholds are the same as before this revision. The Stage 1 decision rules did change after version 3.1, and the [design page](../methods/stage1-design.md#disclosure-of-what-has-been-seen) records what had been seen then.
 
 ## Purpose
 
-**The purpose is to find out how far agreement between stellar populations can be trusted as a check on measurements of the Milky Way’s gravity.**
+**The purpose is to measure how far agreement between stellar populations can be trusted as a check on the Milky Way’s gravity, and to apply that calibrated test to real Gaia data.**
 
-The comparison is already used as a check on real data, for example by [Schutz et al. (2018)](https://arxiv.org/abs/1711.03103). No study found so far has measured what that agreement is worth. This project measures it in simulations, where the true gravity is known.
+The comparison is already used as a check on real data, for example by [Schutz et al. (2018)](https://arxiv.org/abs/1711.03103). No study found so far has measured what that agreement is worth. This project measures it in simulations, where the true gravity is known, and applies it to real Gaia observations.
 
-The research question has two parts:
+The research question has two core parts:
 
-* **Calibration is the core.** How much of the true error does the comparison catch, and how much does it miss? Simulations can answer this
-* **Attribution comes second.** How much of a published disagreement is caused by disequilibrium? This needs real data and depends on the calibration
-
-The effect on measurements of local dark matter is a possible follow-up.
+* **Calibration in simulations (core).** How much of the true error does the comparison catch, and how much does it miss? Simulations where the true gravity is known answer this
+* **Application to real Gaia data (core).** How much of published disagreements is caused by disequilibrium, what do Gaia DR3 and DR4 show once dust, selection, tilt and radial offsets are controlled, and what range of local dark matter densities remains allowed?
 
 ### Outputs
 
-The project is complete when it has produced these three things:
+The project is complete when it has produced these four things:
 
-1. **A paper** on how much error the comparison catches and misses, and whether a second population does better than simpler checks on one
+1. **One combined main paper** covering both the simulation calibration (how much error the comparison catches and misses, and whether a second population does better than simpler checks on one) and the real Gaia DR3 and DR4 analysis (attribution of published disagreements, population comparison or upper limits, pulsar cross-check and local dark matter uncertainty range)
 2. **Calibration tables:** detection rates, false-alarm rates and the size of missed errors, by type and strength of disturbance
-3. **A citable release** of the code and simulated data
+3. **A documented Gaia sample and selection model** with population labels, null tests and real-data population-difference estimates (or upper limits)
+4. **A citable release** of the code, simulated data and reproducible analysis scripts
 
 The aim is a statement that other researchers can use: “If two populations agree to within X%, the acceleration could still be wrong by up to Y%, for disturbances of this kind.” X and Y are not known yet. One rule may not hold for every disturbance, and that would also be a result.
 
-A negative answer completes the project too. The outputs do not depend on a correction method that works, or on a new measurement from Gaia data.
+A negative simulation calibration or a real-data upper limit still completes the project, however weak the limit is. The paper must then say what size of difference the data could have detected. The core outputs do not depend on a correction method (joint fit) that works, or on a positive detection of disequilibrium in Gaia.
 
 ### Possible follow-ups
 
 These go ahead only if the [decision rules](../study/stages.md) allow it:
 
-* Maps of population differences from Gaia data, or an upper limit
-* A joint fit that allows for disequilibrium
-* A revised uncertainty on local dark matter
+* A joint fit that allows for disequilibrium (Stage 4 / H3), conditional on passing the false-acceleration check
+* Normalising-flow 3D maps on Gaia data, conditional on passing the Stage 1 decision rules and the 2D flow test
+* New targeted observations (such as spectra) if Stage 2 and Gaia DR4 show an error that existing archives cannot settle
 
 ## Weighing the disc with stars
 
@@ -102,7 +110,7 @@ The numbered models are defined under [Models to compare](../study/comparisons.m
 * **H5.** In held-out simulations with a visible spiral, a phase-spiral fit detects error that the populations share and their difference misses.
 * **H6.** In 3D simulations, two populations predict the error better than a velocity test on one population with the same total number of stars.
 
-H1 and H6 are the core, and H5 supports them. H1 could make a paper alone, whichever way the answer falls. H2, H3 and H4 belong to the possible follow-ups, and H3 is the most ambitious.
+H1, H2, H4 and H6 are the core, and H5 supports them. H3 is a possible follow-up, and the most ambitious. A negative result on H1 or an upper limit on H2 still completes the core project.
 
 ## What the project can and cannot show
 
@@ -122,6 +130,6 @@ No paper found so far completes any of these. Several are partly done, so the cl
 6. **One population against two.** Calibrate a one-population velocity test against known acceleration error, and measure what a second population adds. The one-population test itself is not new
 7. **Two-sided averaging.** Measure the error that remains after averaging the two sides, by type of disturbance and local density. Haines et al. showed the effect without measuring the remainder
 
-Items 1, 6 and 7 are the core, and item 5 supports them. Item 3 is the attribution part of the question. Items 2 and 4 are possible follow-ups.
+Items 1, 3, 6 and 7 are the core, together with the calibrated Gaia DR3 and DR4 comparison and local dark matter uncertainty range; item 5 supports them. Item 2 (flow maps) proceeds if Stage 1 and the 2D flow test pass, and item 4 (shared potential with a disequilibrium term) is a possible follow-up.
 
 Item 1 is the strongest claim. Item 2 is the most exposed to another group publishing first.
