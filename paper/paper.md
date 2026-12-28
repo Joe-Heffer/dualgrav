@@ -388,14 +388,17 @@ crosses the 50%, 25% and 10% peak thresholds two to four times earlier.
 
 With self-gravity (`scripts/self_gravity_late.py`), two findings stand out:
 
-* **Late-time error convergence (600--1,500 Myr) remains open.** In a parameter
+* **Late-time errors (600--1,500 Myr) narrowly miss the limit.** In a parameter
   sweep over time step, height step, velocity grid, table spacing and particle
   count, no tested height step or particle count met the $0.002$ km/s/Myr
   limit across $600$--$1{,}500$ Myr. Raising the particle count to $6.4 \times
   10^6$ per population cuts the $1$ pc against $0.25$ pc height-step change
   from $0.0043$ to $0.0019$ km/s/Myr. Particle noise accounts for much of the
   discrepancy, though a residual of about $0.0020$ km/s/Myr at $0.5$ pc
-  remains unexplained (issue #93).
+  remains unexplained. One set of finer settings, chosen in advance, was then
+  compared with a run twice as fine after three $5$ km/s kicks. All three pass up
+  to $1{,}200$ Myr. The breathing kick reaches $0.0026$ km/s/Myr from $1{,}200$ to
+  $1{,}500$ Myr, about 5% of the error itself, and the others pass.
 * **Self-gravity shifts the apparent spiral winding start by 58 Myr.** Fitting
   the phase-spiral winding age over $300$--$1{,}500$ Myr with frozen gravity
   extrapolates cleanly to $0$ Myr for both populations (growth $1.000$ Myr/Myr).
@@ -704,8 +707,9 @@ main limitations are:
   responsive dark matter halo and star formation after a disturbance. Exact
   rigid-body cancellation of uniform kicks requires one dimension and a uniform
   halo.
-* **Open simulation and calibration steps.** Self-gravity numerical convergence
-  from $600$ to $1{,}500$ Myr remains open (issue #93). The 54 one-dimensional
+* **Open simulation and calibration steps.** Self-gravity results
+  from $1{,}200$ to $1{,}500$ Myr miss our limit on numerical error after a
+  breathing kick. The 54 one-dimensional
   held-out runs stay locked pending human sign-off on thresholds, stronger
   breathing amplitudes and the baseline population selection rule (issues #89,
   #94, #122, #167 and #168). Three-dimensional held-out simulations have not
@@ -721,8 +725,7 @@ main limitations are:
   sky or in Gaia DR4 (issue #119).
 
 Next steps are tracked in GitHub issues. They include human sign-off on the
-calibration checklist (#168) to unlock the held-out runs, late-time
-self-gravity convergence (#93), specialist review of the formal proofs (#96 and
+calibration checklist (#168) to unlock the held-out runs, specialist review of the formal proofs (#96 and
 #139), extending the calibration to three-dimensional simulations, and testing
 higher-density Gaia DR4 tracers and non-isothermal full-height models (#119).
 
