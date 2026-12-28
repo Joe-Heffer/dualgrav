@@ -160,13 +160,19 @@ def jeans_strength(
 ) -> tuple[float, float]:
     """Find the strength of a known potential with the vertical Jeans equation.
 
-    This is ``jeans_from_stars`` with an acceleration A a(z), where a(z) is known
-    and A is one number for all the windows:
+    This is ``jeans_from_stars`` with an acceleration A a(z), where a(z) is known.
+    On each side of the plane, A is one number:
 
-        A = -Σ s (v - u)² K'(z) / Σ s K(z) a(z),   s = 1 north and -1 south
+        A = -Σ (v - u)² K'(z) / Σ K(z) a(z)
 
     The population need not be isothermal. The mean velocity u is a separate
     straight line in each window.
+
+    Both sides count equally, however many stars each has. A disc that moves up or
+    down as a whole gives errors of opposite sign on the two sides. They cancel in
+    an equal average, to first order. If the stars were pooled instead, the side
+    with more stars would win. The price is more sampling noise if the numbers of
+    stars are very unequal.
 
     Args:
         z: Heights in pc.
@@ -183,28 +189,31 @@ def jeans_strength(
     Returns:
         A and its standard error from sampling noise. A is 1 if the potential is
         right and the population is steady.
+
+    Raises:
+        ValueError: If a side has no stars in its window.
     """
     weights = np.ones_like(z) if weights is None else weights
     noise = None if noise_variance is None else np.asarray(noise_variance, dtype=float)
-    pull, pattern, kept = [], [], []
+    strengths, errors = [], []
     for side in sides:
         centre = side * height
         inside = np.abs(z - centre) < half_width
         w = weights[inside]
+        if not w.any():
+            raise ValueError(f"no stars in the window at {centre:g} pc")
         kernel, slope = _window(z[inside], centre, half_width)
         squares = _residuals(z[inside], v[inside], w) ** 2
         if noise is not None:
             squares = squares - noise[inside]
-        # Gravity reverses across the plane, so the south is turned over before
-        # the two sides are added.
-        pull.append(-side * squares * slope)
-        pattern.append(side * kernel * potential.acceleration(z[inside]))
-        kept.append(w)
-    pulls, patterns, w = map(np.concatenate, (pull, pattern, kept))
-    total = w @ patterns
-    strength = (w @ pulls) / total
-    error = np.sqrt(w @ (pulls - strength * patterns) ** 2) / abs(total)
-    return float(strength), float(error)
+        pulls = -squares * slope
+        patterns = kernel * potential.acceleration(z[inside])
+        total = w @ patterns
+        strength = (w @ pulls) / total
+        strengths.append(strength)
+        errors.append(np.sqrt(w @ (pulls - strength * patterns) ** 2) / abs(total))
+    # The two sides share no stars, so their errors are independent.
+    return float(np.mean(strengths)), float(np.linalg.norm(errors) / len(errors))
 
 
 def _fit_strengths(

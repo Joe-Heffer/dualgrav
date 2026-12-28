@@ -14,11 +14,13 @@ h_cross, it is C (1/R - 1/h_density - 1/h_cross). The estimate without it is wro
 minus this amount.
 
 **Mean radius.** Gravity is stronger nearer the centre of the Galaxy. Populations with
-different mean radii measure it in different places.
+different mean radii measure it in different places. The pull of the disc falls faster
+with radius than that of the dark matter halo.
 
 Velocities here are in km/s, lengths in pc and accelerations in km/s/Myr.
 """
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 import numpy as np
@@ -127,23 +129,64 @@ def aligned_cross_term(
 
 
 def radius_effect(
-    acceleration: float, offset: Measured, length: Measured
+    accelerations: Sequence[float], offset: Measured, lengths: Sequence[Measured]
 ) -> tuple[float, float]:
     """Change in acceleration between two mean radii, in the units given.
 
-    The acceleration is taken to fall exponentially with radius.
+    The acceleration is a sum of parts, such as the disc and the halo. Each part is
+    taken to fall exponentially with radius, on its own length.
 
     Args:
-        acceleration: Vertical acceleration at the second population's radius.
+        accelerations: Vertical acceleration of each part at the second
+            population's radius.
         offset: Mean radius of the first population minus that of the second, in pc.
-        length: Scale length of the acceleration in pc.
+        lengths: Scale length of each part in pc.
 
     Returns:
-        The first population's acceleration minus the second's, and its error.
+        The first population's acceleration minus the second's, and its error to
+        first order. The lengths are treated as independent. The offset is shared,
+        so its effects on the parts add up before they are squared.
     """
-    exponent = -offset.value / length.value
-    error = np.hypot(
-        offset.error / length.value, offset.value * length.error / length.value**2
-    )
-    change = acceleration * np.expm1(exponent)
-    return float(change), float(abs(acceleration) * np.exp(exponent) * error)
+    change, from_offset, from_lengths = 0.0, 0.0, 0.0
+    for part, length in zip(accelerations, lengths, strict=True):
+        exponent = -offset.value / length.value
+        change += part * np.expm1(exponent)
+        moved = part * np.exp(exponent) / length.value
+        from_offset += moved * offset.error
+        from_lengths += (moved * offset.value * length.error / length.value) ** 2
+    return float(change), float(np.hypot(from_offset, np.sqrt(from_lengths)))
+
+
+def matching_weights(
+    x: NDArray[np.float64],
+    wanted: NDArray[np.float64],
+    edges: NDArray[np.float64],
+    x_weights: NDArray[np.float64],
+    wanted_weights: NDArray[np.float64],
+) -> NDArray[np.float64]:
+    """Weight one sample so that its histogram matches that of another.
+
+    Args:
+        x: Values for the sample to be weighted, such as radii.
+        wanted: The same quantity for the sample to be matched.
+        edges: Edges of the bins. Values outside them get no weight.
+        x_weights: Weight that each entry of ``x`` already has.
+        wanted_weights: Weight of each entry of ``wanted``.
+
+    Returns:
+        Factors that multiply ``x_weights``. Bins that hold only one of the two
+        samples cannot be matched.
+
+    Raises:
+        ValueError: If a bin holds weight from ``wanted`` and none from ``x``.
+    """
+    have = np.histogram(x, edges, weights=x_weights)[0]
+    want = np.histogram(wanted, edges, weights=wanted_weights)[0]
+    if np.any((want > 0) & (have <= 0)):
+        raise ValueError("a bin has nothing to be matched with")
+    ratio = np.divide(want, have, out=np.zeros_like(have), where=have > 0)
+    # As in np.histogram, the last bin includes its upper edge.
+    index = np.searchsorted(edges, x, side="right") - 1
+    index[x == edges[-1]] = len(ratio) - 1
+    inside = (index >= 0) & (index < len(ratio))
+    return np.where(inside, ratio[np.clip(index, 0, len(ratio) - 1)], 0.0)

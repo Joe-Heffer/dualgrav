@@ -87,6 +87,7 @@ The proof assumes fixed gradients $g_{kj}$ and $s_{kj}$ (flows fitted separately
 | Positions and velocities relative to the plane match `Galactocentric` in astropy | Numerical, for five stars, in `test_tilt.py` |
 | `fit_symmetric` is unchanged when bins and assumed mid-plane shift together | Generated inputs, in `test_properties.py` |
 | `jeans_strength` is unchanged by reflection, and scaling multiplicity weights by $2^p$ keeps the strength fixed and scales its error by $2^{-p/2}$ | Generated inputs, in `test_properties.py` |
+| Errors that are odd in a uniform kick cancel in `jeans_strength`, whatever the ratio of north to south stars | Numerical, in `test_fullheight.py`. Pooling the stars is the false version, and fails |
 | `DividingLine.split` produces disjoint masks that exclude the gap | Generated inputs, in `test_properties.py` |
 | `jeans_from_stars` does not depend on the order of the stars | Generated inputs, in `test_properties.py` |
 | Heights and velocities survive conversion to Gaia units and back | Generated inputs, in `test_properties.py` |

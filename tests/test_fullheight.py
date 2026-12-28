@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from dualgrav.dynamics import leapfrog
 from dualgrav.estimators import _window, jeans_from_stars
 from dualgrav.fullheight import fit_isothermal, jeans_strength
 from dualgrav.mock import draw_isothermal
@@ -64,6 +65,47 @@ def test_constants_and_losses_that_should_not_matter():
     np.testing.assert_allclose(
         fit_isothermal(z, v, [POTENTIAL], RANGE, lost).strengths, expected, rtol=1e-9
     )
+
+
+def test_errors_from_a_bending_disc_cancel_with_unequal_sides():
+    """A disc moving as a whole gives opposite errors north and south.
+
+    Reversing the kick swaps the two sides. The part of the error that is odd in the
+    kick, which includes all of the first order, therefore cancels exactly in an
+    equal average, whatever the ratio of stars. The false version pools the stars.
+    """
+    z, v, _ = smooth(19.0)
+    z0, v0 = leapfrog(z, v, POTENTIAL, -0.5, 200)
+    lost = np.where(z > 0, 1.0, 1 / 1.35)
+
+    def estimates(kick_kms):
+        f = isothermal(z0, v0 - kick_kms * KMS_TO_PC_PER_MYR, 19.0, POTENTIAL) * lost
+        north, south, both = (
+            jeans_strength(z, v, POTENTIAL, 700, 500, sides=sides, weights=f)[0]
+            for sides in ([1], [-1], [-1, 1])
+        )
+        numbers = [
+            (f * _window(z, side * 700, 500)[0] * np.abs(POTENTIAL.acceleration(z)))
+            for side in (1, -1)
+        ]
+        pooled = np.average([north, south], weights=[n.sum() for n in numbers])
+        return np.array([north, both, pooled])
+
+    north, both, pooled = (estimates(5.0) - estimates(-5.0)) / 2
+    assert abs(north) > 0.02
+    assert abs(both) < 1e-10
+    assert abs(pooled) > 0.1 * abs(north)
+
+
+def test_losing_stars_on_one_side_changes_nothing_and_an_empty_side_fails():
+    stars = draw_isothermal(20_000, 25.0, POTENTIAL, np.random.default_rng(3))
+    z, v = stars.z, stars.v
+    even = jeans_strength(z, v, POTENTIAL, 700, 500)[0]
+    lost = np.where(z > 0, 1.0, 0.5)
+    uneven = jeans_strength(z, v, POTENTIAL, 700, 500, weights=lost)[0]
+    assert uneven == pytest.approx(even, rel=1e-12)
+    with pytest.raises(ValueError, match="no stars"):
+        jeans_strength(z[z > 0], v[z > 0], POTENTIAL, 700, 500)
 
 
 def test_one_window_matches_jeans_from_stars():
