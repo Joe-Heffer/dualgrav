@@ -351,7 +351,7 @@ def dr4_rows(
             "region": "slice",
             "stars": below(archive["stars"], limit),
             "candidates": below(archive["candidates"], limit),
-            "tier2_members": "",
+            "tier2_members": int((in_tier2 & (stars["grvs_mag"] < limit)).sum()),
         }
         for limit in MAGNITUDE_LIMITS
     ]
@@ -420,7 +420,6 @@ def magnitude_rows(
                 "g_rvs_to": bright + 0.5,
                 "stars": number,
                 "candidates": candidates.get(bright, 0),
-                "downloaded": errors.size,
                 "median_rv_error_kms": f"{np.median(errors):.3f}" if seen else "",
                 "rms_rv_error_kms": f"{rms(errors):.3f}" if seen else "",
             }

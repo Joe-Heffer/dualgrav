@@ -131,8 +131,7 @@ WHERE l >= {low} AND l < {high} AND ABS(b) > 5
   AND phot_g_mean_mag - 1.9 * bp_rp + 5 * LOG10(ABS(parallax)) - 10
     BETWEEN -2.15 AND -1.42"""
 
-# The same limits in DR4, down to the faintest magnitude in docs/study/data.md. The
-# rows cover the volume of the first pass. The archive counts the stars outside it.
+# The same limits in DR4, down to the faintest magnitude in docs/study/data.md.
 GAIA_DR4_COLUMNS = (
     "source_id, ra, dec, l, b, parallax, parallax_error, tentative_parallax_bias, "
     "pmra, pmra_error, pmdec, pmdec_error, radial_velocity, radial_velocity_error, "
@@ -149,7 +148,7 @@ GAIA_DR4_CLUMP = """
     BETWEEN -2.15 AND -1.42"""
 GAIA_DR4_QUERY = (
     f"SELECT {GAIA_DR4_COLUMNS}\n{GAIA_DR4_FROM}{GAIA_DR4_CLUMP}"
-    "\n  AND ABS(b) > 5 AND parallax BETWEEN 0.3 AND 2.1"
+    "\n  AND source_id >= {first} AND source_id < {last}"
 )
 GAIA_DR4_COUNTS = "SELECT FLOOR(2 * grvs_mag) AS half_magnitudes, COUNT(*) AS stars\n"
 GAIA_DR4_COUNT_QUERIES = {
@@ -162,6 +161,9 @@ GAIA_DR4_COUNT_QUERIES = {
 # split in two, down to the smallest width.
 GAIA_DR4_STEP_DEG = 1.0
 GAIA_DR4_MIN_STEP_DEG = 0.05
+# Rows are read by pixel of sky, in the order in which the archive stores them. A
+# Gaia identifier holds its HEALPix pixel. This is the number in each of 768 pixels.
+GAIA_DR4_PIXEL = 2**35 * 4**9
 
 APOGEE_URL = "https://skyserver.sdss.org/dr17/SkyServerWS/SearchTools/SqlSearch"
 APOGEE_STEP_DEG = 2
@@ -369,23 +371,29 @@ def split_query(query: str, low: float, high: float) -> list[list[str]]:
     return rows
 
 
-def fetch_dr4(query: str) -> tuple[list[str], list[list[str]]]:
-    """Return the column names and rows of a DR4 query over the slice."""
-    edges = np.arange(LONGITUDE_RANGE[0], LONGITUDE_RANGE[1], GAIA_DR4_STEP_DEG)
-    with ThreadPoolExecutor(3) as pool:
-        parts = list(
-            pool.map(
-                lambda low: split_query(query, low, low + GAIA_DR4_STEP_DEG),
-                edges.tolist(),
-            )
+def fetch_dr4_stars(gaia_ids: np.ndarray, expected: int) -> np.ndarray:
+    """Return red clump candidates in the slice from Gaia DR4.
+
+    Args:
+        gaia_ids: Identifiers of DR3 stars in the slice, which show its pixels.
+        expected: Number of candidates that the archive counts in the slice.
+    """
+    low, high = LONGITUDE_RANGE
+
+    def fetch(pixel: int) -> list[list[str]]:
+        first = pixel * GAIA_DR4_PIXEL
+        query = GAIA_DR4_QUERY.format(
+            low=low, high=high, first=first, last=first + GAIA_DR4_PIXEL
         )
-    return parts[0][0], [row for part in parts for row in part[1:]]
+        return list(csv.reader(io.StringIO(run_gaia_query(query))))
 
-
-def fetch_dr4_stars() -> np.ndarray:
-    """Return red clump candidates in the first-pass volume from Gaia DR4."""
-    names, rows = fetch_dr4(GAIA_DR4_QUERY)
-    dtype = [(name, "i8" if name == "source_id" else "f8") for name in names]
+    pixels = np.unique(gaia_ids // GAIA_DR4_PIXEL).tolist()
+    with ThreadPoolExecutor(3) as pool:
+        parts = list(pool.map(fetch, pixels))
+    rows = [row for part in parts for row in part[1:]]
+    if len(rows) != expected:
+        raise RuntimeError(f"Gaia returned {len(rows)} rows of {expected}")
+    dtype = [(name, "i8" if name == "source_id" else "f8") for name in parts[0][0]]
     return np.array(
         [(int(row[0]), *(parse_number(value) for value in row[1:])) for row in rows],
         dtype,
@@ -394,9 +402,15 @@ def fetch_dr4_stars() -> np.ndarray:
 
 def fetch_dr4_counts(kind: str) -> np.ndarray:
     """Count DR4 stars in the slice in steps of half a magnitude in G_RVS."""
+    query = GAIA_DR4_COUNT_QUERIES[kind]
+    edges = np.arange(*LONGITUDE_RANGE, GAIA_DR4_STEP_DEG).tolist()
     totals: Counter[int] = Counter()
-    for step, stars in fetch_dr4(GAIA_DR4_COUNT_QUERIES[kind])[1]:
-        totals[round(float(step))] += int(stars)
+    with ThreadPoolExecutor(3) as pool:
+        for rows in pool.map(
+            lambda low: split_query(query, low, low + GAIA_DR4_STEP_DEG), edges
+        ):
+            for step, stars in rows[1:]:
+                totals[round(float(step))] += int(stars)
     return np.array(
         [(step / 2, stars) for step, stars in sorted(totals.items())],
         [("brightest_g_rvs", "f8"), ("stars", "i8")],
@@ -534,6 +548,8 @@ def main() -> None:
         print(f"Wrote {record}")
 
     if args.dr4:
+        # The first download shows which pixels the slice covers.
+        gaia_ids = np.load(args.data_dir / "slice_gaia.npy")["source_id"]
         kept = {}
         for kind, query in GAIA_DR4_COUNT_QUERIES.items():
             counts = stage(
@@ -543,7 +559,9 @@ def main() -> None:
             )
             kept[kind] = int(counts["stars"].sum())
         rows = stage(
-            "dr4", gaia_request(GAIA_DR4_COLUMNS, GAIA_DR4_QUERY), fetch_dr4_stars
+            "dr4",
+            gaia_request(GAIA_DR4_COLUMNS, GAIA_DR4_QUERY),
+            partial(fetch_dr4_stars, gaia_ids, kept["candidates"]),
         )
         write_record("slice_dr4_record", {"counted": kept, "rows_kept": int(rows.size)})
         return
