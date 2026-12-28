@@ -89,6 +89,7 @@ def fit_isothermal(
     parts: Sequence[Potential],
     height_range: tuple[float, float],
     weights: NDArray[np.float64] | None = None,
+    noise_variance: NDArray[np.float64] | None = None,
 ) -> PotentialFit:
     """Fit a steady isothermal population to heights and velocities.
 
@@ -107,6 +108,9 @@ def fit_isothermal(
         parts: Potentials with known shapes, whose strengths are fitted.
         height_range: Smallest and largest distance from the plane in pc.
         weights: Number of stars that each entry stands for. The default is one.
+        noise_variance: Variance of the measurement error in each velocity, in
+            (pc/Myr)². It is subtracted, because errors add to ⟨v²⟩. Without it,
+            the velocities are taken to be exact.
 
     Returns:
         The fit. Its covariance allows for a model that is wrong, by using the
@@ -121,6 +125,8 @@ def fit_isothermal(
     total = w.sum()
 
     squares = _residuals(z, v, w) ** 2
+    if noise_variance is not None:
+        squares = squares - np.asarray(noise_variance, dtype=float)[inside]
     variance = (w @ squares) / total
 
     step = (high - low) / 4000
@@ -150,6 +156,7 @@ def jeans_strength(
     half_width: float,
     sides: Sequence[int] = (-1, 1),
     weights: NDArray[np.float64] | None = None,
+    noise_variance: NDArray[np.float64] | None = None,
 ) -> tuple[float, float]:
     """Find the strength of a known potential with the vertical Jeans equation.
 
@@ -169,21 +176,28 @@ def jeans_strength(
         half_width: Distance in pc from the centre to the edge of each window.
         sides: 1 for the north, -1 for the south, or both.
         weights: Number of stars that each entry stands for. The default is one.
+        noise_variance: Variance of the measurement error in each velocity, in
+            (pc/Myr)². It is subtracted, because errors add to ⟨v²⟩. Without it,
+            the velocities are taken to be exact.
 
     Returns:
         A and its standard error from sampling noise. A is 1 if the potential is
         right and the population is steady.
     """
     weights = np.ones_like(z) if weights is None else weights
+    noise = None if noise_variance is None else np.asarray(noise_variance, dtype=float)
     pull, pattern, kept = [], [], []
     for side in sides:
         centre = side * height
         inside = np.abs(z - centre) < half_width
         w = weights[inside]
         kernel, slope = _window(z[inside], centre, half_width)
+        squares = _residuals(z[inside], v[inside], w) ** 2
+        if noise is not None:
+            squares = squares - noise[inside]
         # Gravity reverses across the plane, so the south is turned over before
         # the two sides are added.
-        pull.append(-side * _residuals(z[inside], v[inside], w) ** 2 * slope)
+        pull.append(-side * squares * slope)
         pattern.append(side * kernel * potential.acceleration(z[inside]))
         kept.append(w)
     pulls, patterns, w = map(np.concatenate, (pull, pattern, kept))

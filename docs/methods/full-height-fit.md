@@ -19,7 +19,7 @@ All of them use stars 200 to 1,200 pc from the plane, on both sides. Each popula
 | Wide Jeans | The shape of the potential is known. The population need not be isothermal | The strength of the potential |
 | Windowed Jeans | Neither | The acceleration near 400 pc and near 800 pc |
 
-* **The fits** maximise the likelihood of the heights and velocities. The density is proportional to $\exp(-\Phi/\sigma^2)$ and the velocities are Gaussian with one dispersion $\sigma$. The mean velocity is a straight line in height across both sides. The error bars allow for a wrong model, but cover sampling noise only
+* **The fits** maximise the likelihood of the heights and velocities. The density is proportional to $\exp(-\Phi/\sigma^2)$ and the velocities are Gaussian with one dispersion $\sigma$. The mean velocity is a straight line in height across both sides. The error bars allow for a wrong model, but cover sampling noise only. Both `fit_isothermal` and `jeans_strength` accept per-star velocity measurement error variances (`noise_variance`) and subtract them from the squared residuals, matching `jeans_from_stars`
 * **Wide Jeans** is `jeans_central` in one window of 500 pc either side of 700 pc, on each side of the plane. It fits one strength to both sides
 * **Windowed Jeans** is `jeans_central` as in the [first pass](first-pass-jeans.md), averaged over the two sides. It is the baseline
 
