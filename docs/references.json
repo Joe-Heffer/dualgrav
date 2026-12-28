@@ -7150,37 +7150,6 @@
     "issue": "6"
   },
   {
-    "id": "doi:10.1103/fd89-tl5t",
-    "title": "Acceleration is worth a hundred thousand phase-space measurements",
-    "author": [
-      {
-        "given": "Thomas II",
-        "family": "Donlon"
-      },
-      {
-        "given": "Sukanya",
-        "family": "Chakrabarti"
-      },
-      {
-        "given": "Elena",
-        "family": "D’Onghia"
-      }
-    ],
-    "issued": {
-      "date-parts": [
-        [
-          2026,
-          12,
-          7
-        ]
-      ]
-    },
-    "type": "article-journal",
-    "DOI": "10.1103/fd89-tl5t",
-    "URL": "https://doi.org/10.1103/fd89-tl5t",
-    "container-title": "Physical Review D"
-  },
-  {
     "id": "doi:10.1146/annurev-astro-081915-023441",
     "title": "The Galaxy in Context: Structural, Kinematic, and Integrated Properties",
     "author": [
