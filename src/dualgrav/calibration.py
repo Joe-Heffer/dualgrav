@@ -419,7 +419,7 @@ class Stage1RunSpec:
 
 # Proposed Stage 1 decision rules, awaiting sign-off (#89, #122). See
 # docs/methods/stage1-design.md for what had been seen when each was drafted.
-MODEL9_SIGMA_KMS = 16.0
+MODEL9_SIGMA_KMS = 19.0
 PRIMARY_PAIR_KMS: tuple[float, float] = (12.0, 25.0)
 FLAG_THRESHOLD = 0.05
 ERROR_CUTOFF = 0.10
