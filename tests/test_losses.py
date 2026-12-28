@@ -79,7 +79,8 @@ def test_free_density_ignores_selection_by_height(disturbed):
     assert biased - plain > 0.05 * KMS_TO_PC_PER_MYR
 
 
-def test_exact_minimum_beats_a_fine_scan(disturbed):
+@pytest.mark.parametrize("logarithmic", [False, True])
+def test_exact_minimum_beats_a_fine_scan(disturbed, logarithmic):
     cold, hot = disturbed
     pair = [run.f[-1, 0] / run.f[-1, 0, 1].sum() for run in (cold, hot)]
     v, dz = cold.velocities, cold.dz
@@ -87,13 +88,35 @@ def test_exact_minimum_beats_a_fine_scan(disturbed):
     slopes = [gradients(p, v, dz) for p in pair]
     flow = np.concatenate([v * dz_part for dz_part, _ in slopes])
     slope = np.concatenate([dv_part for _, dv_part in slopes])
+    if logarithmic:
+        used = f > 1e-9 * f.max()
+        f, flow, slope = f[used], flow[used] / f[used], slope[used] / f[used]
 
     def loss(a, alpha):
         return (f * np.arcsinh(alpha * np.abs(flow + a * slope))).sum()
 
     for alpha in (10.0, 1e4):
-        best = loss(least_arcsinh(pair, v, dz, alpha), alpha)
+        best = loss(least_arcsinh(pair, v, dz, alpha, logarithmic=logarithmic), alpha)
         assert best <= min(loss(a, alpha) for a in np.linspace(-4, 0, 2001)) + 1e-12
+
+
+def test_abundance_ignores_selection_by_height(disturbed):
+    cold, hot = (run.f[-1, 0] for run in disturbed)
+    v, dz = disturbed[0].velocities, disturbed[0].dz
+    kept = 1 + 1e-4 * dz * np.array([-1.0, 0.0, 1.0])[:, None]
+    before = abundance_least_squares(cold, hot, v, dz)
+    after = abundance_least_squares(cold * kept, hot * kept, v, dz)
+    assert after == pytest.approx(before, rel=1e-12)
+
+
+def test_least_arcsinh_rejects_invalid_inputs():
+    pair = [steady(12.0)]
+    with pytest.raises(ValueError, match="alpha must be positive"):
+        least_arcsinh(pair, V, DZ, 0.0)
+    with pytest.raises(ValueError, match="alpha must be positive"):
+        least_arcsinh(pair, V, DZ, -1.0)
+    with pytest.raises(ValueError, match="offset, velocity"):
+        least_arcsinh([steady(12.0)[None, ...]], V, DZ, 1.0)
 
 
 def test_small_alpha_gives_the_absolute_loss(disturbed):

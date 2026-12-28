@@ -77,6 +77,7 @@ The proof does not cover an RMS error over several times, an integral over veloc
 | The disc and halo potential follows from its density | Symbolic. The acceleration and the potential are both compared with `potentials.py` |
 | The estimators do not depend on the scale of $f$, and reverse sign when $z$ and $v$ do | Generated inputs, in `test_properties.py` |
 | The estimators and `jeans_from_stars` scale with length and velocity as acceleration does | Generated inputs, in `test_properties.py` |
+| `least_absolute`, `least_squares_free_density` and `abundance_least_squares` obey scale invariance and dimensional scaling; `least_absolute` reverses sign under reflection; `abundance_least_squares` ignores height-dependent selection | Generated inputs, in `test_properties.py` |
 | `jeans_central` and `jeans_from_stars` (with the mean subtracted) are unchanged by a constant velocity shift | Generated inputs, in `test_properties.py` |
 | `leapfrog` retraces its path when run backwards, and preserves phase-space area in a uniform halo | Generated inputs, in `test_properties.py`, for up to 100 Myr (retracing) and 200 steps (area) |
 | `trace_back_changing` retraces a forward leapfrog path with a changing force | Generated inputs, in `test_properties.py`, for up to 150 steps |

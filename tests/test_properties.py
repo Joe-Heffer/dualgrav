@@ -25,6 +25,11 @@ from dualgrav.kinematics import (
     galactocentric_motion,
     vertical_velocity,
 )
+from dualgrav.losses import (
+    abundance_least_squares,
+    least_absolute,
+    least_squares_free_density,
+)
 from dualgrav.mock import MeasurementErrors, Stars, observe
 from dualgrav.potentials import DiscHaloPotential
 from dualgrav.sample import DividingLine, galactic_position
@@ -620,3 +625,106 @@ def test_dividing_line_masks_are_disjoint(
     assert not np.any(high & low)
     outside_gap = np.abs(alpha - line.alpha(metallicity)) > gap / 2
     np.testing.assert_array_equal(high | low, outside_gap)
+
+
+@fixed_inputs
+@given(
+    f=arrays(float, (3, 21), elements=st.floats(1e-6, 1.0)),
+    other=arrays(float, (3, 21), elements=st.floats(1e-6, 1.0)),
+    power=st.integers(-100, 100),
+)
+def test_scale_of_the_density_does_not_matter_for_losses(f, other, power):
+    """Multiplying densities by a power of two leaves loss fits unchanged.
+
+    Powers of two change only the binary exponent, so no rounding differs and
+    the two answers must match identically.
+    """
+    velocities = 2.0 * np.arange(-10, 11)
+    scale = 2.0**power
+    # Keep densities non-constant and the two populations non-proportional.
+    f[1, 10] = 2.0
+    other[1, 9] = 2.0
+    np.testing.assert_array_equal(
+        least_absolute([f * scale], velocities, 2.0),
+        least_absolute([f], velocities, 2.0),
+    )
+    np.testing.assert_array_equal(
+        least_squares_free_density(f * scale, velocities, 2.0),
+        least_squares_free_density(f, velocities, 2.0),
+    )
+    np.testing.assert_array_equal(
+        abundance_least_squares(f * scale, other * scale, velocities, 2.0),
+        abundance_least_squares(f, other, velocities, 2.0),
+    )
+
+
+@fixed_inputs
+@given(
+    f=arrays(float, (3, 21), elements=st.floats(1e-6, 1.0)),
+    other=arrays(float, (3, 21), elements=st.floats(1e-6, 1.0)),
+    length_power=st.integers(-10, 10),
+    velocity_power=st.integers(-10, 10),
+)
+def test_dimensional_scaling_of_losses(f, other, length_power, velocity_power):
+    """Scaling lengths by 2^p and velocities by 2^q scales loss fits by 2^(2q - p).
+
+    Powers of two change only the binary exponent, so no rounding differs and
+    the two answers must match identically.
+    """
+    base_v = 2.0 * np.arange(-10, 11)
+    v_scaled = base_v * 2.0**velocity_power
+    dz_scaled = 2.0 * 2.0**length_power
+    expected_scale = 2.0 ** (2 * velocity_power - length_power)
+    # Keep densities non-constant and the two populations non-proportional.
+    f[1, 10] = 2.0
+    other[1, 9] = 2.0
+    np.testing.assert_array_equal(
+        least_absolute([f], v_scaled, dz_scaled),
+        least_absolute([f], base_v, 2.0) * expected_scale,
+    )
+    np.testing.assert_array_equal(
+        least_squares_free_density(f, v_scaled, dz_scaled),
+        least_squares_free_density(f, base_v, 2.0) * expected_scale,
+    )
+    np.testing.assert_array_equal(
+        abundance_least_squares(f, other, v_scaled, dz_scaled),
+        abundance_least_squares(f, other, base_v, 2.0) * expected_scale,
+    )
+
+
+@fixed_inputs
+@given(exponents=arrays(int, (3, 21), elements=st.integers(0, 10)))
+def test_reflection_reverses_least_absolute(exponents):
+    """Swapping (z, v) for (-z, -v) reverses ``least_absolute`` exactly.
+
+    Every density is a power of two and the grid steps are whole numbers, so
+    gradients and weights fit in floats without rounding error. Exact 50/50
+    weight ties are averaged symmetrically, so reflection negates the result.
+    """
+    f, velocities = 2.0**exponents, np.arange(-10.0, 11.0)
+    f[1, 10] = 2048.0
+    reflected = least_absolute([f[::-1, ::-1]], velocities, 2.0)
+    np.testing.assert_array_equal(reflected, -least_absolute([f], velocities, 2.0))
+
+
+@fixed_inputs
+@given(
+    poor=arrays(float, (3, 21), elements=st.floats(1e-6, 1.0)),
+    rich=arrays(float, (3, 21), elements=st.floats(1e-6, 1.0)),
+    sel_exp=arrays(int, 3, elements=st.integers(-20, 20)),
+)
+def test_abundance_ignores_power_of_two_height_selection(poor, rich, sel_exp):
+    """Shared height-dependent selection cancels exactly in mean abundance.
+
+    Multiplying both populations at each height by the same power of two leaves
+    their ratio and the binary significands unchanged, so no rounding differs
+    and the two answers must match identically.
+    """
+    velocities = 2.0 * np.arange(-10, 11)
+    poor[1, 10] = 2.0
+    rich[1, 9] = 2.0
+    selection = (2.0**sel_exp)[:, None]
+    np.testing.assert_array_equal(
+        abundance_least_squares(poor * selection, rich * selection, velocities, 2.0),
+        abundance_least_squares(poor, rich, velocities, 2.0),
+    )

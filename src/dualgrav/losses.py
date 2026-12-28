@@ -53,8 +53,13 @@ def least_absolute(
     order = np.argsort(estimate, axis=-1)
     estimate = np.take_along_axis(estimate, order, axis=-1)
     cumulative = np.cumsum(np.take_along_axis(weight, order, axis=-1), axis=-1)
-    middle = (cumulative < cumulative[..., -1:] / 2).sum(axis=-1)
-    return np.take_along_axis(estimate, middle[..., None], axis=-1)[..., 0]
+    half = cumulative[..., -1:] / 2
+    low = (cumulative < half).sum(axis=-1)
+    high = np.minimum((cumulative <= half).sum(axis=-1), estimate.shape[-1] - 1)
+    return (
+        np.take_along_axis(estimate, low[..., None], axis=-1)[..., 0]
+        + np.take_along_axis(estimate, high[..., None], axis=-1)[..., 0]
+    ) / 2
 
 
 def least_arcsinh(
@@ -79,6 +84,10 @@ def least_arcsinh(
             as an inverse, in Myr per unit of f. With ``logarithmic``, in Myr.
         logarithmic: Use ∂(ln f)/∂t in place of ∂f/∂t.
     """
+    if alpha <= 0:
+        raise ValueError("alpha must be positive")
+    if any(p.ndim != 2 for p in populations):
+        raise ValueError("each population must have axes (offset, velocity)")
     f, flow, slope = _pieces(populations, velocities, dz)
     # Stars this rare cannot move the minimum by a noticeable amount.
     used = (f > 1e-9 * f.max()) & (slope != 0)

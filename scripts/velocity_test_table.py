@@ -192,6 +192,9 @@ def follow(case: Case) -> dict[str, NDArray[np.float64]]:
     are predictors, each with ``<name>_variance`` for one star in total. Units are
     km/s/Myr.
     """
+    n_heights = window_heights(0.0).size
+    if n_heights % 3 != 0:
+        raise ValueError("window must have a multiple of 3 heights")
     heights = np.concatenate(
         [window_heights(side * centre) for centre in CENTRES for side in (1, -1)]
     )
@@ -207,7 +210,8 @@ def follow(case: Case) -> dict[str, NDArray[np.float64]]:
     }
     times = run.snapshots[HOT_SIGMA_KMS].times
     selected = np.flatnonzero((times >= FIRST_TIME) & (times < GRID.t_max))
-    n_heights = window_heights(0.0).size
+    simpson = np.where(np.arange(n_heights) % 2 == 1, 4.0, 2.0)
+    simpson[[0, -1]] = 1.0
     keys = ("error", *PREDICTORS, *(f"{name}_variance" for name in PREDICTORS))
     output = {key: np.zeros((selected.size, len(CENTRES))) for key in keys}
     steady = np.array([steady_offsets(centre) for centre in CENTRES])
@@ -223,7 +227,7 @@ def follow(case: Case) -> dict[str, NDArray[np.float64]]:
                 step = round(times[i_time] / GRID.dt)
                 truth = np.average(
                     history.acceleration(z, step),
-                    weights=kernel * here["hot"].sum(axis=-1),
+                    weights=simpson * kernel * here["hot"].sum(axis=-1),
                 )
                 # The average over the two sides is (north - south) / 2.
                 cell = (row, i_centre)

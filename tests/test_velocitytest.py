@@ -104,10 +104,55 @@ def test_window_agrees_with_the_average_of_jeans_central():
 
 
 def test_rejects_too_little_data():
+    with pytest.raises(ValueError, match="half_width must be positive"):
+        velocity_test(np.array([1.0, 2.0, 3.0]), np.arange(3.0), 0.0, 0.0)
     with pytest.raises(ValueError, match="fewer than three stars"):
         velocity_test(np.array([1.0, 2.0]), np.zeros(2), 0.0, 10.0)
+    with pytest.raises(ValueError, match="dispersion is zero"):
+        velocity_test(np.array([1.0, 2.0, 3.0]), np.zeros(3), 2.0, 10.0)
     f = np.ones((4, 5))
     with pytest.raises(ValueError, match="odd number"):
         expected_velocity_test(f, np.arange(4.0), np.arange(5.0), 1)
     with pytest.raises(ValueError, match="evenly spaced"):
         expected_velocity_test(f[:3], np.array([0.0, 1, 3]), np.arange(5.0), 1)
+    with pytest.raises(ValueError, match="evenly spaced"):
+        expected_velocity_test(f[:3], np.array([3.0, 2.0, 1.0]), np.arange(5.0), 1)
+    with pytest.raises(ValueError, match="evenly spaced"):
+        expected_velocity_test(f[:3], np.array([2.0, 2.0, 2.0]), np.arange(5.0), 1)
+    with pytest.raises(ValueError, match="density must have shape"):
+        expected_velocity_test(f[:3, :4], np.arange(3.0), np.arange(5.0), 1)
+    with pytest.raises(ValueError, match="n_stars must be at least 1"):
+        expected_velocity_test(f[:3], np.arange(3.0), np.arange(5.0), 0)
+
+
+def test_constant_height_stars_do_not_fail():
+    result = velocity_test(
+        np.full(5, 400.0), np.array([-2.0, -1.0, 0.0, 1.0, 2.0]), 400.0, 10.0
+    )
+    assert result.slow == 0.0
+    assert result.fast == 0.0
+    assert result.jeans == 0.0
+
+
+def test_reflection_and_dimensional_scaling():
+    stars = make_mock(
+        10_000, 25.0, breathing_kick(), POTENTIAL, 120.0, np.random.default_rng(6)
+    )
+    base = velocity_test(stars.z, stars.v, 400.0, 200.0)
+    reflected = velocity_test(-stars.z, -stars.v, -400.0, 200.0)
+    assert reflected.slow == pytest.approx(-base.slow, rel=1e-12)
+    assert reflected.fast == pytest.approx(-base.fast, rel=1e-12)
+    assert reflected.jeans == pytest.approx(-base.jeans, rel=1e-12)
+    assert reflected.signal == pytest.approx(-base.signal, rel=1e-12)
+    assert reflected.signal_error == pytest.approx(base.signal_error, rel=1e-12)
+    assert reflected.jeans_error == pytest.approx(base.jeans_error, rel=1e-12)
+
+    s_z, s_v = 2.0**3, 2.0**-2
+    scale = s_v**2 / s_z
+    scaled = velocity_test(stars.z * s_z, stars.v * s_v, 400.0 * s_z, 200.0 * s_z)
+    assert scaled.slow == pytest.approx(base.slow * scale, rel=1e-12)
+    assert scaled.fast == pytest.approx(base.fast * scale, rel=1e-12)
+    assert scaled.jeans == pytest.approx(base.jeans * scale, rel=1e-12)
+    assert scaled.signal == pytest.approx(base.signal * scale, rel=1e-12)
+    assert scaled.signal_error == pytest.approx(base.signal_error * scale, rel=1e-12)
+    assert scaled.jeans_error == pytest.approx(base.jeans_error * scale, rel=1e-12)

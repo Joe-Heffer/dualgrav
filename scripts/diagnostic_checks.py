@@ -211,8 +211,8 @@ def gaussian_choice(ratio: float, reach: float, *, logarithmic: bool) -> bool:
 
     Args:
         ratio: Local number of cold stars divided by that of hot stars.
-        reach: alpha times the change in the loss's rate at the cold peak, as a
-            number without units.
+        reach: alpha times the scale of the loss's rate at v = σ_cold for equal local
+            numbers, as a number without units.
         logarithmic: Use the rate of change of ln f in place of f.
     """
     hotter = HOT_SIGMA_KMS / COLD_SIGMA_KMS

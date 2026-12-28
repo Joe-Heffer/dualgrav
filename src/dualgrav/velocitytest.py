@@ -62,9 +62,13 @@ def _split_estimates(
     kernel, slope = 1 - x**2, -2 * x / half_width
     # Subtract a straight line in height, as jeans_from_stars does.
     design = np.column_stack([np.ones_like(x), x])
-    normal = design.T @ (share[:, None] * design)
-    v = v - design @ np.linalg.solve(normal, design.T @ (share * v))
-    scaled = v**2 / (share @ v**2)
+    root = np.sqrt(share)
+    coeffs = np.linalg.lstsq(design * root[:, None], v * root, rcond=None)[0]
+    v = v - design @ coeffs
+    variance = float(share @ v**2)
+    if variance <= 0:
+        raise ValueError("velocity dispersion is zero")
+    scaled = v**2 / variance
     slow_part = np.exp(-scaled / 2)
 
     def estimate(
@@ -106,6 +110,8 @@ def velocity_test(
         height: Centre of the window in pc.
         half_width: Distance in pc from the centre to the edge of the window.
     """
+    if half_width <= 0:
+        raise ValueError("half_width must be positive")
     z, v = np.asarray(z, dtype=float), np.asarray(v, dtype=float)
     inside = np.abs(z - height) < half_width
     n_stars = int(np.count_nonzero(inside))
@@ -134,10 +140,19 @@ def expected_velocity_test(
         velocities: Evenly spaced velocities in pc/Myr.
         n_stars: Number of stars in the window, used for the standard errors only.
     """
-    if heights.size < 3 or heights.size % 2 == 0:
+    density = np.asarray(density, dtype=float)
+    heights = np.asarray(heights, dtype=float)
+    velocities = np.asarray(velocities, dtype=float)
+    if heights.ndim != 1 or heights.size < 3 or heights.size % 2 == 0:
         raise ValueError("give an odd number of heights, and at least 3")
-    if not np.allclose(np.diff(heights), heights[1] - heights[0]):
-        raise ValueError("heights must be evenly spaced")
+    if heights[-1] <= heights[0] or not np.allclose(
+        np.diff(heights), heights[1] - heights[0]
+    ):
+        raise ValueError("heights must be increasing and evenly spaced")
+    if density.shape != (heights.size, velocities.size):
+        raise ValueError("density must have shape (heights.size, velocities.size)")
+    if n_stars < 1:
+        raise ValueError("n_stars must be at least 1")
     # Simpson's rule. The window's slope does not vanish at the edges.
     simpson = np.where(np.arange(heights.size) % 2 == 1, 4.0, 2.0)
     simpson[[0, -1]] = 1.0
