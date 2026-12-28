@@ -15,7 +15,7 @@ Nothing here yet supports a claim about the Milky Way’s gravity. A [first pass
 ## The sample of real stars
 
 * **There are too few high-α stars** in every height window, by a factor of 8 to 12.
-* **The rest of the sky is unlikely to hold enough high-α stars.** Even a [best-case fit over all heights](full-height-fit.md) needs about four times as many as the other 300° of longitude are likely to hold.
+* **The rest of the sky is unlikely to hold enough high-α stars.** Even a [best-case fit over all heights](full-height-fit.md) needs about four times as many as the other 300° of longitude are likely to hold. Giants of all kinds [may be numerous enough](flexible-fit.md#other-stars-in-gaia-dr4), but the assumed shape of the potential then adds a bias of up to 4%.
 * **The counts are not corrected** for stars missed by the catalogues, or for dust. [Cantat-Gaudin et al. (2023)](https://arxiv.org/abs/2208.09335) model how complete Gaia DR3 is, but this project does not use their model yet.
 * **Some stars will be in the wrong population.** APOGEE puts [1.5% of low-α and 4.7% of high-α stars](errors-and-selection.md#stars-in-the-wrong-population) in the other one. This is a best case.
 * **Splitting by chemistry does not remove selection effects.** The same error in selection has a larger effect on the hotter population.
