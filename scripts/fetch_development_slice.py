@@ -164,6 +164,11 @@ GAIA_DR4_MIN_STEP_DEG = 0.05
 # Rows are read by pixel of sky, in the order in which the archive stores them. A
 # Gaia identifier holds its HEALPix pixel. This is the number in each of 768 pixels.
 GAIA_DR4_PIXEL = 2**35 * 4**9
+# Bright DR3 stars at every latitude show which pixels the slice covers.
+GAIA_PIXEL_QUERY = """\
+SELECT source_id
+FROM gaiadr3.gaia_source
+WHERE l >= {low} AND l < {high} AND phot_g_mean_mag < 12"""
 
 APOGEE_URL = "https://skyserver.sdss.org/dr17/SkyServerWS/SearchTools/SqlSearch"
 APOGEE_STEP_DEG = 2
@@ -371,11 +376,10 @@ def split_query(query: str, low: float, high: float) -> list[list[str]]:
     return rows
 
 
-def fetch_dr4_stars(gaia_ids: np.ndarray, expected: int) -> np.ndarray:
+def fetch_dr4_stars(expected: int) -> np.ndarray:
     """Return red clump candidates in the slice from Gaia DR4.
 
     Args:
-        gaia_ids: Identifiers of DR3 stars in the slice, which show its pixels.
         expected: Number of candidates that the archive counts in the slice.
     """
     low, high = LONGITUDE_RANGE
@@ -387,7 +391,8 @@ def fetch_dr4_stars(gaia_ids: np.ndarray, expected: int) -> np.ndarray:
         )
         return list(csv.reader(io.StringIO(run_gaia_query(query))))
 
-    pixels = np.unique(gaia_ids // GAIA_DR4_PIXEL).tolist()
+    bright = run_gaia_query(GAIA_PIXEL_QUERY.format(low=low, high=high)).split()[1:]
+    pixels = sorted({int(source_id) // GAIA_DR4_PIXEL for source_id in bright})
     with ThreadPoolExecutor(3) as pool:
         parts = list(pool.map(fetch, pixels))
     rows = [row for part in parts for row in part[1:]]
@@ -548,8 +553,6 @@ def main() -> None:
         print(f"Wrote {record}")
 
     if args.dr4:
-        # The first download shows which pixels the slice covers.
-        gaia_ids = np.load(args.data_dir / "slice_gaia.npy")["source_id"]
         kept = {}
         for kind, query in GAIA_DR4_COUNT_QUERIES.items():
             counts = stage(
@@ -561,7 +564,7 @@ def main() -> None:
         rows = stage(
             "dr4",
             gaia_request(GAIA_DR4_COLUMNS, GAIA_DR4_QUERY),
-            partial(fetch_dr4_stars, gaia_ids, kept["candidates"]),
+            partial(fetch_dr4_stars, kept["candidates"]),
         )
         write_record("slice_dr4_record", {"counted": kept, "rows_kept": int(rows.size)})
         return
