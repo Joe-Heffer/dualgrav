@@ -94,7 +94,7 @@ The proof assumes fixed gradients $g_{kj}$ and $s_{kj}$ (flows fitted separately
 | `jeans_from_stars` does not depend on the order of the stars | Generated inputs, in `test_properties.py` |
 | Heights and velocities survive conversion to Gaia units and back | Generated inputs, in `test_properties.py` |
 | Lean imports, theorem names, docs navigation, code reference, `archive/` immutability, development slice, provenance metadata and script CLIs stay in sync | Automated repository checks, in `test_repo_checks.py` |
-| Both 1D models solve their equations accurately | [Numerical convergence](convergence.md). Self-gravity to 600 Myr (including the mixed kick) passes with `n_v` = 2,401; self-gravity from 600 to 1,500 Myr remains under [#93](https://github.com/Joe-Heffer/dualgrav/issues/93) |
+| Both 1D models solve their equations accurately | [Numerical convergence](convergence.md). Self-gravity to 600 Myr (including the mixed kick) passes with `n_v` = 2,401; self-gravity from 600 to 1,500 Myr [misses the limit](convergence.md#result-for-the-candidate), with 0.0026 km/s/Myr reached |
 | Both models respond correctly to a force that changes with time | Numerical, against driven oscillators in a uniform halo, in `test_forcing.py` |
 | The early table for a continuing force | **Partly reproduced**, and only with a gradual start that was [found afterwards](../results/toy-models.md#continuing-force) |
 | The mixed-kick difference is 0.074 | **Not reproduced.** The figure fits a [different quantity](../results/toy-models.md#the-mixed-kick-figure). `test_selfgravity.py` records the mismatch |
