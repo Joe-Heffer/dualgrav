@@ -20,7 +20,7 @@ from fetch_development_slice import GAIA_DR4_PIXEL, run_gaia_query, slice_pixels
 from full_height_table import write
 
 from dualgrav.kinematics import SUN_HEIGHT_PC
-from dualgrav.provenance import run_metadata
+from dualgrav.provenance import load_input, run_metadata
 from dualgrav.sample import (
     HEIGHT_RANGE_PC,
     LONGITUDE_RANGE,
@@ -148,7 +148,7 @@ def high_alpha_shares(data_dir: Path) -> dict[int, float]:
     Stars in the gap between the populations count towards the total. The two sides
     are joined.
     """
-    stars = np.load(data_dir / "first_pass_tier2.npz")
+    stars = load_input(data_dir / "first_pass_tier2.npz")
     _, z = galactic_position(
         stars["parallax_corrected_mas"], stars["l_deg"], stars["b_deg"]
     )
