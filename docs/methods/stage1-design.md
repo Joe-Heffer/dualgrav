@@ -65,6 +65,8 @@ The training script uses coarse settings. The held-out script uses `HELD_OUT_SET
 
 **What the check did not cover.** It used kicks of 5 km/s and the 12 and 25 km/s populations. The self-gravity runs here use kicks of 2 and 3 km/s. The other populations have not been checked to 1,500 Myr.
 
+**The study design.** Shortly after this decision, a revision of the study design said that self-gravity runs stop at 600 Myr. The project owner then approved changing that line to match the decision, after the result for the mixed kick was known.
+
 **The alternative** was to stop at 1,200 Myr, where the uniform and breathing kicks meet the limit. It was not chosen, because it falls short of the study design.
 
 ## Training-only results
