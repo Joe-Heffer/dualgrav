@@ -12,11 +12,16 @@ from dataclasses import asdict
 from pathlib import Path
 
 from stage1_training_design import (
+    DECISION_REPORTS,
     RunSettings,
-    decision_scores,
+    decision_reports,
+    envelope_scores,
     extract_records,
+    gain_scores,
+    model8_scores,
+    population_scores,
     run_configs,
-    without_late_self_gravity,
+    window_envelope_scores,
 )
 
 from dualgrav.calibration import build_stage1_1d_design, filter_runs_by_split
@@ -29,12 +34,14 @@ ROOT = Path(__file__).resolve().parents[1]
 
 # Settings from docs/methods/convergence.md, for the Jeans estimators only. The fixed
 # potential meets the limit on numerical error. Self-gravity misses it from 1,200 Myr,
-# and is run under the conditions in docs/methods/stage1-design.md.
+# and is run under the conditions in docs/methods/stage1-design.md, which also has the
+# check of window_n_v.
 HELD_OUT_SETTINGS = RunSettings(
     fixed=Grid(t_max=1500.0, t_output=20.0),
     forced=Grid(t_max=1500.0, t_output=20.0),
     self_gravity=Grid(dt=0.25, dz=1.0, n_v=9601, t_max=1500.0, t_output=20.0),
     n_particles=1_600_000,
+    window_n_v=601,
     table_spacing_pc=2.5,
 )
 
@@ -59,18 +66,19 @@ def main() -> None:
     training = json.loads(args.training_json.read_text(encoding="utf-8"))
     coefficients = {
         name: {pair: float(row["coefficient"]) for pair, row in training[name].items()}
-        for name in ("decision", "decision_without_late_self_gravity")
+        for name in DECISION_REPORTS
     }
     specs = filter_runs_by_split(
         build_stage1_1d_design(), "held_out", allow_held_out=True
     )
     records, _ = extract_records(specs, run_configs(specs, HELD_OUT_SETTINGS))
     payload = {
-        "decision": decision_scores(records, coefficients["decision"]),
-        "decision_without_late_self_gravity": decision_scores(
-            without_late_self_gravity(records),
-            coefficients["decision_without_late_self_gravity"],
-        ),
+        **decision_reports(records, coefficients),
+        "population_errors": population_scores(records),
+        "gain_over_model8": gain_scores(records, training["gain_over_model8"]),
+        "model8_comparison": model8_scores(records),
+        "envelope": envelope_scores(records),
+        "window_envelope": window_envelope_scores(records),
         "records": records,
         "coefficients_from": training["provenance"],
         "provenance": run_metadata(
@@ -81,7 +89,7 @@ def main() -> None:
     args.output_dir.mkdir(parents=True, exist_ok=True)
     out_path = args.output_dir / "stage1_held_out.json"
     out_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
-    for name in ("decision", "decision_without_late_self_gravity"):
+    for name in (*DECISION_REPORTS, "model8_comparison", "gain_over_model8"):
         print(name, json.dumps(payload[name], indent=2))
     print(f"Wrote {out_path}")
 

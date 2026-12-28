@@ -70,14 +70,16 @@ The primary pair is **16 and 21 km/s**. The [design page](../methods/stage1-desi
 
 **Continue to flows if**, on held-out 1D runs, either of these holds for the primary pair:
 
-* Subtracting the population difference, scaled by one factor fitted on training runs, cuts the RMS error of model 9 by at least 20%
-* The difference, flagged above 5%, detects at least 80% of cases where the error in model 9 exceeds 10%. False alarms are at most 5% in steady discs with 35,000 stars, and at most 10% among disturbed cases where the error is 10% or less
+* Subtracting the population difference, scaled by one factor fitted on training runs, cuts the RMS error of model 9 by at least 20%. Both are measured in a window of ±200 pc, as for real stars
+* The difference, flagged above $\max(5\%, 3\sigma_\text{noise})$, detects at least 80% of cases where the error in model 9 exceeds 10%, both at a single height. False alarms are capped separately: at most 5% in steady discs with 35,000 stars, and at most 10% among disturbed cases where the error is 10% or less
 
-Model 9 is the 19 km/s population. Disturbed cases are those at 100 Myr or later with a breathing gradient of at most 8 km/s/kpc. Report the other pairs, and every breathing bin, beside the primary result.
+Here $\sigma_\text{noise}$ is the fractional standard error of the difference from sampling 35,000 stars at each height, counting both populations and both sides of the plane. The differences and errors that are scored have no noise. Report beside them the error reduction with that noise included, and at a single height. The [design page](../methods/stage1-design.md#noise-in-the-difference) gives its size.
+
+Models 3 and 9 are the 19 km/s population at 400 pc and the 21 km/s one at 800 pc, which stand for low-α red clump stars. Disturbed cases are those at 100 Myr or later with a breathing gradient of at most 8 km/s/kpc. Beside the primary result, report the other pairs, every breathing bin, and the [error missed](comparisons.md#measures-of-success) when populations agree.
 
 The detection test is inconclusive with fewer than 30 cases above 10%, or if they come from fewer than 5 separate disturbances. Apply this overall and at each breathing strength. Where it is inconclusive, report the largest error that breathing of that size allows.
 
-**Keep two populations only if** they also beat model 8 on held-out 3D runs, by at least 0.05 in ROC AUC, or 10 percentage points in detection rate at a false-alarm rate of 5%, with the same total number of stars. If model 8 does as well and meets either threshold, continue with the single-population test and rewrite the research question around it. Stages 3 and 5 then use model 8 as the main test, with its own thresholds from null tests 1 and 2, and report the population difference beside it. If the 3D runs are not finished when the real-data choices are locked, lock both tests and report both.
+**Keep two populations only if** they also beat model 8 on held-out 3D runs, by at least 0.05 in ROC AUC, or 10 percentage points in detection rate at a false-alarm rate of 5%, with the same total number of stars (H6). The [design page](../methods/stage1-design.md#comparison-with-model-8) defines the cases, the noise and the versions of model 8. Report the same comparison on held-out 1D runs as a benchmark that decides nothing, because 1D leaves out tilt and the other 3D effects that could make the populations respond differently. If model 8 does as well in 3D and meets either threshold, continue with the single-population test and rewrite the research question around it. Stages 3 and 5 then use model 8 as the main test, with its own thresholds from null tests 1 and 2, and report the population difference beside it. If the 3D runs are not finished when the real-data choices are locked, lock both tests and report both.
 
 **Otherwise do not move to normalising flows or Stage 4.** Still complete the Jeans-based real Gaia analyses in Stages 2, 3 and 5 using the Stage 1 calibration, and report how much error a tracer comparison can miss alongside the Gaia results or upper limits.
 
@@ -135,7 +137,7 @@ Do this before any 3D work.
 
 ## Stage 4: realistic simulated galaxies
 
-* First, check each proposed constraint for model 5. Add a known false acceleration by changing $\partial f_k/\partial t$ by $-b\,\partial f_k/\partial v$ in every population, and measure how much of it the fit absorbs. Set the largest acceptable share before running, and reject constraints that exceed it
+* First, screen the adopted **C3b** basis for model 5 ([H3 disturbance classes](../methods/h3-disturbance-class.md#stage-4-protocol)). Add known false accelerations (halo density, disc surface density and scale height) by changing $\partial f_k/\partial t$ by $-b\,\partial f_k/\partial v$ in every population, and measure the absorption fraction $A(b; G)$ under the exact inference weighting. Reject any basis size or training bank that absorbs more than 50% of any linear combination of them, with all populations combined
 * Test model 5 on disturbances outside its named class, and report how the error changes
 * Add dust, crowding, distance errors and selection to disturbed simulated galaxies
 * Run null test 3

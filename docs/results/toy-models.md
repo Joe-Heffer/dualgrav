@@ -60,7 +60,7 @@ RMS values at 400 pc north of the plane, 100 to 300 Myr after the kick. The last
 * **The $\langle v^2\rangle$ form behaves differently.** It shows a difference after a uniform kick, because the disc’s own motion adds to $\langle v^2\rangle$. That term is an effect of the method.
 * **The breathing kick gives a clear difference.** Its size is close to the cold error and well above the hot error, so it is not a direct measure of either.
 
-With no kick, every value is below 0.001. After a uniform or breathing kick, finer settings change the errors by less than 0.002 up to 300 Myr. The mixed kick was not checked. See [numerical convergence](../methods/convergence.md#results).
+With no kick, every value is below 0.001. After a uniform, breathing or mixed kick, finer settings change the errors by less than 0.002 up to 300 Myr (and up to 600 Myr with `n_v` = 2,401). See [numerical convergence](../methods/convergence.md#proposed-settings-for-300-to-600-myr).
 
 *Run at commit `2a261f4` with the default settings of `scripts/self_gravity_table.py`: 400,000 particles per population, and no random numbers. The script also writes the south side, the 0 to 100 Myr window and the full parameters.*
 
@@ -327,7 +327,7 @@ This covers one disc, one kick strength and a halo of uniform density. It does n
 
 ## Not done yet
 
-* No estimate from real stars can be trusted yet. A [first pass](first-pass.md) has been run, without allowing for missing stars.
-* The population difference has not been tested as a predictor of the error on held-out runs. The [study design](../study/stages.md#stage-1-decision) sets the thresholds for that test.
+* No estimate from real stars can be trusted yet. A [first pass](first-pass.md) and audits of [counts](count-audit.md) and [errors and selection](errors-and-selection.md) have been run in the development slice only.
+* The population difference has not yet been tested on held-out runs. The runs are listed in the [Stage 1 design](../methods/stage1-design.md), and the [study design](../study/stages.md#stage-1-decision) sets the thresholds.
 
-[Early checks](early-checks.md) reports further results, such as which population is best. This package does not yet reproduce all of them.
+[Early checks](early-checks.md) records the pre-package results and which ones are now reproduced by the package.

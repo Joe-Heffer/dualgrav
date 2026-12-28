@@ -216,6 +216,78 @@ class UpperEnvelopeRow:
     max_error: float
 
 
+@dataclass(frozen=True)
+class NoisyEnvelopeRow:
+    """Distribution of ``|e|`` when a noisy difference is within ``cap``.
+
+    ``agreeing_fraction`` is the expected share of cases that agree. An error is
+    ``None`` when no case agrees, or none is likely enough to for the largest.
+    """
+
+    cap: float
+    agreeing_fraction: float
+    p90_error: float | None
+    p95_error: float | None
+    max_error: float | None
+
+
+def noisy_upper_envelope(
+    difference: ArrayLike,
+    noise: ArrayLike,
+    abs_true_error: ArrayLike,
+    caps: Sequence[float],
+    min_probability: float = 0.01,
+) -> list[NoisyEnvelopeRow]:
+    """Summarise missed errors when a difference measured with noise is small.
+
+    Each case is weighted by the probability that its signed ``difference`` plus
+    Gaussian ``noise`` lies within ``±cap``. No random numbers are drawn. A
+    percentile is the smallest error with at least that share of the weight at or
+    below it. The largest error is over cases that agree with a probability of at
+    least ``min_probability``, because noise gives every case some chance.
+
+    Args:
+        difference: Signed fractional difference of each case, without noise.
+        noise: Standard error of each difference. Zero gives a sharp cut.
+        abs_true_error: Size of the true error of each case, without noise.
+        caps: Largest differences that count as agreement.
+        min_probability: Smallest chance of agreeing that counts for the maximum.
+    """
+    d = np.asarray(difference, dtype=float).ravel()
+    s = np.asarray(noise, dtype=float).ravel()
+    err = np.asarray(abs_true_error, dtype=float).ravel()
+    if d.size == 0 or d.shape != s.shape or d.shape != err.shape:
+        raise ValueError("inputs must be non-empty and have the same shape.")
+    if np.any(s < 0.0) or np.any(err < 0.0):
+        raise ValueError("noise and abs_true_error must be non-negative.")
+    order = np.argsort(err)
+    d, s, err = d[order], s[order], err[order]
+    rows: list[NoisyEnvelopeRow] = []
+    for cap in caps:
+        weight = (np.abs(d) <= cap).astype(float)
+        noisy = s > 0.0
+        weight[noisy] = norm.cdf((cap - d[noisy]) / s[noisy]) - norm.cdf(
+            (-cap - d[noisy]) / s[noisy]
+        )
+        total = float(weight.sum())
+        if total <= 0.0:
+            rows.append(NoisyEnvelopeRow(cap, 0.0, None, None, None))
+            continue
+        share = np.cumsum(weight) / total
+        # Rounding can leave the last share just below 1, but not below 0.95.
+        likely = err[weight >= min_probability]
+        rows.append(
+            NoisyEnvelopeRow(
+                cap=cap,
+                agreeing_fraction=total / d.size,
+                p90_error=float(err[np.searchsorted(share, 0.90 - 1e-12)]),
+                p95_error=float(err[np.searchsorted(share, 0.95 - 1e-12)]),
+                max_error=float(likely.max()) if likely.size else None,
+            )
+        )
+    return rows
+
+
 def conditional_upper_envelope(
     indicator: ArrayLike,
     abs_true_error: ArrayLike,
@@ -308,7 +380,7 @@ def detection_verdict(
     n_disturbances_high: int,
     steady_false_alarm_rate: float,
 ) -> Verdict:
-    """Judge the detection criterion of the Stage 1 decision (proposed rules).
+    """Judge the detection criterion of the Stage 1 decision.
 
     The test is inconclusive with fewer than ``MIN_HIGH_CASES`` high-error
     cases, or if they come from fewer than ``MIN_HIGH_DISTURBANCES`` separate
@@ -417,22 +489,116 @@ class Stage1RunSpec:
     seed: int
 
 
-# Proposed Stage 1 decision rules, awaiting sign-off (#89, #122). See
-# docs/methods/stage1-design.md for what had been seen when each was drafted.
-MODEL9_SIGMA_KMS = 19.0
+# Stage 1 decision rules (#89, #122), from docs/study/stages.md. The reasons, and
+# what had been seen when each was set, are in docs/methods/stage1-design.md.
+# The best single population at each height in pc, for models 3 and 9. Both stand for
+# the low-alpha red clump stars, which are hotter further from the plane.
+BASELINE_SIGMAS_KMS: dict[float, float] = {400.0: 19.0, 800.0: 21.0}
+# Always reported beside model 9, from docs/study/comparisons.md.
+REFERENCE_SIGMA_KMS = 25.0
 # The measured split of the low-alpha red clump stars at 400 pc. Reasons are in
 # docs/methods/stage1-design.md.
 PRIMARY_PAIR_KMS: tuple[float, float] = (16.0, 21.0)
 FLAG_THRESHOLD = 0.05
+FLAG_NOISE_SIGMA = 3.0
 ERROR_CUTOFF = 0.10
 MIN_ERROR_REDUCTION = 0.20
 MIN_DETECTION_RATE = 0.80
 MAX_STEADY_FALSE_ALARMS = 0.05
 MAX_DISTURBED_FALSE_ALARMS = 0.10
+MODEL8_MIN_AUC_GAIN = 0.05
+MODEL8_MIN_DETECTION_GAIN = 0.10
+MODEL8_FIXED_FPR = 0.05
 MIN_HIGH_CASES = 30
 MIN_HIGH_DISTURBANCES = 5
 MAX_MILKY_WAY_GRADIENT = 8.0
 DECISION_STARS = 35_000
+
+
+def flag_threshold(sigma_noise: float) -> float:
+    """Return the flagging threshold for a population difference.
+
+    It is ``max(FLAG_THRESHOLD, FLAG_NOISE_SIGMA * sigma_noise)`` at every sample
+    size, so noise alone flags at most 0.3% of steady discs.
+
+    Args:
+        sigma_noise: Standard error of the fractional difference, from sampling
+            noise.
+    """
+    if not (math.isfinite(sigma_noise) and sigma_noise >= 0.0):
+        raise ValueError("sigma_noise must be finite and non-negative.")
+    return max(FLAG_THRESHOLD, FLAG_NOISE_SIGMA * sigma_noise)
+
+
+@dataclass(frozen=True)
+class NoisyScore:
+    """How well a noisy signal separates high-error cases from accurate ones."""
+
+    auc: float
+    detection_rate: float
+
+
+def noisy_score(
+    signal: ArrayLike,
+    noise: ArrayLike,
+    positive: ArrayLike,
+    false_alarm_rate: float = MODEL8_FIXED_FPR,
+    n_thresholds: int = 4001,
+) -> NoisyScore:
+    """Score the size of a signal, averaged over Gaussian noise in it.
+
+    A case is flagged when ``|signal + noise|`` exceeds a threshold. The chance of
+    that is known exactly, so no random numbers are drawn.
+
+    Args:
+        signal: Noise-free signed signal of each case.
+        noise: Standard error of each signal. Must be positive.
+        positive: True for the cases that should be flagged.
+        false_alarm_rate: Rate among the other cases at which to read off the
+            detection rate.
+        n_thresholds: Number of thresholds on the ROC curve.
+    """
+    size = np.abs(np.asarray(signal, dtype=float).ravel())
+    error = np.asarray(noise, dtype=float).ravel()
+    pos = np.asarray(positive, dtype=bool).ravel()
+    if size.shape != error.shape or size.shape != pos.shape:
+        raise ValueError("signal, noise and positive must have the same shape.")
+    if not np.any(pos) or np.all(pos):
+        raise ValueError("Both positive and negative classes must be non-empty.")
+    if not np.all(np.isfinite(size)) or not np.all(np.isfinite(error) & (error > 0)):
+        raise ValueError("signal must be finite, and noise finite and positive.")
+    if not 0.0 < false_alarm_rate < 1.0:
+        raise ValueError("false_alarm_rate must lie strictly between 0 and 1.")
+    # From high to low, so that both rates rise along the curve.
+    thresholds = np.linspace(float(np.max(size + 8.0 * error)), 0.0, n_thresholds)
+    tpr, fpr = np.empty(n_thresholds), np.empty(n_thresholds)
+    for i, threshold in enumerate(thresholds):
+        flagged = norm.sf((threshold - size) / error) + norm.sf(
+            (threshold + size) / error
+        )
+        tpr[i], fpr[i] = flagged[pos].mean(), flagged[~pos].mean()
+    return NoisyScore(
+        auc=float(np.trapezoid(tpr, fpr)),
+        detection_rate=float(np.interp(false_alarm_rate, fpr, tpr)),
+    )
+
+
+def beats_model8(two: NoisyScore, model8: Sequence[NoisyScore]) -> bool:
+    """Say whether two populations beat every version of model 8 by the margin.
+
+    Each measure is compared with the best model 8 version on that measure. Either
+    margin is enough. This is the gate on held-out 3D runs. In 1D it is a benchmark.
+    """
+    if not model8:
+        raise ValueError("model8 must be non-empty.")
+    # The allowance is for rounding in the subtraction only.
+    auc_gain = two.auc - max(score.auc for score in model8)
+    detection_gain = two.detection_rate - max(s.detection_rate for s in model8)
+    return (
+        auc_gain >= MODEL8_MIN_AUC_GAIN - 1e-12
+        or detection_gain >= MODEL8_MIN_DETECTION_GAIN - 1e-12
+    )
+
 
 STAGE1_PAIRS: tuple[tuple[float, float], ...] = (
     (12.0, 25.0),
@@ -503,8 +669,8 @@ def build_stage1_1d_design() -> list[Stage1RunSpec]:
             if split == "train"
             else {
                 "uniform": (1.5, 3.5, 5.0),
-                "breathing": (1.0, 2.5, 4.0, 7.0, 9.0),
-                "mixed": (1.5, 3.0, 5.0, 7.0, 9.0),
+                "breathing": (1.0, 2.5, 4.0, 5.5, 6.5, 7.0, 7.5, 8.5, 9.0, 9.5),
+                "mixed": (1.5, 3.0, 5.0, 7.0, 8.5, 9.0, 9.5),
             }
         )
         periods = (150.0, 300.0, 600.0) if split == "train" else (100.0, 200.0, 450.0)

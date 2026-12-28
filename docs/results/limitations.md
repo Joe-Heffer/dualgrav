@@ -12,6 +12,12 @@ Nothing here yet supports a claim about the Milky Way’s gravity. A [first pass
 * **They have no selection effects or measurement errors.** Only the mock samples have sampling noise. They use the fixed potential, without self-gravity.
 * **The kicks are idealised.** Their size and shape are not fitted to the Milky Way.
 
+## Calibration and checks
+
+* **The calibration uses training runs only.** The held-out runs [have not been made](../methods/stage1-design.md#what-is-settled-and-what-is-left).
+* **No specialist has reviewed the proofs.** The Lean proofs and algebra checks pass, but still need review against the written claims ([#96](https://github.com/Joe-Heffer/dualgrav/issues/96), [#139](https://github.com/Joe-Heffer/dualgrav/issues/139)).
+* **Pulsars cannot yet detect a shared error of 5 to 10%.** The [present limit](../methods/pulsar-detectability.md) is about 35 to 38%.
+
 ## The sample of real stars
 
 * **There are too few high-α stars** in every height window, by a factor of 8 to 12.
@@ -19,9 +25,7 @@ Nothing here yet supports a claim about the Milky Way’s gravity. A [first pass
 * **The counts are not corrected** for stars missed by the catalogues, or for dust. [Cantat-Gaudin et al. (2023)](https://arxiv.org/abs/2208.09335) model how complete Gaia DR3 is, but this project does not use their model yet.
 * **Some stars will be in the wrong population.** APOGEE puts [1.5% of low-α and 4.7% of high-α stars](errors-and-selection.md#stars-in-the-wrong-population) in the other one. This is a best case.
 * **Splitting by chemistry does not remove selection effects.** The same error in selection has a larger effect on the hotter population.
-
 * **The first estimates are noisy, and one has the wrong sign.** The [first pass](first-pass.md#what-is-not-yet-trusted) lists what is not yet trusted.
-
 * **Tilt and different mean radii are left out.** Between the populations, each [can shift the difference](first-pass.md#effects-left-out) by several per cent of the pull. That is as large as the signal sought.
 
 ## Reading a comparison

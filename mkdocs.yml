@@ -42,24 +42,28 @@ nav:
       - False signals and null tests: study/false-signals.md
       - Data and populations: study/data.md
   - Methods:
-      - Toy models: methods/toy-models.md
-      - Estimators and error measures: methods/estimators.md
-      - Error formulae: methods/error-formulae.md
-      - The velocity test: methods/velocity-test.md
-      - The sample of real stars: methods/sample.md
-      - First-pass estimate: methods/first-pass-jeans.md
-      - Errors and selection: methods/errors-and-selection.md
-      - Dust and selection packages: methods/dust-and-selection.md
-      - Full-height fit: methods/full-height-fit.md
-      - Flexible full-height fit: methods/flexible-fit.md
-      - Numerical convergence: methods/convergence.md
-      - Uniqueness proofs: methods/uniqueness.md
-      - H3 disturbance classes: methods/h3-disturbance-class.md
-      - Rigid motion proof: methods/rigid-motion.md
-      - Pulsar detectability: methods/pulsar-detectability.md
-      - Stage 1 design: methods/stage1-design.md
-      - Formal verification choice: methods/formal-verification.md
-      - Claims and checks: methods/claims.md
+      - Models and estimators:
+          - Toy models: methods/toy-models.md
+          - Estimators and error measures: methods/estimators.md
+          - Error formulae: methods/error-formulae.md
+          - The velocity test: methods/velocity-test.md
+          - Full-height fit: methods/full-height-fit.md
+          - Flexible full-height fit: methods/flexible-fit.md
+          - Numerical convergence: methods/convergence.md
+      - Theory and verification:
+          - Uniqueness proofs: methods/uniqueness.md
+          - Rigid motion proof: methods/rigid-motion.md
+          - H3 disturbance classes: methods/h3-disturbance-class.md
+          - Formal verification choice: methods/formal-verification.md
+          - Claims and checks: methods/claims.md
+      - Stage 1 and external benchmarks:
+          - Stage 1 design: methods/stage1-design.md
+          - Pulsar detectability: methods/pulsar-detectability.md
+      - Real stars and systematics:
+          - The sample of real stars: methods/sample.md
+          - First-pass estimate: methods/first-pass-jeans.md
+          - Errors and selection: methods/errors-and-selection.md
+          - Dust and selection packages: methods/dust-and-selection.md
   - Results:
       - Toy models: results/toy-models.md
       - Early checks: results/early-checks.md
