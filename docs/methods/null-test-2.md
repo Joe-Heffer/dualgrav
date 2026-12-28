@@ -4,7 +4,7 @@
 
 !!! warning "Provisional. The thresholds are not locked"
 
-    The project owner agreed the rule and the inputs on 28 December 2026, before any false difference had been seen. Two inputs are still planning values, so the run is provisional. No survey data were used or downloaded.
+    The project owner agreed the rule and the inputs on 28 December 2026, before any false difference had been seen. Two inputs are still planning values, so the [results](../results/null-test-2.md) are provisional. No survey data were used or downloaded.
 
 ## The mock
 
@@ -111,4 +111,4 @@ The default is 200 repeats, each with 400,000 stars in each population. Scaling 
 
 ## What had been seen
 
-All the pages that the table links to had been read, including the first-pass estimates and the [parallax smearing](../results/first-pass.md#what-is-not-yet-trusted) figures. The choices on this page were written before any run of `scripts/null_test_2.py`. The unit tests had been run, and report only whether each check passed. A pilot of 8 repeats with seed 999 was then run at the commit that added this page. Only its run time and standard errors were looked at, and no false difference. The rule and inputs were then revised from the literature, with no false difference seen: $B$ became a sum, understated parallax errors were added, and the zero point, velocity errors and binaries were changed. The earlier version is in commit `e0d2f1c`. The shares in the [table of labels](#wrong-labels) were calculated to check an input.
+All the pages that the table links to had been read, including the first-pass estimates and the [parallax smearing](../results/first-pass.md#what-is-not-yet-trusted) figures. The choices on this page were written before any run of `scripts/null_test_2.py`. The unit tests had been run, and report only whether each check passed. A pilot of 8 repeats with seed 999 was then run at the commit that added this page. Only its run time and standard errors were looked at, and no false difference. The rule and inputs were then revised from the literature, with no false difference seen: $B$ became a sum, understated parallax errors were added, and the zero point, velocity errors and binaries were changed. The earlier version is in commit `e0d2f1c`. **The provisional results have now been seen.** Any later change to the rule or inputs must say so. The shares in the [table of labels](#wrong-labels) were calculated to check an input.
