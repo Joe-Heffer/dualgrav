@@ -211,8 +211,12 @@ def test_energies_at_shares_match_the_exact_answer_in_a_thin_sheet():
     np.testing.assert_allclose(energies, speed**2 / 2, rtol=1e-3)
     with pytest.raises(ValueError, match="shares"):
         energies_at_shares(25.0, THIN_SHEET, [0.0, 0.5])
+    with pytest.raises(ValueError, match="shares"):
+        energies_at_shares(25.0, THIN_SHEET, [np.nan])
     with pytest.raises(ValueError, match="sigma_kms"):
         energies_at_shares(0.0, THIN_SHEET, [0.5])
+    with pytest.raises(ValueError, match="n_grid"):
+        energies_at_shares(25.0, THIN_SHEET, [0.5], n_grid=0)
 
 
 @pytest.mark.parametrize("arms", [1, 2])
@@ -235,5 +239,9 @@ def test_winding_age_is_the_time_since_a_disturbance_in_step(arms):
 def test_winding_age_rejects_bad_input():
     with pytest.raises(ValueError, match="arms"):
         winding_age(np.ones((5, 4)), np.linspace(1, 2, 5), 2)
+    with pytest.raises(ValueError, match="arms"):
+        winding_age(np.ones(8), np.linspace(1, 2, 5), 1)
     with pytest.raises(ValueError, match="omega"):
         winding_age(np.ones((5, 8)), np.linspace(1, 2, 4), 2)
+    with pytest.raises(ValueError, match="vary"):
+        winding_age(np.ones((5, 8)), np.ones(5), 1)

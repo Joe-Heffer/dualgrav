@@ -45,7 +45,7 @@ def test_a_thinned_velocity_grid_gives_the_same_errors_as_a_run_on_it():
 @pytest.mark.parametrize("kick", ["uniform", "breathing"])
 def test_the_age_is_the_true_time_when_gravity_is_frozen(kick):
     """Nothing holds the stars in step, so winding starts at the kick."""
-    still = late.frozen(history(n_steps=600))
+    still = late.frozen_history(late.Settings(dt=1.0, spacing=10.0), n_steps=600)
     for (name, energies_of, _), (age, residual) in late.ages(
         kick, still, 200.0
     ).items():

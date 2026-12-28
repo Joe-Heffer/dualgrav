@@ -158,10 +158,18 @@ def make_history(kick: str, settings: Settings) -> GravityHistory:
     )
 
 
-def frozen(history: GravityHistory) -> GravityHistory:
-    """Hold the disc's gravity at its steady state from before the kick."""
-    steady = SelfGravitatingDisc().equilibrium(history.table).disc
-    return replace(history, disc=np.broadcast_to(steady, history.disc.shape))
+def frozen_history(settings: Settings, n_steps: int | None = None) -> GravityHistory:
+    """Return a history with the disc's gravity held at its steady state."""
+    disc = SelfGravitatingDisc()
+    table = settings.table
+    steps = round(T_MAX / settings.dt) if n_steps is None else n_steps
+    steady = disc.equilibrium(table).disc
+    return GravityHistory(
+        table,
+        np.broadcast_to(steady, (steps + 1, table.n_z)),
+        settings.dt,
+        disc.halo_density,
+    )
 
 
 def follow(
@@ -393,16 +401,16 @@ def benchmark(settings: Settings) -> dict:
 def run_proposed(output_dir: Path, workers: int) -> dict:
     """Check the candidate against a run twice as fine, and time it."""
     reference = CANDIDATE.finer()
+    runs = run_cases({CANDIDATE, reference}, workers)
+    rows = change_rows({}, CANDIDATE, reference, runs)
+    write_csv(output_dir / "self_gravity_late_proposed.csv", rows)
+    write_csv(
+        output_dir / "self_gravity_late_proposed_summary.csv",
+        summary_rows({}, rows),
+    )
     with ProcessPoolExecutor(1) as pool:
-        timing = pool.submit(benchmark, CANDIDATE)
-        runs = run_cases({CANDIDATE, reference}, workers)
-        rows = change_rows({}, CANDIDATE, reference, runs)
-        write_csv(output_dir / "self_gravity_late_proposed.csv", rows)
-        write_csv(
-            output_dir / "self_gravity_late_proposed_summary.csv",
-            summary_rows({}, rows),
-        )
-        return {"candidate": asdict(CANDIDATE), "timing": timing.result()}
+        timing = pool.submit(benchmark, CANDIDATE).result()
+    return {"candidate": asdict(CANDIDATE), "timing": timing}
 
 
 def ages(
@@ -452,10 +460,11 @@ def start_of_mixing(
     """Fit a straight line to the age, and find when it was zero."""
     inside = (times >= FIT_WINDOW[0]) & (times <= FIT_WINDOW[1])
     good = inside & (residual < RESIDUAL_LIMIT)
+    largest = round(float(residual[inside].max()), 3) if inside.any() else np.nan
     row: dict[str, float | int] = {
         "times_used": int(good.sum()),
         "times_in_window": int(inside.sum()),
-        "largest_residual_rad": round(float(residual[inside].max()), 3),
+        "largest_residual_rad": largest,
     }
     if good.sum() < 3:
         return row | {"rate": np.nan, "start_myr": np.nan, "scatter_myr": np.nan}
@@ -473,9 +482,10 @@ def mixing_case(
     kick: str, gravity: str, label: str, settings: Settings
 ) -> tuple[list[dict], list[dict], list[dict]]:
     """Measure winding ages, starts of mixing and decay times in one run."""
-    history = make_history(kick, settings)
     if gravity == "frozen":
-        history = frozen(history)
+        history = frozen_history(settings)
+    else:
+        history = make_history(kick, settings)
     case = {"kick": kick, "gravity": gravity, "settings": label}
     series, starts, decays = [], [], []
     for (name, energies_of, arms), (age, residual) in ages(kick, history).items():

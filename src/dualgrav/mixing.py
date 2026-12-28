@@ -202,7 +202,9 @@ def energies_at_shares(
     wanted = np.asarray(shares, dtype=float)
     if sigma_kms <= 0:
         raise ValueError("sigma_kms must be positive")
-    if np.any((wanted <= 0) | (wanted >= 1)):
+    if n_grid < 1:
+        raise ValueError("n_grid must be positive")
+    if np.any(~((wanted > 0) & (wanted < 1))):
         raise ValueError("shares must be between 0 and 1")
     reach = 8.0
     _, weight = _population_frequencies(sigma_kms, potential, n_grid, reach)
@@ -232,15 +234,18 @@ def winding_age(
         The age in Myr, and the RMS distance of the phase from a straight line in
         radians. A large distance means that the age is not well defined.
     """
-    if arms < 1 or f.shape[-1] <= 2 * arms:
+    if arms < 1 or f.ndim < 2 or f.shape[-1] <= 2 * arms:
         raise ValueError("arms must be positive, with over two phases for each")
-    if f.shape[-2] != omega.size or omega.size < 3:
+    if omega.ndim != 1 or f.shape[-2] != omega.size or omega.size < 3:
         raise ValueError("omega must match the energy axis of f, with at least three")
+    offset = omega - omega.mean()
+    variance = float(offset @ offset)
+    if variance == 0.0:
+        raise ValueError("omega must vary across energies")
     wave = np.fft.fft(f, axis=-1)[..., arms]
     phase = np.unwrap(np.angle(wave), axis=-1) / arms
-    offset = omega - omega.mean()
     centred = phase - phase.mean(axis=-1, keepdims=True)
-    slope = centred @ offset / (offset @ offset)
+    slope = centred @ offset / variance
     residual = arms * (centred - slope[..., None] * offset)
     return np.asarray(-slope), np.sqrt(np.mean(residual**2, axis=-1))
 
