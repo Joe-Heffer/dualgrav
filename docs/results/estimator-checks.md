@@ -54,7 +54,7 @@ The table gives the share of the hot population’s two-sided error that each pr
 | Breathing | 400 | Hot signal | 0.12 | 0.00 | 0.03 | 0.10 |
 | Breathing | 400 | Combined signal | 0.02 | 0.00 | 0.01 | 0.02 |
 | Breathing | 400 | Cold minus hot difference | 0.03 | 0.00 | 0.01 | 0.02 |
-| Mixed | 400 | Cold signal | 0.35 | −0.28 | 0.18 | 0.33 |
+| Mixed | 400 | Cold signal | 0.35 | −0.28 | 0.18 | 0.32 |
 | Mixed | 400 | Hot signal | 0.11 | −0.08 | −0.17 | 0.04 |
 | Mixed | 400 | Combined signal | 0.03 | −0.01 | 0.00 | 0.02 |
 | Mixed | 400 | Cold minus hot difference | 0.03 | −0.01 | 0.00 | 0.02 |
@@ -63,7 +63,7 @@ The table gives the share of the hot population’s two-sided error that each pr
 | Breathing | 800 | Combined signal | 0.01 | 0.00 | 0.01 | 0.01 |
 | Breathing | 800 | Cold minus hot difference | 0.01 | 0.01 | 0.01 | 0.01 |
 
-Mixed kicks at 800 pc give similar values to breathing ones without noise. With the steady value left in, as first planned, the combined signal and the difference recover at most 0.04.
+Mixed kicks at 800 pc give similar values to breathing ones without noise. With the steady value left in, as first planned, the combined signal and the difference recover at most 0.05.
 
 * **The size of the signal is a poor guide.** At 400 pc after the breathing kick, the cold and hot signals have the same RMS size, 0.05, while the error to predict is 0.028. They differ in how well they follow the error
 * **The cold signal is not a pure one-population test here.** It uses cold stars to predict the error of hot stars
@@ -77,7 +77,7 @@ What the trial does not show:
 * Star numbers are matched, but real samples have far more low-α than high-α stars
 * These figures have now been seen. They should not be used to set the Stage 1 [margin over model 8](https://github.com/Joe-Heffer/dualgrav/issues/89) without saying so
 
-*Run at commit `bf308dd` with the default settings of `scripts/velocity_test_table.py` and random seed 1. The definitions and pass marks were fixed at commit `cd368ad`, before the first run.*
+*Run at commit `fa2820a` with the default settings of `scripts/velocity_test_table.py` and random seed 1. The definitions and pass marks were fixed at commit `cd368ad`, before the first run.*
 
 ## Weights in Deep Potential’s loss
 
@@ -142,7 +142,7 @@ The original script probably used 4 Myr. It was not found, so this is a guess. T
 
 `difference_correlation` gives the correlation of the population difference with the cold error, beside the value that unrelated errors of the same sizes would give. The two agree to within 0.09 in all 18 cases, and are between 0.74 and 1.00. **The correlation is therefore not evidence that the comparison works.**
 
-*Run at commit `bf308dd` with the default settings of `scripts/diagnostic_checks.py`. No random numbers.*
+*Run at commit `fa2820a` with the default settings of `scripts/diagnostic_checks.py`. No random numbers.*
 
 ## Review of the diagnostic script
 
