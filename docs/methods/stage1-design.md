@@ -282,6 +282,8 @@ The release fixes `src/`, `scripts/`, `docs/study/` and `uv.lock`. Do not change
 2. Enable Zenodo and publish the `v0.2.0` release
 3. Run `uv run python scripts/stage1_held_out.py` once
 
+Real-data work runs in parallel and will change the frozen paths. Do the held-out run straight after the release, before merging any of that work, or run it from a checkout of the `v0.2.0` tag.
+
 ## What this does not show
 
 * These numbers come from **training-only 1D simulations** without radial motion, spiral-arm horizontal forces, dust extinction or parallax errors.
