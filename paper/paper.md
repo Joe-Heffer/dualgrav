@@ -481,19 +481,20 @@ findings follow:
   Yet the worst missed error still reaches **28.0% (cold) and 28.7% (hot)**
   from shared errors (Table 5).
 * **Decision rules on training runs.** For the primary pair, 16 and 21 km/s,
-  subtracting the scaled population difference cuts the RMS error of the 19 km/s
-  population by 6.1% in windows of $\pm 200$ pc, against a required 20%. At a
-  single height it cuts it by 27.6%, but real stars must be counted in a window.
-  The rule was moved to a window after both training scores were known. A flag at
-  three standard errors of the difference, about 12% with 35,000 stars, detects
-  29.7% of the 37 single-height errors above 10%, against a required 80%. Both
-  rules fail. Leaving out self-gravity after 1,200 Myr changes neither verdict.
-  The first rule is judged without sampling noise. With the noise of 35,000
-  stars, the same correction increases the RMS error by 32%. The held-out runs
-  will decide.
+  subtracting the scaled population difference cuts the RMS error of the best
+  single population (19 km/s at 400 pc and 21 km/s at 800 pc) by 1.0% in windows
+  of $\pm 200$ pc, against a required 20%. A flag at three standard errors of the
+  difference, about 12% with 35,000 stars, detects 24.0% of the 25 single-height
+  errors above 10%, against a required 80%. The first rule fails, and the second
+  is inconclusive because it needs 30 such errors. Leaving out self-gravity after
+  1,200 Myr changes neither verdict. Both the window and the choice at 800 pc
+  were fixed after training scores were known. At a single height, and with
+  19 km/s at both heights, the reduction was 27.6%. The first rule is judged
+  without sampling noise. With the noise of 35,000 stars, the same correction
+  increases the RMS error by 6%. The held-out runs will decide.
 * **Agreement in windows.** When windowed estimates from 35,000 stars agree
-  within 5%, the error of the 19 km/s population from disequilibrium is below
-  1.7% in 95% of cases, but reaches 23.9% in the worst. Of all cases, 78% agree
+  within 5%, the error of the best single population from disequilibrium is below
+  1.5% in 95% of cases, but reaches 24.5% in the worst. Of all cases, 78% agree
   this well, so agreement does little to pick out the good ones.
 * **Finite-sample false-positive rate and rare cases.** At $N = 2{,}500$ stars,
   a fixed 5% flagging threshold gives a 53.2% analytical steady-state
@@ -506,6 +507,8 @@ findings follow:
   illustrative tilt, linear selection and $N = 35{,}000$ sampling noise selects
   **16 to 21 km/s**, depending on the size of the selection error. The total RMS
   is $2.3\%$--$3.0\%$, against $2.4\%$--$5.9\%$ for the 25 km/s reference.
+  This is at 400 pc. With the nominal assumptions the rule gives 19 km/s there
+  and 21 km/s at 800 pc, for one side of the plane and for the average of both.
 
 : Table 5. Conditional upper envelope of true acceleration errors ($Y_{90}$, $Y_{95}$, $Y_{\max}$) on the 6,648 disturbed 1D training records when `jeans_central` populations agree within $X\%$. **Training split only; held-out runs are locked.** {#tab:stage1-env}
 

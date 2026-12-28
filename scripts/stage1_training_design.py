@@ -20,11 +20,11 @@ from numpy.typing import NDArray
 from scipy.stats import norm
 
 from dualgrav.calibration import (
+    BASELINE_SIGMAS_KMS,
     DECISION_STARS,
     ERROR_CUTOFF,
     MAX_MILKY_WAY_GRADIENT,
     MIN_ERROR_REDUCTION,
-    MODEL9_SIGMA_KMS,
     PRIMARY_PAIR_KMS,
     REFERENCE_SIGMA_KMS,
     STAGE1_HEIGHTS_PC,
@@ -159,6 +159,19 @@ def _population_errors(
     return out
 
 
+def _baseline(by_sigma: dict[float, NDArray[np.float64]]) -> NDArray[np.float64]:
+    """Join the columns of the best single population at each height.
+
+    The inputs have axes (time, height), at 400 and 800 pc.
+    """
+    return np.column_stack(
+        [
+            by_sigma[BASELINE_SIGMAS_KMS[height]][:, i]
+            for i, height in enumerate(WINDOW_CENTRES_PC)
+        ]
+    )
+
+
 def _window_errors(
     signals: WindowSignals,
     calm: WindowSignals,
@@ -184,10 +197,11 @@ def _window_errors(
         for sigma in ALL_SIGMAS_KMS
     }
     cold, hot = pair
-    nine = shifted(MODEL9_SIGMA_KMS, "jeans")
+    nine = _baseline({sigma: shifted(sigma, "jeans") for sigma in ALL_SIGMAS_KMS})
+    raw_nine = _baseline({sigma: shifted(sigma, "raw") for sigma in ALL_SIGMAS_KMS})
     out["window_err_model9"] = (nine - truth) / truth
     out["window_err_model9_smooth"] = (nine - smooth) / smooth
-    out["window_err_model9_raw"] = (shifted(MODEL9_SIGMA_KMS, "raw") - truth) / truth
+    out["window_err_model9_raw"] = (raw_nine - truth) / truth
     out["window_difference_raw"] = (shifted(cold, "raw") - shifted(hot, "raw")) / truth
     out["window_difference_smooth"] = (
         shifted(cold, "jeans") - shifted(hot, "jeans")
@@ -575,19 +589,25 @@ def extract_records(
             jeans_raw(snaps_map[hot].f, snaps_map[hot].velocities, snaps_map[hot].dz),
             STAGE1_HEIGHTS_PC,
         )
-        nine400, nine800 = _two_sided_avg(
-            jeans_central(
-                snaps_map[MODEL9_SIGMA_KMS].f,
-                snaps_map[MODEL9_SIGMA_KMS].velocities,
-                snaps_map[MODEL9_SIGMA_KMS].dz,
-            ),
-            STAGE1_HEIGHTS_PC,
-        )
-        nine = snaps_map[MODEL9_SIGMA_KMS]
-        raw_nine = np.column_stack(
-            _two_sided_avg(
-                jeans_raw(nine.f, nine.velocities, nine.dz), STAGE1_HEIGHTS_PC
-            )
+        nine400, nine800 = _baseline(
+            {
+                sigma: np.column_stack(
+                    _two_sided_avg(
+                        jeans_central(x.f, x.velocities, x.dz), STAGE1_HEIGHTS_PC
+                    )
+                )
+                for sigma, x in snaps_map.items()
+            }
+        ).T
+        raw_nine = _baseline(
+            {
+                sigma: np.column_stack(
+                    _two_sided_avg(
+                        jeans_raw(x.f, x.velocities, x.dz), STAGE1_HEIGHTS_PC
+                    )
+                )
+                for sigma, x in snaps_map.items()
+            }
         )
         population_errors = _population_errors(snaps_map, truth)
         # The field without the spiral's own force, which a steady-state
@@ -822,6 +842,50 @@ def _selection_sensitivity(
     return rows
 
 
+# Low-alpha stars outside the development slice at 800 pc, scaled by longitude.
+CHOICE_STARS: dict[float, int] = {400.0: DECISION_STARS, 800.0: 29_000}
+
+
+def population_choice(
+    errors: dict[str, dict[str, dict[str, dict[str, float | int]]]],
+) -> list[dict[str, object]]:
+    """Apply the approved selection rule at each height, for models 3 and 9.
+
+    ``errors`` is the output of ``population_scores`` for training runs. Model 3
+    uses one side of the plane, so it has half of the stars. The assumptions on
+    tilt and selection are those approved at 400 pc.
+    """
+    pot = DiscHaloPotential()
+    rows: list[dict[str, object]] = []
+    for height, stars in CHOICE_STARS.items():
+        pull = abs(float(pot.acceleration(height))) / KMS_TO_PC_PER_MYR
+        for model, side, share in (("9", "two_sided", 1), ("3", "one_sided", 2)):
+            budgets = [
+                population_error_budget(
+                    sigma_kms=sigma,
+                    disequilibrium_rms=float(
+                        errors[str(int(sigma))][str(int(height))]["all"][f"{side}_rms"]
+                    ),
+                    z_pc=height,
+                    n_stars=stars // share,
+                    selection_slope_per_10kms=0.02,
+                    tilt_fraction=0.30,
+                    true_pull_kms_myr=pull,
+                )
+                for sigma in ALL_SIGMAS_KMS
+            ]
+            rows.append(
+                {
+                    "model": model,
+                    "height_pc": height,
+                    "n_stars": stars // share,
+                    "chosen_sigma_kms": choose_baseline_population(budgets).sigma_kms,
+                    "total_rms": {str(int(b.sigma_kms)): b.total_rms for b in budgets},
+                }
+            )
+    return rows
+
+
 def _safe_auc(ind: NDArray[np.float64], mask: NDArray[np.bool_]) -> float:
     """Return ROC AUC or NaN if only one class is present."""
     if np.any(mask) and not np.all(mask):
@@ -947,17 +1011,17 @@ def window_envelope_scores(records: Records) -> dict[str, dict[str, object]]:
                         scale * np.median(_column(rows, "window_difference_error"))
                     ),
                     **{
-                        name: [
+                        population: [
                             asdict(row)
                             for row in noisy_upper_envelope(
                                 _column(rows, "window_difference"),
                                 scale * _column(rows, "window_difference_error"),
-                                np.abs(_column(rows, f"window_err_{sigma}")),
+                                np.abs(_column(rows, f"window_err_{name}")),
                                 ENVELOPE_CAPS,
                             )
                         ]
-                        for name, sigma in (
-                            ("model9", str(int(MODEL9_SIGMA_KMS))),
+                        for population, name in (
+                            ("model9", "model9"),
                             ("cold", cold),
                             ("hot", hot),
                         )
@@ -1009,7 +1073,7 @@ def population_scores(
 ) -> dict[str, dict[str, dict[str, dict[str, float | int]]]]:
     """Report the error of every single population, for models 3 and 9.
 
-    Keys are the dispersion, the height and the kind of disturbance. Model 9 is the
+    Keys are the dispersion, the height and the kind of disturbance. Model 9 is a
     ``two_sided`` error. Model 3 is the error on one side, pooled over both. Cases
     are those of the primary pair in the detection rule.
     """
@@ -1202,6 +1266,8 @@ def decision_reports(
     * ``decision_without_late_self_gravity``: without those records
     * ``single_height``: both rules at a single height
     * ``in_window``: both rules in the window
+    * ``single_19kms``: the error of the 19 km/s population at both heights, which
+      was model 9 before the choice was made at each height
     * ``reference_25kms``: the error of the 25 km/s population
     * ``raw_form``: the ⟨v²⟩ form of the Jeans estimate
     * ``average_field``: compared with the field without the spiral's own force
@@ -1214,6 +1280,7 @@ def decision_reports(
         "decision_without_late_self_gravity": Fields(),
         "single_height": Fields(*point, *point),
         "in_window": Fields(*window, *window),
+        "single_19kms": Fields(error="window_err_19", flagged_error="err_two_sided_19"),
         "reference_25kms": Fields(
             error=f"window_err_{reference}",
             flagged_error=f"err_two_sided_{reference}",
@@ -1248,6 +1315,7 @@ DECISION_REPORTS = (
     "decision_without_late_self_gravity",
     "single_height",
     "in_window",
+    "single_19kms",
     "reference_25kms",
     "raw_form",
     "average_field",
@@ -1285,7 +1353,8 @@ def run_training_design(quick: bool = False) -> dict[str, object]:
             "quick": quick,
         },
         **decision_reports(records),
-        "population_errors": population_scores(records),
+        "population_errors": (errors := population_scores(records)),
+        "population_choice": population_choice(errors),
         "gain_over_model8": gain_scores(records),
         "model8_comparison": model8_scores(records),
         "envelope": envelope_scores(records),

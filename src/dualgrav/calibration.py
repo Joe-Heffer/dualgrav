@@ -491,7 +491,9 @@ class Stage1RunSpec:
 
 # Stage 1 decision rules (#89, #122), from docs/study/stages.md. The reasons, and
 # what had been seen when each was set, are in docs/methods/stage1-design.md.
-MODEL9_SIGMA_KMS = 19.0
+# The best single population at each height in pc, for models 3 and 9. Both stand for
+# the low-alpha red clump stars, which are hotter further from the plane.
+BASELINE_SIGMAS_KMS: dict[float, float] = {400.0: 19.0, 800.0: 21.0}
 # Always reported beside model 9, from docs/study/comparisons.md.
 REFERENCE_SIGMA_KMS = 25.0
 # The measured split of the low-alpha red clump stars at 400 pc. Reasons are in

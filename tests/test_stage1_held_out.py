@@ -26,6 +26,7 @@ from stage1_training_design import (
     extract_records,
     gain_scores,
     model8_scores,
+    population_choice,
     population_scores,
     run_configs,
     window_envelope_scores,
@@ -158,6 +159,11 @@ def test_window_errors_take_away_the_calm_offset():
     }
     signals = dict.fromkeys(calm, truth + 0.3)
     signals["16/jeans"] = signals["16/jeans"] + 0.1 * truth
+    # Model 9 is 21 km/s at 800 pc only, so this must show there and not at 400 pc.
+    hotter = signals | {"21/jeans": signals["21/jeans"] + 0.2 * truth}
+    out = _window_errors(hotter, calm, truth, calm_truth, truth, (16.0, 37.0))
+    assert out["window_err_model9"][:, 0] == pytest.approx(0.0, abs=1e-12)
+    assert out["window_err_model9"][:, 1] == pytest.approx(0.2)
     out = _window_errors(signals, calm, truth, calm_truth, truth / 2, (16.0, 21.0))
     assert out["window_err_model9"] == pytest.approx(0.0, abs=1e-12)
     assert out["window_err_model9_raw"] == pytest.approx(0.0, abs=1e-12)
@@ -295,11 +301,39 @@ def test_reports_of_known_errors():
     clean = envelope["no_noise"]
     assert isinstance(clean, dict)
     assert set(clean) == {"all", "uniform", "breathing", "400", "800"}
-    # Within 10%, only the uniform case agrees. Its error at 19 km/s
-    # is an eighth of 10%.
+    # Within 10%, only the uniform case agrees. Its windowed error is 2.5%.
     within = {row["cap"]: row for row in clean["400"]["model9"]}
     assert within[0.10]["agreeing_fraction"] == pytest.approx(0.5)
-    assert within[0.10]["max_error"] == pytest.approx(0.0125)
+    assert within[0.10]["max_error"] == pytest.approx(0.025)
+
+
+def test_population_choice_balances_the_errors():
+    def errors(cold: float) -> dict[str, dict[str, dict[str, dict[str, float | int]]]]:
+        """Return errors that fall as the dispersion rises."""
+        return {
+            str(int(s)): {
+                h: {
+                    "all": {
+                        "two_sided_rms": cold * 12 / s,
+                        "one_sided_rms": 2 * cold * 12 / s,
+                    }
+                }
+                for h in ("400", "800")
+            }
+            for s in ALL_SIGMAS_KMS
+        }
+
+    # With no disequilibrium the coldest population is best, because every other
+    # error grows with the dispersion. With a huge one the hottest is best.
+    assert {r["chosen_sigma_kms"] for r in population_choice(errors(0.0))} == {12.0}
+    assert {r["chosen_sigma_kms"] for r in population_choice(errors(9.0))} == {37.0}
+    rows = population_choice(errors(0.0))
+    assert [(r["model"], r["height_pc"], r["n_stars"]) for r in rows] == [
+        ("9", 400.0, 35_000),
+        ("3", 400.0, 17_500),
+        ("9", 800.0, 29_000),
+        ("3", 800.0, 14_500),
+    ]
 
 
 def test_one_sided_and_spiral_force_errors():
@@ -317,10 +351,12 @@ def test_one_sided_and_spiral_force_errors():
     kinds = {r["kind"] for r in records}
     assert kinds == {"steady", "breathing", "uniform", "forcing"}
     for r in records:
+        sigma = {"400": 19, "800": 21}[str(r["height_pc"])]
         two, north, south = (
-            float(r[f"err_{side}_19"]) for side in ("two_sided", "north", "south")
+            float(r[f"err_{side}_{sigma}"]) for side in ("two_sided", "north", "south")
         )
         assert two == pytest.approx(float(r["signed_err_model9"]), abs=1e-12)
+        assert r["window_err_model9"] == r[f"window_err_{sigma}"]
         if r["kind"] != "forcing":
             # The fixed pull is the same on both sides, so the errors average.
             assert two == pytest.approx((north + south) / 2, abs=1e-9)

@@ -75,7 +75,7 @@ The primary pair is **16 and 21 km/s**. The [design page](../methods/stage1-desi
 
 Here $\sigma_\text{noise}$ is the fractional standard error of the difference from sampling 35,000 stars at each height, counting both populations and both sides of the plane. The differences and errors that are scored have no noise. Report beside them the error reduction with that noise included, and at a single height. The [design page](../methods/stage1-design.md#noise-in-the-difference) gives its size.
 
-Model 9 is the 19 km/s population. Disturbed cases are those at 100 Myr or later with a breathing gradient of at most 8 km/s/kpc. Beside the primary result, report the other pairs, every breathing bin, and the [error missed](comparisons.md#measures-of-success) when populations agree.
+Models 3 and 9 are the 19 km/s population at 400 pc and the 21 km/s one at 800 pc, which stand for low-α red clump stars. Disturbed cases are those at 100 Myr or later with a breathing gradient of at most 8 km/s/kpc. Beside the primary result, report the other pairs, every breathing bin, and the [error missed](comparisons.md#measures-of-success) when populations agree.
 
 The detection test is inconclusive with fewer than 30 cases above 10%, or if they come from fewer than 5 separate disturbances. Apply this overall and at each breathing strength. Where it is inconclusive, report the largest error that breathing of that size allows.
 
