@@ -121,6 +121,43 @@ The [numerical settings](../methods/convergence.md#proposed-settings-for-300-to-
 
 *Run at commit `f51d20d` with the default settings of `scripts/realistic_breathing.py`. No random numbers.*
 
+## Repeating Banik et al.
+
+[Banik, Widrow and Dodelson (2017)](../literature/banik-widrow-dodelson-2017.md) simulated a breathing mode and fitted several populations as if each were steady. The [method](../methods/toy-models.md#reproducing-banik-et-al) sets out how this was repeated, with rules fixed before the first run. $K_{1.1}$ is the size of the pull 1.1 kpc from the plane.
+
+**The paper’s figures are only partly reproduced.**
+
+| Comparison | Strength as stated, ε = 0.2 | Strength fitted to Figure 3, ε = 0.051 |
+|---|---|---|
+| Spread in height and velocity (Figure 3) | 2 of 48 match | 34 of 48 |
+| $K_{1.1}$ for eight populations (Figure 11) | 0 of 32 | 21 of 32 |
+| Pull at four heights (Figure 9) | 4 of 12 | 9 of 12 |
+| All three populations about 10% high at 150 Myr | No | No |
+
+* **The stated strength is about four times too large** for the paper’s own figures. With ε = 0.2 the errors in $K_{1.1}$ run from 31% low to 46% high, against 11% low to 12% high in Figure 11. In a uniform halo the swing in $\langle z^2\rangle$ equals ε, so the 5 to 9% swings of Figure 3 do not fit ε = 0.2. The cause is not known. The paper may define ε differently, or have a slip in the code or text
+* **The hot populations match once ε is fitted.** All 16 values of Figure 3 match at 50 km/s, and 14 of 16 at 35 km/s
+* **The coldest population does not.** Only 4 of 16 match at 20 km/s. Its oscillation fades faster here than in the paper. This is why the main claim fails, and the cause is not known
+
+Errors in $K_{1.1}$ with the fitted strength, in per cent:
+
+| Time (Myr) | 20 | 25 | 30 | 35 | 40 | 45 | 50 | 55 km/s | Range in the paper |
+|---|---|---|---|---|---|---|---|---|---|
+| 50 | 9.4 | 8.6 | 7.7 | 6.8 | 5.9 | 5.2 | 4.6 | 4.0 | 2 to 8 |
+| 100 | −7.5 | −8.8 | −9.5 | −9.5 | −9.1 | −8.5 | −7.8 | −7.1 | −11 to −6 |
+| 150 | 0.7 | 2.5 | 5.2 | 8.2 | 9.3 | 9.3 | 8.6 | 7.8 | 7 to 12 |
+| 200 | 6.0 | 5.0 | 1.6 | −1.9 | −4.4 | −6.0 | −7.0 | −7.4 | −7 to 12 |
+
+* **The signs agree with the paper.** All populations are high at 50 and 150 Myr and low at 100 Myr. At 200 Myr the cold ones are high and the hot ones low
+* **Populations can agree and all be wrong.** At 100 Myr, all eight are 7 to 10% low and lie within 2.4% of each other. This supports the paper’s point at a different time. It was noticed after the run, and was not one of the planned tests
+* **The true pull barely changes.** It stays within 0.3% of its starting value for the fitted strength. The errors come from the tracers
+* **Two signs in section 2.2 of the paper appear to be swapped.** Its $f_1$ gives $\langle v^2\rangle = \sigma^2(1+\epsilon\cos\gamma)$ and $\langle z^2\rangle = \sigma^2(1-\epsilon\cos\gamma)/\omega^2$ in a uniform halo. `test_symbolic.py` checks this. It has no effect at γ = π/2, the case simulated
+
+**Numerical checks.** With no perturbation, the error in $K_{1.1}$ is under 0.1%. Finer settings change $K_{1.1}/2\pi G$ by at most 0.05 M⊙/pc² for the fitted strength, which passes the limit of 0.1. For ε = 0.2 two values at 20 km/s move by 0.20, which **fails** it. The limit has not been changed. Those two values miss the paper by 13 and 28 M⊙/pc², so the conclusion does not depend on them.
+
+ε was fitted to part of Figure 3, so matches there are not independent. Figures 9 and 11 test it.
+
+*Run at commit `COMMIT` with the default settings of `scripts/banik_figures.py`. No random numbers.*
+
 ## Recovering gravity from mock stars
 
 The mocks test whether the star-based Jeans estimators agree with the smooth model. There are 48 comparisons: two forms, three cases (steady, uniform and breathing), two populations and four heights (±400 and ±800 pc), 200 Myr after the kick.

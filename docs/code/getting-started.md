@@ -91,6 +91,19 @@ This takes about a minute and a half on two cores. It writes these files, whose 
 * `_differences.csv` and `_errors.csv`: every difference, error and gradient, with and without a kick
 * `.json`: parameters, git commit and package versions
 
+## Banik et al. (2017)
+
+```sh
+uv run python scripts/banik_figures.py
+```
+
+This takes about two minutes on two cores. It repeats the [paper’s simulation](../results/toy-models.md#repeating-banik-et-al). It writes these files, whose names start with `banik`:
+
+* `_forces.csv` and `_swings.csv`: this model beside the values in Figures 9, 11 and 3
+* `_fits.csv`: every fit, with its error and parameters
+* `_finer.csv`: how far each value moves with finer settings
+* `.json`: parameters, the fitted strength, git commit and package versions
+
 ## Mock star samples
 
 ```sh
