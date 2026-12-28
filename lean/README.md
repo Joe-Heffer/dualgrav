@@ -39,6 +39,7 @@ Warnings are treated as errors (`warningAsError = true`), and `lakefile.toml` se
 | `Dualgrav.ErrorFormulae.jeansRaw_error` and `jeansCentral_error` | The [Jeans error formulae](../docs/methods/error-formulae.md#derivations) | As above, with stars at that height |
 | `Dualgrav.ErrorFormulae.weightedFit_error` and `leastSquares_error` | The [least-squares error formula](../docs/methods/error-formulae.md#least-squares) | The Boltzmann equation, a fit that fixes the acceleration, and one finite integral. No decay is assumed |
 | `Dualgrav.ErrorFormulae.swinging_regular`, `swinging_boltzmann` and `swinging_error` | The assumptions of the Jeans formulae [can be met](../docs/methods/error-formulae.md#the-lean-proof), with an error that is not zero | None. This is one worked example |
+| `Dualgrav.BreathingMoments.f1_eq_deriv`, `mass_eq_one`, `mean_speed_sq`, `mean_height_sq` and `mean_height_speed` (`Dualgrav/BreathingMoments.lean`) | [Moments of a breathing mode in a uniform halo](../docs/methods/claims.md#code-and-results) (Banik et al. 2017, section 2.2) | $\omega > 0$, $\sigma > 0$, and $\varepsilon, \gamma \in \mathbb{R}$. Integrates the linearised $f_0 + f_1$ without clamping negative values at high energy; does not prove time evolution |
 
 ## What this does not show
 

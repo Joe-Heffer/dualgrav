@@ -1,5 +1,6 @@
 module
 
+public import Dualgrav.BreathingMoments
 public import Dualgrav.ErrorFormulae
 public import Dualgrav.RigidMotion
 public import Dualgrav.SharedFit
