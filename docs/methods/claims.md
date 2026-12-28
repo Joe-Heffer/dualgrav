@@ -90,6 +90,7 @@ The proof does not cover an RMS error over several times, an integral over veloc
 | The early table for a continuing force | **Partly reproduced**, and only with a gradual start that was [found afterwards](../results/toy-models.md#continuing-force) |
 | The mixed-kick difference is 0.074 | **Not reproduced.** The figure fits a [different quantity](../results/toy-models.md#the-mixed-kick-figure). `test_selfgravity.py` records the mismatch |
 | The spiral makes about 0.8, 1.5 and 2.0 turns in 500 Myr at 12, 18 and 25 km/s | Reproduced in `test_mixing.py`, with a [definition found by search](../results/toy-models.md#how-far-the-spiral-winds) |
+| The early table for weak breathing and close populations | Reproduced, in `test_realistic_breathing.py`. The [assumptions](toy-models.md#realistic-breathing) were fixed before the first run |
 | Other figures under [Early checks](../results/early-checks.md) | Mostly open. Many of the scripts are not in the repository |
 
 ## What this does not show

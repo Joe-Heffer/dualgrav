@@ -100,6 +100,27 @@ A search for the cause came afterwards, so its matches are not independent evide
 
 *Planned runs at commit `59f9154` with `scripts/forcing_table.py --check`. The self-gravity values and all numerical checks were rerun at commit `2a261f4`. The best case is reproduced by `scripts/forcing_search.py`. The other cases in the search were run once, by hand, with a coarser time step. No random numbers.*
 
+## Weak breathing and close populations
+
+A 2 km/s breathing kick, with self-gravity, against the [early table](early-checks.md#realistic-breathing-strengths-and-dispersions). The [method](../methods/toy-models.md#realistic-breathing) lists the assumptions, which were fixed before the run. Values are the RMS cold–hot difference as a share of the true acceleration, with least squares. The early figure is in brackets.
+
+| Height (pc) | Time (Myr) | 12 and 25 km/s | 16 and 21 km/s | 19 and 37 km/s |
+|---|---|---|---|---|
+| 400 | 100 to 300 | 4.6% (4.8%) | 1.8% (1.9%) | 2.5% (2.6%) |
+| 400 | 300 to 600 | 1.6% (1.7%) | 0.5% (0.5%) | 0.4% (0.5%) |
+| 800 | 100 to 300 | 7.0% (7.0%) | 2.8% (2.8%) | 4.7% (4.6%) |
+| 800 | 300 to 600 | 4.6% (4.5%) | 1.6% (1.5%) | 1.6% (1.5%) |
+
+* **All 12 figures match,** within about 0.2 percentage points. That is a weak test for the smallest figures, which are only 0.5%
+* **The breathing gradients match too.** They run from 0.50 km/s/kpc (25 km/s, 400 pc) to 2.00 (12 km/s, 800 pc), against 0.5 to 2.0
+* **Each 1 km/s/kpc goes with an error of 3 to 4%** of the true acceleration, for 12 to 25 km/s at 100 to 300 Myr. The early check said 3 to 5%
+* **Who supplies the gravity matters.** If each pair supplies its own, the 19 and 37 km/s differences do not match at any height or time. So the early script probably used one disc of 12 and 25 km/s stars, with the others as tracers
+* **The numerical error with no kick is at most 0.0006 km/s/Myr,** for every population at 400 and 800 pc, up to 600 Myr. In the differences it is under 0.03% of the true acceleration
+
+The [numerical settings](../methods/convergence.md#proposed-settings-for-300-to-600-myr) were checked for 12 and 25 km/s stars and a stronger kick, and not again for the other dispersions.
+
+*Run at commit `09006ff` with the default settings of `scripts/realistic_breathing.py`. No random numbers.*
+
 ## Recovering gravity from mock stars
 
 The mocks test whether the star-based Jeans estimators agree with the smooth model. There are 48 comparisons: two forms, three cases (steady, uniform and breathing), two populations and four heights (±400 and ±800 pc), 200 Myr after the kick.
@@ -235,4 +256,4 @@ Using a 50 Myr sliding RMS envelope of the `jeans_central` error, the last times
 * No estimate from real stars can be trusted yet. A [first pass](first-pass.md) has been run, without allowing for missing stars.
 * The population difference has not been tested as a predictor of the error on held-out runs. The [study design](../study/stages.md#stage-1-decision) sets the thresholds for that test.
 
-[Early checks](early-checks.md) reports further results, such as slow forcing, weaker breathing and velocity errors. This package does not yet reproduce them.
+[Early checks](early-checks.md) reports further results, such as which population is best. This package does not yet reproduce all of them.

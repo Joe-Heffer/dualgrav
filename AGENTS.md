@@ -22,6 +22,7 @@ uv run python scripts/self_gravity_convergence.py
 uv run python scripts/late_convergence.py
 uv run python scripts/forcing_table.py
 uv run python scripts/forcing_search.py
+uv run python scripts/realistic_breathing.py
 uv run python scripts/make_mock.py
 uv run python scripts/first_pass_jeans.py
 uv run python scripts/tilt_table.py
