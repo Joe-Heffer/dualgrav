@@ -156,7 +156,7 @@ Errors in $K_{1.1}$ with the fitted strength, in per cent:
 
 ε was fitted to part of Figure 3, so matches there are not independent. Figures 9 and 11 test it.
 
-*Run at commit `COMMIT` with the default settings of `scripts/banik_figures.py`. No random numbers.*
+*Run at commit `ce03248` with the default settings of `scripts/banik_figures.py`. No random numbers.*
 
 ## Recovering gravity from mock stars
 
