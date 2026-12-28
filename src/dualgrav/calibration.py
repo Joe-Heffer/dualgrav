@@ -503,8 +503,8 @@ def build_stage1_1d_design() -> list[Stage1RunSpec]:
             if split == "train"
             else {
                 "uniform": (1.5, 3.5, 5.0),
-                "breathing": (1.0, 2.5, 4.0, 7.0, 9.0),
-                "mixed": (1.5, 3.0, 5.0, 7.0, 9.0),
+                "breathing": (1.0, 2.5, 4.0, 5.5, 7.0, 8.5, 9.0),
+                "mixed": (1.5, 3.0, 5.0, 7.0, 8.5, 9.0, 9.5),
             }
         )
         periods = (150.0, 300.0, 600.0) if split == "train" else (100.0, 200.0, 450.0)

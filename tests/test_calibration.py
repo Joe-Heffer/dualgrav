@@ -11,6 +11,8 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 
 from dualgrav.calibration import (
+    MIN_HIGH_DISTURBANCES,
+    STAGE1_PAIRS,
     breathing_gradient_kms_kpc,
     build_stage1_1d_design,
     choose_baseline_population,
@@ -201,6 +203,24 @@ def test_stage1_1d_design_disjoint_and_guarded():
     expected_kinds = {"steady", "uniform", "breathing", "mixed", "forcing"}
     assert {s.disturbance_kind for s in train} == expected_kinds
     assert {s.disturbance_kind for s in held} == expected_kinds
+
+
+def test_held_out_has_enough_strong_kicks():
+    # In training, model 9 errors above 10% came only from breathing kicks of at
+    # least 5 km/s and mixed kicks of at least 8 km/s (docs/methods/stage1-design.md).
+    weakest = {"breathing": 5.0, "mixed": 8.0}
+    specs = build_stage1_1d_design()
+    for pair in STAGE1_PAIRS:
+        strong = {
+            (s.disturbance_kind, s.amplitude)
+            for s in specs
+            if s.split == "held_out"
+            and s.gravity_model == "fixed"
+            and s.pair_sigmas_kms == pair
+            and s.amplitude >= weakest.get(s.disturbance_kind, math.inf)
+        }
+        assert len(strong) >= MIN_HIGH_DISTURBANCES
+        assert max(amplitude for _, amplitude in strong) <= 10.0
 
 
 @settings(derandomize=True, max_examples=50)
