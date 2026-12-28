@@ -6774,6 +6774,44 @@
     "page": "959-976"
   },
   {
+    "id": "doi:10.1093/mnras/staf1572",
+    "title": "Pressure-regulated formation of molecular clouds and stars: the case of the Milky Way",
+    "author": [
+      {
+        "given": "José",
+        "family": "Franco"
+      },
+      {
+        "given": "Aldo",
+        "family": "Rodríguez-Puebla"
+      },
+      {
+        "given": "Javier",
+        "family": "Ballesteros-Paredes"
+      },
+      {
+        "given": "Manuel",
+        "family": "Zamora-Avilez"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2025,
+          9,
+          17
+        ]
+      ]
+    },
+    "type": "article-journal",
+    "DOI": "10.1093/mnras/staf1572",
+    "URL": "https://doi.org/10.1093/mnras/staf1572",
+    "container-title": "Monthly Notices of the Royal Astronomical Society",
+    "volume": "543",
+    "issue": "3",
+    "page": "2507-2522"
+  },
+  {
     "id": "doi:10.1093/mnras/sty1574",
     "title": "The influence of Sagittarius and the Large Magellanic Cloud on the stellar disc of the Milky Way Galaxy",
     "author": [
@@ -6877,6 +6915,50 @@
     "volume": "54",
     "issue": "1",
     "page": "529-596"
+  },
+  {
+    "id": "doi:10.20944/preprints202604.1301.v2",
+    "title": "On the Observer-Frame Interpretation of Radial Coordinates in Gravitational Potentials",
+    "author": [
+      {
+        "given": "Brahim",
+        "family": "Benaissa"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2026,
+          9,
+          14
+        ]
+      ]
+    },
+    "type": "article-journal",
+    "DOI": "10.20944/preprints202604.1301.v2",
+    "URL": "https://doi.org/10.20944/preprints202604.1301.v2"
+  },
+  {
+    "id": "doi:10.5281/zenodo.25651462",
+    "title": "QUMOND and the Milky Way's rotation curve and vertical force: dependence on baryon priors, error model and data choice",
+    "author": [
+      {
+        "family": "Pyo",
+        "given": "Chulmin"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2026,
+          12,
+          26
+        ]
+      ]
+    },
+    "type": "article-journal",
+    "DOI": "10.5281/zenodo.25651462",
+    "URL": "https://doi.org/10.5281/zenodo.25651462"
   },
   {
     "id": "doi:10.82444/warw.33598123",
