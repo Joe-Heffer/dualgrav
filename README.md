@@ -31,9 +31,9 @@ This project asks how much of the disagreement comes from the disturbance and ho
 
 ## The aim
 
-**The aim is to find out how far this test can be trusted.** We run it on simulated discs, where the true gravity is known, and measure the errors that it catches and misses.
+**The aim is to find out how far this test can be trusted, and to apply it to real Gaia data.** We run it on simulated discs, where the true gravity is known, to measure the errors that it catches and misses. In parallel, we apply the same Jeans-based comparison to Gaia DR3 and DR4, after controlling for dust, selection, tilt and radial offsets.
 
-The main output will be a paper with tables that show how wrong an estimate can be when two populations agree. The code and simulated data will be released with it. Mapping gravity with Gaia data, and revising estimates of dark matter, are possible later steps. The [question page](docs/project/question.md#purpose) says more.
+The main output will be one combined paper covering both the simulation calibration (with tables showing how wrong an estimate can be when two populations agree) and the real Gaia analysis (or upper limits), pulsar cross-check and local dark matter uncertainty range. The code, simulated data and analysis pipeline will be released with it. Normalising-flow maps and a joint disequilibrium fit are conditional follow-ups. The [question page](docs/project/question.md#purpose) says more.
 
 ## Try it
 
