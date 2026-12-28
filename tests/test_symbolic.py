@@ -13,6 +13,7 @@ import numpy as np
 import pytest
 import sympy as sp
 
+from dualgrav.populations import COLD_SIGMA_KMS, HOT_SIGMA_KMS
 from dualgrav.potentials import DiscHaloPotential
 from dualgrav.units import KMS_TO_PC_PER_MYR, G
 
@@ -622,6 +623,58 @@ def test_quoted_weights_of_the_cold_population(weighted, expected, wrong):
     share = round(float(cold / (cold + hot)), 2)
     assert share == expected
     assert share != wrong
+
+
+def test_velocity_test_is_zero_in_a_steady_state():
+    """What is left after integrating by parts is a sum of derivatives.
+
+    K(z) g(v) times the steady Boltzmann equation is -(v g K' + a g' K) f plus terms
+    that integrate to zero, because K vanishes at the edges of the window and f
+    vanishes at high velocity. So the two sums give the same a for every g.
+    """
+    f, field = sp.Function("f")(z, v), sp.Function("a")(z)
+    kernel, g = sp.Function("K")(z), sp.Function("g")(v)
+    steady = v * sp.diff(f, z) + field * sp.diff(f, v)
+    edges = sp.diff(kernel * g * v * f, z) + sp.diff(kernel * g * field * f, v)
+    sums = v * g * sp.diff(kernel, z) + field * sp.diff(g, v) * kernel
+    assert is_zero(kernel * g * steady - edges + sums * f)
+    assert not is_zero(kernel * g * steady - edges - sums * f)
+
+
+def test_quoted_share_of_the_slow_stars():
+    """The slow part has 1/(2√2), or 35%, of the Jeans estimate."""
+    slow = v * sp.exp(-(v**2) / (2 * s**2))
+    gaussian = sp.exp(-(v**2) / (2 * s**2)) / (sp.sqrt(2 * sp.pi) * s)
+    share = sp.integrate(sp.diff(slow, v) * gaussian, (v, -sp.oo, sp.oo))
+    assert is_zero(share - 1 / (2 * sp.sqrt(2)))
+    assert not is_zero(share - sp.Rational(1, 2))
+    assert round(100 * float(share)) == 35
+
+
+def test_deep_potential_loss_is_concave_between_pointwise_estimates():
+    """So its minimum is at a pointwise estimate, and is never an average."""
+    gap, scale = sp.symbols("x k", positive=True)
+    bend = sp.diff(sp.asinh(scale * gap), gap, 2)
+    expected = -(scale**3) * gap / (1 + scale**2 * gap**2) ** sp.Rational(3, 2)
+    assert is_zero(bend - expected)  # negative for every x > 0
+    assert not (sp.diff(gap**2, gap, 2) < 0)  # a squared loss is not concave
+
+
+@pytest.mark.parametrize("logarithmic", [False, True])
+def test_quoted_share_of_cold_stars_that_decides_the_joint_fit(logarithmic):
+    """For a small α the cold answer wins above σ_cold/σ_hot = 0.48 cold per hot star.
+
+    Each population pulls with weight ∫ f |∂f/∂v| dv, or ∫ |∂f/∂v| dv for ln f.
+    """
+    number = sp.symbols("n", positive=True)
+    f = number * sp.exp(-(v**2) / (2 * s**2)) / (sp.sqrt(2 * sp.pi) * s)
+    integrand = -sp.diff(f, v) * (1 if logarithmic else f)
+    pull = 2 * sp.integrate(integrand, (v, 0, sp.oo))
+    power = 1 if logarithmic else 2
+    assert is_zero(sp.diff(pull / (number / s) ** power, s))
+    assert is_zero(sp.diff(pull / (number / s) ** power, number))
+    assert not is_zero(sp.diff(pull / (number / s**2) ** power, s))
+    assert round(COLD_SIGMA_KMS / HOT_SIGMA_KMS, 2) == 0.48
 
 
 def test_quoted_combination_that_removes_shared_selection():

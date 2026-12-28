@@ -88,6 +88,38 @@ The form was fixed on 27 December 2026, after seeing the simulated results above
 * **Fix decision thresholds before runs.** Do not change them after seeing a result.
 * **Keep training and held-out simulation runs separate.**
 
+## Other fits
+
+`src/dualgrav/losses.py` has four fits that each change one thing about least squares. They show how much the error depends on the method. They are not used on real stars, and they are not in the standard set of estimators.
+
+| Fit | What changes |
+|---|---|
+| `least_absolute` | The loss is $\sum f\,\lvert\partial f/\partial t\rvert$. The answer is a weighted median of the pointwise estimates |
+| `least_arcsinh` | The loss is the first term of Deep Potential’s loss, $\sum f\,\text{arcsinh}(\alpha\,\lvert\partial f/\partial t\rvert)$ |
+| `least_squares_free_density` | The number of stars at each height is not used. The density gradient is a second unknown |
+| `abundance_least_squares` | The mean abundance of two populations replaces their star counts |
+
+### Deep Potential’s loss
+
+[Green et al. (2023)](https://arxiv.org/abs/2205.02244) and [Kalda et al. (2025)](https://arxiv.org/abs/2507.03742) use $\partial f/\partial t$. The two versions of [Kalda and Green (2026)](https://arxiv.org/abs/2512.02115) that allow for selection use $\partial(\ln f)/\partial t$. Both forms are tried. A second term penalises negative mass and does not apply at a single height. These forms were read from the LaTeX source on arXiv.
+
+The published values of $\alpha$ depend on units and on the scale of $f$, which were not found in the papers. The weights are therefore calculated for a wide range of $\alpha$.
+
+**The loss picks one answer, and does not average.** Between two neighbouring pointwise estimates every term is concave in the trial acceleration, so the minimum is always at one of those estimates. If each population gives one answer at all velocities, a joint fit returns the cold answer or the hot answer, and nothing between.
+
+### Fixed before the first run
+
+`scripts/diagnostic_checks.py` compares the fits with figures from the [early checks](../results/early-checks.md).
+
+* **Tolerance:** 0.002 km/s/Myr, the [limit on numerical error](convergence.md#the-limit), plus the rounding of the early figure
+* **Cases:** 5 km/s kicks, at 400 pc and 100 to 300 Myr
+* **Two assumptions,** because the original scripts were not found. The conditional fit uses least squares with weight $1/f$. The abundance check uses equal total numbers of 12 and 25 km/s stars, with one abundance each
+* **Joint fits:** equal local numbers of both populations, uniform and breathing kicks in the fixed potential, at 400 and 800 pc, every 10 Myr from 100 to 290 Myr. $\alpha$ times the cold population’s peak density is 1, 100 and 10,000 Myr
+
+What had been seen: the early figures, and the output of the archived diagnostic script when it was run again.
+
+The [results](../results/estimator-checks.md#the-early-figures) are on their own page. Two early figures missed the tolerance, which has not been changed.
+
 ## Pointwise agreement
 
 The [theory](../project/theory.md#what-a-second-population-adds) says that pointwise estimates are the same for populations that start as functions of the same energy. `test_physics.py` checks this in the fixed potential, and `test_selfgravity.py` checks it in the self-gravitating disc.

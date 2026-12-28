@@ -28,6 +28,8 @@ uv run python scripts/make_mock.py
 uv run python scripts/first_pass_jeans.py
 uv run python scripts/tilt_table.py
 uv run python scripts/full_height_table.py
+uv run python scripts/velocity_test_table.py
+uv run python scripts/diagnostic_checks.py
 uv run python scripts/audit_counts.py
 uv run python scripts/explain_figures.py
 uv run python scripts/animation_data.py
@@ -60,6 +62,8 @@ uv run --group docs mkdocs build --strict
 * `src/dualgrav/sample.py`: cuts and chemical split for the red clump sample
 * `src/dualgrav/counts.py`: smooth models of star counts against height, and weighted estimates
 * `src/dualgrav/estimators.py`: steady-state acceleration estimates
+* `src/dualgrav/velocitytest.py`: the velocity test on one population (model 8)
+* `src/dualgrav/losses.py`: steady-state fits with other losses, including Deep Potential’s
 * `src/dualgrav/fullheight.py`: estimates that use a wide range of heights at once
 * `src/dualgrav/tilt.py`: size of the tilt term and of the difference in mean radius
 * `src/dualgrav/metrics.py`: RMS errors in time windows

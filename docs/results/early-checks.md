@@ -60,6 +60,8 @@ A further noise-free check confirms the argument under [What a second population
 
 An abundance-based estimate does not remove the error. At 400 pc, 100 to 300 Myr after a uniform kick, its RMS error is 0.20, against 0.18 for the cold population and 0.07 for the hot one. This is a local fit weighted by star counts. OTI fits a smooth model to a whole region, so its error could differ.
 
+The package [reproduces the figure of 0.20](estimator-checks.md#the-early-figures).
+
 ## Which population is best
 
 The noise-free model was run for eight dispersions from 8 to 45 km/s.
@@ -120,6 +122,8 @@ A 1D test compared a normal fit, where the density is known, with a conditional 
 * **It increases the disequilibrium error.** At 400 pc, 100 to 300 Myr after a breathing kick, the hot error rises from 0.034 to 0.230 and the cold error from 0.144 to 0.451. The penalty is small by 600 to 1,000 Myr.
 * **A successful fit is not evidence that it works.** A single-dispersion population gives no unique answer in a steady state. After a kick it does, because the disturbance supplies the non-Gaussian shape.
 
+The package [reproduces the first point](estimator-checks.md#the-early-figures) at 100 to 300 Myr, with a time between snapshots that was found afterwards.
+
 ## Scripts and notes behind these results
 
 The project draws on scripts and notes from an earlier folder. Only two of the scripts are in this repository so far. Results that rest on the others cannot yet be reproduced from their original code.
@@ -131,11 +135,11 @@ The project draws on scripts and notes from an earlier folder. Only two of the s
 | `dual-species-toy-simulation.py` | The original particle simulation | [Yes](https://github.com/Joe-Heffer/dualgrav/blob/main/archive/dual-species-toy-simulation.py) |
 | `dual-species-diagnostic-checks.py` | The noise-free check, false-signal estimates and $\sigma^2$ fit | [Yes](https://github.com/Joe-Heffer/dualgrav/blob/main/archive/dual-species-diagnostic-checks.py) |
 | `phase-winding-check.py` | How far the spiral should wind at each velocity dispersion | No, but its figures are [reproduced](toy-models.md#how-far-the-spiral-winds) |
-| `abundance-contour-check.py` | Pointwise errors for each population, and an abundance-based estimate | No |
+| `abundance-contour-check.py` | Pointwise errors for each population, and an abundance-based estimate | No, but the abundance figure is [reproduced](estimator-checks.md#the-early-figures) |
 | `baseline-population-check.py` | Error against velocity dispersion, with selection, tilt and noise added | No |
 | `driven-disturbance-check.py` | Errors under a continuing spiral-like force | No, but its table is [partly reproduced](toy-models.md#continuing-force) |
 | `north-south-averaging-checks.py` | Averaging the two sides of the plane, with and without self-gravity | No, but its figures are reproduced [except one](toy-models.md#the-mixed-kick-figure) |
-| `conditional-method-check.py` | Fits with the density left free, and two populations with shared selection | No |
+| `conditional-method-check.py` | Fits with the density left free, and two populations with shared selection | No, but the breathing figures for a free density are [reproduced](estimator-checks.md#the-early-figures) with a different time between snapshots |
 | `li-widrow-force-check.py` | Accelerations from the published cold and hot fits | No |
 | `observed-breathing-check.py` | Errors and population differences for weak breathing and realistic dispersions | No, but its table is [reproduced](toy-models.md#weak-breathing-and-close-populations) |
 | `dr4-velocity-error-check.py` | False population differences from Gaia DR4 velocity errors | No |

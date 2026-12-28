@@ -45,6 +45,7 @@ nav:
       - Toy models: methods/toy-models.md
       - Estimators and error measures: methods/estimators.md
       - Error formulae: methods/error-formulae.md
+      - The velocity test: methods/velocity-test.md
       - The sample of real stars: methods/sample.md
       - First-pass estimate: methods/first-pass-jeans.md
       - Dust and selection packages: methods/dust-and-selection.md
@@ -56,6 +57,7 @@ nav:
   - Results:
       - Toy models: results/toy-models.md
       - Early checks: results/early-checks.md
+      - Estimator checks: results/estimator-checks.md
       - "First pass: real stars": results/first-pass.md
       - Count audit: results/count-audit.md
       - Full-height fit: results/full-height-fit.md
