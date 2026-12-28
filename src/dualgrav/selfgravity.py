@@ -163,16 +163,26 @@ class SelfGravitatingDisc:
         sigmas_kms: Velocity dispersion of each population in km/s.
         surface_densities: Surface density of each population in M⊙/pc².
         halo_density: Dark matter density in M⊙/pc³. The halo does not respond.
+        tracer_sigmas_kms: Dispersions of further populations, too small to add any
+            gravity. They start steady in the same potential and get the same kick.
     """
 
     sigmas_kms: tuple[float, ...] = (COLD_SIGMA_KMS, HOT_SIGMA_KMS)
     surface_densities: tuple[float, ...] = (26.5, 26.5)
     halo_density: float = 0.0084
+    tracer_sigmas_kms: tuple[float, ...] = ()
 
     def __post_init__(self) -> None:
-        """Require one surface density for each dispersion."""
+        """Require one surface density for each dispersion, and no repeats."""
         if not self.sigmas_kms or len(self.sigmas_kms) != len(self.surface_densities):
             raise ValueError("give one surface density for each velocity dispersion")
+        if set(self.tracer_sigmas_kms) & set(self.sigmas_kms):
+            raise ValueError("a tracer has the same dispersion as part of the disc")
+
+    @property
+    def followed_kms(self) -> tuple[float, ...]:
+        """Dispersion of every population in km/s, with the tracers last."""
+        return self.sigmas_kms + self.tracer_sigmas_kms
 
     def equilibrium(self, table: Table | None = None) -> EquilibriumPotential:
         """Find the potential in which every population is steady.
@@ -204,7 +214,7 @@ class SelfGravitatingDisc:
             disc_potential = (disc_potential + updated) / 2
             if change < 1e-10 * mean_square:
                 result = EquilibriumPotential(table, disc, updated, self.halo_density)
-                for sigma_kms in self.sigmas_kms:
+                for sigma_kms in self.followed_kms:
                     _check_reach(sigma_kms, result)
                 return result
         raise RuntimeError("the equilibrium did not converge")
@@ -400,7 +410,7 @@ def follow_populations(
             grid.velocities,
             grid.dz,
         )
-        for sigma in disc.sigmas_kms
+        for sigma in disc.followed_kms
     }
     truth = [history.acceleration(z_centre, i * every) for i in range(n_outputs + 1)]
     return SelfGravitatingRun(snapshots, np.array(truth))

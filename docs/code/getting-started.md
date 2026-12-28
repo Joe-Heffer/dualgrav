@@ -78,6 +78,19 @@ The first command takes about 16 minutes on four cores, or a few minutes without
 
 The second command takes under a minute. It writes `forcing_search.csv` and `forcing_search.json`, the search for the cause of the mismatch.
 
+## Weak breathing
+
+```sh
+uv run python scripts/realistic_breathing.py
+```
+
+This takes about a minute and a half on two cores. It writes these files, whose names start with `realistic_breathing`:
+
+* `_early_table.csv`: population differences beside the [early table](../results/toy-models.md#weak-breathing-and-close-populations)
+* `_gradients.csv`: the smallest and largest breathing gradients beside the early ones
+* `_differences.csv` and `_errors.csv`: every difference, error and gradient, with and without a kick
+* `.json`: parameters, git commit and package versions
+
 ## Mock star samples
 
 ```sh

@@ -92,6 +92,34 @@ def test_invalid_settings_are_rejected():
         SelfGravitatingDisc((12.0, 25.0), (53.0,))
 
 
+def test_tracers_follow_the_disc_and_add_no_gravity():
+    """Compare a tracer with the same population as a tiny part of the disc."""
+    grid = Grid(n_v=1201, dt=0.5, t_max=100.0, t_output=20.0)
+    light = 1e-9
+    plain, traced, weighed = (
+        simulate_self_gravitating(
+            disc, KICKS["breathing"], HEIGHTS, grid, n_particles=50_000
+        )
+        for disc in (
+            DISC,
+            SelfGravitatingDisc(tracer_sigmas_kms=(18.0,)),
+            SelfGravitatingDisc((12.0, 25.0, 18.0), (26.5, 26.5, light)),
+        )
+    )
+    np.testing.assert_array_equal(traced.true_acceleration, plain.true_acceleration)
+    np.testing.assert_allclose(
+        error(traced, 18.0), error(weighed, 18.0), atol=1e-6, rtol=0
+    )
+    assert np.abs(error(traced, 18.0) - error(traced, 12.0)).max() > TOLERANCE
+
+
+def test_hot_tracers_need_a_large_enough_table():
+    with pytest.raises(ValueError, match="50 km/s population"):
+        SelfGravitatingDisc(tracer_sigmas_kms=(50.0,)).equilibrium()
+    with pytest.raises(ValueError, match="same dispersion"):
+        SelfGravitatingDisc(tracer_sigmas_kms=(12.0,))
+
+
 WARM_DISC = SelfGravitatingDisc((50.0,), (53.0,))
 WARM_TABLE = Table(12_000.0, 4801)
 

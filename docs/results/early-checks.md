@@ -1,10 +1,10 @@
 # Early checks
 
-These results come from scripts written before the package. **This package does not yet reproduce them**, and [most of the scripts are not in the repository](#scripts-and-notes-behind-these-results). Treat them as a guide to the design of [Stage 1](../study/stages.md), not as measurements of the Milky Way.
+These results come from scripts written before the package. **This package reproduces only some of them**, and [most of the scripts are not in the repository](#scripts-and-notes-behind-these-results). Treat them as a guide to the design of [Stage 1](../study/stages.md), not as measurements of the Milky Way.
 
 * The cold population has a velocity dispersion of 12 km/s and the hot one 25 km/s, unless stated
 * Error means the estimate minus the true acceleration, in km/s/Myr
-* The noise-free check and the two-sided averaging use a least-squares fit. The estimator behind the [realistic breathing table](https://github.com/Joe-Heffer/dualgrav/issues/26) was not recorded
+* The noise-free check and the two-sided averaging use a least-squares fit. The estimator behind the realistic breathing table was not recorded, but least squares [reproduces it](toy-models.md#weak-breathing-and-close-populations)
 * The potential is fixed, except under [averaging the two sides of the plane](toy-models.md#averaging-the-two-sides-of-the-plane) and [Realistic breathing strengths and dispersions](#realistic-breathing-strengths-and-dispersions), which include self-gravity
 
 ## Summary
@@ -109,6 +109,8 @@ The self-gravitating 1D model was run with weaker breathing kicks and more dispe
 * **Error follows breathing strength.** Each 1 km/s/kpc of breathing gradient goes with a typical error of about 3 to 5%. A 10% error therefore needs roughly 2 to 3 km/s/kpc or more. This holds for free oscillation after a kick, and not for slow forcing.
 * **Greater height helps.** The signal at 800 pc is 1.5 to 3 times that at 400 pc.
 
+The package now [reproduces this table and the range of gradients](toy-models.md#weak-breathing-and-close-populations).
+
 This check has no tilt, selection or star-count noise. With no kick, the numerical noise in the differences is 0.1 to 0.5%.
 
 ## Conditional method check
@@ -135,7 +137,7 @@ The project draws on scripts and notes from an earlier folder. Only two of the s
 | `north-south-averaging-checks.py` | Averaging the two sides of the plane, with and without self-gravity | No, but its figures are reproduced [except one](toy-models.md#the-mixed-kick-figure) |
 | `conditional-method-check.py` | Fits with the density left free, and two populations with shared selection | No |
 | `li-widrow-force-check.py` | Accelerations from the published cold and hot fits | No |
-| `observed-breathing-check.py` | Errors and population differences for weak breathing and realistic dispersions | No |
+| `observed-breathing-check.py` | Errors and population differences for weak breathing and realistic dispersions | No, but its table is [reproduced](toy-models.md#weak-breathing-and-close-populations) |
 | `dr4-velocity-error-check.py` | False population differences from Gaia DR4 velocity errors | No |
 
 ### Notes
