@@ -1,8 +1,10 @@
 """Tests for the held-out lock, the Stage 1 decision rules and their reports."""
 
+import json
 import os
 import subprocess
 import sys
+from dataclasses import asdict
 from pathlib import Path
 
 import numpy as np
@@ -10,12 +12,13 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from stage1_held_out import FROZEN_PATHS, TAG
+from stage1_held_out import FROZEN_PATHS, TAG, training_reasons
 from stage1_training_design import (
     ALL_SIGMAS_KMS,
     DECISION_REPORTS,
     MODEL8_VERSIONS,
     PREDICTORS,
+    SETTINGS,
     RunSettings,
     _raw_window_estimate,
     _window_centres,
@@ -83,6 +86,16 @@ def test_lock_opens_only_at_an_unchanged_tag(
     assert lock_reasons(TAG, FROZEN_PATHS, tmp_path) == [
         "Code or study pages have changed since v0.2.0."
     ]
+
+
+def test_factors_must_come_from_training_runs_at_the_held_out_settings():
+    def written(split: str, name: str) -> dict[str, dict[str, object]]:
+        parameters = {"split": split, "settings": asdict(SETTINGS[name])}
+        return json.loads(json.dumps({"provenance": {"parameters": parameters}}))
+
+    assert training_reasons(written("train", "held_out")) == []
+    assert len(training_reasons(written("train", "coarse"))) == 1
+    assert len(training_reasons(written("held_out", "held_out"))) == 1
 
 
 def test_correction_of_a_known_error():
