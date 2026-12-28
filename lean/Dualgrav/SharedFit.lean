@@ -321,14 +321,14 @@ theorem opposite_signs_not_sufficient :
   have hstr : ∀ k, strength (c k) (s k) = 1 := fun _ => by
     simp only [strength, Fintype.sum_unique, c, s]; norm_num
   have hans0 : answer (c 0) (g 0) (s 0) = 4 := by
-    rw [answer, hstr 0, Fintype.sum_unique, hg0]; dsimp [c, s]; norm_num
+    rw [answer, hstr 0, Fintype.sum_unique, hg0 default]; dsimp [c, s]; norm_num
   have hans1 : answer (c 1) (g 1) (s 1) = -1 := by
-    rw [answer, hstr 1, Fintype.sum_unique, hg1]; dsimp [c, s]; norm_num
+    rw [answer, hstr 1, Fintype.sum_unique, hg1 default]; dsimp [c, s]; norm_num
   have hsum_pos : 0 < ∑ k, strength (c k) (s k) := by
-    rw [Fin.sum_univ_two, hstr 0, hstr 1]; norm_num
+    rw [Fin.sum_univ_two, hstr 0]; norm_num
   refine ⟨c, g, s, (3 : ℝ) / 2, 0, hc, hsum_pos, ?_, ?_, ?_, ?_, ?_, ⟨1, ?_, ?_⟩⟩
   · rw [minimises_iff hc g s hsum_pos, sharedAnswer, Fin.sum_univ_two, share, share,
-      Fin.sum_univ_two, hstr 0, hstr 1, hans0, hans1]
+      Fin.sum_univ_two, hstr 0, hans0, hans1]
     norm_num
   · rw [hstr 0]; norm_num
   · rw [hstr 1]; norm_num
