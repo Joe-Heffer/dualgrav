@@ -347,7 +347,9 @@ def map_rows(stars: Table, parent: Table) -> list[dict[str, object]]:
     ):
 
         def inside(
-            table: Table, b_name: str, box=(l_low, side, i, j)
+            table: Table,
+            b_name: str,
+            box: tuple[int, int, int, int] = (l_low, side, i, j),
         ) -> NDArray[np.bool_]:
             l_low, side, i, j = box
             b, z = table[b_name] * side, table["height_pc"] * side

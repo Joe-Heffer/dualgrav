@@ -145,7 +145,8 @@ def run_fixed(kick_name: str, level: Resolution) -> RunOutput:
         del snapshots
         gc.collect()
 
-    assert times is not None
+    if times is None:
+        raise ValueError("no populations were run")
     errors: Errors = {}
     for estimator in ESTIMATORS:
         cold = pop_errors[estimator, "cold"]
@@ -289,15 +290,15 @@ def order_rows(runs: dict[tuple[str, Resolution], RunOutput]) -> list[dict]:
             ("0_to_1500", (0.0, 1500.0)),
             ("600_to_1500", (600.0, 1500.0)),
         ):
-            orders = []
+            orders: list[np.ndarray] = []
             for kick in KICKS:
                 results = [runs[kick, Resolution(dt=level)] for level in three]
                 times = results[0].times
                 selected = (times >= window[0]) & (times < window[1]) & (times > 0)
-                for key in results[0].errors:
-                    orders.append(
-                        observed_order(*(r.errors[key][selected] for r in results))
-                    )
+                orders.extend(
+                    observed_order(*(r.errors[key][selected] for r in results))
+                    for key in results[0].errors
+                )
             low, middle, high = np.quantile(orders, (0, 0.5, 1))
             rows.append(
                 {

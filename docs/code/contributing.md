@@ -21,6 +21,31 @@ The project grows in layers inside one repository. Later work needs to vary the 
 * Keep original scripts unmodified in `archive/`
 * Keep PDFs, survey data, generated results and personal data out of git. The one exception is `docs/images/`, which holds figures of real stars and their metadata. The site build cannot draw them without survey data. They hold binned counts, not catalogue rows
 
+## Automated checks
+
+| Check | Fails when | Set in |
+|---|---|---|
+| `ruff` | Code has a likely bug, is too complex or is not formatted | `pyproject.toml` |
+| `mypy` | Types do not agree | `pyproject.toml` |
+| `lint-imports` | A module imports from its own layer or a higher one, or has no layer | `pyproject.toml` |
+| `deptry` | An import is not declared, or a dependency is not used | `pyproject.toml` |
+| `actionlint`, `zizmor` | A workflow is wrong or unsafe | `.pre-commit-config.yaml` |
+| File hooks | A file is private, too large, badly formed or must not be committed | `.pre-commit-config.yaml` |
+| `tests/test_repo_checks.py` | A repository convention is broken, a warning is newly silenced or a test newly skipped, or a runtime dependency is added | the file itself |
+| Coverage | Less than 95% of the package is run by the tests. It was 97% when the floor was set | `pyproject.toml` |
+
+CI runs all of these. Lean and the reference lookup have their own workflows.
+
+Claude Code also runs the hooks set in `.claude/settings.json`:
+
+* At the start of a session, it installs the dependencies and git hooks
+* Before an edit, it refuses changes to `archive/` and `uv.lock`, and asks the user before changes to the research definition, the reference values and the hooks
+* Before a shell command, it refuses a push to `main`, a force-push and `--no-verify`
+* After an edit, it formats the file and reports lint
+* Before the agent finishes, it runs `scripts/check.py`, and sends back any failure once
+
+These catch mistakes and do not stop a determined agent. A shell command can edit a file without the edit rules seeing it. No check can tell whether a tolerance was loosened for a good reason, so review changes to tests and to `pyproject.toml`.
+
 ## Changing the documents
 
 * Edit the page in place, in the same pull request as the code that it affects. Say why in the commit message

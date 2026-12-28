@@ -303,12 +303,13 @@ def order_rows(runs: dict) -> list[dict]:
     rows = []
     for model, default in (("fixed", Grid()), ("self_gravity", SELF_GRAVITY_GRID)):
         for three in zip(levels, levels[1:], levels[2:], strict=False):
-            orders = []
+            orders: list[np.ndarray] = []
             for kick in KICKS:
                 results = [runs[model, kick, Resolution(dt=level)] for level in three]
-                for key in results[0]:
-                    # The start is left out, because no steps have been taken.
-                    orders.append(observed_order(*(r[key][1:] for r in results)))
+                # The start is left out, because no steps have been taken.
+                orders.extend(
+                    observed_order(*(r[key][1:] for r in results)) for key in results[0]
+                )
             low, middle, high = np.quantile(orders, (0, 0.5, 1))
             rows.append(
                 {
