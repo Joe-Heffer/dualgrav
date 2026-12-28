@@ -118,6 +118,8 @@ The published values of $\alpha$ depend on units and on the scale of $f$, which 
 
 What had been seen: the early figures, and the output of the archived diagnostic script when it was run again.
 
+The [results](../results/estimator-checks.md#the-early-figures) are on their own page. Two early figures missed the tolerance, which has not been changed.
+
 ## Pointwise agreement
 
 The [theory](../project/theory.md#what-a-second-population-adds) says that pointwise estimates are the same for populations that start as functions of the same energy. `test_physics.py` checks this in the fixed potential, and `test_selfgravity.py` checks it in the self-gravitating disc.

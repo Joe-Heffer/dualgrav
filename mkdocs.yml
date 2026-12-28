@@ -57,6 +57,7 @@ nav:
   - Results:
       - Toy models: results/toy-models.md
       - Early checks: results/early-checks.md
+      - Estimator checks: results/estimator-checks.md
       - "First pass: real stars": results/first-pass.md
       - Count audit: results/count-audit.md
       - Full-height fit: results/full-height-fit.md

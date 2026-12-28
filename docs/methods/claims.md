@@ -37,6 +37,7 @@ The symbolic and arithmetic checks are in `tests/test_symbolic.py`. Each one als
 | Leaving out tilt changes the Jeans estimate by $-C(1/R - 1/h_\nu - 1/h_C)$ | Steady state, the same all the way round the disc. No mean radial or vertical velocity, so that $C = \langle v_R v_z\rangle$. $f$ vanishes at high velocity, and there are stars at that position. The number of stars and the cross term $C$ fall exponentially with radius | Yes, from the Boltzmann equation in cylindrical coordinates, for the integrand only | `test_tilt.py` |
 | Full 3D vertical Jeans error includes radial and azimuthal advection and azimuthal cross-covariance; a 1 km/s per kpc azimuthal gradient with $\Delta u_\phi = 30$ km/s gives about 0.03 km/s/Myr | Collisionless 3D disc in cylindrical coordinates; $f$ and $v_z f$ vanish at high velocity, $\nu > 0$, and derivatives move outside velocity integrals | Yes, from the 3D Boltzmann equation (integrand) and continuity/momentum moments, plus arithmetic for the quoted scale | |
 | Unmodelled selection adds $\sigma^2\,\partial\ln(S_\text{true}/S_\text{model})/\partial z$ | Selection depends on height and not on velocity. $S_\text{true}$, $S_\text{model}$ and $\nu$ are positive and can be differentiated in $z$. Exact for `jeans_central` | Yes | |
+| The [velocity test](velocity-test.md) is zero in a steady state | One dimension and one isothermal population. $f$ vanishes at high velocity, and the window vanishes at its edges. A mixture of populations gives a small signal | Yes, that each part satisfies the steady equation, for the integrand only | [`test_velocitytest.py`](../results/estimator-checks.md#steady-state) |
 
 For least squares, “exactly Gaussian” matters. If the velocities are skewed and the skewness is changing, there can be an error even when the mean velocity is steady. The symbolic checks include an example, with a density that is positive at every velocity. After a kick the velocities are often far from Gaussian, so use the [general formula](error-formulae.md#least-squares).
 
@@ -47,6 +48,9 @@ For least squares, “exactly Gaussian” matters. If the velocities are skewed 
 | The shared-potential fit is a weighted average of the single-population answers | Symbolic, for two populations at one height, each at two velocities, and a squared loss with any positive weights. Lean proof in `lean/Dualgrav/SharedFit.lean`, for any number of populations and velocities, under the [assumptions below](#the-shared-potential-fit) |
 | It beats every population only if two of their errors have opposite signs | Symbolic, for two populations at one point. Lean proof in `lean/Dualgrav/SharedFit.lean`, for any number of populations. `lean/Dualgrav/WeightedAverage.lean` has the case of two errors and $0 < w < 1$ |
 | The cold population gets 90% or 81% of the weight | Symbolic integral over a Gaussian, then arithmetic for 12 and 25 km/s |
+| With Deep Potential’s loss, the joint answer at one height is always one of the pointwise estimates | Symbolic, that each term is concave between them. Numerical, against a fine scan, in `test_losses.py`. It covers the first term of the loss only |
+| For Gaussian populations that each give one answer, the cold answer wins above 0.48 cold stars per hot star if $\alpha$ is small | Symbolic, for both forms of the loss. [Larger $\alpha$](../results/estimator-checks.md#gaussian-populations) is numerical |
+| The slow stars have 35% of the Jeans estimate in the velocity test | Symbolic integral over a Gaussian |
 | $1.30\,a_\text{cold} - 0.30\,a_\text{hot}$ removes shared selection | Arithmetic, from the selection formula above |
 | A 10% per kpc selection gradient adds 0.015 (cold) and 0.064 (hot) | Arithmetic, from the same formula |
 
@@ -91,6 +95,8 @@ The proof does not cover an RMS error over several times, an integral over veloc
 | The mixed-kick difference is 0.074 | **Not reproduced.** The figure fits a [different quantity](../results/toy-models.md#the-mixed-kick-figure). `test_selfgravity.py` records the mismatch |
 | The spiral makes about 0.8, 1.5 and 2.0 turns in 500 Myr at 12, 18 and 25 km/s | Reproduced in `test_mixing.py`, with a [definition found by search](../results/toy-models.md#how-far-the-spiral-winds) |
 | The early table for weak breathing and close populations | Reproduced, in `test_realistic_breathing.py`. The [assumptions](toy-models.md#realistic-breathing) were fixed before the first run |
+| Early figures for an absolute loss, mean abundance and a free density | Reproduced in `test_losses.py`. The free-density figures needed a [time between snapshots found afterwards](../results/estimator-checks.md#the-early-figures) |
+| The standard error of the velocity test | Numerical, against random samples, in `test_velocitytest.py` and `scripts/velocity_test_table.py` |
 | Banik et al. (2017), Figures 3, 9 and 11 | **Partly reproduced**, and only with a [weaker perturbation](../results/toy-models.md#repeating-banik-et-al) than the paper states. `test_banik_figures.py` records what does and does not match |
 | Moments of a breathing mode in a uniform halo | Symbolic, in `test_symbolic.py`, and numerical, in `test_orbitphase.py` |
 | Other figures under [Early checks](../results/early-checks.md) | Mostly open. Many of the scripts are not in the repository |
