@@ -75,7 +75,7 @@ These checks belong to [issue 18](https://github.com/Joe-Heffer/dualgrav/issues/
 
 * **Wrong population:** the APOGEE [α/M] and [M/H] go through the same dividing line and gap. The table gives the share of AspGap low-α and high-α stars that APOGEE puts in the other population, by distance from the plane and by dust
 * **Effect of leakage:** the leaked share is reported by height. A share that is constant with height does not bias a steady-state estimate of a mixture, but it dilutes a difference
-* **Ages and masses:** from the DistMass catalogue in APOGEE DR17. “Young” means below 1.3 Gyr, the limit [discussed for the study](../study/data.md#very-young-stars)
+* **Ages and masses:** from the DistMass catalogue in APOGEE DR17. ‘Young’ means below 1.3 Gyr, the limit [discussed for the study](../study/data.md#very-young-stars)
 * **Tier 1 against Tier 2:** low-α stars in Tier 1 are compared with those only in Tier 2 in dispersion, chemistry, colour, height and age. The Tier 2-only stars are then reweighted to the Tier 1 distribution in [M/H], [α/M] and height. If the dispersions then agree within two standard errors, the mix of chemistry and height is enough to explain the gap
 * **APOGEE stars are not a random sample.** APOGEE chose its fields and targets, and AspGap was trained on APOGEE labels. Agreement between the two is therefore the best case. No cut is changed in response
 

@@ -18,7 +18,7 @@ Stars that travel further from the plane take longer to return, so a plot of hei
 
 *[Full table](../figures/toy_reference.csv), including 800 pc. [Parameters and commit](../figures/toy_reference.json).*
 
-“Jeans” is the main form, with the mean velocity subtracted. “Jeans $\langle v^2\rangle$” does not subtract it. The [estimators page](../methods/estimators.md#the-two-jeans-forms) explains both.
+‘Jeans’ is the main form, with the mean velocity subtracted. ‘Jeans $\langle v^2\rangle$’ does not subtract it. The [estimators page](../methods/estimators.md#the-two-jeans-forms) explains both.
 
 RMS errors at 400 pc, where the true acceleration is 1.54 towards the plane:
 
@@ -66,7 +66,7 @@ With no kick, every value is below 0.001. After a uniform or breathing kick, fin
 
 ## Continuing force
 
-A [repeating force](../methods/toy-models.md#continuing-force) with 10% of the disc’s pull acts from t = 0, with no kick. Values are RMS errors in the fixed potential, least squares, 300 to 600 Myr, with a phase of 0°. “Smooth” leaves the spiral’s own pull out of the true acceleration.
+A [repeating force](../methods/toy-models.md#continuing-force) with 10% of the disc’s pull acts from t = 0, with no kick. Values are RMS errors in the fixed potential, least squares, 300 to 600 Myr, with a phase of 0°. ‘Smooth’ leaves the spiral’s own pull out of the true acceleration.
 
 | Period (Myr) | Height (pc) | Cold error | Hot error | Cold–hot difference | Cold error, smooth | Hot error, smooth |
 |---|---|---|---|---|---|---|
@@ -173,7 +173,7 @@ This shows that each estimator recovers what the smooth model gives. After a kic
 
 True vertical gravity reverses sign across the plane. If the whole disc is kicked in one direction, the error is mostly the same on both sides, so averaging cancels most of it. A breathing error reverses sign like gravity, so averaging does nothing.
 
-This was tested with the noise-free method, in the fixed potential and in a self-gravitating 1D disc. That disc has equal surface densities of 12 and 25 km/s stars in a halo of uniform density. Its true acceleration at 400 pc starts at 1.31 km/s/Myr. Values are RMS errors at 400 pc, 100 to 300 Myr after a 5 km/s kick. “Mixed” is half uniform and half breathing.
+This was tested with the noise-free method, in the fixed potential and in a self-gravitating 1D disc. That disc has equal surface densities of 12 and 25 km/s stars in a halo of uniform density. Its true acceleration at 400 pc starts at 1.31 km/s/Myr. Values are RMS errors at 400 pc, 100 to 300 Myr after a 5 km/s kick. ‘Mixed’ is half uniform and half breathing.
 
 | Potential | Kick | Hot error, one side | Hot error, averaged | Cold–hot difference, one side |
 |---|---|---|---|---|
@@ -290,7 +290,7 @@ Using a 50 Myr sliding RMS envelope of the `jeans_central` error, the last times
 
 ## When mixing starts, with self-gravity
 
-How long has the phase spiral been winding, judged by its shape? The [method](../methods/convergence.md#when-mixing-starts) fits a straight line to this age from 300 to 1,500 Myr, and takes the start as the time when the line crosses zero. “Frozen” is the same disc and kick, with the gravity held at its steady state.
+How long has the phase spiral been winding, judged by its shape? The [method](../methods/convergence.md#when-mixing-starts) fits a straight line to this age from 300 to 1,500 Myr, and takes the start as the time when the line crosses zero. ‘Frozen’ is the same disc and kick, with the gravity held at its steady state.
 
 | Kick | Gravity | Population | Growth of the age (Myr per Myr) | Start (Myr) |
 |---|---|---|---|---|

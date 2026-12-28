@@ -1,6 +1,8 @@
 # Pulsar detectability of shared errors
 
-When two stellar populations share the same disequilibrium error, comparing them misses it. Pulsar timing offers an independent test because it measures line-of-sight accelerations directly from pulse and orbital period derivatives, without assuming a steady state.
+**Current pulsar samples can detect a shared symmetric acceleration error at 3σ only above roughly 35% to 38%, including model-choice systematics.** Shared errors of 5% to 10%, the scale of interest in [Stage 1](../study/stages.md), lie well below that limit.
+
+When two stellar populations share the same disequilibrium error, comparing them misses it. Pulsar timing offers an independent test because it measures line-of-sight accelerations from pulse and orbital period derivatives, without assuming a steady state.
 
 This page estimates the smallest shared error that current and future pulsar timing samples can detect. The calculations live in `src/dualgrav/pulsars.py` and run from `scripts/pulsar_detectability.py`.
 
@@ -78,12 +80,12 @@ Anchoring at the Donlon et al. (2025) statistical precision (7.4% with $N = 48$)
 ## Main conclusion
 
 * Current pulsar timing data can detect a shared symmetric acceleration error at 3σ only if it exceeds roughly 35% to 38% including model-choice systematics (about 20% to 22% statistical only, or 41% to 90% in the 2024 binary-only sample).
-* Shared errors of 5% to 10% — the scale of interest in [Stage 1](../study/stages.md) — are currently below the pulsar detection limit.
-* Detecting a 5% shared error at 3σ requires roughly 1,000 or more well-measured pulsars and reducing potential-model systematics below about 1%.
+* Shared errors of 5% to 10%, the scale of interest in [Stage 1](../study/stages.md), are currently below the pulsar detection limit.
+* Detecting a 5% shared error at 3σ requires roughly 1,000 or more well-measured pulsars and potential-model systematics below about 1%.
 
 ## What this does not show
 
 * These bounds use published summary uncertainties and an inverse-variance benchmark, not a full pulsar-by-pulsar joint likelihood with spatial geometry and period-derivative covariances.
 * The $\ln(10)\,\sigma_{\log_{10}\alpha}$ conversion is a first-order approximation for large logarithmic uncertainties (such as the 2024 $\alpha$–$\beta$ model).
-* The `d26_divergence_50` and `d26_divergence_1000` rows quote mock accuracies from Donlon, Widrow and Chakrabarti (2026) rather than real-data systematic error bars.
+* The `d26_divergence_50` and `d26_divergence_1000` rows quote mock accuracies from Donlon, Widrow and Chakrabarti (2026) and not real-data systematic error bars.
 * The sample-size scaling assumes new pulsars match the average information content of the Donlon et al. (2025) sample and does not account for Galactic-position selection effects or Shklovskii-correction distance errors.

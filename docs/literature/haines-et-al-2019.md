@@ -2,7 +2,7 @@
 
 *Implications of a time-varying Galactic potential for determinations of the dynamical surface density.* T. Haines, E. D’Onghia, B. Famaey, C. Laporte and L. Hernquist. ApJL 879, L15. [doi:10.3847/2041-8213/ab25f3](https://doi.org/10.3847/2041-8213/ab25f3), [arXiv:1903.00607](https://arxiv.org/abs/1903.00607).
 
-Summary written from the published ApJL version. Values marked “about” were read by eye from figures.
+Summary written from the published ApJL version. Values marked ‘about’ were read by eye from figures.
 
 ## In brief
 
@@ -34,7 +34,7 @@ The result is compared with the surface density of stars and dark matter counted
 
 ## Results
 
-* At 0.75 Gyr the method works “reasonably well” (Figure 3). Single points differ from the truth by about 10 to 15% near 1 kpc
+* At 0.75 Gyr the method works ‘reasonably well’ (Figure 3). Single points differ from the truth by about 10 to 15% near 1 kpc
 * At 6 Gyr, the stellar surface density in the six sectors runs from 51 to 103 M⊙/pc² (Figure 4)
 * **Densest sectors.** North and South agree with each other and with the truth, with a slight underestimate at large heights in one of them
 * **Least dense sectors.** North and South are similar and both too high, by up to a factor of 1.5
@@ -47,7 +47,7 @@ The authors estimate that the tilt term and the rotation curve term each change 
 ## What the authors conclude
 
 * Simple Jeans modelling should be reliable in the densest regions and can be badly biased in the least dense ones
-* A large difference between North and South is a “smoking gun” of disequilibrium
+* A large difference between North and South is a ‘smoking gun’ of disequilibrium
 * They suggest that the vertical and in-plane motions of stars are coupled where the density is low, which makes the equilibrium analysis fail there
 * Methods that do not assume equilibrium are needed, especially for the outer disc. Methods that use the phase spiral should include the disc’s self-gravity
 
@@ -67,9 +67,9 @@ The points below are this project’s reading, not claims of the paper.
 
 ## Check before quoting
 
-* **“A factor as large as 1.5”.** The conclusions give this for the least dense sectors. From Figure 4, the ratio is about 1.4 to 1.6 in one of them at some heights and smaller in the other
-* **“Consistent” in the least dense sectors.** In the sector from −120° to −60°, North and South differ by about 20 M⊙/pc² near 0.6 kpc
-* **“Close to the true value” at average density.** See the reading of Figure 4 above. Near 1 kpc the two sides can differ by a factor of about 2
+* **‘A factor as large as 1.5’.** The conclusions give this for the least dense sectors. From Figure 4, the ratio is about 1.4 to 1.6 in one of them at some heights and smaller in the other
+* **‘Consistent’ in the least dense sectors.** In the sector from −120° to −60°, North and South differ by about 20 M⊙/pc² near 0.6 kpc
+* **‘Close to the true value’ at average density.** See the reading of Figure 4 above. Near 1 kpc the two sides can differ by a factor of about 2
 * **Error bars.** The paper does not say how they were calculated, or how many stars each bin holds
 * **Banik et al.** The introduction cites them for an uncertainty of order 20% with one tracer population. See [the summary of that paper](banik-widrow-dodelson-2017.md) for what its figures show
-* **Typographical slips.** The text prints one sector as “60 < θ < 0” and another as “−180 < θ < 120”, and drops the minus sign from $h_z$ in one place
+* **Typographical slips.** The text prints one sector as ‘60 < θ < 0’ and another as ‘−180 < θ < 120’, and drops the minus sign from $h_z$ in one place

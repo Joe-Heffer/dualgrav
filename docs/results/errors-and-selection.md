@@ -137,13 +137,13 @@ Another 27 of the low-α and 33 of the high-α stars fall in the gap between the
 | High-α | 200 to 600 | 39 | 87% | 8.9 | None |
 | High-α | 600 to 1,200 | 172 | 91% | 8.6 | None |
 
-* **“Red clump by gravity”** uses equations 2 and 3 of [Bovy et al. (2014)](https://arxiv.org/abs/1405.1032), made for an earlier APOGEE scale. The paper estimates that 23% of stars chosen this way are ordinary giants, unless a further cut is made. That cut is not made here, so the true purity is lower
+* **‘Red clump by gravity’** uses equations 2 and 3 of [Bovy et al. (2014)](https://arxiv.org/abs/1405.1032), made for an earlier APOGEE scale. The paper estimates that 23% of stars chosen this way are ordinary giants, unless a further cut is made. That cut is not made here, so the true purity is lower
 * **Young stars are present, but few.** The same paper says that stars are old enough to be in the compact red clump at roughly 1.5 Gyr. The ages come from a model of APOGEE spectra, and their errors are not included
 * **In Tier 1 the red clump share is 96 to 99%,** and one low-α star of 328 is below 1.3 Gyr
 
 ### Why low-α stars are hotter in Tier 1
 
-Low-α stars in Tier 1 are compared with low-α stars that are only in Tier 2. “Matched” means that the second group is reweighted to the [M/H], [α/M] and height of the first. Matched values leave out stars with no counterpart and use equal weights in height, so both columns change.
+Low-α stars in Tier 1 are compared with low-α stars that are only in Tier 2. ‘Matched’ means that the second group is reweighted to the [M/H], [α/M] and height of the first. Matched values leave out stars with no counterpart and use equal weights in height, so both columns change.
 
 | Height (pc) | Tier 1 (km/s) | Tier 2 only (km/s) | Tier 1, matched | Tier 2 only, matched | Gap left, in standard errors |
 |---|---|---|---|---|---|
