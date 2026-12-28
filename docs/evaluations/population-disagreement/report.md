@@ -183,6 +183,7 @@ All three completeness papers are present; Donlon et al. 2026 came only from Ope
 ### Other searches
 
 - **Cheng citations:** INSPIRE 5, Semantic Scholar 5, OpenAlex 13; 13 distinct. **Sivertsson (2017):** INSPIRE 126, Semantic Scholar 89, OpenAlex 120; screened by title, with selected papers opened.
+- **Follow-up check (28 December 2026):** NASA ADS / SciXplorer could not be searched automatically (`api.adsabs.harvard.edu` returned HTTP 401 with no API token; `scixplorer.org` returned HTTP 405 with a bot-verification challenge for `2017MNRAS.464.3775B`). Note that the bibcode for Banik et al. (2017) is `2017MNRAS.464.3775B`. OpenAlex counts were 45 for Banik, 15 for Cheng (up from 13) and 127 for Sivertsson before hitting HTTP 429; Semantic Scholar also returned HTTP 429. INSPIRE-HEP remained at 26 for Banik and 5 for Cheng. The two extra OpenAlex citations for Cheng remain to be retrieved.
 - **Topic searches:** OpenAlex, Semantic Scholar and arXiv, about 20 queries (2016/17 onwards), plus about 25 more for other systems. Screened by title; results are ranked and capped. arXiv rate limits made several queries fail.
 - **December 2026:** all 824 titles and abstracts in the arXiv astro-ph.GA December listing, filtered by keyword; candidates opened.
 - **Theses and talks:** brief web searches. Leung's thesis and the IAU proceedings were opened. Theses by Widmark, Schutz and X. Cheng, and a Queen's University thesis on "dynamical disequilibrium" (author unconfirmed), returned access errors and are worth opening by hand. No talks found.

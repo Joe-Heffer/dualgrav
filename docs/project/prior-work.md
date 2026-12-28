@@ -36,7 +36,7 @@ The accelerations are much closer. Calculated from their central values, the two
 
 ### Other comparisons
 
-* [arXiv:1407.4808](https://arxiv.org/abs/1407.4808): Büdenbender et al. (2015). Reported to find inconsistent densities from α-young and α-old stars without tilt. Not checked
+* [arXiv:1407.4808](https://arxiv.org/abs/1407.4808): Büdenbender et al. (2015). [Summary](../literature/budenbender-et-al-2015.md) from `arXiv:1407.4808v2`. Finds inconsistent dark matter densities from α-young (0.014 ± 0.004 M⊙/pc³) and α-old (0.0024 ± 0.0021 M⊙/pc³) stars in vertical Jeans fits without tilt. Despite the abstract’s wording, the paper does not run a Jeans fit with tilt included
 * [arXiv:2401.04571](https://arxiv.org/abs/2401.04571): Widmark and Naik (2024). Four samples split by magnitude agree well overall. The authors expect the hotter sample to suffer more from disequilibrium
 * [arXiv:2205.01129](https://arxiv.org/abs/2205.01129): Buckley et al. (2022). Suggests comparing tracer subpopulations to measure disequilibrium
 * [arXiv:1808.05603](https://arxiv.org/abs/1808.05603): Buch et al. (2019). Compares A, F and G stars
@@ -93,8 +93,8 @@ The project keeps modelling selection, for the reasons below.
 
 ## Vertical motion by population
 
-* **Ghosh et al. (2022)** give the only breathing gradients by age found so far: about 1.6, 2.3 and 1.0 km/s/kpc for young, intermediate and old stars. They come from one small region, chosen for its strong signal.
-* **Ding et al. (2021)** report breathing of about 5 km/s at 1 kpc height, for 8 to 10 kpc from the Galactic centre. They see little dependence on metallicity except near the Sun.
+* **Ghosh et al. (2022)** (`arXiv:2009.02343v2`, Section 5.3, Figure 18) give the only breathing gradients by age found so far. In the one spatial box chosen to maximise the signal in Gaia DR2 with [Sanders and Das (2018)](https://arxiv.org/abs/1806.02324) ages ($x \in [7.6, 8.1]$ kpc, $y \in [0.9, 1.4]$ kpc, with $\Delta F(J_R) = 0.1$), the fitted slopes of $\langle v_z\rangle$ against $z$ are −1.61 ± 0.06 (young, 1–4.85 Gyr), −2.28 ± 0.36 (intermediate, 4.85–7.1 Gyr) and −1.02 ± 0.20 km/s/kpc (old, 7.1–12.6 Gyr). The negative sign means a compressing mode. The Section 5.3 text quotes ±0.25 km/s/kpc for the intermediate group, but Figure 18 prints ±0.3567, which matches the paper’s stated 1.8σ difference from the young group. Monte Carlo astrometric error propagation gives 14%, 16% and 17% slope uncertainties (Figure 19). The paper’s check dropping $|z| = 1.5$ kpc prints −1.5 ± 0.04 km/s/kpc for the old group, which appears to be a typo given the full fit.
+* **Ding et al. (2021)** (`arXiv:2106.04158v1`, Section 3.1.2, Figures 9 and 11) report $|V_\mathrm{breath}| \sim 5$ km/s at $|Z| \sim 1$ kpc for $8 < R < 10$ kpc (and 0–2 km/s for $10 < R < 15$ kpc) in LAMOST DR8 K giants with Gaia EDR3 proper motions, using $V_\mathrm{breath} = (\langle V_Z\rangle_\mathrm{North} - \langle V_Z\rangle_\mathrm{South})/2$. The vertical gradient decreases from about 3.7 km/s/kpc ($9 < R < 10$ kpc) to 1.4 km/s/kpc ($13 < R < 15$ kpc). Differences with [Fe/H] are only evident near the Sun, where $|V_\mathrm{breath}|$ rises with [Fe/H]; further out the amplitudes are nearly consistent across metallicity bins.
 * **Zhou et al. (2026)** find that stars of 2 to 6 Gyr move upwards about 1.5 ± 0.5 km/s faster than younger stars at 9 to 12 kpc. This averages both sides of the plane, so it is not a measure of breathing.
 * No study found uses these differences to test or correct vertical acceleration. The search screened mostly on titles.
 
@@ -104,7 +104,7 @@ An early automated search with Elicit missed the Banik, Sivertsson and Cheng pap
 
 A later novelty search traced the papers citing Banik et al., Sivertsson et al. (2018), Cheng et al., Horta et al. (2024) and Price-Whelan et al. (2025), 216 in all. It did not use NASA ADS, about 100 papers were checked by title and keyword only, and none was read in full.
 
-A third search, in December 2026, looked for later work on the Banik test. It found 48 papers citing Banik et al. in INSPIRE, Semantic Scholar and OpenAlex, and saw the citing sentence for 42. It found no repeat of the test in a 3D disc, and no measurement of how disagreement relates to true error. It did not use NASA ADS. Most of the reading was done by AI agents, and most papers were read only in part. The [report](../evaluations/population-disagreement/report.md) and [list of citing papers](../evaluations/population-disagreement/citing-papers.md) are in this repository.
+A third search, in December 2026, looked for later work on the Banik test. It found 48 papers citing Banik et al. in INSPIRE, Semantic Scholar and OpenAlex, and saw the citing sentence for 42. It found no repeat of the test in a 3D disc, and no measurement of how disagreement relates to true error. It did not use NASA ADS. A follow-up check on 28 December 2026 could not access NASA ADS (`api.adsabs.harvard.edu` returned HTTP 401 with no API token; `scixplorer.org` presented a bot-verification challenge). On the same date, OpenAlex reported 45 citations for Banik (unchanged), 15 for Cheng (up from 13) and 127 for Sivertsson (up from 120) before hitting HTTP 429; INSPIRE-HEP remained at 26 for Banik and 5 for Cheng. Most of the reading was done by AI agents, and most papers were read only in part. The [report](../evaluations/population-disagreement/report.md) and [list of citing papers](../evaluations/population-disagreement/citing-papers.md) are in this repository.
 
 OpenAlex lists eight papers citing Kipper et al. (2021). Going by titles, and abstracts for six, none compares accelerations between populations. INSPIRE has no record of the paper, and Semantic Scholar refused the request, so this trace is incomplete.
 
@@ -144,8 +144,10 @@ Papers that bear on the project and are not discussed above. Some repeat a name 
 
 ### Uniqueness
 
-* [arXiv:2106.05981](https://arxiv.org/abs/2106.05981): An et al. (2021). When a distribution fixes the potential, and the bias from disequilibrium
+* [arXiv:2106.05981](https://arxiv.org/abs/2106.05981): An et al. (2021). When a distribution fixes the potential, and the bias from disequilibrium. Section 2 states that if $\partial f/\partial t$ is unknown, the system for one population is under-constrained without further assumptions on $\nabla\Phi$ or $\partial f/\partial t$
 * [arXiv:2205.02244](https://arxiv.org/abs/2205.02244): Green, Ting and Kamdar (2023). A rank argument for one population, and metallicity suggested as an extra dimension
+* Amirov, A. Kh. (2001), *Integral Geometry and Inverse Problems for Kinetic Equations* (VSP, Utrecht; reprinted De Gruyter 2014; ISBN 90-6764-352-1). Not openly accessible; not read in full. Papers citing it (e.g. Amirov, Gölgeleyen and Rahmanova 2009; Hasdemir, Gölgeleyen and Kaytmaz 2026) indicate that the Anikonov–Amirov method (*Dokl. Akad. Nauk SSSR* 272, 1292–1293, 1983) proves uniqueness for linear kinetic equations with a given Hamiltonian and an unknown source $\lambda(x, p)$ constrained by a differential condition such as $\hat{A}\lambda = 0$, using boundary data. The book also contains a section on the Vlasov system (p. 89), which remains to be read before claiming novelty for the [uniqueness proof](../methods/uniqueness.md)
+* Neshchadim, M. V. (2008). Not openly accessible; not read in full. Two 2008 inverse-problems references appear in citations: Yu. E. Anikonov, N. L. Abasheeva, N. B. Ayupova, A. I. Kozhanov, M. V. Neshchadim and I. R. Valitov, *Sib. Elektron. Mat. Izv.* 5, 549–580, 2008 (Russian, evolution equations), and a 2008 *J. Inverse Ill-Posed Probl.* 16(3), 283–291 entry in Neshchadim’s bibliography snippet. Neshchadim’s kinetic-equation papers from the same school (e.g. 2003, 2004, 2011) use differential-identity methods for inverse problems with boundedness assumptions. Still needs direct reading before claiming novelty
 
 ### Phase-spiral methods
 

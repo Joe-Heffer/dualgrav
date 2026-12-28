@@ -11,6 +11,7 @@ A short list of the papers that matter most here. The wider reading is under [pr
 Each summary says what the paper did and found, why it matters here, and what to check before quoting it.
 
 * [Oort (1932)](oort-1932.md)
+* [Büdenbender et al. (2015)](budenbender-et-al-2015.md)
 * [Banik, Widrow and Dodelson (2017)](banik-widrow-dodelson-2017.md)
 * [Sivertsson et al. (2018)](sivertsson-et-al-2018.md)
 * [Haines et al. (2019)](haines-et-al-2019.md)
