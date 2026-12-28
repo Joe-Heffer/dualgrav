@@ -1,7 +1,7 @@
 name: References
 
 # Calls arXiv and doi.org, so it runs only when the records or the checking code
-# change, and once a week to catch changes at the sources.
+# change.
 on:
   push:
     branches: [main]
@@ -17,8 +17,6 @@ on:
       - scripts/update_references.py
       - scripts/verify_references.py
       - .github/workflows/references.yml
-  schedule:
-    - cron: "41 4 * * 1"
   workflow_dispatch:
 
 permissions:
