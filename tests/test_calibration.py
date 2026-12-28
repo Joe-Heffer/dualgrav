@@ -8,7 +8,6 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 
 from dualgrav.calibration import (
-    DECISION_STARS,
     FLAG_NOISE_SIGMA,
     FLAG_THRESHOLD,
     MODEL8_FIXED_FPR,
@@ -240,20 +239,13 @@ def test_flag_threshold_and_locked_constants():
     assert math.isclose(MODEL8_FIXED_FPR, 0.05)
 
 
-def test_flag_threshold_depends_on_the_star_count():
-    # From 35,000 stars the threshold is flat, even where 3 sigma is above 5%.
-    assert flag_threshold(DECISION_STARS) == FLAG_THRESHOLD
-    assert flag_threshold(DECISION_STARS, 0.0214) == FLAG_THRESHOLD
-    assert flag_threshold(DECISION_STARS - 1, 0.0214) == pytest.approx(0.0642)
-    assert flag_threshold(2_500, 0.08) == pytest.approx(0.24)
-    assert flag_threshold(2_500, 0.01) == FLAG_THRESHOLD
-    with pytest.raises(ValueError, match="needed below"):
-        flag_threshold(2_500)
-    with pytest.raises(ValueError, match="at least 1"):
-        flag_threshold(0)
-    for bad in (-0.01, float("nan")):
+def test_flag_threshold_follows_the_noise():
+    assert flag_threshold(0.0) == FLAG_THRESHOLD
+    assert flag_threshold(0.01) == FLAG_THRESHOLD
+    assert flag_threshold(0.04) == pytest.approx(0.12)
+    for bad in (-0.01, float("nan"), float("inf")):
         with pytest.raises(ValueError, match="finite and non-negative"):
-            flag_threshold(DECISION_STARS, bad)
+            flag_threshold(bad)
 
 
 def test_noisy_score_limits():

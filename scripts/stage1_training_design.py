@@ -687,18 +687,11 @@ def model8_scores(
     The cases are those of the detection rule. Positives have a model 9 error above
     ``ERROR_CUTOFF``, and negatives are the other disturbed cases. Noise is that of
     ``DECISION_STARS`` stars at each height. In 1D this is a benchmark, not a gate.
-    The steady false-alarm rate here uses that noise. ``decision_scores`` uses the
-    formula in docs/methods/stage1-design.md, which gives less noise.
     """
     out: dict[str, dict[str, object]] = {}
     for pair in sorted({str(r["pair"]) for r in records}):
         rows = _decision_cases(records, pair)
         high = np.abs(_column(rows, "signed_err_model9")) > ERROR_CUTOFF
-        steady = [r for r in records if r["pair"] == pair and r["kind"] == "steady"]
-        noise = _column(steady, "window_difference_error")
-        steady_rate = float(
-            np.mean(2.0 * norm.sf(flag_threshold(DECISION_STARS) / noise))
-        )
         if not np.any(high) or np.all(high):
             out[pair] = {"n_cases": len(rows), "n_high": int(high.sum())}
             continue
@@ -714,8 +707,6 @@ def model8_scores(
             "n_stars": DECISION_STARS,
             "n_cases": len(rows),
             "n_high": int(high.sum()),
-            "difference_noise_steady": float(np.mean(noise)),
-            "steady_false_alarm_rate": steady_rate,
             "scores": {name: asdict(score) for name, score in scores.items()},
             "difference_beats_model8": beats_model8(
                 scores["difference"], [scores[name] for name in MODEL8_VERSIONS]
@@ -769,10 +760,11 @@ def decision_scores(
     The error is that of model 9. ``coefficients`` holds the correction factor
     of each pair fitted on training runs. Leave it out to fit on ``records``,
     which is right only for training runs.
+
+    Differences and errors have no noise. The flagging threshold of each case is
+    that of ``DECISION_STARS`` stars, from the standard error of the windowed
+    difference. The error reduction with that noise is reported and not judged.
     """
-    noise_se = 0.04 * math.sqrt(10_000.0 / DECISION_STARS)
-    threshold = flag_threshold(DECISION_STARS)
-    steady_noise_rate = float(2.0 * norm.sf(threshold / noise_se))
     out: dict[str, dict[str, object]] = {}
     for pair in sorted({str(r["pair"]) for r in records}):
         rows = _decision_cases(records, pair)
@@ -783,12 +775,16 @@ def decision_scores(
             fit_correction(diff, err) if coefficients is None else coefficients[pair]
         )
         reduction = error_reduction(diff, err, coefficient)
+        noise = _column(rows, "window_difference_error")
+        residual = np.mean((err - coefficient * diff) ** 2 + (coefficient * noise) ** 2)
+        noisy_reduction = 1.0 - math.sqrt(float(residual) / float(np.mean(err**2)))
+        threshold = np.array([flag_threshold(float(x)) for x in noise])
+        steady_noise = _column(steady, "window_difference_error")
+        steady_threshold = np.array([flag_threshold(float(x)) for x in steady_noise])
         # The higher of the noise-free rate and the rate expected from star noise.
         steady_rate = max(
-            steady_noise_rate,
-            float(
-                np.mean([float(r["diff_jeans_central"]) > threshold for r in steady])
-            ),
+            float(np.mean(2.0 * norm.sf(steady_threshold / steady_noise))),
+            float(np.mean(_column(steady, "diff_jeans_central") > steady_threshold)),
         )
         bins: dict[str, object] = {}
         for label, lo, hi in (("all", 0.0, math.inf), *GRAD_BINS):
@@ -797,7 +793,10 @@ def decision_scores(
             if not np.any(mask):
                 continue
             metrics = detection_metrics(
-                np.abs(diff[mask]), np.abs(err[mask]), threshold, ERROR_CUTOFF
+                np.abs(diff[mask]) / threshold[mask],
+                np.abs(err[mask]),
+                1.0,
+                ERROR_CUTOFF,
             )
             high = {
                 str(r["disturbance"])
@@ -828,6 +827,8 @@ def decision_scores(
             "primary": pair == _pair_label(PRIMARY_PAIR_KMS),
             "coefficient": coefficient,
             "error_reduction": reduction,
+            "error_reduction_with_noise": noisy_reduction,
+            "median_threshold": float(np.median(threshold)),
             "reduction_passes": reduction >= MIN_ERROR_REDUCTION,
             "steady_false_alarm_rate": steady_rate,
             "detection": bins,

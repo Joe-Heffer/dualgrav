@@ -16,6 +16,7 @@ from stage1_training_design import (
     PREDICTORS,
     RunSettings,
     _window_centres,
+    decision_scores,
     envelope_scores,
     extract_records,
     model8_scores,
@@ -131,6 +132,13 @@ def test_reports_from_training_runs():
         if r["kind"] == "steady":
             for name in PREDICTORS:
                 assert abs(float(r[f"window_{name}"])) < 2e-3
+
+    # Three standard errors of noise flag 0.27% of steady discs. Where 5% is higher
+    # than that, fewer are flagged. Noise can only make the correction worse.
+    for row in decision_scores(records).values():
+        assert row["steady_false_alarm_rate"] == pytest.approx(0.0027, abs=1e-4)
+        assert row["error_reduction_with_noise"] < row["error_reduction"]
+        assert row["median_threshold"] > 0.05
 
     result = model8_scores(records)["16v21"]
     assert result["n_stars"] == DECISION_STARS
