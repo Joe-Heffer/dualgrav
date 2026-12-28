@@ -209,14 +209,16 @@ This says which steps fail. It does not say how large the population difference 
 | Written claim | Lean |
 |---|---|
 | Theorem 1 | `rigid_isSolution` and `uniform_kick` |
-| Theorem 2 and the lemma on evenness | Not covered. Evenness is an assumption in Lean |
+| Theorem 2 | `lagrangian_unique`, using `gronwall_linear`, `gronwall_zero` and `discForce_L1_le` (Lagrangian particle flows for $t \ge 0$) |
+| Lemma on evenness | `steady_even` (also shows evenness need not be assumed in Theorems 3 and 4 when $c \ge 0$, $q > 0$, $F_k \ge 0$ and total mass is finite) |
 | Theorem 3 | `leastSquares_error` |
 | Theorem 4 and its corollary | `jeansCentral_error`, `jeansRaw_error` and `jeansRaw_differs_iff` |
 | Theorem 5 and its corollary | `rigid_isSolution_iff` and `rigid_halo_deriv_const` |
 | The first-order pull and the table | Not covered |
 
-* **Time limit.** Two hours, set before work on the Lean proof began. It compiled within the limit
+* **Time limit.** Two hours, set before work on the first Lean proof began. It compiled within the limit. `steady_even` and `lagrangian_unique` were added later
 * **Integrals.** Lean gives an integral the value zero if it is not finite. The statements therefore match the written ones only when each population’s velocity integral $\int F_k\,dw$ is finite at every height and the total mass $\int \rho\,dx$ is finite
+* **What Lean does not cover for Theorem 2.** `lagrangian_unique` proves uniqueness of measurable particle trajectories solving the 1D equations of motion for $t \ge 0$ (the $t < 0$ case is symmetric). It does not prove that every weak or distributional Eulerian solution to the Boltzmann equation is represented by such trajectories. It also does not connect `discForce` explicitly to `discPull` for a smooth density
 * **Checking the statements.** Lean shows that each theorem follows from its assumptions. A person still has to compare the statements with this page
 
 ## What else checks this
