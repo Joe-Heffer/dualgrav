@@ -1,7 +1,7 @@
 """Evaluate five candidate H3 disturbance classes with the joint uniqueness test.
 
 Tests classes C1 (shared contour), C2 (parity), C3a (per-population Hermite),
-C3b (shared-parameter linearised kick/SVD response subspace — proposed H3 class),
+C3b (shared-parameter linearised kick/SVD response subspace, the adopted H3 class),
 and C4 (local tangent space of a nonlinear winding spiral) on 1D two-population
 snapshots in a fixed DiscHaloPotential and a self-gravitating disc.
 """
@@ -27,6 +27,7 @@ from dualgrav.jointtest import (
     false_acceleration_absorption,
     false_acceleration_vector,
     hermite_rate_basis,
+    largest_combined_absorption,
     parity_split,
     svd_rate_basis,
 )
@@ -162,6 +163,60 @@ def _evaluate_c3b_svd(
     return rows
 
 
+def _evaluate_c3b_combined(
+    steady_f: list[NDArray[np.float64]],
+    v_grid: NDArray[np.float64],
+    rate_samples: list[NDArray[np.float64]],
+    b_profiles: dict[str, NDArray[np.float64]],
+    mode_counts: tuple[int, ...],
+) -> list[dict[str, object]]:
+    """Find the largest C3b absorption over any combination of the profiles.
+
+    Reports unweighted L² and Poisson 1/f weighting. The modes are recomputed
+    for each weighting. Cells below 1e-12 of the peak density get zero weight.
+    """
+    rows: list[dict[str, object]] = []
+    f_stack = np.stack(steady_f, axis=0)
+    occupied = f_stack > 1e-12 * f_stack.max()
+    poisson = np.zeros_like(f_stack)
+    poisson[occupied] = 1.0 / f_stack[occupied]
+    for weight_label, weights in (
+        ("unweighted", np.ones_like(f_stack)),
+        ("poisson", poisson),
+    ):
+        for pop_label, pops in (
+            ("cold_only", slice(0, 1)),
+            ("cold_plus_hot", slice(0, 2)),
+        ):
+            w = weights[pops]
+            modes, _ = svd_rate_basis([s[pops] for s in rate_samples], weights=w)
+            targets = {
+                label: false_acceleration_vector(steady_f[pops], v_grid, b_z)
+                for label, b_z in b_profiles.items()
+            }
+            for m in mode_counts:
+                if m > len(modes):
+                    continue
+                alone = {
+                    label: false_acceleration_absorption(
+                        target, modes[:m], weights=w
+                    ).absorption_fraction
+                    for label, target in targets.items()
+                }
+                rows.append(
+                    {
+                        "weighting": weight_label,
+                        "populations": pop_label,
+                        "modes": m,
+                        "absorption_alone": alone,
+                        "largest_combined_absorption": largest_combined_absorption(
+                            list(targets.values()), modes[:m], weights=w
+                        ),
+                    }
+                )
+    return rows
+
+
 def _evaluate_self_gravity_c3b(
     z_grid: NDArray[np.float64],
     v_grid: NDArray[np.float64],
@@ -258,6 +313,19 @@ def run_analysis(quick: bool = False) -> dict[str, object]:
         {"linear_halo": b_linear, "tanh_disc": b_disc},
         mode_counts=(1, 2, 4, 8, 12),
     )
+    # Change in tanh(z/h) for a small change in h, up to a constant factor.
+    x = z_grid / pot.scale_height
+    c3b_combined = _evaluate_c3b_combined(
+        steady_f,
+        v_grid,
+        rate_samples,
+        {
+            "linear_halo": b_linear,
+            "tanh_disc": b_disc,
+            "scale_height": x / np.cosh(x) ** 2,
+        },
+        mode_counts=(1, 2, 4, 8, 12),
+    )
     c3b_sg = (
         [] if quick else _evaluate_self_gravity_c3b(z_grid, v_grid, sigmas, b_linear)
     )
@@ -279,6 +347,7 @@ def run_analysis(quick: bool = False) -> dict[str, object]:
         "c2_parity": c2_parity,
         "c3a_hermite": c3a_hermite,
         "c3b_fixed_potential": c3b_fixed,
+        "c3b_combined": c3b_combined,
         "c3b_self_gravity": c3b_sg,
         "c4_nonlinear_local_tangent": asdict(c4_res),
     }
@@ -327,6 +396,20 @@ def _print_summary(result: dict[str, object]) -> None:
                 f"{100 * row['absorption_fraction']:10.2f}% "
                 f"{row['minimum_principal_angle_deg']:7.2f}°"
             )
+
+    combined = result["c3b_combined"]
+    if not isinstance(combined, list):
+        raise TypeError("Unexpected result structure.")
+    print("\nC3b largest absorption, each profile alone and any combination:")
+    print(
+        f"{'weighting':<11} {'populations':<14} {'M':>3} {'alone':>8} {'combined':>9}"
+    )
+    for row in combined:
+        print(
+            f"{row['weighting']:<11} {row['populations']:<14} {row['modes']:>3d} "
+            f"{100 * max(row['absorption_alone'].values()):7.2f}% "
+            f"{100 * row['largest_combined_absorption']:8.2f}%"
+        )
 
     print(
         f"\nC4 local tangent (t=200 Myr, nonlinear age): "

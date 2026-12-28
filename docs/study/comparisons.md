@@ -47,9 +47,10 @@ Report the weights, and also run model 4 with weights chosen on training runs. D
 
 The disequilibrium term in model 5 must be constrained, or it could absorb any acceleration. A shared disturbance is not a sufficient constraint by itself.
 
-The pre-registered H3 disturbance class is **C3b**: a finite-dimensional, shared-parameter linearised response subspace built via SVD of a training bank of multi-population kick and forcing responses, with amplitudes shared across populations. The [H3 disturbance class page](../methods/h3-disturbance-class.md#decision-adopting-c3b-for-h3) gives the joint-test results and Stage 4 protocol:
+The pre-registered H3 disturbance class is **C3b**: a finite-dimensional, shared-parameter linearised response subspace built by singular value decomposition of a training bank of multi-population kick and forcing responses, with amplitudes shared across populations. The [H3 disturbance class page](../methods/h3-disturbance-class.md#decision-adopting-c3b-for-h3) gives the joint-test results and Stage 4 protocol:
 
 * Every basis size and training bank must pass the [joint test](../project/theory.md#when-one-snapshot-fixes-the-acceleration) and stay at or below 90% false-acceleration absorption ($A(b; G) \le 0.90$) under the exact inference weighting on halo, disc-density and scale-height trial errors
+* Fix the training banks, basis size and weighting before looking at held-out runs
 * Because the basis depends on the training bank, repeat model 5 with at least two distinct training banks and report the change
 * Test model 5 on disturbances outside the training bank to measure model-mismatch bias
 

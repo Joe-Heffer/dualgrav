@@ -158,6 +158,51 @@ def false_acceleration_absorption(
     )
 
 
+def largest_combined_absorption(
+    targets: Sequence[NDArray[np.float64]],
+    basis: Sequence[NDArray[np.float64]],
+    weights: NDArray[np.float64] | None = None,
+    rtol: float = 1e-10,
+) -> float:
+    """Return the largest absorption over all linear combinations of ``targets``.
+
+    Absorption is not additive. Two false accelerations can each be mostly
+    outside ``span(basis)`` while their sum lies inside it. The largest value is
+    the squared cosine of the smallest principal angle between the two spans.
+
+    Args:
+        targets: Sequence of target arrays with the same shape.
+        basis: Sequence of arrays with that shape spanning G.
+        weights: Optional non-negative quadrature/population weights.
+        rtol: Relative singular-value cutoff for the rank of each span.
+    """
+    if not targets:
+        raise ValueError("targets must be non-empty.")
+    shape = np.asarray(targets[0], dtype=float).shape
+    sqrt_w = _prepare_weights(shape, weights)
+
+    def orthonormal(fields: Sequence[NDArray[np.float64]]) -> NDArray[np.float64]:
+        columns = []
+        for field in fields:
+            arr = np.asarray(field, dtype=float)
+            if arr.shape != shape:
+                raise ValueError("targets and basis must share the same shape.")
+            columns.append(arr.ravel() * sqrt_w)
+        u, s, _ = np.linalg.svd(np.column_stack(columns), full_matrices=False)
+        return np.asarray(u[:, s > rtol * s[0]], dtype=float)
+
+    target_span = orthonormal(targets)
+    if target_span.shape[1] == 0:
+        raise ValueError("targets have zero weighted norm.")
+    if not basis:
+        return 0.0
+    basis_span = orthonormal(basis)
+    if basis_span.shape[1] == 0:
+        return 0.0
+    cosines = np.linalg.svd(basis_span.T @ target_span, compute_uv=False)
+    return min(float(cosines[0]) ** 2, 1.0)
+
+
 def hermite_rate_basis(
     f_list: Sequence[NDArray[np.float64]],
     v_grid: NDArray[np.float64],
