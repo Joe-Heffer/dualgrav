@@ -100,6 +100,10 @@ The proof does not cover an RMS error over several times, an integral over veloc
 | The standard error of the velocity test | Numerical, against random samples, in `test_velocitytest.py` and `scripts/velocity_test_table.py` |
 | Banik et al. (2017), Figures 3, 9 and 11 | **Partly reproduced**, and only with a [weaker perturbation](../results/toy-models.md#repeating-banik-et-al) than the paper states. `test_banik_figures.py` records what does and does not match |
 | Moments of a breathing mode in a uniform halo | Symbolic, in `test_symbolic.py`, and numerical, in `test_orbitphase.py`. Lean proof in `lean/Dualgrav/BreathingMoments.lean`, for the start only. The symbolic check and the proof keep $f$ where it is negative, at high energy |
+| `KuijkenGilmorePotential.from_frequencies` matches Li and Widrow (2021) Eq. (10) and (14) and reproduces their Tables 2 and 3 curves | Symbolic, in `test_symbolic.py`, and numerical, in `test_li_widrow.py` and `scripts/li_widrow_force_check.py`. Parameter covariances are unpublished |
+| Minimum detectable shared error from published pulsar constraints (Donlon et al. 2024, 2025, 2026) | Unit tests in `test_pulsars.py` and [method summary](pulsar-detectability.md) via `scripts/pulsar_detectability.py`. Uses published summary uncertainties, not a full pulsar-by-pulsar joint likelihood |
+| Parity of $b\,\partial_v f$ and linked-mode uniqueness across two Maxwellians | Symbolic, in `test_symbolic.py`, and numerical absorption diagnostics in `test_jointtest.py` and `scripts/h3_joint_test.py` ([H3 disturbance classes](h3-disturbance-class.md)). Uses unweighted $L^2$ in the script |
+| Stage 1 calibration metrics, Wilson bounds, AUC ordering, baseline selection and locked train/held-out split | Unit and deterministic Hypothesis property tests in `test_calibration.py`, and training-only 1D run design in `scripts/stage1_training_design.py` ([Stage 1 design](stage1-design.md)). Held-out runs have not been executed |
 | Other figures under [Early checks](../results/early-checks.md) | Mostly open. Many of the scripts are not in the repository |
 
 ## What this does not show

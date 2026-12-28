@@ -20,6 +20,8 @@ These pages are built from the docstrings in `src/dualgrav/`. Heights are in pc 
 
 ::: dualgrav.mock
 
+::: dualgrav.pulsars
+
 ::: dualgrav.sample
 
 ::: dualgrav.kinematics
@@ -27,6 +29,8 @@ These pages are built from the docstrings in `src/dualgrav/`. Heights are in pc 
 ::: dualgrav.counts
 
 ::: dualgrav.estimators
+
+::: dualgrav.jointtest
 
 ::: dualgrav.velocitytest
 
@@ -41,5 +45,7 @@ These pages are built from the docstrings in `src/dualgrav/`. Heights are in pc 
 ::: dualgrav.metrics
 
 ::: dualgrav.mixing
+
+::: dualgrav.calibration
 
 ::: dualgrav.provenance

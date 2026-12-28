@@ -36,6 +36,10 @@ uv run python scripts/audit_counts.py
 uv run python scripts/explain_figures.py
 uv run python scripts/animation_data.py
 uv run python scripts/self_gravity_figure.py
+uv run python scripts/li_widrow_force_check.py
+uv run python scripts/pulsar_detectability.py
+uv run python scripts/h3_joint_test.py
+uv run python scripts/stage1_training_design.py
 uv run python scripts/update_references.py
 uv run python scripts/verify_references.py
 uv run --group docs mkdocs build --strict
@@ -60,10 +64,12 @@ uv run --group docs mkdocs build --strict
 * `src/dualgrav/simulation.py`: combines the above into snapshots of f(z, v, t)
 * `src/dualgrav/selfgravity.py`: disc that moves in its own gravity, and its snapshots
 * `src/dualgrav/mock.py`: random star samples from the same model, and Gaia-like measurements of them
+* `src/dualgrav/pulsars.py`: published pulsar timing constraints and shared-error detectability
 * `src/dualgrav/kinematics.py`: vertical and radial velocities from Gaia measurements
 * `src/dualgrav/sample.py`: cuts and chemical split for the red clump sample
 * `src/dualgrav/counts.py`: smooth models of star counts against height, and weighted estimates
 * `src/dualgrav/estimators.py`: steady-state acceleration estimates
+* `src/dualgrav/jointtest.py`: joint uniqueness test and false-acceleration absorption diagnostics
 * `src/dualgrav/velocitytest.py`: the velocity test on one population (model 8)
 * `src/dualgrav/losses.py`: steady-state fits with other losses, including Deep Potential’s
 * `src/dualgrav/fullheight.py`: estimates that use a wide range of heights at once
@@ -71,6 +77,7 @@ uv run --group docs mkdocs build --strict
 * `src/dualgrav/systematics.py`: sizes of selection, smoothing and velocity error effects
 * `src/dualgrav/metrics.py`: RMS errors in time windows
 * `src/dualgrav/mixing.py`: orbital frequencies, phase winding and envelope decay
+* `src/dualgrav/calibration.py`: Stage 1 calibration metrics, baseline selection and locked 1D run catalog
 * `src/dualgrav/provenance.py`: run metadata
 * `scripts/`: runs that write to `results/`, and `check.py`, which runs the checks
 * `.claude/`: hooks that check a coding agent’s work

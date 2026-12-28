@@ -227,6 +227,31 @@ This needs no data and takes about eight minutes on three cores. It tests [estim
 * `_counts.csv`: stars expected outside the development slice
 * `_marks.csv`: the pass marks
 
+## Pulsar detectability and Li and Widrow (2021)
+
+```sh
+uv run python scripts/pulsar_detectability.py
+uv run python scripts/li_widrow_force_check.py
+```
+
+Both finish in a few seconds and need no survey data. The first writes `pulsar_detectability/pulsar_detectability.json` and reports the smallest shared error detectable from published pulsar timing constraints (see [Pulsar detectability](../methods/pulsar-detectability.md)). The second writes `li_widrow_force_check/li_widrow_force_check.json` and reproduces the published force curves in Tables 2 and 3 of Li and Widrow (2021).
+
+## H3 joint uniqueness test
+
+```sh
+uv run python scripts/h3_joint_test.py
+```
+
+Pass `--quick` for a faster fixed-potential-only run. Writes `h3_joint_test/h3_joint_test.json` and measures how much of a false acceleration each candidate H3 disturbance class absorbs (see [H3 disturbance classes](../methods/h3-disturbance-class.md)).
+
+## Stage 1 training-only design
+
+```sh
+uv run python scripts/stage1_training_design.py
+```
+
+Runs only the `train` split of `dualgrav.calibration.build_stage1_1d_design`. Held-out runs remain locked until human review of #89, #94 and #122 and a Zenodo v0.2.0 tag. Writes `stage1_training_design/stage1_training_design.json` (see [Stage 1 design](../methods/stage1-design.md)).
+
 ## Diagrams for this site
 
 ```sh
