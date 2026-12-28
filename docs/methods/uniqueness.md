@@ -189,20 +189,3 @@ Then there is one $Q(x, v)$ on $U$, with continuous first derivatives, such that
 * **The one-dimensional case leaves out coupling** between vertical and other motion. In the Galaxy, that would act as an extra term
 
 `tests/test_symbolic.py` checks the two examples and the algebra of Theorems 2 and 3 and the corollary to Theorem 2. It does not check the logic of the proofs. The [Lean proof](#the-lean-proof) does, for the results listed there.
-
-## Proposed change to the theory page
-
-The theory page defines the research, so it has not been edited. The proposal is to replace its statement of the joint test, from ‘**The joint test.**’ to the displayed condition, with this:
-
-> **The joint test.** Suppose the allowed sets $(g_1, \ldots, g_K)$ form a linear space $G$, and the allowed changes in acceleration form a linear space $B$. In one dimension $B$ is every continuous $b(z)$. In three it is every gradient of a potential. Suppose also that at least one allowed acceleration fits the snapshot. It is unique if and only if no non-zero $b$ in $B$ has
->
-> $$
-> \left(b\cdot\nabla_v f_1, \ldots, b\cdot\nabla_v f_K\right) \in G
-> $$
->
-> If the test passes but the existence of a fit is not assumed, there is at most one.
-
-Two further changes go with it:
-
-* Replace the last sentence of that section, which says that a full proof is needed, with a link to this page
-* Add to the first bullet: ‘If the change in $Q$ is limited instead of free, one population whose density always varies with $Q$ gives the same result as several.’
