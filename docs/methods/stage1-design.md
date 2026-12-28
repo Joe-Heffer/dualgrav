@@ -36,19 +36,19 @@ Every run evaluates three population pairs `(12, 25)`, `(16, 21)` and `(19, 37)`
 | Fixed | Breathing kick | `1.5, 3.0, 5.0, 6.0, 8.0, 10.0` km/s | `1.0, 2.5, 4.0, 7.0, 9.0` km/s | 1,500 |
 | Fixed | Mixed kick | `2.0, 4.0, 6.0, 8.0, 10.0` km/s | `1.5, 3.0, 5.0, 7.0, 9.0` km/s | 1,500 |
 | Fixed | Spiral forcing (`0.10 × F_disc`) | periods `150, 300, 600` Myr | periods `100, 200, 450` Myr | 1,500 |
-| Self-gravity | Steady | amplitude `0` | amplitude `0` | 600 |
-| Self-gravity | Uniform / breathing / mixed | `2.0` km/s | `3.0` km/s | 600 |
+| Self-gravity | Steady | amplitude `0` | amplitude `0` | 1,500 |
+| Self-gravity | Uniform / breathing / mixed | `2.0` km/s | `3.0` km/s | 1,500 |
 | Self-gravity | Spiral forcing (`0.10 × F_disc`) | period `300` Myr | period `200` Myr | 600 |
 
 Each pair repeats the same physical runs, so one split holds far fewer separate disturbances than specifications. The held-out split has 20 disturbed ones: in the fixed potential, 13 kicks and 3 forcing periods, and with self-gravity, 3 kicks and 1 forcing period.
 
-Self-gravity runs stop at 600 Myr. [Convergence past 600 Myr](convergence.md#late-times-600-to-1500-myr-self-gravity) has not given settings chosen by rule.
+Steady and single-kick runs with self-gravity go to 1,500 Myr [under conditions](#running-self-gravity-to-1500-myr). Those with a spiral force stop at 600 Myr.
 
-The training script uses coarse settings. The held-out script uses `HELD_OUT_SETTINGS`: the default grid in the fixed potential, and `dt` = 0.5 Myr, velocity step 0.2 pc/Myr and 400,000 particles with self-gravity. These follow [Numerical convergence](convergence.md), for the Jeans estimators. The convergence runs used kicks of 5 km/s and did not include forcing, so the 6 to 10 km/s kicks and forced self-gravity runs have not been checked.
+The training script uses coarse settings. The held-out script uses `HELD_OUT_SETTINGS`: the default grid in the fixed potential, and the [candidate settings](convergence.md#a-candidate-for-600-to-1500-myr) with self-gravity (`dt` = 0.25 Myr, `dz` = 1 pc, `n_v` = 9,601, a 2.5 pc table and 1,600,000 particles). These follow [Numerical convergence](convergence.md), for the Jeans estimators. The convergence runs used kicks of 5 km/s and did not include forcing, so the 6 to 10 km/s kicks and forced self-gravity runs have not been checked.
 
 ### Running self-gravity to 1,500 Myr
 
-**The project owner decided on 28 December 2026 to run self-gravity to 1,500 Myr, on the four conditions below.** This is an exception to the rule that held-out runs use settings that meet the [limit on numerical error](convergence.md#the-limit). The limit stays at 0.002 km/s/Myr, and the settings are reported as missing it.
+**The project owner decided on 28 December 2026 to run self-gravity to 1,500 Myr, on the four conditions below.** This is an exception to the plan that held-out runs use settings that meet the [limit on numerical error](convergence.md#the-limit). The limit stays at 0.002 km/s/Myr, and the settings are reported as missing it.
 
 **Why.** The [study design](../study/stages.md) follows the populations for 1.5 Gyr, the likely age of the disturbance. Stopping at 600 Myr would leave out older disturbances in the model with self-gravity. Fixed-potential runs cannot stand in for them, because self-gravity [changes the result](../results/toy-models.md). At 800 pc the miss is about 0.14% of the pull, against the 10% error that the Stage 1 decision looks for. It is about 5% of the cold population’s error at that time.
 
@@ -61,15 +61,21 @@ The training script uses coarse settings. The held-out script uses `HELD_OUT_SET
 3. **Reported apart.** Results from 1,200 to 1,500 Myr are shown separately. The Stage 1 decision is worked out with and without them, and any change in the outcome is reported
 4. **Spiral forcing.** Its accuracy after 600 Myr has not been measured, because the check covered single kicks only. Those runs stay at 600 Myr until it is
 
+**Outcome for condition 1.** The mixed kick was compared after this was written. Its largest change is 0.0013 km/s/Myr, so the condition is met. The largest change over all three kicks stays at 0.0026.
+
+**What the check did not cover.** It used kicks of 5 km/s and the 12 and 25 km/s populations. The self-gravity runs here use kicks of 2 and 3 km/s. The other populations have not been checked to 1,500 Myr.
+
 **The alternative** was to stop at 1,200 Myr, where the uniform and breathing kicks meet the limit. It was not chosen, because it falls short of the study design.
 
 ## Training-only results
 
 Across the 66 training runs (times `t ≥ 100` Myr, two-sided averages at 400 and 800 pc), with the coarse settings:
 
-* Records: **6,372 disturbed**, **504 steady**
-* Largest steady-state `jeans_central` population difference: **0.921%** (reflecting `n_particles = 25,000` in self-gravity)
-* Area under the receiver operating characteristic curve (ROC AUC) for `|e| > 10%`: **0.980** (cold), **0.857** (hot)
+* Records: **6,648 disturbed**, **600 steady**
+* Largest steady-state `jeans_central` population difference: **2.59%**, with self-gravity. It is 0.86% up to 600 Myr, 1.64% from 600 to 1,200 Myr, and 2.59% after that. The coarse settings of these runs, such as `n_particles = 25,000`, are the likely cause. **Late self-gravity results at these settings are only a trial**
+* Area under the receiver operating characteristic curve (ROC AUC) for `|e| > 10%`: **0.982** (cold), **0.859** (hot)
+
+These results replace those of a version whose self-gravity runs all stopped at 600 Myr, with snapshots every 40 Myr. They are now every 50 Myr, which divides both durations. The earlier results had been seen. No decision rule was changed
 
 ### Against model 9
 
@@ -77,14 +83,28 @@ This is what the decision rules score. Model 9 is the 19 km/s population average
 
 | Pair (km/s) | Error reduction | Cases with `|e| > 10%` | Detection at 5% | Disturbed false alarms | Verdict on detection |
 |---|---|---|---|---|---|
-| 12 and 25 | 21.6% | 34 of 2,118 | 76.5% | 16.2% | fail |
-| 16 and 21 (primary) | 27.5% | 38 of 2,124 | 65.8% | 2.5% | fail |
-| 19 and 37 | 70.0% | 38 of 2,124 | 100% | 2.6% | pass |
+| 12 and 25 | 21.7% | 33 of 2,210 | 78.8% | 15.5% | fail |
+| 16 and 21 (primary) | 27.6% | 37 of 2,216 | 67.6% | 2.4% | fail |
+| 19 and 37 | 69.4% | 37 of 2,216 | 100% | 2.5% | pass |
 
-* The primary pair passes the error-reduction rule by 7.5 percentage points and fails the detection rule. Either rule is enough to continue
+* The primary pair passes the error-reduction rule by 7.6 percentage points and fails the detection rule. Either rule is enough to continue
 * The 19 and 37 pair contains the model 9 population itself, so its difference is tied to the error by construction. Do not treat its scores as evidence that it is the better test
-* Every breathing bin of the primary pair is inconclusive, with 5 to 17 high-error cases
-* With the held-out settings, the same training runs give error reductions of 21.0%, 26.8% and 67.2%, and the same verdicts over all gradients
+* Every breathing bin of the primary pair is inconclusive, with 5 to 16 high-error cases
+* An earlier version of the held-out settings, with self-gravity to 600 Myr, gave error reductions of 21.0%, 26.8% and 67.2% on the training runs, and the same verdicts over all gradients. This has not been repeated with the present settings, which take hours
+
+### With and without late self-gravity
+
+Condition 3 [below](#running-self-gravity-to-1500-myr) asks for the rules to be applied without the self-gravity records from 1,200 Myr. The factor is fitted again.
+
+| Pair (km/s) | Error reduction | Cases with `|e| > 10%` | Detection at 5% | Disturbed false alarms | Verdict on detection |
+|---|---|---|---|---|---|
+| 12 and 25 | 21.8% | 33 of 2,168 | 78.8% | 15.8% | fail |
+| 16 and 21 (primary) | 27.7% | 37 of 2,174 | 67.6% | 2.5% | fail |
+| 19 and 37 | 69.7% | 37 of 2,174 | 100% | 2.6% | pass |
+
+**No verdict changes.** None of the late records has an error above 10%. These are training runs at coarse settings, so the check must be repeated on the held-out runs. The held-out script does this.
+
+*Training results on this page: `scripts/stage1_training_design.py` at commit `305b1c7`.*
 
 ### Case counts per breathing-gradient bin (`#94`)
 
@@ -92,9 +112,9 @@ Gradients $|\partial u / \partial z|$ are fitted linearly across $|z| \le 800$ p
 
 | Gradient bin (km/s/kpc) | Total records | Cold `|e| > 10%` | Hot `|e| > 10%` | 95% Wilson width (at 80% det., cold) |
 |---|---|---|---|---|
-| 0 to 1 | 5,854 | 145 | 5 | 0.129 |
-| 1 to 2 | 364 | 85 | 15 | 0.168 |
-| 2 to 5 | 134 | 57 | 11 | 0.202 |
+| 0 to 1 | 6,108 | 145 | 5 | 0.129 |
+| 1 to 2 | 388 | 83 | 15 | 0.172 |
+| 2 to 5 | 132 | 57 | 11 | 0.202 |
 | 5 to 8 | 14 | 12 | 4 | 0.401 |
 | > 8 | 6 | 5 | 3 | 0.588 |
 
@@ -102,15 +122,15 @@ The stronger kicks did not fill the 5 to 8 bin. A kick leaves that gradient only
 
 ### Detection rate and false-positive rates (`#89`, `#122`)
 
-Cold and hot populations, disturbed training records (`n = 6,372`, `n_high = 304` cold, `38` hot):
+Cold and hot populations, disturbed training records (`n = 6,648`, `n_high = 302` cold, `38` hot):
 
 | Threshold $T$ | Cold det. rate (`|e| > 10%`) | Disturbed-but-accurate FPR (cold) | Hot det. rate (`|e| > 10%`) | Disturbed-but-accurate FPR (hot) |
 |---|---|---|---|---|
-| 2% | 96.7% | 16.3% | 76.3% | 19.8% |
-| 3% | 95.7% | 9.7% | 73.7% | 13.4% |
-| 5% | 93.8% | 4.2% | 63.2% | 8.1% |
-| 8% | 83.6% | 0.9% | 50.0% | 4.6% |
-| 10% | 68.8% | 0.3% | 36.8% | 3.3% |
+| 2% | 97.0% | 15.9% | 76.3% | 19.2% |
+| 3% | 96.4% | 9.4% | 73.7% | 13.0% |
+| 5% | 94.0% | 4.0% | 63.2% | 7.8% |
+| 8% | 84.1% | 0.9% | 50.0% | 4.4% |
+| 10% | 68.9% | 0.3% | 36.8% | 3.2% |
 
 Analytical steady-state false-positive rates (folded-normal exceedance with benchmark Jeans difference standard error `0.04 √(10,000 / N)`):
 
@@ -129,10 +149,10 @@ When populations agree within $X\%$, the true error on disturbed training record
 
 | Cap $X$ | Cases below | Cold $Y_{90}$ | Cold $Y_{95}$ | Cold $Y_{\max}$ | Hot $Y_{90}$ | Hot $Y_{95}$ | Hot $Y_{\max}$ |
 |---|---|---|---|---|---|---|---|
-| 2% | 5,086 (79.8%) | 1.8% | 2.3% | 28.0% | 0.8% | 1.3% | 28.7% |
-| 5% | 5,834 (91.6%) | 3.0% | 4.2% | 28.0% | 1.1% | 1.7% | 28.7% |
-| 10% | 6,147 (96.5%) | 4.1% | 6.5% | 37.1% | 1.2% | 2.1% | 28.7% |
-| 15% | 6,251 (98.1%) | 4.6% | 7.5% | 37.1% | 1.3% | 2.2% | 28.7% |
+| 2% | 5,347 (80.4%) | 1.8% | 2.3% | 28.0% | 0.9% | 1.3% | 28.7% |
+| 5% | 6,110 (91.9%) | 3.0% | 4.1% | 28.0% | 1.1% | 1.7% | 28.7% |
+| 10% | 6,424 (96.6%) | 4.0% | 6.3% | 37.1% | 1.2% | 2.0% | 28.7% |
+| 15% | 6,527 (98.2%) | 4.4% | 7.2% | 37.1% | 1.3% | 2.2% | 28.7% |
 
 Agreement within 2% keeps 95% of hot errors below 1.3%, yet the worst missed error reaches **28.7%**. This table is for the cold and hot populations. It has not been made for model 9.
 
@@ -156,22 +176,22 @@ For the 25 km/s population, Model 8’s sampling error at `N = 35k` is **7.5%**,
 
 `population_error_budget()` combines four fractional error terms in quadrature at 400 pc (`N = 35,000` stars):
 
-* **Disequilibrium RMS** measured from the disturbed training runs: 4.42% (12 km/s), 2.46% (16 km/s), 1.65% (19 km/s), 1.31% (21 km/s), 0.89% (25 km/s), 0.32% (37 km/s).
+* **Disequilibrium RMS** measured from the disturbed training runs: 4.34% (12 km/s), 2.42% (16 km/s), 1.64% (19 km/s), 1.30% (21 km/s), 0.89% (25 km/s), 0.34% (37 km/s).
 * **Tilt residual** using `dualgrav.tilt.aligned_cross_term` with $\sigma_R = 2\sigma_z$, $R_\odot = 8{,}200$ pc, $h_\nu = h_C = 2{,}500$ pc, scaled by the uncorrected fraction `tilt_fraction`.
 * **Selection error** growing linearly above 15 km/s at `selection_slope_per_10kms` per 10 km/s.
 * **Sampling error** `0.02 × (σ / 12) × √(10,000 / N)`.
 
 | `tilt_fraction` | Selection slope (/ 10 km/s) | Chosen $\sigma$ (km/s) | Chosen total RMS | Fixed 25 km/s RMS |
 |---|---|---|---|---|
-| 0.0 | 0.00 | 21.0 | 2.29% | 2.40% |
-| 0.0 | 0.02 | 19.0 | 2.50% | 3.12% |
-| 0.0 | 0.05 | 16.0 | 2.89% | 5.55% |
+| 0.0 | 0.00 | 21.0 | 2.28% | 2.40% |
+| 0.0 | 0.02 | 19.0 | 2.49% | 3.12% |
+| 0.0 | 0.05 | 16.0 | 2.86% | 5.55% |
 | 0.1 | 0.00 | 21.0 | 2.30% | 2.43% |
-| 0.1 | 0.02 | 19.0 | 2.51% | 3.15% |
-| 0.3 | 0.00 | 21.0 | 2.45% | 2.70% |
-| 0.3 | 0.02 | 19.0 | 2.60% | 3.36% |
-| 0.5 | 0.00 | 19.0 | 2.65% | 3.16% |
-| 0.5 | 0.05 | 16.0 | 3.01% | 5.92% |
+| 0.1 | 0.02 | 19.0 | 2.50% | 3.15% |
+| 0.3 | 0.00 | 21.0 | 2.44% | 2.70% |
+| 0.3 | 0.02 | 19.0 | 2.59% | 3.36% |
+| 0.5 | 0.00 | 19.0 | 2.64% | 3.16% |
+| 0.5 | 0.05 | 16.0 | 2.98% | 5.92% |
 
 The choice runs from **16 to 21 km/s** with the assumed tilt and selection, and depends on the mix of kicks in the training set. At the nominal values (`tilt_fraction = 0.30`, slope 0.02) it is **19 km/s**. Report the fixed **25 km/s** population alongside it in every comparison.
 
@@ -188,7 +208,7 @@ The rules are in [Stage 1 decision](../study/stages.md#stage-1-decision). `decis
 What counts against it:
 
 * **It was chosen after its training scores were seen.** It was not chosen blind
-* **It does not make Stage 1 harder to pass.** It fails the detection rule on training runs, where 12 and 25 also fails. It passes the error-reduction rule by a wider margin than 12 and 25 does (27.5% against 21.6%)
+* **It does not make Stage 1 harder to pass.** It fails the detection rule on training runs, where 12 and 25 also fails. It passes the error-reduction rule by a wider margin than 12 and 25 does (27.6% against 21.7%)
 * **It exists near the plane only.** At 800 pc the two halves do not differ in dispersion, but the decision pools 400 and 800 pc. The 800 pc cases therefore rest on a pair that the data do not supply
 * **The dispersions depend on the catalogue** ([data page](../study/data.md#velocity-dispersion))
 
@@ -196,7 +216,7 @@ What counts against it:
 
 * **The false-alarm limit.** The earlier plan had one limit of 5%. The 10% limit on disturbed cases is looser
 * **The minimum case count.** At 30 cases and 80% detection, the 95% Wilson interval is 0.63 to 0.90, so a pass does not show that the rate is above 80%. Snapshots of one run are not independent, so the interval is too narrow. The 5-disturbance rule limits this, and is a judgement
-* **Close to the minimum.** The primary pair has 38 training cases above 10%, so the held-out test may be inconclusive
+* **Close to the minimum.** The primary pair has 37 training cases above 10%, so the held-out test may be inconclusive
 * **Model 3 and 9.** Use `population_error_budget` at `tilt_fraction = 0.30` and a selection slope of 0.02 per 10 km/s, and redo it with measured values in Stage 3
 
 ### Changing a choice
@@ -214,7 +234,7 @@ The release fixes `src/`, `scripts/`, `docs/study/` and `uv.lock`. Do not change
 ## What this does not show
 
 * These numbers come from **training-only 1D simulations** without radial motion, spiral-arm horizontal forces, dust extinction or parallax errors.
-* The self-gravity training runs use `n_particles = 25,000` (giving a 0.921% steady-state difference floor) and stop at 600 Myr.
+* The self-gravity training runs use `n_particles = 25,000` (giving a steady-state difference of up to 2.59%). Those with a spiral force stop at 600 Myr.
 * The held-out script has been run on the training split only, by calling its functions. Its own path through the held-out specifications has not been run.
 * The Model 8 benchmark uses only four fixed-potential kicks on a coarse five-point window; matched full-catalogue Model 8 scoring belongs in the locked held-out run.
 * The Model 3/9 selection rule uses illustrative linear selection and constant-fraction tilt models rather than Gaia-measured systematics.
