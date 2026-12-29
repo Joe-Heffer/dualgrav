@@ -241,7 +241,7 @@ The DR4 download can take half an hour. The other commands take under a minute e
 uv run python scripts/null_test_2.py
 ```
 
-This needs no data and takes about 45 minutes on four cores. It adds selection and measurement effects to a steady mock, one at a time and then together. The [method](../methods/null-test-2.md) lists the choices, and the [results](../results/null-test-2.md) are on their own page. Two of them are planning values, so the output is provisional. It writes:
+This needs no data and takes about 45 minutes on four cores. It adds selection and measurement effects to a steady mock, one at a time and then together. The [method](../methods/null-test-2.md) lists the choices, and the [results](../results/null-test-2.md) are on their own page. One of them is a planning value, so the output is provisional. It writes:
 
 * `null_test_2.csv`: the false difference between populations, by effect and height
 * `null_test_2_allowance.csv`: the allowance for bias in each height window

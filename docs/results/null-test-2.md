@@ -4,10 +4,10 @@ This page reports the false difference between two populations in a steady mock,
 
 !!! warning "Provisional"
 
-    Two inputs are planning values: the selection loss left after correction, and the changing mix of stars. The thresholds are not locked. Everything here is simulated.
+    The changing mix of stars is still a planning value. The thresholds are not locked. Everything here is simulated.
 
-* **Selection decides the result.** With a fifth of the assumed loss left uncorrected, it is the largest effect at −800, −400 and +400 pc
-* **The allowance for bias is 8 to 28% of the pull.** It is largest at +400 pc, where the audit found the dust problem
+* **Selection decides the result.** The error [measured by the selection model](selection-model.md#the-error-that-is-left) is 21 to 108% of the pull, far larger than any other effect
+* **The allowance for bias is 27 to 116% of the pull.** It is largest at +400 pc, where the audit found the dust problem. With the 20% loss assumed before, it was 8 to 28%
 * **Matching in radius works.** It cuts a false difference of 3 to 9% to 0.5% or less
 * **Binaries, velocity errors and the assumed mix of stars add at most 0.6% each**
 
@@ -17,16 +17,18 @@ A difference is the low-α pull minus the high-α pull, as a share of the low-α
 
 A real difference is [flagged](../methods/null-test-2.md#threshold) if it is larger than $B + 2.50\,\sigma_\Delta$.
 
-| Height (pc) | Sum of effects | Largest combined case | $B$ | $B$ without selection, roughly |
-|---|---|---|---|---|
-| −800 | 10.2% | 8.0% | **10.2%** | 6% |
-| −400 | 12.5% | 9.5% | **12.5%** | 8% |
-| +400 | 28.2% | 17.2% | **28.2%** | 8% |
-| +800 | 8.2% | 5.6% | **8.2%** | 6% |
+| Height (pc) | Selection error | Sum of effects | Largest combined case | $B$ | $B$ without selection |
+|---|---|---|---|---|---|
+| −800 | 28% | 33.9% | 8.0% | **33.9%** | 6% |
+| −400 | 22% | 29.7% | 9.5% | **29.7%** | 8% |
+| +400 | 108% | 116.0% | 17.2% | **116.0%** | 8% |
+| +800 | 21% | 27.3% | 5.6% | **27.3%** | 6% |
 
-The sum sets $B$ in every window. All values include two standard errors.
+The sum sets $B$ in every window. All values include two standard errors. In the sum, the measured selection error stands in place of the `selection_left` case. The combined cases still use the assumed 20%.
 
-* **Noise matters more than $B$ for now.** The first-pass error on the difference is 41 to 44% of this pull, so $2.50\,\sigma_\Delta$ alone is over 100%. The full thresholds would be 112 to 135% of the pull
+The [rule](../methods/selection-model.md#the-error-that-is-left) for this replacement was set before the selection error was measured. This run was made after the results with the assumed loss had been seen.
+
+* **The noise in the first pass is larger still.** Its error on the difference is 41 to 44% of this pull, so $2.50\,\sigma_\Delta$ alone is over 100%
 * **Do not apply these values to the [first pass](first-pass.md).** They describe a corrected analysis, and the first pass has no correction for selection or radius
 * **$B$ alone is larger than the differences sought.** Those are [a few per cent](../study/data.md#precision-needed). More stars cannot reduce it. A better selection model can
 
@@ -76,16 +78,16 @@ These do not enter $B$.
 
 ## What this does not show
 
-* **It does not show that 20% is the right share of selection left.** The [selection model](selection-model.md#what-it-means-for-null-test-2) has since found more, which raises $B$ to roughly 27 to 116%. This effect is close to proportional to that share. A share of 5% would lower $B$ at +400 pc to roughly 13%
+* **It does not show that the selection correction is right.** The measured error covers only [a few other forms](selection-model.md#the-error-that-is-left) of the model
 * **It does not cover tilt, disequilibrium or correlated errors.** The [method](../methods/null-test-2.md#what-this-does-not-test) lists what is left out
 * **It does not measure the changing mix of stars.** That input has no source outside this project
 
 ## How it was made
 
-Run on 28 December 2026 at commit `ce97339`, with no uncommitted changes, random seed 1, 200 repeats and 400,000 stars in each population.
+Run on 29 December 2026 at commit `07098bf`, with no uncommitted changes, random seed 1, 200 repeats and 400,000 stars in each population.
 
 ```sh
 uv run python scripts/null_test_2.py
 ```
 
-The roughly stated figures were worked out by hand from the tables.
+The column without selection is the sum of effects less the selection error.

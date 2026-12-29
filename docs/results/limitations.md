@@ -26,7 +26,7 @@ Nothing here yet supports a claim about the Milky Way’s gravity. A [first pass
 * **Some stars will be in the wrong population.** APOGEE puts [1.5% of low-α and 4.7% of high-α stars](errors-and-selection.md#stars-in-the-wrong-population) in the other one. This is a best case.
 * **Splitting by chemistry does not remove selection effects.** The same error in selection has a larger effect on the hotter population.
 * **The first estimates are noisy, and one has the wrong sign.** The [first pass](first-pass.md#what-is-not-yet-trusted) lists what is not yet trusted.
-* **Selection sets how small a difference can be believed.** In a [provisional test](null-test-2.md), steady populations disagree by up to 8 to 28% of the pull when a fifth of the assumed loss is left uncorrected. A [model of the real losses](selection-model.md) leaves more than that, so the allowance would be roughly 27 to 116%.
+* **Selection sets how small a difference can be believed.** In a [provisional test](null-test-2.md), the allowance for bias is 27 to 116% of the pull, set mainly by the error that a [model of the real losses](selection-model.md) leaves.
 * **Tilt and different mean radii are left out.** Between the populations, each [can shift the difference](first-pass.md#effects-left-out) by several per cent of the pull. That is as large as the signal sought.
 
 ## Reading a comparison

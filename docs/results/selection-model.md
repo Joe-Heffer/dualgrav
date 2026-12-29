@@ -79,7 +79,7 @@ The marks are met, so by the [rule set beforehand](../methods/selection-model.md
 | +400 | 28% | 116% |
 | +800 | 8% | 27% |
 
-**The thresholds are not locked.** With these values, the uncertainty in selection alone would hide a difference of a few per cent in Tier 2. `scripts/null_test_2.py` still uses the planning value, and has not been run again.
+**The thresholds are not locked.** With these values, the uncertainty in selection alone would hide a difference of a few per cent in Tier 2. [Null Test 2](null-test-2.md#the-allowance-for-bias) has since been run with these values, and gives 34, 30, 116 and 27%.
 
 ## The dust map
 
@@ -98,7 +98,7 @@ The marks are met, so by the [rule set beforehand](../methods/selection-model.md
 None of these has been tried.
 
 * **Leave out dusty sky for both populations.** At +400 pc, 141 of the 1,283 high-α stars are behind E above 0.28. This needs a limit fixed in advance, and a check that it does not add its own slope with height
-* **Get labels that do not depend on dust,** or first test whether dust changes them. The first-pass sample has [too few APOGEE stars behind dust](errors-and-selection.md#stars-in-the-wrong-population) for that, so a [test with more giants](../methods/dust-labels.md) is proposed
+* **Get labels that do not depend on dust.** A [test with more giants](dust-labels.md) of whether dust changes AspGap’s labels was undecided
 
 Any new version would be chosen with these results in view, and its page must say so.
 
