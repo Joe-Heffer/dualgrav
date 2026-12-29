@@ -163,6 +163,8 @@ uv run python scripts/fetch_development_slice.py
 uv run python scripts/select_first_pass_sample.py
 ```
 
+The first command can take hours, as the red clump server is slow. If it fails, run it again. It keeps each part that has arrived and asks only for the rest.
+
 The first script streams up to about 2.5 GB and keeps about 260 MB in `data/`. It took about ten minutes. It fetches no velocities unless asked. Each file in `data/` has a `.request.json` beside it. A later run reuses the file if the request is unchanged, and stops if it has changed. Files saved before this have none, and are reused with a warning. The second writes `first_pass_counts.csv` and `first_pass_counts.json` to `results/`, and the selected stars to `data/`. The choices and counts are in the [sample page](../methods/sample.md).
 
 To estimate the acceleration from these stars:

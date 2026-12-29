@@ -1,7 +1,7 @@
 name: Release
 
-# Pushing a tag such as v0.1.0 checks that commit, builds the paper, publishes a
-# GitHub release and publishes the container image.
+# Pushing a tag such as v0.1.0 checks that commit, publishes a GitHub release
+# and publishes the container image.
 on:
   push:
     tags: ["v*"]
@@ -52,24 +52,12 @@ jobs:
       - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
         with:
           enable-cache: false
-      - name: Install Pandoc and XeLaTeX
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            pandoc \
-            texlive-xetex \
-            texlive-latex-recommended \
-            texlive-latex-extra \
-            texlive-fonts-recommended \
-            lmodern
       - run: uv sync --locked
       # The same checks as CI, on one Python version.
       - run: uv run --locked pre-commit run --all-files --show-diff-on-failure
         env:
           SKIP: not-on-main
       - run: uv run --locked pytest -n auto --cov
-      - name: Build HTML, EPUB, and PDF paper
-        run: ./paper/build.sh
       - name: Publish the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -80,9 +68,6 @@ jobs:
             flags+=(--prerelease)
           fi
           gh release create "${GITHUB_REF_NAME}" \
-            paper/build/dualgrav-paper.pdf \
-            paper/build/dualgrav-paper.epub \
-            paper/build/dualgrav-paper.html \
             --verify-tag --generate-notes "${flags[@]}"
       # A release made with the workflow token does not start other workflows.
       # A dispatch does, so the image is started from here.
