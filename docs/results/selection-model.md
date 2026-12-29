@@ -79,7 +79,7 @@ The marks are met, so by the [rule set beforehand](../methods/selection-model.md
 | +400 | 28% | 116% |
 | +800 | 8% | 27% |
 
-**The thresholds are not locked.** With these values, the uncertainty in selection alone would hide a difference of a few per cent in Tier 2. [Null Test 2](null-test-2.md#the-allowance-for-bias) has since been run with these values, and gives 34, 30, 116 and 27%.
+**The thresholds are not locked.** With these values, the uncertainty in selection alone would hide a difference of a few per cent in Tier 2. [Null Test 2](null-test-2.md#the-allowance-for-bias) has since been run with these values, and gives 35, 31, 117 and 28%.
 
 ## The dust map
 

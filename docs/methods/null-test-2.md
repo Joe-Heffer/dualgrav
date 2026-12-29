@@ -4,7 +4,7 @@
 
 !!! warning "Provisional. The thresholds are not locked"
 
-    The project owner agreed the rule and the inputs on 28 December 2026, before any false difference had been seen. The changing mix of stars is still a planning value, and the thresholds are not agreed, so the [results](../results/null-test-2.md) are provisional. No survey data were used or downloaded.
+    The project owner agreed the rule and the inputs on 28 December 2026, before any false difference had been seen. The thresholds are not agreed, so the [results](../results/null-test-2.md) are provisional. No survey data were used or downloaded.
 
 ## The mock
 
@@ -32,7 +32,7 @@ Each is added alone, then all together.
 | `zero_point_plus`, `zero_point_minus` | All parallaxes wrong by 0.015 mas | [Zinn (2021)](https://arxiv.org/abs/2101.07252), as [below](#zero-point) |
 | `binaries` | Velocities from unresolved companions of 35% of stars, as [below](#binaries) | [Badenes et al. (2018)](https://arxiv.org/abs/1711.00660) |
 | `binaries_more_high` | The same, with companions for 70% of high-α stars | As above |
-| `stellar_mix_plus`, `stellar_mix_minus` | The colder half of the low-α stars is lost at 20% per kpc of distance from the Sun, more or less than the hotter half | **Planning value,** with no outside support. It must be measured in the slice |
+| `stellar_mix_plus`, `stellar_mix_minus` | The colder half of the low-α stars is lost at 48% per kpc of distance from the Sun, more or less than the hotter half | [Measured in the slice](#measured-inputs-from-the-slice). The first run used a planning value of 20% |
 | `wrong_population` | 1% of low-α stars are labelled high-α, and 5% of high-α stars are labelled low-α, at every height | Chosen by hand to be [close to the shares found with APOGEE](#wrong-labels) |
 | `combined_uncorrected` | All of them at realistic size, with `selection` and `radius` | |
 | `combined_plus_plus` and three more | All of them, with `selection_left`, `radius_matched` and `binaries`, for each sign of the zero point and then of the stellar mix | |
@@ -96,15 +96,14 @@ The default is 200 repeats, each with 400,000 stars in each population. Scaling 
 ## What has to happen before the thresholds are locked
 
 1. Model dust and missing XP spectra in the slice, and measure how much of the loss is left after correction. This replaces the 20%. **Done for Tier 2,** with an [error too large to be useful](../results/selection-model.md#what-it-means-for-null-test-2). The sum that sets $B$ now uses it. The combined cases still use the 20%
-2. Measure how the mix of low-α stars changes with distance
-3. Replace the mean radii with the full measured distributions
-4. Repeat the run from a clean commit, and commit the values of $B$
+2. Measure how the mix of low-α stars changes with distance. **Done**
+3. Replace the mean radii with the full measured distributions. **Done**
+4. Repeat the run from a clean commit. **Done.** The project owner has still to agree the values of $B$
 
 ## What this does not test
 
 * **Disequilibrium.** That is Null Test 3
 * **Tilt.** Each radius is treated as a separate one-dimensional problem
-* **The shape of the radial distribution.** Only the mean radius is matched to the real stars
 * **Selection that varies across the sky,** apart from north and south
 * **Bayesian distances and tighter parallax cuts,** which issue 185 also asks for
 * **Correlations between Gaia’s errors**
