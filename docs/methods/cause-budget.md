@@ -63,11 +63,11 @@ For a subset evaluator $v(S)$ over $M$ causes $C$, `shapley_budget` evaluates al
 The benchmark suite (`default_benchmark_scenarios`) uses thin-disc (20 km/s) and thick-disc (37 km/s) populations in `DiscHaloPotential(53.0, 250.0, 0.0084)` at 200, 400, 800 and 1,200 pc. It includes:
 
 * A **smooth noise-free model** using analytic steady-state moments and `simulation.simulate` snapshots normalised by $\sqrt{2\pi}\,\sigma$ so that midplane density is $\nu(0) = 1$ in equilibrium.
-* A **finite-star mock** drawing particles via `mock.draw_isothermal` and `mock.make_mock`, converting midplane mixing fractions to column-density sampling probabilities, applying common-random-number thinning for selection, and estimating accelerations with two-sided `jeans_from_stars` averaging. With an assumed density law, the mean flow is fitted on each side of the plane separately, so that breathing is not counted as velocity dispersion.
+* A **finite-star mock** drawing particles via `mock.draw_isothermal` and `mock.make_mock`, drawing correlated radial velocities matched to `aligned_cross_term`, converting midplane mixing fractions to column-density sampling probabilities, applying common-random-number thinning for selection, estimating accelerations with two-sided `jeans_from_stars` averaging, and estimating the tilt term from the stars via `remove_flow`, `window_mean` and `tilt_term`. It compares against window-averaged truth (using `window_average` for kicked snapshots) and estimates each single realisation's sampling standard error from star-level influence functions. With an assumed density law, the mean flow is fitted on each side of the plane separately, so that breathing is not counted as velocity dispersion.
 
 ## Verification criteria
 
-These six criteria were fixed before running `scripts/stage2_cause_budget_mock.py` for `docs/results/cause-budget-mocks.md`. They were not recorded separately. They were first committed together with the results, so the git history cannot show that they came first. Criteria for later runs will be committed before the results.
+These six criteria were fixed before running `scripts/stage2_cause_budget_mock.py` for `docs/results/cause-budget-mocks.md`. They were not recorded separately. They were first committed together with the results, so the git history cannot show that they came first. The updated Criterion 5 below (issue #215) is committed before its run.
 
 The criteria are:
 
@@ -75,7 +75,7 @@ The criteria are:
 * **Criterion 2 (isolation):** On each single-cause scenario, the Shapley value matches the solo value and all inactive causes are zero to within $10^{-12}$ km/s/Myr.
 * **Criterion 3 (closure):** Across every benchmark scenario and all three observables, $|\sum_i \phi_i - [v(C) - v(\emptyset)]|$ is below $10^{-12}$.
 * **Criterion 4 (overlaps):** On `overlap_tilt_scales` and `overlap_mix_selection_density`, pairwise interaction indices exceed $10^{-4}$ km/s/Myr for tilt–scale lengths, mixing–selection and mixing–density law.
-* **Criterion 5 (finite-star recovery):** Over 40 realisations with 100,000 stars per population, mean biases against smooth/windowed truth for baseline, tilt and selection have $|z| < 3.5$, and the empirical nominal 95% coverage across all causes and heights is at least 85%. For 40 trials at 95% coverage, the chance of falling below this is about 0.3%.
+* **Criterion 5 (finite-star recovery):** Over 40 realisations with 100,000 stars per population, mean biases against window-averaged truth for `baseline` and all three causes (`disequilibrium`, `tilt` and `selection`) have $|z| < 3.5$, and the empirical nominal 95% coverage across `baseline` and all three causes at all heights — computed using each single realisation's own first-order sampling standard error, not the scatter across realisations — is at least 85%. For 40 trials at 95% coverage, the chance of falling below this is about 0.3%.
 * **Criterion 6 (collinearity):** On the collinear tilt plus rotation-curve template test, the posterior correlation is below $-0.9$ and the combined sum uncertainty is more than 3 times tighter than the smaller marginal uncertainty.
 
 ## Changes made after seeing results
@@ -88,8 +88,7 @@ A review of the first full run led to these changes. No threshold changed, and e
 ## What this does not show
 
 * The truth and the smooth estimates come from the same forward model. Criteria 1 to 3 therefore test the bookkeeping, and not whether the formula for each cause is right. The formulae have separate symbolic and unit tests.
-* Criterion 5 does not test tilt against sampling noise. Tilt is added analytically, so it has no scatter. The 95% intervals use the scatter between the same 40 realisations, and not an error estimated from one sample.
-
+* Criterion 5 tests first-order sampling noise on 1D vertical draws with synthetic correlated radial velocities and fixed radial scale lengths. It does not include Gaia measurement errors, scale-length uncertainty in the single-sample error, or 3D dynamical coupling.
 * Passing synthetic mocks checks the decomposition algebra, sign conventions and uncertainty machinery. It does not determine which causes explain any real published disagreement.
 * The smooth mock treats disequilibrium as a 1D breathing kick and adds 3D terms linearly. It does not capture coupled 3D dynamical evolution.
 * Finite-star mocks do not include Gaia parallax errors, dust extinction or catalogue selection beyond a simple height gradient.
