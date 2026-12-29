@@ -841,3 +841,105 @@ def test_linked_maxwellian_mode_uniqueness():
 
     assert sol_unequal == [{b: 0, alpha: 0}]
     assert sol_equal == [{b: alpha}]
+
+
+def test_shapley_closure_and_interaction_two_and_three_causes():
+    """Shapley values sum to v(C) - v(∅) and Grabisch-Roubens gives I_12 = b_12.
+
+    Checked on a general three-cause polynomial game with all pairwise terms
+    and a three-way interaction. The false version drops the interaction weight
+    from φ_1, which breaks efficiency.
+    """
+    b0, b1, b2, b3, b12, b13, b23, b123 = sp.symbols(
+        "b0 b1 b2 b3 b12 b13 b23 b123", real=True
+    )
+
+    def v(mask):
+        x1 = 1 if (mask & 1) else 0
+        x2 = 1 if (mask & 2) else 0
+        x3 = 1 if (mask & 4) else 0
+        return (
+            b0
+            + b1 * x1
+            + b2 * x2
+            + b3 * x3
+            + b12 * x1 * x2
+            + b13 * x1 * x3
+            + b23 * x2 * x3
+            + b123 * x1 * x2 * x3
+        )
+
+    def phi(i):
+        bit = 1 << i
+        total = 0
+        for mask in range(8):
+            if mask & bit:
+                continue
+            s = mask.bit_count()
+            weight = sp.Rational(sp.factorial(s) * sp.factorial(2 - s), sp.factorial(3))
+            total += weight * (v(mask | bit) - v(mask))
+        return total
+
+    total_change = v(7) - v(0)
+    shapley_sum = phi(0) + phi(1) + phi(2)
+    false_sum = (v(1) - v(0)) + phi(1) + phi(2)
+    assert is_zero(shapley_sum - total_change)
+    assert not is_zero(false_sum - total_change)
+
+    i_12 = sp.Rational(1, 2) * (v(3) - v(1) - v(2) + v(0)) + sp.Rational(1, 2) * (
+        v(7) - v(5) - v(6) + v(4)
+    )
+    assert is_zero(i_12.subs(b123, 0) - b12)
+    assert not is_zero(i_12 - b12)
+
+
+def test_density_law_and_isothermal_mixture_bias():
+    """Verify density-law replacement bias and steady two-component mixture.
+
+    Replacing ∂ln ν/∂z adds σ²(∂ln ν_assumed/∂z - ∂ln ν_true/∂z). A steady
+    mixture of two isothermal components has zero full-Jeans error, whereas
+    dropping ∂σ²_mix/∂z produces an error of -∂σ²_mix/∂z.
+    """
+    s1, s2, acc = sp.symbols("s1 s2 a", positive=True)
+    p1 = sp.symbols("p1", positive=True)
+    p2 = 1 - p1
+    dln_assumed, dln_true = sp.symbols("g_a g_t", real=True)
+
+    # Replacing density slope adds σ² (g_a - g_t).
+    est_law = s1**2 * dln_assumed
+    est_true = s1**2 * dln_true
+    assert is_zero((est_law - est_true) - s1**2 * (dln_assumed - dln_true))
+    assert not is_zero((est_law - est_true) - s1 * (dln_assumed - dln_true))
+
+    # Steady two-component isothermal mixture.
+    dln1 = acc / s1**2
+    dln2 = acc / s2**2
+    dln_mix = p1 * dln1 + p2 * dln2
+    var_mix = p1 * s1**2 + p2 * s2**2
+    dvar_mix = (s1**2 - s2**2) * p1 * p2 * (dln1 - dln2)
+    full_jeans = var_mix * dln_mix + dvar_mix
+    isothermal_jeans = var_mix * dln_mix
+    assert is_zero(full_jeans - acc)
+    assert not is_zero(isothermal_jeans - acc)
+    assert is_zero((isothermal_jeans - acc) + dvar_mix)
+
+
+def test_rotation_curve_density_and_acceleration_shift():
+    """Check Oort relation 2(B² - A²) = 2(v_c/R)(dv_c/dR) and density shift.
+
+    Confirms the sign: when slope_error = (dv_c/dR)_true - (dv_c/dR)_assumed
+    is negative, δρ_est = -(2 v_c / R) slope_error / (4π G) is positive, and
+    its magnitude for Δs = -2.9 km/s/kpc at v_c = 229 km/s, R = 8.122 kpc is
+    about 0.003 M⊙/pc³.
+    """
+    v_c, radius, slope = sp.symbols("v_c R s", real=True)
+    oort_a = sp.Rational(1, 2) * (v_c / radius - slope)
+    oort_b = -sp.Rational(1, 2) * (v_c / radius + slope)
+    assert is_zero(2 * (oort_b**2 - oort_a**2) - 2 * v_c * slope / radius)
+    assert not is_zero(2 * (oort_b**2 - oort_a**2) + 2 * v_c * slope / radius)
+
+    v_int = 229.0 * KMS_TO_PC_PER_MYR
+    s_int = -2.9 * KMS_TO_PC_PER_MYR / 1000.0
+    delta_rho = -(2.0 * v_int * s_int / 8122.0) / (4.0 * np.pi * G)
+    assert 0.0029 < delta_rho < 0.0032
+    assert not (delta_rho < 0.0)

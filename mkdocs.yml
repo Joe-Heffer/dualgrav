@@ -64,6 +64,7 @@ nav:
           - First-pass estimate: methods/first-pass-jeans.md
           - Errors and selection: methods/errors-and-selection.md
           - Dust and selection packages: methods/dust-and-selection.md
+          - Stage 2 cause budget: methods/cause-budget.md
   - Results:
       - Toy models: results/toy-models.md
       - Early checks: results/early-checks.md
@@ -73,6 +74,7 @@ nav:
       - Errors and selection: results/errors-and-selection.md
       - Full-height fit: results/full-height-fit.md
       - Flexible full-height fit: results/flexible-fit.md
+      - Stage 2 cause-budget mocks: results/cause-budget-mocks.md
       - Limitations: results/limitations.md
   - Code:
       - Getting started: code/getting-started.md
