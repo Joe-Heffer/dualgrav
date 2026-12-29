@@ -5,8 +5,8 @@ Verification results for the [Stage 2 cause-budget method](../methods/cause-budg
 ## Provenance
 
 * Script: `scripts/stage2_cause_budget_mock.py`
-* Commit: `4dae52d75175d2754dccfe60cbeabc94bf8817f5` (`git_uncommitted_changes: false`)
-* Created (UTC): `2026-12-29T15:55:08+00:00`
+* Commit: `8742c9a89fdbe377335ff9f1421131ffbb0edafc` (`git_uncommitted_changes: false`)
+* Created (UTC): `2026-12-29T20:48:46+00:00`
 * Seed: `186`
 * Parameters: `mc_draws = 200`, `star_realisations = 40`, `offset_repeats = 400`, `offset_scales = [1, 2]`, `n_stars = 100000` per population, `heights_pc = [200, 400, 800, 1200]`, `window_half_width_pc = 150`
 * Runtime versions: Python `3.12.3`, `dualgrav` `0.1.0`, NumPy `2.5.5`, SciPy `1.18.1`, Matplotlib `3.11.2`
@@ -15,7 +15,7 @@ Before the final run of the original harness (#186), a missing `"none"` option o
 
 A later review changed the `density_law` isolation scenario and the finite-star density-law estimate ([what changed](../methods/cause-budget.md#changes-made-after-seeing-results)). Issue #215 then updated the finite-star harness to draw correlated radial velocities, estimate tilt from the stars, compare all terms against window-averaged truth (using `window_average`), and compute single-sample 95% coverage from star-level influence functions. Issue #216 added [criterion 7](../methods/cause-budget.md#criterion-7-wrong-central-values).
 
-The two changes were first run separately. The run recorded here repeats both on the merged code.
+The two changes were first run separately. The run recorded here repeats both on the merged code, and gave the same numbers as each separate run.
 
 ## Summary of criteria
 
