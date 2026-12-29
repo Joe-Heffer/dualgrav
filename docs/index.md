@@ -20,7 +20,7 @@ This project asks how much of the disagreement comes from the disturbance and ho
 
 **The aim is to find out how far this test can be trusted, and to apply it to real Gaia data.** We run it on simulated discs, where the true gravity is known, to measure the errors that it catches and misses. In parallel, we apply the same Jeans-based comparison to Gaia DR3 and DR4, after controlling for dust, selection, tilt and radial offsets.
 
-The main output will be one combined paper covering both the simulation calibration (with tables showing how wrong an estimate can be when two populations agree) and the real Gaia analysis (or upper limits), pulsar cross-check and local dark matter uncertainty range. The code, simulated data and analysis pipeline will be released with it. Normalising-flow maps and a joint disequilibrium fit are conditional follow-ups. The [question page](project/question.md#purpose) says more. There is a [working draft](https://joe-heffer.github.io/dualgrav/paper/) of the paper.
+The main output will be one combined paper covering both the simulation calibration (with tables showing how wrong an estimate can be when two populations agree) and the real Gaia analysis (or upper limits), pulsar cross-check and local dark matter uncertainty range. The code, simulated data and analysis pipeline will be released with it. Normalising-flow maps and a joint disequilibrium fit are conditional follow-ups. The [question page](project/question.md#purpose) says more. There is a [working write-up](write-up.md) on this site.
 
 <div data-player="spiral" markdown>
 ![Simulated cold stars winding up in height and velocity after a kick, above the error in the gravity estimate over time for the cold and hot groups](figures/explain_toy.png)
@@ -39,7 +39,7 @@ The main output will be one combined paper covering both the simulation calibrat
 
 | To find | Read |
 |---|---|
-| The working draft of the paper | [Read it online](https://joe-heffer.github.io/dualgrav/paper/), or as a [PDF](https://joe-heffer.github.io/dualgrav/paper/dualgrav-paper.pdf) or [EPUB](https://joe-heffer.github.io/dualgrav/paper/dualgrav-paper.epub) |
+| The working write-up | [Write-up](write-up.md) |
 | What is being asked, and why | [Why it matters](project/why-it-matters.md), [the question](project/question.md), [theory](project/theory.md) and [prior work](project/prior-work.md) |
 | What will be done | [Stages and decisions](study/stages.md), [models and measures](study/comparisons.md), [false signals](study/false-signals.md) and [data](study/data.md) |
 | How the work is done now | [Toy models](methods/toy-models.md), [estimators](methods/estimators.md) and the [sample of real stars](methods/sample.md) |

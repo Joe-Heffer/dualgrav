@@ -1,27 +1,61 @@
-# Introduction
+# Testing Stellar Population Comparisons as a Diagnostic of Milky Way Disequilibrium
+
+*Working draft (v0.2) — Joe Salvador Thornhill Heffer — 28 December 2026*
+
+## Abstract
+
+Most estimates of the Milky Way’s vertical gravitational acceleration assume
+that stars near the Sun are in a steady state, even though the Gaia phase
+spiral shows that the disc is disturbed. Astronomers compare cold and hot
+stellar populations at the same location to test that assumption, because
+all stars feel the same gravity. This working draft (v0.2) asks how much
+disequilibrium error that comparison catches and how much it misses. It
+brings together the theory, formal Lean 4 and symbolic verification,
+one-dimensional simulations, a training design for calibrating the test,
+independent pulsar-timing bounds and exploratory checks on real stars from
+the `dualgrav` repository. In theory and in one-dimensional self-gravitating
+simulations, a uniformly kicked disc in a uniform halo moves as a rigid body.
+Both populations then share the same error (0.071 km/s/Myr root mean square
+at 400 pc after a 5 km/s kick), and their difference vanishes for the centred
+Jeans and least-squares estimators, whereas averaging north and south removes
+the error. After a breathing kick, the difference flags the disturbance
+(0.136 to 0.155 km/s/Myr), two-sided averaging leaves the error unchanged,
+and self-gravity offsets the apparent spiral winding start by 58 Myr between
+cold and hot energies. In a 48-run one-dimensional training catalogue (with
+54 held-out runs locked and unexecuted), agreement within 2% keeps 95% of hot
+errors below 1.1%, yet shared errors still reach 13.2%. Published
+pulsar-timing constraints can detect a shared symmetric error at $3\sigma$
+only above 35% to 38% including systematics. Full-height isothermal fits fail
+precision and steady-state bias targets. An exploratory first pass on Gaia
+DR3 red clump stars in the Galactic longitude $60^\circ$ to $120^\circ$
+development slice is dominated by dust-driven selection effects, missing
+southern XP spectra, small high-$\alpha$ counts, differing mean radii and
+parallax-inversion smearing. This draft does not measure the Milky Way’s
+gravity or local dark matter density.
+
+## Introduction
 
 We cannot see dark matter directly, but we can measure how stars move near the
 Sun. Stars bob up and down through the Galactic disc, and their vertical
 positions and velocities measure the gravitational pull towards the plane.
 Subtracting the gravity of visible stars and gas leaves an estimate of the
-local dark matter density [@arXiv:1404.1938; @arXiv:2012.11477].
+local dark matter density ([Read (2014)](https://arxiv.org/abs/1404.1938); [de Salas and Widmark (2020)](https://arxiv.org/abs/2012.11477)).
 
 Most dynamical estimates assume that the stellar distribution is in a steady
-state [@arXiv:2012.11477]. Observations from Gaia show that this assumption
+state ([de Salas and Widmark (2020)](https://arxiv.org/abs/2012.11477)). Observations from Gaia show that this assumption
 does not hold. Stars in the Solar neighbourhood form a spiral in height and
-vertical velocity, which indicates an ongoing disturbance [@arXiv:1804.10196;
-@arXiv:2208.00211]. A steady-state method reads part of that motion as
+vertical velocity, which indicates an ongoing disturbance ([Antoja et al. (2018)](https://arxiv.org/abs/1804.10196); [Gaia Collaboration et al. (2022)](https://arxiv.org/abs/2208.00211)). A steady-state method reads part of that motion as
 gravity. In simulated disturbed discs, the resulting bias varies with position
-and disturbance type [@arXiv:1903.00607; @arXiv:2201.01822].
+and disturbance type ([Haines et al. (2019)](https://arxiv.org/abs/1903.00607); [Sivertsson et al. (2022)](https://arxiv.org/abs/2201.01822)).
 
 All stars at the same location feel the same gravitational acceleration.
-Following multiple-population mass modelling [@arXiv:1309.0809],
-@arXiv:1608.03338 proposed comparing different stellar populations to reveal
+Following multiple-population mass modelling ([Bovy and Rix (2013)](https://arxiv.org/abs/1309.0809)),
+[Banik, Widrow and Dodelson (2016)](https://arxiv.org/abs/1608.03338) proposed comparing different stellar populations to reveal
 disequilibrium. A cold group has small vertical velocities and a hot group has
 larger ones. When two populations agree, authors often treat the estimate as
-more reliable [@arXiv:1711.03103]. Published comparisons are hard to interpret
+more reliable ([Schutz et al. (2017)](https://arxiv.org/abs/1711.03103)). Published comparisons are hard to interpret
 because velocity-ellipsoid tilt, selection effects and disequilibrium all enter
-the difference [@arXiv:1407.4808; @arXiv:1708.07836]. @arXiv:1608.03338 also
+the difference ([Büdenbender, van de Ven and Watkins (2014)](https://arxiv.org/abs/1407.4808); [Sivertsson et al. (2017)](https://arxiv.org/abs/1708.07836)). [Banik, Widrow and Dodelson (2016)](https://arxiv.org/abs/1608.03338) also
 showed that populations can share a common error and agree closely on the wrong
 acceleration.
 
@@ -43,7 +77,7 @@ and exploratory audits of sample purity, selection and velocity errors on Gaia
 DR3, Gaia DR4 and APOGEE data inside a restricted slice of sky. It does
 **not** measure the Milky Way’s gravity or the local dark matter density.
 
-# Theory and verification
+## Theory and verification
 
 In one dimension, a collisionless population of stars with phase-space density
 $f(z, v, t)$ obeys the Boltzmann equation:
@@ -62,7 +96,7 @@ In a true steady state, $a_{\mathrm{est}}$ is independent of $v$ at fixed $z$.
 Any variation with $v$ signals disequilibrium, unmodelled selection or method
 error.
 
-## Exact estimator error formulae
+### Exact estimator error formulae
 
 Estimators average the phase-space constraint over velocity to produce one
 acceleration per height. Let $\nu$ be the number density, $u$ the mean vertical
@@ -91,7 +125,7 @@ Because the error depends on both the estimator and the population, we must
 compare populations with the same estimator. Every result below names the
 estimator used.
 
-## Rigid motion, contour sharing and uniqueness
+### Rigid motion, contour sharing and uniqueness
 
 Two theoretical results govern what a two-population comparison can catch.
 
@@ -107,7 +141,7 @@ therefore reports a spurious population difference caused by the estimator.
 Because true vertical gravity reverses sign across $z = 0$ whereas a uniform
 rigid-body error does not, averaging the north and south sides cancels the
 error even with one population. A breathing mode reverses sign like gravity, so
-two-sided averaging does not remove it [@arXiv:1404.4069].
+two-sided averaging does not remove it ([Widrow et al. (2014)](https://arxiv.org/abs/1404.4069)).
 
 Second, suppose several populations start as functions of the same vertical
 energy and feel the same acceleration field. Each remains a function of the
@@ -115,7 +149,7 @@ same distorted phase-space quantity $Q(z, v, t)$. Where $\partial f_k/\partial
 v \neq 0$, their pointwise estimates $a_{\mathrm{est}}(z, v)$ coincide
 exactly, with or without self-gravity. Differences between populations then
 arise solely from how each weights velocity. Extending the single-population
-uniqueness analysis of @arXiv:2106.05981, constrain the time derivatives $g_k
+uniqueness analysis of [An et al. (2021)](https://arxiv.org/abs/2106.05981), constrain the time derivatives $g_k
 = \partial f_k/\partial t$ to a linear class $G$. Suppose that at least one
 acceleration fits the snapshot with rates in $G$. It is unique if and only if
 no non-zero continuous function of height $b(z)$ satisfies $(b\,\partial
@@ -127,7 +161,7 @@ error can be smaller than every individual error only when at least two
 populations have errors of opposite sign. Opposite signs alone do not
 guarantee an improvement.
 
-## Disturbance classes and false-acceleration absorption
+### Disturbance classes and false-acceleration absorption
 
 To test whether a disturbance model can hide a potential error in practice
 (hypothesis H3, a joint fit that allows for disequilibrium),
@@ -169,7 +203,7 @@ These absorption tests use noiseless one-dimensional densities and unweighted
 $L^2$ projections. Finite Gaia star counts and Poisson $1/f$ weighting remain
 to be tested on simulated galaxies.
 
-## Selection bias and three-dimensional terms
+### Selection bias and three-dimensional terms
 
 If a survey misses stars as a function of height alone and the model omits that
 selection function, `jeans_central` suffers a false acceleration of
@@ -194,7 +228,7 @@ where $R$ is Galactocentric radius. Non-axisymmetry adds radial and azimuthal
 advection terms. For reference, a 1 km/s per kpc azimuthal gradient with a
 30 km/s azimuthal velocity offset produces an error scale near 0.03 km/s/Myr.
 
-## Automated verification status
+### Automated verification status
 
 SymPy symbolic tests in `tests/test_symbolic.py` check the continuous
 equations, estimator error formulae, rigid-body solution, uniqueness test,
@@ -220,7 +254,7 @@ with Mathlib (`docs/methods/formal-verification.md`). Automated checks are not
 independent peer review. Specialist human review of the Lean statements and
 symbolic checks remains open.
 
-# One-dimensional simulations
+## One-dimensional simulations
 
 All simulations in this section evolve isothermal populations in one dimension,
 mainly a cold group ($\sigma = 12$ km/s) and a hot group ($\sigma = 25$
@@ -241,20 +275,20 @@ breathing ($5\tanh(z / 500\text{ pc})$ km/s) or mixed (half of each). These
 kicks are idealised test cases and are not fitted to the Milky Way. We report
 accelerations in km/s/Myr ($1\text{ km/s} = 1.0227\text{ pc/Myr}$).
 
-## Fixed-potential reference errors
+### Fixed-potential reference errors
 
 In the fixed potential, the true pull towards the plane at $400$ pc is
 $1.54$ km/s/Myr, of which the halo supplies about $0.19$ km/s/Myr. After a kick,
 stars at larger heights take longer to return and wind into a phase spiral
-[@arXiv:1804.10196]. While the spiral winds, steady-state estimates oscillate
+([Antoja et al. (2018)](https://arxiv.org/abs/1804.10196)). While the spiral winds, steady-state estimates oscillate
 about the true acceleration (Figure 1).
 
-![Figure 1. Simulated vertical acceleration error against time in the fixed potential at 400 pc for `least_squares`, `jeans_central` and `jeans_raw`, after uniform and breathing 5 km/s kicks. Cold stars (12 km/s) exhibit larger and longer-lived errors than hot stars (25 km/s).](figures/toy_reference.png){#fig:toy-ref width=95%}
+![Figure 1. Simulated vertical acceleration error against time in the fixed potential at 400 pc for `least_squares`, `jeans_central` and `jeans_raw`, after uniform and breathing 5 km/s kicks. Cold stars (12 km/s) exhibit larger and longer-lived errors than hot stars (25 km/s).](figures/toy_reference.png)
 
 Table 1 summarises the root mean square (RMS) errors at $400$ pc across three
 time windows. In every row, the cold population has a larger error than the hot
 population. During the first $300$ Myr, the cold error is comparable in size to
-the halo acceleration. These simulations omit tilt [@arXiv:1407.4808] and
+the halo acceleration. These simulations omit tilt ([Büdenbender, van de Ven and Watkins (2014)](https://arxiv.org/abs/1407.4808)) and
 selection bias, both of which affect hot stars more strongly, so they do not
 imply that hot stars are preferable in real surveys.
 
@@ -269,14 +303,14 @@ imply that hot stars are preferable in real surveys.
 | Breathing | 100--300 | 0.144 | 0.034 | 0.162 | 0.028 | 0.154 | 0.028 |
 | Breathing | 300--600 | 0.057 | 0.014 | 0.052 | 0.006 | 0.051 | 0.006 |
 
-## Self-gravitating disc catches breathing and misses uniform kicks
+### Self-gravitating disc catches breathing and misses uniform kicks
 
 In the self-gravitating disc, the true pull at $400$ pc starts at
 $1.31$ km/s/Myr. Table 2 and Figure 2 show the RMS errors and cold-minus-hot
 differences $100$ to $300$ Myr after each kick, measured at $400$ pc north of
 the plane.
 
-![Figure 2. Error against time in the 1D self-gravitating disc at 400 pc north of the plane for `jeans_central`, after uniform, breathing and mixed 5 km/s kicks. After the uniform kick, the cold and hot error curves coincide and their difference remains near zero.](figures/self_gravity_errors.png){#fig:sg-errors width=95%}
+![Figure 2. Error against time in the 1D self-gravitating disc at 400 pc north of the plane for `jeans_central`, after uniform, breathing and mixed 5 km/s kicks. After the uniform kick, the cold and hot error curves coincide and their difference remains near zero.](figures/self_gravity_errors.png)
 
 : Table 2. RMS errors and cold-minus-hot differences (km/s/Myr) in the 1D self-gravitating disc at 400 pc north, 100--300 Myr after a 5 km/s kick. The final column averages north and south for the hot population. Run at commit `2a261f4`. {#tab:sg-rms}
 
@@ -318,7 +352,7 @@ mixed kicks (largest change $0.00102$ km/s/Myr) when we halve the velocity step
 difference ($0.074$ km/s/Myr) is not reproduced and matches the two-sided cold
 error instead. The current model yields $0.087$ north and $0.070$ south.
 
-## Weak breathing, close populations and Banik et al. (2017)
+### Weak breathing, close populations and Banik et al. (2017)
 
 Realistic stellar splits produce weaker differences than the 12 against 25 km/s
 toy pair. After a weaker $2$ km/s breathing kick with self-gravity
@@ -329,7 +363,7 @@ difference drops from $4.6\%$ for (12, 25) km/s to $1.8\%$ for an age split
 (16, 21 km/s) and $2.5\%$ for a chemical split (19, 37 km/s). Across heights
 and windows, the difference shrinks by a factor of $1.5$ to $3.4$.
 
-Reproducing the breathing-mode test of @arXiv:1608.03338
+Reproducing the breathing-mode test of [Banik, Widrow and Dodelson (2016)](https://arxiv.org/abs/1608.03338)
 (`scripts/banik_figures.py`) shows that their stated perturbation strength
 ($\epsilon = 0.2$) is about four times too large for their published figures.
 Fitting $\epsilon = 0.051$ to their Figure 3 reproduces the hot populations
@@ -339,7 +373,7 @@ true $K_{1.1}$ and agree within $2.4\%$ of each other. This supports their
 main point, that populations can agree closely while all being wrong, at a
 different epoch.
 
-## Continuing periodic force
+### Continuing periodic force
 
 To represent repeated passages past spiral arms, we forced both models
 continuously (with no kick) with an antisymmetric breathing force. Its
@@ -371,7 +405,7 @@ pc, the cold and hot errors against the total pull are $0.078$ and $0.051$
 km/s/Myr. All continuing-force runs pass the $0.002$ km/s/Myr convergence
 check up to $600$ Myr.
 
-## Late-time phase mixing and self-gravity to 1.5 Gyr
+### Late-time phase mixing and self-gravity to 1.5 Gyr
 
 We ran the fixed potential to $1{,}500$ Myr with converged settings ($\Delta t =
 0.5$ Myr, $\Delta z = 0.5$ pc, $n_v = 9{,}601$) to measure how fast breathing
@@ -405,13 +439,13 @@ With self-gravity (`scripts/self_gravity_late.py`), two findings stand out:
   With moving self-gravity after a breathing kick, the extrapolated start is
   $-31$ Myr for cold stars and $+27$ Myr for hot stars (converged to under
   $0.1$ Myr). This matches delayed phase mixing in self-gravitating discs
-  [@arXiv:2510.11801]. Evaluating both populations at the same energies removes
+  ([Asano and Antoja (2025)](https://arxiv.org/abs/2510.11801)). Evaluating both populations at the same energies removes
   the offset ($-31$ Myr at cold energies; $25$--$27$ Myr at hot energies),
   confirming contour-sharing theory. After a uniform kick with self-gravity,
   nothing winds. The rigid-body oscillation keeps an undamped RMS error of
   $0.077$ km/s/Myr over a full cycle at every height.
 
-## Single-population velocity test, other losses and full-height fits
+### Single-population velocity test, other losses and full-height fits
 
 We tested three alternative estimator families in one-dimensional simulations
 against two-population `jeans_central`:
@@ -427,7 +461,7 @@ against two-population `jeans_central`:
   to the plane inside the window.
 * **Deep Potential’s loss and conditional fits (`scripts/diagnostic_checks.py`).**
   In a single-height, noise-free test of the loss function of
-  @arXiv:2205.02244, population weights depend strongly on the regularisation
+  [Green, Ting and Kamdar (2022)](https://arxiv.org/abs/2205.02244), population weights depend strongly on the regularisation
   parameter $\alpha$. The joint fit was worse than the hot population alone in
   all 24 cases tested. Leaving the spatial density free (a conditional fit)
   multiplies breathing-kick errors by three to six times ($0.225$ hot, $0.446$
@@ -456,7 +490,7 @@ against two-population `jeans_central`:
 | Smallest breathing signal kept | $50\%$ | **47%** | 76% | **32%** | 100% |
 | High-$\alpha$ stars needed for $1\%$ | --- | 111,000 | 571,000 | 268,000 | 3,600,000 |
 
-## Calibration framework for the one-dimensional training design
+### Calibration framework for the one-dimensional training design
 
 To calibrate detection rates, false-positive rates and conditional error
 envelopes without overfitting, `dualgrav.calibration` defines a deterministic
@@ -521,20 +555,20 @@ numerical error after 1,200 Myr. Self-gravity runs with a spiral force stop at
 | $10\%$ | 8,022 (97.2%) | 3.5% | 5.6% | 37.2% | 1.2% | 2.0% | 28.7% |
 | $15\%$ | 8,129 (98.5%) | 3.8% | 6.6% | 37.2% | 1.2% | 2.2% | 28.7% |
 
-# Independent benchmarks: pulsar timing and literature curves
+## Independent benchmarks: pulsar timing and literature curves
 
 Because two-population comparisons miss shared errors, independent dynamical
 benchmarks are essential. We implemented two checks in the repository.
 
-## Pulsar detectability of shared errors
+### Pulsar detectability of shared errors
 
 Pulsar timing measures line-of-sight accelerations from spin and orbital
 period derivatives without assuming a steady state (with the unit identity
 $1\text{ mm/s/yr} = 1\text{ km/s/Myr}$). `dualgrav.pulsars`
 (`scripts/pulsar_detectability.py`) encodes published local constraints from
-@arXiv:2401.15808 (24 binary pulsars within 3 kpc), @arXiv:2501.03409 (48
+[Donlon et al. (2024)](https://arxiv.org/abs/2401.15808) (24 binary pulsars within 3 kpc), [Donlon et al. (2025)](https://arxiv.org/abs/2501.03409) (48
 pulsars within 3 kpc, $\rho_0 = 0.108 \pm 0.008\text{ (stat)} \pm 0.011\text{
-(sys)}\,M_\odot/\mathrm{pc}^3$) and @arXiv:2511.15865 (non-parametric
+(sys)}\,M_\odot/\mathrm{pc}^3$) and [Donlon, Widrow and Chakrabarti (2025)](https://arxiv.org/abs/2511.15865) (non-parametric
 divergence-theorem forecasts for 50 and 1,000 pulsars). Table 6 shows the
 smallest fractional shared error each sample can detect.
 
@@ -558,11 +592,11 @@ bending asymmetries are constrained more tightly ($1\sigma$ of $0.086$ km/s/Myr,
 or 5.6% at $400$ pc), but they do not separate symmetric breathing errors from
 the true disc potential.
 
-## Literature force-curve check: Li and Widrow (2021)
+### Literature force-curve check: Li and Widrow (2021)
 
 Using `KuijkenGilmorePotential.from_frequencies`
 (`scripts/li_widrow_force_check.py`), we reproduced the vertical force curves
-from Tables 2 and 3 of @arXiv:2101.07080. The full-sample curve matches their
+from Tables 2 and 3 of [Li and Widrow (2021)](https://arxiv.org/abs/2101.07080). The full-sample curve matches their
 published values at $0.5$, $1.0$ and $1.5$ kpc and midplane density
 ($0.0666\,M_\odot/\mathrm{pc}^3$ against $0.067^{+0.004}_{-0.003}$). Comparing
 their cold and hot fits confirms a $+23.9\%$ difference at $200$ pc and
@@ -570,7 +604,7 @@ agreement within $4.2\%$ at $800$ pc. Parameter covariances are unpublished, so
 the significance of these curve differences cannot be reconstructed from the
 tables alone.
 
-# Exploratory first pass on real stars (development slice)
+## Exploratory first pass on real stars (development slice)
 
 To test the analysis pipeline before touching the main dataset, we ran a first
 pass only inside the pre-defined development slice. This covers Galactic
@@ -580,9 +614,9 @@ Sun $20.8$ pc above the plane). We will not use data outside this slice until
 all analysis choices are fixed.
 
 Primary red clump stars come from the main catalogue subset (Tier 2) of
-@arXiv:2608.28522 (86% complete and 84% pure on the authors’ test sample). We
+[Yu and Chen (2026)](https://arxiv.org/abs/2608.28522) (86% complete and 84% pure on the authors’ test sample). We
 cross-matched them with Gaia DR3 astrometry and radial velocities
-[@arXiv:2208.00211] and AspGap chemistry [@arXiv:2309.14294]. Cuts require
+([Gaia Collaboration et al. (2022)](https://arxiv.org/abs/2208.00211)) and AspGap chemistry ([Li et al. (2023)](https://arxiv.org/abs/2309.14294)). Cuts require
 $G_{\mathrm{RVS}} < 13$, parallax error below 10%, renormalised unit weight
 error ($\mathrm{RUWE}$) below $1.4$ and a valid radial velocity. We split stars
 chemically along $[\alpha/\mathrm{M}] = 0.099 - 0.182[\mathrm{M/H}]$ (for
@@ -593,19 +627,19 @@ downloaded.
 The sample passes the basic kinematic checks. Error-deconvolved vertical
 dispersions at $\pm 400$ pc are $18.4$--$18.8$ km/s (low-$\alpha$) and
 $38.1$--$38.5$ km/s (high-$\alpha$), close to the thin- and thick-disc values
-of $19.2$ and $37.0$ km/s reported by @arXiv:2504.18014. Across 400
+of $19.2$ and $37.0$ km/s reported by [Sun et al. (2025)](https://arxiv.org/abs/2504.18014). Across 400
 steady-state mocks matching the real star counts and measurement errors, the
 pipeline met all 16 pre-set pass marks. Between 65% and 75% of estimates fell
 within one standard error of the truth.
 
-## Windowed Jeans estimates
+### Windowed Jeans estimates
 
 Figure 3 and Table 7 show the Tier 2 `jeans_central` pulls towards the plane
 (negative values point away from the plane). The table lists the original run
 (commit `5b937b8`) beside values after fixing a $0.15^\circ$ coordinate-frame
 tilt between $b = 0^\circ$ and the Galactic plane.
 
-![Figure 3. Estimated vertical pull towards the plane from low-$\alpha$ and high-$\alpha$ Tier 2 red clump stars in the $l = 60^\circ$--$120^\circ$ development slice using `jeans_central`, beside their difference. Error bars show sampling noise only; counts are not corrected for dust or selection effects.](figures/explain_first_pass.png){#fig:first-pass width=95%}
+![Figure 3. Estimated vertical pull towards the plane from low-$\alpha$ and high-$\alpha$ Tier 2 red clump stars in the $l = 60^\circ$--$120^\circ$ development slice using `jeans_central`, beside their difference. Error bars show sampling noise only; counts are not corrected for dust or selection effects.](figures/explain_first_pass.png)
 
 : Table 7. Exploratory Tier 2 `jeans_central` pull towards the plane (km/s/Myr) in the development slice ($l = 60^\circ$--$120^\circ$), before and after the $0.15^\circ$ plane-tilt fix. Uncertainties are sampling noise only. **Not a measurement of Milky Way gravity.** {#tab:first-pass}
 
@@ -626,7 +660,7 @@ the same anomaly at $+400$ pc ($2.67 \pm 0.77$ km/s/Myr). There are eight to
 therefore reach $0.61$ to $0.80$ km/s/Myr (40% to 50% of the pull), which is
 far too large to detect the few-per-cent disequilibrium signals expected.
 
-## Exploratory count audit: dust and missing spectra
+### Exploratory count audit: dust and missing spectra
 
 An exploratory audit (`scripts/audit_counts.py`, run after seeing the
 first-pass results) traced the unphysical $+400$ pc high-$\alpha$ pull to flat
@@ -634,7 +668,7 @@ star counts. In $100$ pc bins moving away from the plane, Tier 2 high-$\alpha$
 counts are $313$, $323$, $293$ and $354$. Figure 4 shows the two largest
 selection effects uncovered in the slice.
 
-![Figure 4. Left: fraction of parent red clump-region giants possessing a Gaia XP spectrum against height, dropping to 70% in the south while staying at 100% in the north. Right: high-$\alpha$ fraction of Tier 2 stars against local median extinction $A_{K_s}$ in northern and southern height bins.](images/count_audit.png){#fig:count-audit width=95%}
+![Figure 4. Left: fraction of parent red clump-region giants possessing a Gaia XP spectrum against height, dropping to 70% in the south while staying at 100% in the north. Right: high-$\alpha$ fraction of Tier 2 stars against local median extinction $A_{K_s}$ in northern and southern height bins.](images/count_audit.png)
 
 * **Dust-dependent high-$\alpha$ loss in the north.** At $200$ to $500$ pc
   north of the plane, high-$\alpha$ stars make up $4.9\%$ to $11.2\%$ of Tier 2
@@ -654,7 +688,7 @@ selection effects uncovered in the slice.
   $1.21$ (low-$\alpha$) and from $1.14$ to $0.94$ (high-$\alpha$). No single
   mid-plane offset fits all samples at once.
 
-## Velocity errors, Gaia DR4 counts and sample purity
+### Velocity errors, Gaia DR4 counts and sample purity
 
 Follow-up audits (`scripts/errors_table.py --real` and
 `scripts/purity_table.py`) measured errors, DR4 completeness and chemical
@@ -681,7 +715,7 @@ purity inside the same development slice:
   0.4\%$ of low-$\alpha$ and $4.7 \pm 1.5\%$ of high-$\alpha$ stars fall in the
   opposite population. This is a best case, because AspGap was trained on
   APOGEE and dusty cells had only one high-$\alpha$ APOGEE star. Gravity-based
-  checks [@arXiv:1405.1032] classify 96% to 98% of low-$\alpha$ and 87% to 91%
+  checks ([Bovy et al. (2014)](https://arxiv.org/abs/1405.1032)) classify 96% to 98% of low-$\alpha$ and 87% to 91%
   of high-$\alpha$ Tier 2 stars as red clump giants, with $2.1\%$ to $3.8\%$ of
   low-$\alpha$ stars (and no high-$\alpha$ stars) younger than $1.3$ Gyr.
 * **Tier 1 against Tier 2 dispersion gap.** Low-$\alpha$ stars in Tier 1 are
@@ -690,7 +724,7 @@ purity inside the same development slice:
   $[\alpha/\mathrm{M}]$ and height removes the gap in three of four windows,
   leaving $2.0$ km/s ($4.9\sigma$) at $+400$ pc behind heavier dust.
 
-## Omitted three-dimensional effects and parallax smearing
+### Omitted three-dimensional effects and parallax smearing
 
 Three further systematics sit well below the current sampling noise in the
 slice, yet are as large as the target few-per-cent disequilibrium signals:
@@ -700,14 +734,14 @@ slice, yet are as large as the target few-per-cent disequilibrium signals:
   stars, the shift spans $-1.6\%$ to $+9.5\%$ with uncertainties near $3\%$.
 * **Differing mean Galactocentric radii.** Low-$\alpha$ stars in the slice sit
   $86$ to $254$ pc farther from the Galactic centre than high-$\alpha$ stars.
-  Modelling disc and halo radial gradients separately [@arXiv:1608.00971], this
+  Modelling disc and halo radial gradients separately ([McMillan (2016)](https://arxiv.org/abs/1608.00971)), this
   offset alone produces a low-$\alpha$ minus high-$\alpha$ difference of
   $-0.046$ to $-0.129$ km/s/Myr ($-3.1\%$ to $-8.8\%$ of the pull). That has
   the opposite sign to the $+400$ pc anomaly. Reweighting low-$\alpha$ stars to
   match the high-$\alpha$ radius distribution cuts the offset to $\le 1.9$ pc
   and keeps 72% to 95% of the effective low-$\alpha$ sample.
 * **Inverse-parallax smearing.** Distances use $1/\varpi$ without a Bayesian
-  prior [@arXiv:1804.09376]. Follow-up mocks (`scripts/parallax_smearing_table.py`,
+  prior ([Luri et al. (2018)](https://arxiv.org/abs/1804.09376)). Follow-up mocks (`scripts/parallax_smearing_table.py`,
   40 repeats of $300{,}000$ stars, `jeans_central`) test the effect. At 10%
   fractional parallax error with the 10% cut applied, pulls are biased low by
   $3.5\%$--$6.2\%$ (low-$\alpha$) and $7.4\%$--$10.8\%$ (high-$\alpha$). That
@@ -717,9 +751,9 @@ slice, yet are as large as the target few-per-cent disequilibrium signals:
   pulls upward by $3\%$--$10\%$ (low-$\alpha$) and $15\%$--$35\%$
   (high-$\alpha$). Correlated astrometric errors were tested separately and
   changed no estimate by more than $0.0001$ km/s/Myr. We have not yet added
-  Gaia DR3 selection modelling [@arXiv:2208.09335].
+  Gaia DR3 selection modelling ([Cantat-Gaudin et al. (2022)](https://arxiv.org/abs/2208.09335)).
 
-# Limitations, transparency and next steps
+## Limitations, transparency and next steps
 
 This working draft (v0.2) does **not** establish any measurement of the Milky
 Way’s vertical gravity, dark matter density or disequilibrium amplitude. Its
@@ -737,8 +771,9 @@ main limitations are:
   have not yet been run.
 * **Incomplete verification review.** Formal Lean 4 proofs and SymPy checks
   pass automated CI, but an independent domain specialist has not yet reviewed
-  them (issues #96 and #139). Literature checks of Amirov (2001) and Neshchadim
-  (2008) against the uniqueness proof remain open (issue #160).
+  them (issues #96 and #139). Literature checks of Amirov, A. Kh. (2001) and
+  Neshchadim, M. V. (2008) (see [prior work](project/prior-work.md)) against the
+  uniqueness proof remain open (issue #160).
 * **Real-star systematics and statistical power.** Dust-dependent high-$\alpha$
   loss, missing southern XP spectra, parallax-inversion bias and differing mean
   radii dominate or rival the target signal. High-$\alpha$ red clump counts in
@@ -754,7 +789,7 @@ calibration, and will form part of the same paper. It covers dust and selection
 modelling, null tests 1 and 2, and the causes of published disagreements. Runs
 outside the development slice start only once the analysis choices are locked.
 
-## Use of AI and reproducibility
+### Use of AI and reproducibility
 
 AI tools, mainly Anthropic’s Claude and Google Antigravity, helped with code,
 tests, formal proofs, documentation and this manuscript. AI tools are not
@@ -762,10 +797,36 @@ listed as authors. The maintainer, Joe Salvador Thornhill Heffer, is
 responsible for all content in the repository and manuscript. AI assistance is
 not independent review, and these results have not been peer reviewed.
 
-All source code, tests, formal proofs, documentation and build scripts for this
-manuscript live at `https://github.com/Joe-Heffer/dualgrav`. From the
-repository root, `./paper/build.sh` regenerates the simulated figures and
-builds standalone HTML, EPUB 3 and XeLaTeX PDF outputs from this Markdown source
-and `docs/references.json`.
+All source code, tests, formal proofs and documentation for this write-up live
+at [github.com/Joe-Heffer/dualgrav](https://github.com/Joe-Heffer/dualgrav).
+From the repository root, `uv run --locked --group docs mkdocs build --strict`
+regenerates the simulated figures and builds this documentation site.
 
-# References
+## References
+
+* An et al. (2021). *Charting Galactic Accelerations: When and How to Extract a Unique Potential from the Distribution Function*. [arXiv:2106.05981](https://arxiv.org/abs/2106.05981).
+* Antoja et al. (2018). *A dynamically young and perturbed Milky Way disk*. [arXiv:1804.10196](https://arxiv.org/abs/1804.10196).
+* Asano and Antoja (2025). *Delayed phase mixing in the self-gravitating Galactic disc*. [arXiv:2510.11801](https://arxiv.org/abs/2510.11801).
+* Banik, Widrow and Dodelson (2016). *Galactoseismology and the Local Density of Dark Matter*. [arXiv:1608.03338](https://arxiv.org/abs/1608.03338).
+* Bovy and Rix (2013). *A direct dynamical measurement of the Milky Way's disk surface density profile, disk scale length, and dark matter profile at 4 kpc &lt; R &lt; 9 kpc*. [arXiv:1309.0809](https://arxiv.org/abs/1309.0809).
+* Bovy et al. (2014). *The APOGEE red-clump catalog: Precise distances, velocities, and high-resolution elemental abundances over a large area of the Milky Way's disk*. [arXiv:1405.1032](https://arxiv.org/abs/1405.1032).
+* Büdenbender, van de Ven and Watkins (2014). *The tilt of the velocity ellipsoid in the Milky Way disk*. [arXiv:1407.4808](https://arxiv.org/abs/1407.4808).
+* Cantat-Gaudin et al. (2022). *An empirical model of the Gaia DR3 selection function*. [arXiv:2208.09335](https://arxiv.org/abs/2208.09335).
+* de Salas and Widmark (2020). *Dark matter local density determination: recent observations and future prospects*. [arXiv:2012.11477](https://arxiv.org/abs/2012.11477).
+* Donlon et al. (2024). *Galactic Structure From Binary Pulsar Accelerations: Beyond Smooth Models*. [arXiv:2401.15808](https://arxiv.org/abs/2401.15808).
+* Donlon et al. (2025). *Empirical Modeling of Magnetic Braking in Millisecond Pulsars to Measure the Local Dark Matter Density and Effects of Orbiting Satellite Galaxies*. [arXiv:2501.03409](https://arxiv.org/abs/2501.03409).
+* Donlon, Widrow and Chakrabarti (2025). *Mean Mass Density near the Sun from the Divergence Theorem and Pulsar Accelerations*. [arXiv:2511.15865](https://arxiv.org/abs/2511.15865).
+* Gaia Collaboration et al. (2022). *Gaia Data Release 3: Summary of the content and survey properties*. [arXiv:2208.00211](https://arxiv.org/abs/2208.00211).
+* Green, Ting and Kamdar (2022). *Deep Potential: Recovering the gravitational potential from a snapshot of phase space*. [arXiv:2205.02244](https://arxiv.org/abs/2205.02244).
+* Haines et al. (2019). *Implications of a time-varying Galactic potential for determinations of the dynamical surface density*. [arXiv:1903.00607](https://arxiv.org/abs/1903.00607).
+* Li and Widrow (2021). *The Stellar Distribution Function and Local Vertical Potential from Gaia DR2*. [arXiv:2101.07080](https://arxiv.org/abs/2101.07080).
+* Li et al. (2023). *AspGap: Augmented Stellar Parameters and Abundances for 23 million RGB stars from Gaia XP low-resolution spectra*. [arXiv:2309.14294](https://arxiv.org/abs/2309.14294).
+* Luri et al. (2018). *Gaia Data Release 2: using Gaia parallaxes*. [arXiv:1804.09376](https://arxiv.org/abs/1804.09376).
+* McMillan (2016). *The mass distribution and gravitational potential of the Milky Way*. [arXiv:1608.00971](https://arxiv.org/abs/1608.00971).
+* Read (2014). *The Local Dark Matter Density*. [arXiv:1404.1938](https://arxiv.org/abs/1404.1938).
+* Schutz et al. (2017). *Constraining a Thin Dark Matter Disk with Gaia*. [arXiv:1711.03103](https://arxiv.org/abs/1711.03103).
+* Sivertsson et al. (2017). *The Local Dark Matter Density from SDSS-SEGUE G-dwarfs*. [arXiv:1708.07836](https://arxiv.org/abs/1708.07836).
+* Sivertsson et al. (2022). *Estimating the local dark matter density in a non-axisymmetric wobbling disc*. [arXiv:2201.01822](https://arxiv.org/abs/2201.01822).
+* Sun et al. (2025). *The Kinematic Signature of the Warp and Waves in the Milky Way Disk*. [arXiv:2504.18014](https://arxiv.org/abs/2504.18014).
+* Widrow et al. (2014). *Bending and Breathing Modes of the Galactic Disk*. [arXiv:1404.4069](https://arxiv.org/abs/1404.4069).
+* Yu and Chen (2026). *An All-Sky Catalog of 6.5 Million Primary Red Clump Stars from Gaia DR3 XP Spectra*. [arXiv:2608.28522](https://arxiv.org/abs/2608.28522).

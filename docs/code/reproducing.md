@@ -17,13 +17,13 @@ To repeat a published result, check out the commit that it records first.
 
 ## Use the container image
 
-Each [release](https://github.com/Joe-Heffer/dualgrav/releases) publishes an image to the GitHub container registry. It holds the code at that release, the locked Python packages, uv, Pandoc and XeLaTeX. To regenerate the results without a network:
+Each [release](https://github.com/Joe-Heffer/dualgrav/releases) publishes an image to the GitHub container registry. It holds the code at that release, the locked Python packages and uv. To regenerate the results without a network:
 
 ```sh
 docker run --rm --network none -v "$PWD/results:/dualgrav/results" ghcr.io/joe-heffer/dualgrav:TAG
 ```
 
-Replace `TAG` with the release tag. Add `paper/build.sh` after the tag to build the paper instead. To build the image from a checkout, run `docker build --tag dualgrav .`.
+Replace `TAG` with the release tag. To build the image from a checkout, run `docker build --tag dualgrav .`.
 
 The image is for Linux on 64-bit x86. It holds no survey data. For results from real stars, mount your `data/` folder at `/dualgrav/data` and add `scripts/reproduce.sh --real` after the tag.
 
