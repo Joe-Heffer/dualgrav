@@ -12,6 +12,8 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
+import stage1_settings_comparison
+from results_manifest import compare as compare_results
 from stage1_held_out import FROZEN_PATHS, TAG, training_reasons
 from stage1_settings_comparison import compare, shared_records
 from stage1_training_design import (
@@ -355,6 +357,26 @@ def test_comparison_of_settings_separates_accuracy_from_extra_records():
     assert scores["fine_shared"]["decision"]["16v21"]["error_reduction"] < 0.9
     with pytest.raises(ValueError, match="same disturbance"):
         shared_records(coarse + coarse, fine)
+
+
+def test_reproductions_of_the_comparison_agree(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """Times and paths in the input files must not count as a difference."""
+    for run, created in (("first", "Monday"), ("second", "Tuesday")):
+        folder = tmp_path / run
+        folder.mkdir()
+        source = folder / "training.json"
+        payload = {
+            "records": _made_up_records(),
+            "provenance": {"created_utc": created},
+        }
+        source.write_text(json.dumps(payload), encoding="utf-8")
+        argv = ["compare", "--coarse", str(source), "--fine", str(source)]
+        monkeypatch.setattr(sys, "argv", [*argv, "--output-dir", str(folder)])
+        stage1_settings_comparison.main()
+        source.unlink()
+    assert compare_results(tmp_path / "first", tmp_path / "second") == []
 
 
 def test_population_choice_balances_the_errors():

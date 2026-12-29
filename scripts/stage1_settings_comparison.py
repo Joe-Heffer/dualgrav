@@ -181,9 +181,10 @@ def main() -> None:
     result = compare(coarse["records"], fine["records"])
     payload = {
         **result,
-        "coarse_from": coarse["provenance"],
-        "fine_from": fine["provenance"],
-        "provenance": run_metadata(parameters={"split": "train"}, seed=None),
+        # The inputs' records go inside "provenance", which the comparison of two
+        # reproductions ignores: they hold times and paths.
+        "provenance": run_metadata(parameters={"split": "train"}, seed=None)
+        | {"coarse_from": coarse["provenance"], "fine_from": fine["provenance"]},
     }
     args.output_dir.mkdir(parents=True, exist_ok=True)
     out_path = args.output_dir / "stage1_settings_comparison.json"
