@@ -63,6 +63,8 @@ DEFAULT_HEIGHTS_PC: tuple[float, ...] = (200.0, 400.0, 800.0, 1200.0)
 """Standard reporting heights in pc, matching Stage 2 (Li and Widrow 2021)."""
 
 _MAX_SHAPLEY_CAUSES = 12
+# Totals at or below this are rounding noise, so shares of them mean nothing.
+_MIN_SHARE_TOTAL = 1e-12
 
 
 def effective_surface_density(
@@ -211,7 +213,8 @@ class ShapleyBudget:
         interactions: Symmetric pairwise Shapley interaction index I_ij with
             zeros on the diagonal.
         signed_shares: φ_i / explained_total, or NaN where |explained_total| <= 1e-12.
-        magnitude_shares: |φ_i| / Σ_j |φ_j|, or NaN where the sum is zero.
+        magnitude_shares: |φ_i| / Σ_j |φ_j|, or NaN where the sum is <= 1e-12, so
+            that rounding noise is never reported as a share.
         closure_error: Largest |Σ_i φ_i - explained_total| across observables.
     """
 
@@ -345,14 +348,14 @@ def shapley_budget(
         shapley,
         denom_signed,
         out=np.full_like(shapley, np.nan),
-        where=np.abs(denom_signed) > 1e-12,
+        where=np.abs(denom_signed) > _MIN_SHARE_TOTAL,
     )
     mag_sum = np.sum(np.abs(shapley), axis=-1, keepdims=True)
     magnitude_shares = np.divide(
         np.abs(shapley),
         mag_sum,
         out=np.full_like(shapley, np.nan),
-        where=mag_sum > 0.0,
+        where=mag_sum > _MIN_SHARE_TOTAL,
     )
     closure_error = float(np.max(np.abs(np.sum(shapley, axis=-1) - explained)))
 
@@ -1206,7 +1209,13 @@ def _column_mixing_probability(
 
 @dataclass(frozen=True)
 class StarMockSample:
-    """Common-random-number star catalogues for one finite-star realisation."""
+    """Star catalogues for one finite-star realisation.
+
+    Every subset of causes reuses these catalogues and uniforms, so differences
+    between subsets carry less noise. The steady and kicked catalogues are
+    independent draws. A mixed population takes its contaminants from the other
+    population's catalogue, so the two mixtures share some stars.
+    """
 
     cold_steady: Stars
     hot_steady: Stars
@@ -1221,7 +1230,7 @@ class StarMockSample:
 def draw_star_mock_sample(
     scenario: MockScenario, n_stars: int, rng: np.random.Generator
 ) -> StarMockSample:
-    """Draw paired steady and kicked star catalogues sharing random uniforms."""
+    """Draw the steady and kicked catalogues, and uniforms for mixing and selection."""
     cold_steady = draw_isothermal(
         n_stars, scenario.cold.sigma_z_kms, scenario.potential, rng
     )
@@ -1282,25 +1291,35 @@ def _empirical_density_law_estimate(
     scale_height_pc: float,
     assume_isothermal: bool,
 ) -> NDArray[np.float64]:
-    """Estimate acceleration from empirical σ²(z) and an assumed density law."""
+    """Estimate acceleration from empirical σ²(z) and an assumed density law.
+
+    The mean flow is fitted on each side of the plane separately, then the two
+    sides are averaged. Breathing moves the sides in opposite directions, so one
+    fit to both would count the flow as velocity dispersion.
+    """
     abs_z = np.abs(stars.z)
     sigma2 = np.zeros_like(heights)
     dsigma2 = np.zeros_like(heights)
     counts = np.zeros_like(heights)
     for idx, h in enumerate(heights):
-        inside = np.abs(abs_z - h) < half_width
-        z_in = abs_z[inside] - h
-        v_in = stars.v[inside]
-        design = np.column_stack([np.ones_like(z_in), z_in])
-        v_res = v_in - design @ np.linalg.lstsq(design, v_in, rcond=None)[0]
-        sq = v_res**2
-        coeffs = np.linalg.lstsq(design, sq, rcond=None)[0]
-        sigma2[idx] = max(float(coeffs[0]), 0.0)
-        dsigma2[idx] = float(coeffs[1])
-        counts[idx] = float(z_in.size)
+        near = np.abs(abs_z - h) < half_width
+        for side in (stars.z > 0, stars.z < 0):
+            inside = near & side
+            z_in = abs_z[inside] - h
+            if z_in.size < 3:
+                raise ValueError(
+                    f"fewer than three stars within {half_width} pc of {h} pc"
+                )
+            v_in = stars.v[inside]
+            design = np.column_stack([np.ones_like(z_in), z_in])
+            v_res = v_in - design @ np.linalg.lstsq(design, v_in, rcond=None)[0]
+            coeffs = np.linalg.lstsq(design, v_res**2, rcond=None)[0]
+            sigma2[idx] += 0.5 * max(float(coeffs[0]), 0.0)
+            dsigma2[idx] += 0.5 * float(coeffs[1])
+            counts[idx] += z_in.size
     dln_nu = _apply_density_law(
         heights,
-        np.maximum(counts, 1.0),
+        counts,
         np.zeros_like(heights),
         mode,
         scale_height_pc,
@@ -1474,6 +1493,16 @@ def default_benchmark_scenarios() -> dict[str, MockScenario]:
             hot=hot0,
             tilt_alignment_model=1.0,
             density_law_mode="fitted_exponential",
+        ),
+        # A fitted exponential biases isothermal populations equally, whatever
+        # their dispersion, so the scenario above has no difference to isolate.
+        "single_density_law_fixed": MockScenario(
+            name="single_density_law_fixed",
+            potential=potential,
+            cold=cold0,
+            hot=hot0,
+            tilt_alignment_model=1.0,
+            density_law_mode="fixed_exponential",
         ),
         "single_rotation_curve": MockScenario(
             name="single_rotation_curve",

@@ -3,17 +3,19 @@
 The runs are locked. This script refuses unless the tag ``v0.2.0`` is in the
 history of HEAD, nothing that affects the result has changed since that tag, and
 the working tree is clean. It takes the correction factors fitted on training
-runs from the JSON that ``stage1_training_design.py`` wrote.
+runs from the JSON that ``stage1_training_design.py --settings held_out`` wrote.
 """
 
 import argparse
 import json
 from dataclasses import asdict
 from pathlib import Path
+from typing import Any
 
 from stage1_training_design import (
     DECISION_REPORTS,
-    RunSettings,
+    HELD_OUT_SETTINGS,
+    OUTPUT_DIR,
     decision_reports,
     envelope_scores,
     extract_records,
@@ -21,29 +23,31 @@ from stage1_training_design import (
     model8_scores,
     population_scores,
     run_configs,
+    training_file,
     window_envelope_scores,
 )
 
 from dualgrav.calibration import build_stage1_1d_design, filter_runs_by_split
 from dualgrav.provenance import lock_reasons, run_metadata
-from dualgrav.simulation import Grid
 
 TAG = "v0.2.0"
 FROZEN_PATHS = ("src", "scripts", "docs/study", "uv.lock")
 ROOT = Path(__file__).resolve().parents[1]
 
-# Settings from docs/methods/convergence.md, for the Jeans estimators only. The fixed
-# potential meets the limit on numerical error. Self-gravity misses it from 1,200 Myr,
-# and is run under the conditions in docs/methods/stage1-design.md, which also has the
-# check of window_n_v.
-HELD_OUT_SETTINGS = RunSettings(
-    fixed=Grid(t_max=1500.0, t_output=20.0),
-    forced=Grid(t_max=1500.0, t_output=20.0),
-    self_gravity=Grid(dt=0.25, dz=1.0, n_v=9601, t_max=1500.0, t_output=20.0),
-    n_particles=1_600_000,
-    window_n_v=601,
-    table_spacing_pc=2.5,
-)
+
+def training_reasons(training: dict[str, Any]) -> list[str]:
+    """Return why the factors in a training file may not be used.
+
+    They must come from training runs at the settings of the held-out runs. An empty
+    list means that they do.
+    """
+    parameters = training["provenance"]["parameters"]
+    reasons = []
+    if parameters.get("split") != "train":
+        reasons.append("The correction factors are not from training runs.")
+    if parameters.get("settings") != asdict(HELD_OUT_SETTINGS):
+        reasons.append("The training runs did not use the held-out settings.")
+    return reasons
 
 
 def main() -> None:
@@ -52,7 +56,7 @@ def main() -> None:
     parser.add_argument(
         "--training-json",
         type=Path,
-        default=Path("results/stage1_training_design/stage1_training_design.json"),
+        default=OUTPUT_DIR / training_file("held_out"),
     )
     parser.add_argument(
         "--output-dir", type=Path, default=Path("results/stage1_held_out")
@@ -64,6 +68,9 @@ def main() -> None:
         parser.exit(1, "Held-out runs are locked:\n" + "\n".join(reasons) + "\n")
 
     training = json.loads(args.training_json.read_text(encoding="utf-8"))
+    reasons = training_reasons(training)
+    if reasons:
+        parser.exit(1, "Wrong training file:\n" + "\n".join(reasons) + "\n")
     coefficients = {
         name: {pair: float(row["coefficient"]) for pair, row in training[name].items()}
         for name in DECISION_REPORTS

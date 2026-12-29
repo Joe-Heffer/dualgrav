@@ -13,6 +13,7 @@ from dualgrav.causebudget import (
     MockScenario,
     PopulationSpec,
     _check_spd,
+    _empirical_density_law_estimate,
     combined_cause_uncertainty,
     default_benchmark_scenarios,
     draw_star_mock_sample,
@@ -29,6 +30,7 @@ from dualgrav.causebudget import (
     shapley_budget,
 )
 from dualgrav.estimators import isothermal_window_truth, jeans_from_stars
+from dualgrav.mock import Stars
 from dualgrav.potentials import DiscHaloPotential
 from dualgrav.units import KMS_TO_PC_PER_MYR
 
@@ -117,6 +119,10 @@ def test_shapley_budget_additive_interaction_and_validation():
     res_zero = shapley_budget(("a", "b"), lambda _: 5.0)
     assert np.all(np.isnan(res_zero.signed_shares))
     assert np.all(np.isnan(res_zero.magnitude_shares))
+
+    # Rounding noise is not reported as a share either.
+    res_noise = shapley_budget(("a", "b"), lambda s: 1e-16 * len(s))
+    assert np.all(np.isnan(res_noise.magnitude_shares))
 
     with pytest.raises(ValueError, match="non-empty"):
         shapley_budget((), lambda _: 0.0)
@@ -360,6 +366,35 @@ def test_finite_star_mock_null_and_recovery():
     assert np.all(np.isfinite(ev_fixed.delta_a_kms_per_myr))
 
 
+@pytest.mark.parametrize("kind", ["breathing", "bending"])
+def test_density_law_estimate_ignores_mean_flow(kind):
+    """A flow of either parity must not count as velocity dispersion."""
+    rng = np.random.default_rng(5)
+    z = rng.uniform(-1000.0, 1000.0, 20_000)
+    v = rng.normal(0.0, 10.0, z.size)
+    flow = 20.0 * np.sign(z) if kind == "breathing" else np.full_like(z, 20.0)
+    heights = np.array([200.0, 400.0])
+
+    def estimate(velocities):
+        return _empirical_density_law_estimate(
+            Stars(z, velocities), heights, 150.0, "fixed_exponential", 300.0, True
+        )
+
+    np.testing.assert_allclose(estimate(v + flow), estimate(v), rtol=1e-10)
+    # The still sample recovers -σ²/h. The scatter of σ² is about 2.6%.
+    np.testing.assert_allclose(
+        estimate(v), -(10.0**2) / 300.0 / KMS_TO_PC_PER_MYR, rtol=0.13
+    )
+
+
+def test_density_law_estimate_needs_stars_on_both_sides():
+    north = Stars(np.linspace(100.0, 300.0, 50), np.ones(50))
+    with pytest.raises(ValueError, match="fewer than three stars"):
+        _empirical_density_law_estimate(
+            north, np.array([200.0]), 150.0, "fixed_exponential", 300.0, True
+        )
+
+
 def test_template_fit_separable_and_collinear():
     z = np.array([0.2, 0.4, 0.8, 1.2])
     obs_cov = np.eye(4) * 0.005**2
@@ -443,6 +478,10 @@ def test_script_smoke():
     result = run_benchmark(seed=186, mc_draws=10, star_realisations=2, n_stars=20_000)
     assert result["smooth"]["checks"]["criterion_1_pass"]
     assert result["smooth"]["checks"]["criterion_2_pass"]
+    # Every isolation scenario must inject something to isolate.
+    injected = result["smooth"]["checks"]["criterion_2_injected_max_abs"]
+    assert len(injected) == len(CAUSE_NAMES)
+    assert min(injected.values()) > 1e-2
     assert result["smooth"]["checks"]["criterion_3_pass"]
     assert result["smooth"]["checks"]["criterion_4_pass"]
     assert result["templates"]["checks"]["criterion_6_pass"]

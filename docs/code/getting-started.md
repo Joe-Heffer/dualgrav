@@ -8,7 +8,7 @@ cd dualgrav
 uv sync
 ```
 
-Every script writes to `results/` unless given `--output-dir`. Each also writes a `.json` file with its parameters, random seed, git commit and package versions.
+Every script writes to `results/` unless given `--output-dir`. Each also writes a `.json` file with its parameters, random seed, git commit and package versions. [Reproducing the results](reproducing.md) runs them all with one command.
 
 ## Toy model with a fixed potential
 
@@ -267,10 +267,24 @@ Pass `--quick` for a faster fixed-potential-only run. Writes `h3_joint_test/h3_j
 ## Stage 1 training-only design
 
 ```sh
-uv run python scripts/stage1_training_design.py
+uv run python scripts/stage1_training_design.py --settings held_out
 ```
 
-Runs only the `train` split of `dualgrav.calibration.build_stage1_1d_design`. Held-out runs remain [locked](../methods/stage1-design.md#what-is-settled-and-what-is-left). Writes `stage1_training_design/stage1_training_design.json` (see [Stage 1 design](../methods/stage1-design.md)).
+Runs only the `train` split of `dualgrav.calibration.build_stage1_1d_design`. Held-out runs remain [locked](../methods/stage1-design.md#what-is-settled-and-what-is-left). `--settings held_out` uses the settings of the held-out runs, which take their correction factors from this output. `--settings coarse` is faster, and is for exploring. Writes `stage1_training_design/stage1_training_<settings>_settings.json` (see [Stage 1 design](../methods/stage1-design.md)).
+
+```sh
+uv run python scripts/stage1_settings_comparison.py
+```
+
+Compares the coarse and held-out outputs of the training script, so run it with both settings first. It runs no simulation. Writes `stage1_settings_comparison/stage1_settings_comparison.json`. The run at the held-out settings takes up to an hour on 4 cores and needs about 12 GB of memory.
+
+## Stage 2 cause-budget mocks
+
+```sh
+uv run python scripts/stage2_cause_budget_mock.py
+```
+
+Tests the [Stage 2 cause-budget method](../methods/cause-budget.md) on mocks where the size of each cause is known. It takes about two minutes and needs no survey data. Writes `stage2_cause_budget_mock/stage2_cause_budget_mock.json`.
 
 ## Stage 1 held-out runs
 

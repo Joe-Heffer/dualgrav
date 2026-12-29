@@ -53,7 +53,7 @@ SINGLE_CAUSE_SCENARIOS: tuple[tuple[str, str], ...] = (
     ("single_disequilibrium", "disequilibrium"),
     ("single_tilt", "tilt"),
     ("single_selection", "selection"),
-    ("single_density_law", "density_law"),
+    ("single_density_law_fixed", "density_law"),
     ("single_rotation_curve", "rotation_curve"),
     ("single_one_d_approximation", "one_d_approximation"),
     ("single_mixed_populations_isothermal", "mixed_populations"),
@@ -124,6 +124,7 @@ def _evaluate_smooth_suite() -> dict[str, Any]:
 
     # Criterion 2: Single-cause isolation.
     isolation_errors: dict[str, float] = {}
+    injected_sizes: dict[str, float] = {}
     for sc_name, active_cause in SINGLE_CAUSE_SCENARIOS:
         acc_data = results[sc_name]["observables"]["acceleration"]
         shap = np.asarray(acc_data["shapley"], dtype=float)
@@ -133,6 +134,8 @@ def _evaluate_smooth_suite() -> dict[str, Any]:
         err_active = float(np.max(np.abs(shap[:, idx] - solo[:, idx])))
         err_inactive = float(np.max(np.abs(shap[:, other_mask])))
         isolation_errors[sc_name] = max(err_active, err_inactive)
+        # Isolating a cause of zero size would test nothing.
+        injected_sizes[sc_name] = float(np.max(np.abs(solo[:, idx])))
 
     # Criterion 3: Exact Shapley closure on all scenarios and observables.
     max_closure = max(
@@ -165,6 +168,7 @@ def _evaluate_smooth_suite() -> dict[str, Any]:
             "criterion_1_null_max_abs": null_max,
             "criterion_1_pass": null_max < 1e-12,
             "criterion_2_isolation_max_err": isolation_errors,
+            "criterion_2_injected_max_abs": injected_sizes,
             "criterion_2_pass": max(isolation_errors.values()) < 1e-12,
             "criterion_3_max_closure_err": max_closure,
             "criterion_3_pass": max_closure < 1e-12,
@@ -384,10 +388,12 @@ def _evaluate_finite_star_suite(
     mean_base_bias = np.mean(arr_base, axis=0) - window_baseline
     se_base = np.std(arr_base, axis=0, ddof=1) / np.sqrt(n_realisations)
 
-    # Check z-scores of the mean for steady tilt and selection (index 1, 2).
+    # Tilt is added analytically, so it has no scatter and its z is only rounding.
+    # Selection is the only one of the two that sampling noise tests.
     z_mean_tilt_sel = np.abs(bias_shap[:, 1:] / np.maximum(se_shap[:, 1:], 1e-12))
-    # For disequilibrium, allow small window-smoothing difference relative to
-    # pointwise truth; report it explicitly.
+    # The disequilibrium truth is pointwise, and the estimate is a window average.
+    # Its z is reported, but is not part of criterion 5.
+    z_mean_diseq = np.abs(bias_shap[:, 0] / np.maximum(se_shap[:, 0], 1e-12))
     min_cov_95 = float(np.min(coverage_95))
     return {
         "n_realisations": n_realisations,
@@ -408,6 +414,7 @@ def _evaluate_finite_star_suite(
         "nominal_95_coverage": coverage_95.tolist(),
         "checks": {
             "max_abs_z_mean_tilt_selection": float(np.max(z_mean_tilt_sel)),
+            "max_abs_z_mean_disequilibrium": float(np.max(z_mean_diseq)),
             "criterion_5_baseline_max_z": float(
                 np.max(np.abs(mean_base_bias / np.maximum(se_base, 1e-12)))
             ),

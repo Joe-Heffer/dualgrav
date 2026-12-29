@@ -491,6 +491,31 @@ QUICK_SETTINGS = RunSettings(
     n_particles=15_000,
     window_n_v=481,
 )
+# Settings from docs/methods/convergence.md, for the Jeans estimators only. The fixed
+# potential meets the limit on numerical error. Self-gravity misses it from 1,200 Myr,
+# and is run under the conditions in docs/methods/stage1-design.md, which also has the
+# check of window_n_v. The held-out runs use these, and so must the training runs that
+# their correction factors come from.
+HELD_OUT_SETTINGS = RunSettings(
+    fixed=Grid(t_max=1500.0, t_output=20.0),
+    forced=Grid(t_max=1500.0, t_output=20.0),
+    self_gravity=Grid(dt=0.25, dz=1.0, n_v=9601, t_max=1500.0, t_output=20.0),
+    n_particles=1_600_000,
+    window_n_v=601,
+    table_spacing_pc=2.5,
+)
+SETTINGS: dict[str, RunSettings] = {
+    "coarse": TRAINING_SETTINGS,
+    "held_out": HELD_OUT_SETTINGS,
+    "quick": QUICK_SETTINGS,
+}
+"""Settings by the name that the output file and its provenance use."""
+OUTPUT_DIR = Path("results/stage1_training_design")
+
+
+def training_file(settings_name: str) -> str:
+    """Return the name of the output file for the training runs at some settings."""
+    return f"stage1_training_{settings_name}_settings.json"
 
 
 def run_configs(
@@ -1322,12 +1347,16 @@ DECISION_REPORTS = (
 )
 
 
-def run_training_design(quick: bool = False) -> dict[str, object]:
-    """Execute training-only 1D Stage 1 design runs and summarise metrics."""
+def run_training_design(settings_name: str = "coarse") -> dict[str, object]:
+    """Execute training-only 1D Stage 1 design runs and summarise metrics.
+
+    ``settings_name`` is a key of ``SETTINGS``. It never changes which runs are made:
+    they are always those of the training split.
+    """
+    quick = settings_name == "quick"
     all_specs = build_stage1_1d_design()
     train_specs = filter_runs_by_split(all_specs, "train")
-    settings = QUICK_SETTINGS if quick else TRAINING_SETTINGS
-    cache = run_configs(train_specs, settings, quick=quick)
+    cache = run_configs(train_specs, SETTINGS[settings_name], quick=quick)
     records, diseq_by_sigma = extract_records(train_specs, cache)
 
     disturbed = [r for r in records if r["kind"] != "steady"]
@@ -1393,6 +1422,7 @@ def run_training_design(quick: bool = False) -> dict[str, object]:
         "model8_benchmark": _model8_benchmark(pot, quick),
         "disequilibrium_rms_400pc_by_sigma": diseq_by_sigma,
         "selection_sensitivity": _selection_sensitivity(diseq_by_sigma),
+        "records": records,
     }
 
 
@@ -1472,26 +1502,31 @@ def main() -> None:
     parser.add_argument(
         "--output-dir",
         type=Path,
-        default=Path("results/stage1_training_design"),
+        default=OUTPUT_DIR,
         help="Directory for output JSON.",
     )
     parser.add_argument(
-        "--quick",
-        action="store_true",
-        help="Run a reduced subset for a fast smoke test.",
+        "--settings",
+        choices=tuple(SETTINGS),
+        default="coarse",
+        help="Numerical settings. quick also runs a reduced subset, as a smoke test.",
     )
     args = parser.parse_args()
 
-    result = run_training_design(quick=args.quick)
+    result = run_training_design(args.settings)
     payload = {
         **result,
         "provenance": run_metadata(
-            parameters={"quick": args.quick, "split": "train"},
+            parameters={
+                "split": "train",
+                "settings_name": args.settings,
+                "settings": asdict(SETTINGS[args.settings]),
+            },
             seed=1000,
         ),
     }
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    out_path = args.output_dir / "stage1_training_design.json"
+    out_path = args.output_dir / training_file(args.settings)
     out_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     _print_summary(result)
     print(f"Wrote {out_path}")
