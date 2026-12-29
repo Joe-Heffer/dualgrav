@@ -2,6 +2,7 @@
 
 import email.message
 import http.client
+import io
 import sys
 import urllib.error
 from pathlib import Path
@@ -104,16 +105,18 @@ def test_retry_waits_as_long_as_the_server_asks(monkeypatch):
     monkeypatch.setattr(fetch.time, "sleep", waits.append)
     headers = email.message.Message()
     headers["Retry-After"] = "90"
+    refusal = urllib.error.HTTPError("url", 429, "too many", headers, io.BytesIO())
     calls = []
 
     def action() -> str:
         calls.append(1)
         if len(calls) == 1:
-            raise urllib.error.HTTPError("url", 429, "too many", headers, None)
+            raise refusal
         return "done"
 
     assert fetch.retry(action) == "done"
     assert waits == [90]
+    refusal.close()
 
 
 def test_gaia_resumes_with_the_missing_strip(tmp_path, monkeypatch):
