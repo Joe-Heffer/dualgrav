@@ -96,6 +96,7 @@ nav:
           - Spiral arms (review): literature/spiral-arms.md
       - "Evaluation: population disagreement": evaluations/population-disagreement/report.md
       - "Evaluation: papers citing Banik": evaluations/population-disagreement/citing-papers.md
+      - "Evaluation: Lanyon": evaluations/lanyon/report.md
 
 hooks:
   - docs_hooks/figures.py
