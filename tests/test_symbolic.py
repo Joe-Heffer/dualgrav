@@ -943,3 +943,81 @@ def test_rotation_curve_density_and_acceleration_shift():
     delta_rho = -(2.0 * v_int * s_int / 8122.0) / (4.0 * np.pi * G)
     assert 0.0029 < delta_rho < 0.0032
     assert not (delta_rho < 0.0)
+
+
+def test_grabisch_roubens_pairwise_interaction_four_causes():
+    """Verify Grabisch and Roubens (1999) Eq. (15) pairwise weights and recursion.
+
+    For n = 4 causes, weights are t!(4 - t - 2)!/3! = (1/3, 1/6, 1/6, 1/3) for
+    subsets T of size 0, 1, 1, 2 inside {3, 4}. The index satisfies
+    I_12 = b12 + (b123 + b124)/2 + b1234/3 (independent of baseline b0 and
+    unrelated terms) and the recursive axiom I_12(v) = φ_1(v_with_2) - φ_1(v_without_2).
+    The false version replaces Shapley weights with uniform Banzhaf weights (1/4),
+    which breaks both identities.
+    """
+    b0, b1, b2, b3, b4 = sp.symbols("b0 b1 b2 b3 b4", real=True)
+    b12, b13, b14, b23, b24, b34 = sp.symbols("b12 b13 b14 b23 b24 b34", real=True)
+    b123, b124, b134, b234, b1234 = sp.symbols("b123 b124 b134 b234 b1234", real=True)
+
+    def v(mask):
+        x1 = 1 if (mask & 1) else 0
+        x2 = 1 if (mask & 2) else 0
+        x3 = 1 if (mask & 4) else 0
+        x4 = 1 if (mask & 8) else 0
+        return (
+            b0
+            + b1 * x1
+            + b2 * x2
+            + b3 * x3
+            + b4 * x4
+            + b12 * x1 * x2
+            + b13 * x1 * x3
+            + b14 * x1 * x4
+            + b23 * x2 * x3
+            + b24 * x2 * x4
+            + b34 * x3 * x4
+            + b123 * x1 * x2 * x3
+            + b124 * x1 * x2 * x4
+            + b134 * x1 * x3 * x4
+            + b234 * x2 * x3 * x4
+            + b1234 * x1 * x2 * x3 * x4
+        )
+
+    rest_masks = (0, 4, 8, 12)
+    weights = [
+        sp.Rational(sp.factorial(m.bit_count()) * sp.factorial(2 - m.bit_count()), 6)
+        for m in rest_masks
+    ]
+    assert weights == [
+        sp.Rational(1, 3),
+        sp.Rational(1, 6),
+        sp.Rational(1, 6),
+        sp.Rational(1, 3),
+    ]
+    assert sum(weights) == 1
+
+    i_12 = sum(
+        w * (v(m | 3) - v(m | 1) - v(m | 2) + v(m))
+        for w, m in zip(weights, rest_masks, strict=True)
+    )
+    i_12_banzhaf = sum(
+        sp.Rational(1, 4) * (v(m | 3) - v(m | 1) - v(m | 2) + v(m)) for m in rest_masks
+    )
+
+    expected = b12 + sp.Rational(1, 2) * (b123 + b124) + sp.Rational(1, 3) * b1234
+    assert is_zero(i_12 - expected)
+    assert not is_zero(i_12_banzhaf - expected)
+
+    # Recursive axiom: I_12(v) = φ_1(v_with_2) - φ_1(v_without_2) on {1, 3, 4}.
+    def phi_1_three(with_two):
+        flag2 = 2 if with_two else 0
+        total = 0
+        for m in rest_masks:
+            s = m.bit_count()
+            w = sp.Rational(sp.factorial(s) * sp.factorial(2 - s), sp.factorial(3))
+            total += w * (v(m | flag2 | 1) - v(m | flag2))
+        return total
+
+    recursive = phi_1_three(True) - phi_1_three(False)
+    assert is_zero(i_12 - recursive)
+    assert not is_zero(i_12_banzhaf - recursive)

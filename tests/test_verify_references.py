@@ -43,3 +43,9 @@ def test_a_passing_404_is_tried_again(monkeypatch, verify):
 def test_a_lasting_404_means_no_such_paper(monkeypatch, verify):
     answer(monkeypatch, verify, [not_found()] * verify.ATTEMPTS)
     assert verify.fetch_source("10.1/x") is None
+
+
+def test_read_timeout_is_retried(monkeypatch, verify):
+    """A reply that stalls raises TimeoutError, which is not a URLError."""
+    answer(monkeypatch, verify, [TimeoutError("timed out"), {"title": "A"}])
+    assert verify.fetch_source("10.1/x") == {"title": "A"}

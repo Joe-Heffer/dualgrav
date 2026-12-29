@@ -42,7 +42,7 @@ For a subset evaluator $v(S)$ over $M$ causes $C$, `shapley_budget` evaluates al
 * **Exact Shapley value** $\phi_i = \sum_{S \subseteq C\setminus\{i\}} \frac{|S|!(M-|S|-1)!}{M!}[v(S\cup\{i\}) - v(S)]$, which satisfies $\sum_i \phi_i = v(C) - v(\emptyset)$.
 * **Solo effect** $v(\{i\}) - v(\emptyset)$ and **ablation effect** $v(C) - v(C\setminus\{i\})$.
 * **Overlap range** $[\min_S \Delta_i v(S), \max_S \Delta_i v(S)]$, showing how much cause $i$'s marginal contribution varies depending on which other causes are present.
-* **Pairwise Shapley interaction index** $I_{ij}$ (Grabisch and Roubens 1999), symmetric with zeros on the diagonal.
+* **Pairwise Shapley interaction index** $I_{ij} = \sum_{T \subseteq C \setminus \{i, j\}} \frac{|T|!\,(M - |T| - 2)!}{(M - 1)!}\,[v(T \cup \{i, j\}) - v(T \cup \{i\}) - v(T \cup \{j\}) + v(T)]$ ([Grabisch and Roubens (1999)](https://doi.org/10.1007/s001820050125), Eq. 15), symmetric with zeros on the diagonal. Any non-zero baseline $v(\emptyset)$ cancels in the second-order difference.
 * **Signed shares** $\phi_i / [v(C) - v(\emptyset)]$ and **magnitude shares** $|\phi_i| / \sum_j |\phi_j|$. Each is NaN when its denominator is at most $10^{-12}$ in magnitude, so rounding noise is not reported as a share.
 
 ## Uncertainty propagation and residuals
