@@ -109,7 +109,9 @@ SELECTION_ERROR_PERCENT = (28.0, 22.0, 108.0, 21.0)
 """Error left after the selection model's corrections, by window, as a percentage of
 the low-α pull. It already includes two standard errors. From
 docs/results/selection-model.md."""
-MIX_GRADIENT_PER_KPC = 0.2
+MIX_GRADIENT_PER_KPC = 0.477
+"""Size of the change of mix in the slice plus two standard errors. From
+scripts/slice_inputs.py, see docs/results/null-test-2.md."""
 LOW_LABELLED_HIGH, HIGH_LABELLED_LOW = 0.01, 0.05
 ZERO_POINT_MAS = 0.015
 """Zinn (2021), arXiv:2101.07252, for giants brighter than G = 10.8."""
