@@ -52,7 +52,8 @@ class DiscHaloPotential:
         z = np.asarray(z, dtype=float)
         x = z / self.scale_height
         # ln cosh x, written so that it does not overflow far from the plane.
-        log_cosh = np.logaddexp(x, -x) - np.log(2)
+        ax = np.abs(x)
+        log_cosh = ax + np.log1p(np.exp(-2.0 * ax)) - np.log(2.0)
         disc = 2 * np.pi * G * self.surface_density * self.scale_height * log_cosh
         halo = 2 * np.pi * G * self.halo_density * z**2
         return disc + halo

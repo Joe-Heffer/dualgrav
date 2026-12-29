@@ -8,6 +8,10 @@ results/*
 **/*.pdf
 **/__pycache__/
 **/*.py[cod]
+**/*.so
+**/*.pyd
+**/*.egg-info/
+build/
 .venv/
 .pytest_cache/
 .ruff_cache/

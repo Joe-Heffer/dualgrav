@@ -6,10 +6,12 @@ FROM python:3.12-slim-trixie@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6
 LABEL org.opencontainers.image.source="https://github.com/Joe-Heffer/dualgrav" \
       org.opencontainers.image.licenses="MIT"
 
-# git records the commit of each result. Pandoc and XeLaTeX build the paper.
+# GCC compiles the C kernels. git records the commit of each result. Pandoc and XeLaTeX build the paper.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
+        gcc \
         git \
+        libc6-dev \
         lmodern \
         pandoc \
         texlive-fonts-recommended \

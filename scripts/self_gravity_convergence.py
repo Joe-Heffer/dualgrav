@@ -22,7 +22,6 @@ import argparse
 import csv
 import gc
 import json
-import os
 import time
 import tracemalloc
 from collections import defaultdict
@@ -34,6 +33,7 @@ from pathlib import Path
 import numpy as np
 from numpy.typing import NDArray
 
+from dualgrav.compute import available_cpus
 from dualgrav.disturbances import breathing_kick, mixed_kick, uniform_kick
 from dualgrav.estimators import ESTIMATORS, acceleration_error
 from dualgrav.metrics import TIME_WINDOWS, observed_order, rms, windowed_rms
@@ -583,7 +583,7 @@ def main() -> None:
         description="Check self-gravity convergence from 300 to 600 Myr."
     )
     parser.add_argument("--output-dir", type=Path, default=Path("results"))
-    parser.add_argument("--workers", type=int, default=os.cpu_count())
+    parser.add_argument("--workers", type=int, default=available_cpus())
     parser.add_argument(
         "--stage",
         choices=("all", *STAGES),
