@@ -15,6 +15,12 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 from hypothesis.extra.numpy import arrays
 
+from dualgrav.causebudget import (
+    effective_surface_density,
+    fit_template_cause_budget,
+    mean_slab_density,
+    shapley_budget,
+)
 from dualgrav.counts import fit_symmetric
 from dualgrav.dynamics import leapfrog, trace_back_changing
 from dualgrav.estimators import ESTIMATORS, jeans_central, jeans_from_stars, pointwise
@@ -728,3 +734,104 @@ def test_abundance_ignores_power_of_two_height_selection(poor, rich, sel_exp):
         abundance_least_squares(poor * selection, rich * selection, velocities, 2.0),
         abundance_least_squares(poor, rich, velocities, 2.0),
     )
+
+
+@fixed_inputs
+@given(
+    coeffs=arrays(
+        float,
+        8,
+        elements=st.floats(-5.0, 5.0, allow_nan=False, allow_infinity=False),
+    )
+)
+def test_shapley_efficiency_dummy_and_symmetry(coeffs):
+    """Exact Shapley values close to v(C) - v(∅) and give zero to a dummy cause.
+
+    For 3 active causes plus 1 dummy, at most 8 terms bounded by 5 are added
+    with rational weights in [0, 1]. Each subset value has magnitude at most
+    40, so floating-point cancellation across the 16 evaluations is at most
+    64 * 40 * EPS ≈ 5.7e-13. We use 1e-11 (still tight by a factor of ~20).
+    """
+
+    def game(active: frozenset[str]) -> float:
+        mask = (
+            (1 if "a" in active else 0)
+            | (2 if "b" in active else 0)
+            | (4 if "c" in active else 0)
+        )
+        return float(coeffs[mask])
+
+    res = shapley_budget(("a", "b", "c", "dummy"), game)
+    assert res.closure_error <= 1e-11
+    assert abs(res.shapley[3]) <= 1e-11
+    np.testing.assert_allclose(res.interactions, res.interactions.T, atol=1e-11)
+
+
+@fixed_inputs
+@given(
+    acc=arrays(
+        float,
+        4,
+        elements=st.one_of(
+            st.just(0.0),
+            st.floats(-2.0, -1e-10, allow_nan=False, allow_infinity=False),
+            st.floats(1e-10, 2.0, allow_nan=False, allow_infinity=False),
+        ),
+    ),
+    scale=st.integers(-10, 10),
+)
+def test_density_conversions_linearity_and_reflection(acc, scale):
+    """Surface and slab density conversions scale linearly and flip sign.
+
+    Non-zero inputs have magnitude at least 1e-10, so scaling by 2**(-10) stays
+    well above DBL_MIN (~2.225e-308). Multiplying by a power of two therefore
+    preserves significands identically, and sign reversal and power-of-two
+    scaling incur zero rounding error.
+    """
+    heights = np.array([200.0, 400.0, 800.0, 1200.0])
+    factor = 2.0**scale
+    np.testing.assert_array_equal(
+        effective_surface_density(-acc), -effective_surface_density(acc)
+    )
+    np.testing.assert_array_equal(
+        effective_surface_density(acc * factor),
+        effective_surface_density(acc) * factor,
+    )
+    np.testing.assert_array_equal(
+        mean_slab_density(-acc, heights), -mean_slab_density(acc, heights)
+    )
+
+
+@fixed_inputs
+@given(
+    mu0=arrays(
+        float,
+        2,
+        elements=st.floats(-1.0, 1.0, allow_nan=False, allow_infinity=False),
+    ),
+    diag=arrays(
+        float,
+        2,
+        elements=st.floats(0.1, 2.0, allow_nan=False, allow_infinity=False),
+    ),
+)
+def test_template_fit_reduces_to_prior_for_zero_templates(mu0, diag):
+    """With zero templates, the posterior equals the prior exactly.
+
+    With diagonal prior covariance, inverting twice introduces at most a few
+    ULPs; with entries in [0.1, 2.0] and condition number <= 20, the rounding
+    error is at most 100 * EPS ≈ 2.2e-14 (we allow 1e-12).
+    """
+    prior_cov = np.diag(diag)
+    res = fit_template_cause_budget(
+        ("a", "b"),
+        np.array([0.3, -0.4]),
+        np.eye(2),
+        np.zeros((2, 2)),
+        mu0,
+        prior_cov,
+    )
+    np.testing.assert_allclose(res.posterior_mean, mu0, atol=1e-12)
+    np.testing.assert_allclose(res.posterior_cov, prior_cov, atol=1e-12)
+    np.testing.assert_allclose(res.posterior_cov, res.posterior_cov.T, atol=1e-12)
+    assert np.all(np.linalg.eigvalsh(res.posterior_cov) > 0.0)

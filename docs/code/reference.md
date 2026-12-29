@@ -48,6 +48,8 @@ These pages are built from the docstrings in `src/dualgrav/`. Heights are in pc 
 
 ::: dualgrav.calibration
 
+::: dualgrav.causebudget
+
 ::: dualgrav.compute
 
 ::: dualgrav.provenance

@@ -69,6 +69,7 @@ step flexible_fit_table.py
 step pulsar_detectability.py
 step li_widrow_force_check.py
 step h3_joint_test.py
+step stage2_cause_budget_mock.py
 step stage1_training_design.py --settings coarse
 # Up to an hour on 4 cores, and about 12 GB of memory. Training runs only.
 step stage1_training_design.py --settings held_out
