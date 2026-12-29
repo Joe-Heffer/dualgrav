@@ -67,7 +67,11 @@ MEAN_RADIUS_PC = {
 XP_LOSS, XP_LOSS_FROM_PC, XP_LOSS_AT_PC = 0.3, 200.0, 1150.0
 DUST_LOSS, DUST_LOSS_FROM_PC, DUST_LOSS_SCALE_PC = 0.4, 200.0, 200.0
 SELECTION_LEFT = 0.2
-"""Share of ln(share kept) that a correction leaves. A planning value."""
+"""Share of ln(share kept) that a correction leaves. Used in the combined cases."""
+SELECTION_ERROR_PERCENT = (28.0, 22.0, 108.0, 21.0)
+"""Error left after the selection model's corrections, by window, as a percentage of
+the low-α pull. It already includes two standard errors. From
+docs/results/selection-model.md."""
 MIX_GRADIENT_PER_KPC = 0.2
 LOW_LABELLED_HIGH, HIGH_LABELLED_LOW = 0.01, 0.05
 ZERO_POINT_MAS = 0.015
@@ -533,7 +537,8 @@ def allowances(results: Array) -> list[dict[str, object]]:
 
     B is the larger of two sizes, each with two standard errors added. One is the sum
     of the sizes of all the effects, taking the larger version of each, and of the
-    exact baseline. The other is the largest combined case.
+    exact baseline. The other is the largest combined case. In the sum, the error
+    measured by the selection model stands in place of the assumed selection loss.
     """
     added = added_pulls(results)
     difference = added[:, :, 0] - added[:, :, 1]
@@ -541,7 +546,7 @@ def allowances(results: Array) -> list[dict[str, object]]:
     baseline = baseline_difference()
     effects: dict[str, list[int]] = {}
     for i, case in enumerate(CASES.values()):
-        if case.effect:
+        if case.effect and case.effect != "selection":
             effects.setdefault(case.effect, []).append(i)
     together = [i for i, case in enumerate(CASES.values()) if case.combined]
     names = list(CASES)
@@ -555,6 +560,7 @@ def allowances(results: Array) -> list[dict[str, object]]:
             difference[:, chosen, k] @ np.sign(means[chosen, k])
         )
         summed = abs(baseline[k]) + total + 2 * total_error
+        summed += SELECTION_ERROR_PERCENT[k]
         sizes = {i: abs(baseline[k] + means[i, k]) + 2 * errors[i, k] for i in together}
         largest = max(together, key=lambda i: sizes[i])
         rows.append(
@@ -604,6 +610,7 @@ def main() -> None:
         },
         "xp_loss": [XP_LOSS, XP_LOSS_FROM_PC, XP_LOSS_AT_PC],
         "dust_loss": [DUST_LOSS, DUST_LOSS_FROM_PC, DUST_LOSS_SCALE_PC],
+        "selection_error_percent": SELECTION_ERROR_PERCENT,
         "mix_gradient_per_kpc": MIX_GRADIENT_PER_KPC,
         "wrong_labels": [LOW_LABELLED_HIGH, HIGH_LABELLED_LOW],
         "stars_in_window": MOCK_STARS_IN_WINDOW,

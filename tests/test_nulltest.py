@@ -266,11 +266,15 @@ def results_adding(sizes):
     return signs * np.repeat(pulls[None], 3, axis=0)
 
 
-def test_allowance_adds_sizes_whatever_their_signs():
-    """Opposite effects must not cancel, and versions of one effect count once."""
+def test_allowance_adds_sizes_whatever_their_signs(monkeypatch):
+    """Opposite effects must not cancel, and versions of one effect count once.
+
+    The measured selection error stands in place of the assumed selection loss.
+    """
+    monkeypatch.setattr(null_test_2, "SELECTION_ERROR_PERCENT", (2.0,) * 4)
     baseline = np.abs(null_test_2.baseline_difference())
     sizes = {
-        "selection_left": 2.0,
+        "selection_left": 30.0,
         "binaries": -1.0,
         "zero_point_plus": 3.0,
         "zero_point_minus": -4.0,
@@ -285,7 +289,8 @@ def test_allowance_adds_sizes_whatever_their_signs():
         assert row["locked"] is False
 
 
-def test_allowance_uses_a_larger_combined_case():
+def test_allowance_uses_a_larger_combined_case(monkeypatch):
+    monkeypatch.setattr(null_test_2, "SELECTION_ERROR_PERCENT", (0.0,) * 4)
     baseline = null_test_2.baseline_difference()
     rows = null_test_2.allowances(
         results_adding({"binaries": 1.0, "combined_plus_minus": 9.0})
