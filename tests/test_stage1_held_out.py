@@ -1,8 +1,10 @@
 """Tests for the held-out lock, the Stage 1 decision rules and their reports."""
 
+import json
 import os
 import subprocess
 import sys
+from dataclasses import asdict
 from pathlib import Path
 
 import numpy as np
@@ -10,12 +12,16 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from stage1_held_out import FROZEN_PATHS, TAG
+import stage1_settings_comparison
+from results_manifest import compare as compare_results
+from stage1_held_out import FROZEN_PATHS, TAG, training_reasons
+from stage1_settings_comparison import compare, shared_records
 from stage1_training_design import (
     ALL_SIGMAS_KMS,
     DECISION_REPORTS,
     MODEL8_VERSIONS,
     PREDICTORS,
+    SETTINGS,
     RunSettings,
     _raw_window_estimate,
     _window_centres,
@@ -83,6 +89,16 @@ def test_lock_opens_only_at_an_unchanged_tag(
     assert lock_reasons(TAG, FROZEN_PATHS, tmp_path) == [
         "Code or study pages have changed since v0.2.0."
     ]
+
+
+def test_factors_must_come_from_training_runs_at_the_held_out_settings():
+    def written(split: str, name: str) -> dict[str, dict[str, object]]:
+        parameters = {"split": split, "settings": asdict(SETTINGS[name])}
+        return json.loads(json.dumps({"provenance": {"parameters": parameters}}))
+
+    assert training_reasons(written("train", "held_out")) == []
+    assert len(training_reasons(written("train", "coarse"))) == 1
+    assert len(training_reasons(written("held_out", "held_out"))) == 1
 
 
 def test_correction_of_a_known_error():
@@ -305,6 +321,62 @@ def test_reports_of_known_errors():
     within = {row["cap"]: row for row in clean["400"]["model9"]}
     assert within[0.10]["agreeing_fraction"] == pytest.approx(0.5)
     assert within[0.10]["max_error"] == pytest.approx(0.025)
+
+
+def test_comparison_of_settings_separates_accuracy_from_extra_records():
+    coarse = _made_up_records()
+    # The fine runs find a windowed error 0.01 larger, and save one more time.
+    fine = [
+        row | {"window_err_model9": float(row["window_err_model9"]) + 0.01}
+        for row in coarse
+    ]
+    extra = [row | {"time_myr": 1400.0} for row in fine]
+    old, new = shared_records(coarse, fine + extra)
+    assert old == coarse
+    assert new == fine
+
+    result = compare(coarse, fine + extra)
+    assert result["n_records"] == {
+        "coarse": 6,
+        "coarse_shared": 6,
+        "fine_shared": 6,
+        "fine": 12,
+    }
+    # A made-up record is at 200 Myr, so only the first window has shared ones.
+    assert {tuple(row["window_myr"]) for row in result["largest_changes"]} == {
+        (100.0, 600.0)
+    }
+    for row in result["largest_changes"]:
+        assert row["window_err_model9"]["largest_change"] == pytest.approx(0.01)
+        assert row["window_difference"]["largest_change"] == 0.0
+    scores = result["scores"]
+    assert scores["coarse"] == scores["coarse_shared"]
+    assert scores["coarse"]["decision"]["16v21"]["reduction_passes"]
+    # Every error and difference is in proportion, until the shift of 0.01.
+    assert scores["coarse"]["decision"]["16v21"]["error_reduction"] == pytest.approx(1)
+    assert scores["fine_shared"]["decision"]["16v21"]["error_reduction"] < 0.9
+    with pytest.raises(ValueError, match="same disturbance"):
+        shared_records(coarse + coarse, fine)
+
+
+def test_reproductions_of_the_comparison_agree(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """Times and paths in the input files must not count as a difference."""
+    for run, created in (("first", "Monday"), ("second", "Tuesday")):
+        folder = tmp_path / run
+        folder.mkdir()
+        source = folder / "training.json"
+        payload = {
+            "records": _made_up_records(),
+            "provenance": {"created_utc": created},
+        }
+        source.write_text(json.dumps(payload), encoding="utf-8")
+        argv = ["compare", "--coarse", str(source), "--fine", str(source)]
+        monkeypatch.setattr(sys, "argv", [*argv, "--output-dir", str(folder)])
+        stage1_settings_comparison.main()
+        source.unlink()
+    assert compare_results(tmp_path / "first", tmp_path / "second") == []
 
 
 def test_population_choice_balances_the_errors():

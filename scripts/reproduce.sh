@@ -70,7 +70,12 @@ step flexible_fit_table.py
 step pulsar_detectability.py
 step li_widrow_force_check.py
 step h3_joint_test.py
-step stage1_training_design.py
+step stage1_training_design.py --settings coarse
+# Up to an hour on 4 cores, and about 12 GB of memory. Training runs only.
+step stage1_training_design.py --settings held_out
+step stage1_settings_comparison.py \
+  --coarse "${OUTPUT}/stage1_training_coarse_settings.json" \
+  --fine "${OUTPUT}/stage1_training_held_out_settings.json"
 
 if [[ ${REAL} -eq 1 ]]; then
   step select_first_pass_sample.py --data-dir "${DATA}"
