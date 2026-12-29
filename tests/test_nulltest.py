@@ -13,6 +13,7 @@ from dualgrav.nulltest import (
     EARTH_SPEED_KMS,
     BinaryModel,
     binary_velocities_kms,
+    match_shares,
     mixture_window_truth,
     radial_weights,
     shift_mean,
@@ -26,6 +27,7 @@ from dualgrav.units import KMS_TO_PC_PER_MYR
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 import null_test_2
+import slice_inputs
 
 POTENTIAL = DiscHaloPotential()
 WINDOW = (400.0, 200.0)
@@ -334,3 +336,29 @@ def test_radial_velocity_error_factor_matches_the_published_values():
     found = radial_velocity_error_factor(np.array([6.0, 8.0, 10.0, 11.0, 12.0]))
     # Worked from Table 1 of Babusiaux et al. (2022).
     assert found == pytest.approx([1.64728, 1.64728, 1.424, 1.22902, 0.97872])
+
+
+def test_match_shares_gives_the_wanted_shares():
+    x = np.array([0.5, 0.6, 1.5, 2.5, 9.0])
+    weights = np.ones(5)
+    edges = np.array([0.0, 1.0, 2.0, 3.0, 4.0])
+    # The last bin has a share and no stars, so it is left out.
+    new = weights * match_shares(x, weights, edges, np.array([1.0, 2.0, 1.0, 5.0]))
+    assert new == pytest.approx([0.625, 0.625, 2.5, 1.25, 0.0])
+
+
+def test_mix_gradient_recovers_a_known_loss():
+    """Losing the colder half raises the spread by a known amount with distance."""
+    rng = np.random.default_rng(5)
+    n = 400_000
+    distance = rng.uniform(0.5, 2.0, n)
+    mix = 0.3
+    cold_share = 1 / (1 + np.exp(mix * (distance - 1.25)))
+    sigma = np.where(rng.random(n) < cold_share, *null_test_2.SIGMA_KMS["low_alpha"])
+    squares = (sigma * rng.standard_normal(n)) ** 2
+    slope = slice_inputs.fit_spread(
+        squares, np.zeros(n, int), np.zeros(n), rng.standard_normal(n), distance
+    )
+    # The noise on the slope is sqrt(2 / n) over the spread of distance, about
+    # 0.005, which is 0.04 in the gradient.
+    assert slice_inputs.mix_gradient(slope) == pytest.approx(mix, abs=0.16)

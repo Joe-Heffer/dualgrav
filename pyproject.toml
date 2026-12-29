@@ -195,6 +195,7 @@ known_first_party = [
     "self_gravity_figure",
     "self_gravity_late",
     "self_gravity_table",
+    "slice_inputs",
     "stage1_held_out",
     "stage1_settings_comparison",
     "stage1_training_design",

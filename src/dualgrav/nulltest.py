@@ -128,6 +128,34 @@ def shift_mean(
     return result * weights.sum() / (weights @ result)
 
 
+def match_shares(
+    x: NDArray[np.float64],
+    weights: NDArray[np.float64],
+    edges: NDArray[np.float64],
+    shares: NDArray[np.float64],
+) -> NDArray[np.float64]:
+    """Factors that give weighted values a chosen share in each bin.
+
+    Bins that have a share and no weight are left out, and the others keep their
+    proportions. Values outside the edges get zero.
+
+    Args:
+        x: Values, such as radii.
+        weights: Weights before the change.
+        edges: Bin edges, one more than the number of bins.
+        shares: Share wanted in each bin, in any units.
+
+    Returns:
+        Factors that multiply ``weights``, keeping their sum.
+    """
+    index = np.searchsorted(edges, x, side="right") - 1
+    inside = (index >= 0) & (index < shares.size)
+    have = np.bincount(index[inside], weights[inside], minlength=shares.size)
+    ratio = np.divide(shares, have, out=np.zeros(shares.size), where=have > 0)
+    result = np.where(inside, ratio[np.clip(index, 0, shares.size - 1)], 0.0)
+    return result * weights.sum() / (weights @ result)
+
+
 @dataclass(frozen=True)
 class BinaryModel:
     """Unresolved companions of giant stars.

@@ -6,7 +6,10 @@ choices and the proposed threshold are in docs/methods/null-test-2.md. The mock 
 no survey data.
 
 Usage: uv run python scripts/null_test_2.py [--repeats N] [--n-stars N] [--seed S]
-           [--workers N] [--output-dir results]
+           [--workers N] [--measured-radii DATA_DIR] [--output-dir results]
+
+With --measured-radii, the radius cases take the whole distribution of radius from
+the first-pass stars in that folder. Without it, only their mean radius.
 """
 
 import argparse
@@ -41,11 +44,13 @@ from dualgrav.mock import MeasurementErrors, Stars, draw_isothermal, observe
 from dualgrav.nulltest import (
     BinaryModel,
     binary_velocities_kms,
+    match_shares,
     mixture_window_truth,
     radial_weights,
     shift_mean,
     weighted_jeans,
 )
+from dualgrav.provenance import load_input
 from dualgrav.sample import (
     MAX_PARALLAX_ERROR_FRACTION,
     PLANAR_DISTANCE_RANGE_PC,
@@ -63,6 +68,38 @@ MEAN_RADIUS_PC = {
     "high_alpha": (8218.0, 8198.0, 8097.0, 8147.0),
 }
 """Measured in each window. From docs/results/first-pass.md."""
+RADIUS_EDGES = np.arange(6000.0, 11001.0, RADIUS_BIN_PC)
+RadiusShares = dict[str, Array]
+"""Number of real stars in each step of radius, by (window, step), for a population."""
+
+
+def radius_shares(data_dir: Path) -> RadiusShares:
+    """Count the Tier 2 first-pass stars in each window and step of radius."""
+    stars = load_input(data_dir / "first_pass_tier2.npz")
+    longitude = np.radians(stars["l_deg"])
+    planar = stars["planar_distance_pc"]
+    radius = np.hypot(
+        SUN_PLANAR_RADIUS_PC - planar * np.cos(longitude), planar * np.sin(longitude)
+    )
+    if radius.min() < RADIUS_EDGES[0] or radius.max() >= RADIUS_EDGES[-1]:
+        raise ValueError("Some stars lie outside the steps of radius")
+    return {
+        name: np.array(
+            [
+                np.histogram(
+                    radius[
+                        stars[name]
+                        & (np.abs(stars["height_pc"] - height) < WINDOW_HALF_WIDTH_PC)
+                    ],
+                    RADIUS_EDGES,
+                )[0]
+                for height in WINDOW_CENTRES_PC
+            ],
+            dtype=float,
+        )
+        for name in POPULATIONS
+    }
+
 
 XP_LOSS, XP_LOSS_FROM_PC, XP_LOSS_AT_PC = 0.3, 200.0, 1150.0
 DUST_LOSS, DUST_LOSS_FROM_PC, DUST_LOSS_SCALE_PC = 0.4, 200.0, 200.0
@@ -403,6 +440,7 @@ def estimate(
     case: Case,
     pool: Pool,
     measured: tuple[NDArray[np.intp], dict[str, Array]] | None = None,
+    shares: RadiusShares | None = None,
 ) -> Array:
     """Estimate every window, by (population, window), in km/s/Myr.
 
@@ -420,10 +458,13 @@ def estimate(
         weights = {name: each[rows] for name, each in everywhere.items()}
         if case.radius:
             for name in POPULATIONS:
-                wanted = MEAN_RADIUS_PC[name][k]
-                weights[name] = weights[name] * shift_mean(
-                    radius, weights[name] * kernel, wanted
+                before = weights[name] * kernel
+                factors = (
+                    shift_mean(radius, before, MEAN_RADIUS_PC[name][k])
+                    if shares is None
+                    else match_shares(radius, before, RADIUS_EDGES, shares[name][k])
                 )
+                weights[name] = weights[name] * factors
         if case.matched:
             weights = match_low_to_high(radius, kernel, weights)
         for j, name in enumerate(POPULATIONS):
@@ -434,7 +475,9 @@ def estimate(
     return out
 
 
-def run_repeat(seed: np.random.SeedSequence, n_stars: int) -> Array:
+def run_repeat(
+    seed: np.random.SeedSequence, n_stars: int, shares: RadiusShares | None = None
+) -> Array:
     """Run every case on one draw of stars, by (case, population, window)."""
     pool = draw_pool(seed, n_stars)
     # Cases that differ only in their weights see the same stars.
@@ -451,7 +494,7 @@ def run_repeat(seed: np.random.SeedSequence, n_stars: int) -> Array:
     found: dict[str, Array] = {}
     for key, names in alike.items():
         measured = measure(key, pool)
-        found |= {name: estimate(CASES[name], pool, measured) for name in names}
+        found |= {name: estimate(CASES[name], pool, measured, shares) for name in names}
     return np.array([found[name] for name in CASES])
 
 
@@ -585,15 +628,21 @@ def main() -> None:
     parser.add_argument("--n-stars", type=int, default=400_000)
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--workers", type=int, default=os.cpu_count())
+    parser.add_argument("--measured-radii", type=Path)
     parser.add_argument("--output-dir", type=Path, default=Path("results"))
     args = parser.parse_args()
     if args.repeats < 2:
         parser.error("--repeats must be at least 2, to measure the scatter")
     args.output_dir.mkdir(parents=True, exist_ok=True)
 
+    shares = None
+    if args.measured_radii:
+        shares = radius_shares(args.measured_radii)
     seeds = np.random.SeedSequence(args.seed).spawn(args.repeats)
     with ProcessPoolExecutor(args.workers) as pool:
-        results = np.array(list(pool.map(run_repeat, seeds, repeat(args.n_stars))))
+        results = np.array(
+            list(pool.map(run_repeat, seeds, repeat(args.n_stars), repeat(shares)))
+        )
     parameters: dict[str, object] = {
         "potential": {"type": type(POTENTIAL).__name__, **asdict(POTENTIAL)},
         "sigma_kms": SIGMA_KMS,
@@ -604,6 +653,9 @@ def main() -> None:
         "drawn_planar_range_pc": DRAWN_PLANAR_RANGE_PC,
         "max_parallax_error_fraction": MAX_PARALLAX_ERROR_FRACTION,
         "mean_radius_pc": MEAN_RADIUS_PC,
+        "radius_shares": None
+        if shares is None
+        else {name: each.tolist() for name, each in shares.items()},
         "radius_bin_pc": RADIUS_BIN_PC,
         "acceleration_lengths_pc": {
             part: length.value for part, length in ACCELERATION_LENGTHS.items()
