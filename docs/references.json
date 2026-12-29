@@ -9301,6 +9301,52 @@
     "page": "529-596"
   },
   {
+    "id": "doi:10.1515/9783110940947",
+    "title": "Integral Geometry and Inverse Problems for Kinetic Equations",
+    "author": [
+      {
+        "given": "Anvar Kh.",
+        "family": "Amirov"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2001,
+          12,
+          31
+        ]
+      ]
+    },
+    "type": "book",
+    "DOI": "10.1515/9783110940947",
+    "URL": "https://doi.org/10.1515/9783110940947"
+  },
+  {
+    "id": "doi:10.1515/jiip.2008.017",
+    "title": "Differential identities and uniqueness theorem in inverse problem for the Boltzmann–Vlasov equation",
+    "author": [
+      {
+        "given": "M. V.",
+        "family": "Neshchadim"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2008,
+          1
+        ]
+      ]
+    },
+    "type": "article-journal",
+    "DOI": "10.1515/jiip.2008.017",
+    "URL": "https://doi.org/10.1515/jiip.2008.017",
+    "container-title": "Journal of Inverse and Ill-posed Problems",
+    "volume": "16",
+    "issue": "3"
+  },
+  {
     "id": "doi:10.20944/preprints202604.1301.v2",
     "title": "On the Observer-Frame Interpretation of Radial Coordinates in Gravitational Potentials",
     "author": [
