@@ -93,11 +93,25 @@ The marks are met, so by the [rule set beforehand](../methods/selection-model.md
 * **It does not say why high-α stars are lost.** Wrong labels, missing chemistry and cuts in the red clump catalogue would look alike here
 * **It covers Tier 2 only,** and none of the losses in Tier 1
 
+## The dust limit
+
+**The limit fails its check, so it is not used.** Stars with E above 0.28 were left out, as [set out](../methods/selection-model.md#a-dust-limit) after the results above had been seen.
+
+| Height (pc) | Low-α kept | High-α kept | Error left | Change in low-α pull (km/s/Myr) |
+|---|---|---|---|---|
+| −800 | 2,296 of 2,298 | 858 of 858 | 28% | +0.005 ± 0.0003 |
+| −400 | 13,853 of 15,192 | 1,250 of 1,272 | 25% | −0.24 ± 0.004 |
+| +400 | 10,849 of 20,053 | 1,142 of 1,283 | 43% | −0.62 ± 0.006 |
+| +800 | 3,271 of 3,490 | 1,040 of 1,047 | 11% | −0.22 ± 0.004 |
+
+* **The error left is smaller,** above all at +400 pc, but still far above a few per cent
+* **The limit moves the low-α pull by itself,** by more than 3 standard errors in every window. At +400 pc it removes 46% of low-α stars. The standard errors cover only the refitting of the correction, not sampling noise in the stars removed
+* **This does not say why the pull moves.** The limit changes which parts of the sky and which distances are sampled
+
 ## What could reduce the error
 
 None of these has been tried.
 
-* **Leave out dusty sky for both populations.** At +400 pc, 141 of the 1,283 high-α stars are behind E above 0.28. This needs a limit fixed in advance, and a check that it does not add its own slope with height
 * **Get labels that do not depend on dust.** A [test with more giants](dust-labels.md) of whether dust changes AspGap’s labels was undecided
 
 Any new version would be chosen with these results in view, and its page must say so.
@@ -110,5 +124,7 @@ Run on 29 December 2026 at commit `aa751f8`, with no uncommitted changes, random
 uv run python scripts/fetch_development_slice.py --dust
 uv run python scripts/selection_model.py
 ```
+
+The dust limit was run the same way at commit `361141b`, which gave the same values without the limit.
 
 The share kept by class, the counts by class and the largest weights came from separate short checks of the same fits, which are not in the repository. The values of $B$ and the 37% were worked out by hand.
