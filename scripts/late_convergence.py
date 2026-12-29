@@ -15,7 +15,6 @@ import argparse
 import csv
 import gc
 import json
-import os
 import time
 import tracemalloc
 from collections.abc import Callable, Iterable
@@ -26,6 +25,7 @@ from pathlib import Path
 import numpy as np
 from numpy.typing import NDArray
 
+from dualgrav.compute import available_cpus
 from dualgrav.disturbances import breathing_kick, uniform_kick
 from dualgrav.estimators import ESTIMATORS, acceleration_error
 from dualgrav.metrics import TIME_WINDOWS, observed_order, windowed_rms
@@ -450,7 +450,7 @@ def main() -> None:
         description="Measure fixed-potential convergence and mixing to 1.5 Gyr."
     )
     parser.add_argument("--output-dir", type=Path, default=Path("results"))
-    parser.add_argument("--workers", type=int, default=min(os.cpu_count() or 1, 2))
+    parser.add_argument("--workers", type=int, default=min(available_cpus(), 2))
     args = parser.parse_args()
     output_dir = args.output_dir
     output_dir.mkdir(parents=True, exist_ok=True)

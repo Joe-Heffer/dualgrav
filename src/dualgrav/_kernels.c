@@ -23,9 +23,20 @@ static double TANH_TBL[641];
  * Workers of any start method would also share the processors between them. */
 static int in_worker = 0;
 
+/* Processors that the process may use, from dualgrav.compute. */
+static int cpu_limit = 1;
+
 static int thread_count(void) {
 #ifdef _OPENMP
-    return in_worker ? 1 : omp_get_max_threads();
+    if (in_worker) {
+        return 1;
+    }
+    int threads = omp_get_max_threads();
+    /* A number that the user set is kept. */
+    if (getenv("OMP_NUM_THREADS") == NULL && threads > cpu_limit) {
+        threads = cpu_limit;
+    }
+    return threads;
 #else
     return 1;
 #endif
@@ -36,6 +47,21 @@ static void mark_worker(void) {
     in_worker = 1;
 }
 #endif
+
+static int init_cpu_limit(void) {
+    PyObject *module = PyImport_ImportModule("dualgrav.compute");
+    if (module == NULL) {
+        return -1;
+    }
+    PyObject *count = PyObject_CallMethod(module, "available_cpus", NULL);
+    Py_DECREF(module);
+    if (count == NULL) {
+        return -1;
+    }
+    cpu_limit = (int)PyLong_AsLong(count);
+    Py_DECREF(count);
+    return PyErr_Occurred() ? -1 : 0;
+}
 
 /* Mark a forked child, and a process that multiprocessing started afresh. */
 static int init_workers(void) {
@@ -909,7 +935,7 @@ static struct PyModuleDef kernels_module = {
 
 PyMODINIT_FUNC PyInit__kernels(void) {
     init_tanh_table();
-    if (init_workers() != 0) {
+    if (init_cpu_limit() != 0 || init_workers() != 0) {
         return NULL;
     }
     return PyModule_Create(&kernels_module);

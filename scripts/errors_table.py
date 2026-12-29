@@ -35,6 +35,7 @@ from select_first_pass_sample import (
 from tilt_table import SCALE_LENGTHS
 
 from dualgrav import sample
+from dualgrav.compute import available_cpus
 from dualgrav.disturbances import breathing_kick, uniform_kick
 from dualgrav.estimators import acceleration_error
 from dualgrav.kinematics import (
@@ -481,7 +482,7 @@ def main() -> None:
         }
     else:
         jobs = [(kick, sigma) for kick in KICKS for sigma in SIGMAS_KMS]
-        with ProcessPoolExecutor(4) as pool:
+        with ProcessPoolExecutor(min(4, available_cpus())) as pool:
             errors = dict(zip(jobs, pool.map(disturbance_errors, jobs), strict=True))
         tables = {"baseline": baseline_rows(errors), "ports": port_rows()}
         parameters |= {

@@ -11,7 +11,6 @@ Usage: uv run python scripts/banik_figures.py [--output-dir results]
 import argparse
 import csv
 import json
-import os
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -20,6 +19,7 @@ import numpy as np
 from numpy.typing import NDArray
 from scipy.optimize import minimize_scalar
 
+from dualgrav.compute import available_cpus
 from dualgrav.fullheight import fit_kuijken_gilmore
 from dualgrav.orbitphase import (
     breathing_particles,
@@ -313,7 +313,7 @@ def main() -> None:
     """Run every case and write the results."""
     parser = argparse.ArgumentParser(description="Repeat Banik et al. (2017).")
     parser.add_argument("--output-dir", type=Path, default=Path("results"))
-    parser.add_argument("--workers", type=int, default=os.cpu_count())
+    parser.add_argument("--workers", type=int, default=available_cpus())
     args = parser.parse_args()
     args.output_dir.mkdir(parents=True, exist_ok=True)
 

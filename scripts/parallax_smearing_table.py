@@ -14,7 +14,6 @@ Usage: uv run python scripts/parallax_smearing_table.py [--repeats N]
 import argparse
 import csv
 import json
-import os
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict, dataclass
 from itertools import repeat
@@ -31,6 +30,7 @@ from first_pass_jeans import (
 from numpy.typing import NDArray
 from select_first_pass_sample import WINDOW_CENTRES_PC, WINDOW_HALF_WIDTH_PC
 
+from dualgrav.compute import available_cpus
 from dualgrav.estimators import isothermal_window_truth
 from dualgrav.mock import MeasurementErrors, draw_isothermal, observe
 from dualgrav.provenance import run_metadata
@@ -177,7 +177,7 @@ def main() -> None:
     args.output_dir.mkdir(parents=True, exist_ok=True)
 
     seeds = np.random.SeedSequence(args.seed).spawn(args.repeats)
-    with ProcessPoolExecutor(os.cpu_count()) as pool:
+    with ProcessPoolExecutor(available_cpus()) as pool:
         results = np.array(
             list(pool.map(run_repeat, seeds, repeat(args.n_stars), chunksize=1))
         )

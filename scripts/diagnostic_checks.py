@@ -17,6 +17,7 @@ from pathlib import Path
 import numpy as np
 from numpy.typing import NDArray
 
+from dualgrav.compute import available_cpus
 from dualgrav.disturbances import breathing_kick, uniform_kick
 from dualgrav.estimators import least_squares
 from dualgrav.losses import (
@@ -280,7 +281,7 @@ def main() -> None:
     output_dir = parser.parse_args().output_dir
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    with ProcessPoolExecutor(max_workers=4) as pool:
+    with ProcessPoolExecutor(max_workers=min(4, available_cpus())) as pool:
         early = [pool.submit(partial(early_values, name)) for name in KICKS]
         gravity = pool.submit(self_gravity_value)
         spacing = pool.submit(free_density_spacing)

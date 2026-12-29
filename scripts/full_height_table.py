@@ -11,7 +11,6 @@ Usage: uv run python scripts/full_height_table.py [--repeats N] [--seed S]
 import argparse
 import csv
 import json
-import os
 from collections.abc import Callable, Sequence
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict, replace
@@ -21,6 +20,7 @@ from pathlib import Path
 import numpy as np
 from numpy.typing import NDArray
 
+from dualgrav.compute import available_cpus
 from dualgrav.disturbances import breathing_kick, no_kick, uniform_kick
 from dualgrav.dynamics import trace_back
 from dualgrav.estimators import jeans_from_stars
@@ -592,7 +592,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Test full-height estimates.")
     parser.add_argument("--repeats", type=int, default=400)
     parser.add_argument("--seed", type=int, default=1)
-    parser.add_argument("--workers", type=int, default=os.cpu_count())
+    parser.add_argument("--workers", type=int, default=available_cpus())
     parser.add_argument("--output-dir", type=Path, default=Path("results"))
     args = parser.parse_args()
     args.output_dir.mkdir(parents=True, exist_ok=True)

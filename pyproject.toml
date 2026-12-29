@@ -157,7 +157,7 @@ layers = [
     "simulation",
     "disturbances | dynamics | populations",
     "potentials | kinematics",
-    "units | metrics | provenance",
+    "units | metrics | provenance | compute",
 ]
 
 [tool.deptry]

@@ -17,6 +17,7 @@ from pathlib import Path
 import numpy as np
 from numpy.typing import NDArray
 
+from dualgrav.compute import available_cpus
 from dualgrav.disturbances import Kick, breathing_kick, mixed_kick, uniform_kick
 from dualgrav.metrics import rms
 from dualgrav.mock import draw_isothermal
@@ -322,7 +323,7 @@ def main() -> None:
         "steady": steady_rows,
         "mock": mock_rows,
     }
-    with ProcessPoolExecutor(max_workers=4) as pool:
+    with ProcessPoolExecutor(max_workers=min(4, available_cpus())) as pool:
         futures = {name: pool.submit(part) for name, part in parts.items()}
         runs = dict(
             zip((*TRAINING, *TEST), pool.map(follow, (*TRAINING, *TEST)), strict=True)

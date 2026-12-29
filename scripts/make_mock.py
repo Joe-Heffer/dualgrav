@@ -11,7 +11,6 @@ Usage: uv run python scripts/make_mock.py [--n-stars N] [--seed S]
 import argparse
 import csv
 import json
-import os
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict
 from itertools import product, repeat
@@ -19,6 +18,7 @@ from pathlib import Path
 
 import numpy as np
 
+from dualgrav.compute import available_cpus
 from dualgrav.disturbances import breathing_kick, no_kick, uniform_kick
 from dualgrav.estimators import (
     jeans_central,
@@ -112,7 +112,7 @@ def main() -> None:
     cases = list(product(KICKS, POPULATIONS))
     # Each case has its own random stream, so the number of workers has no effect.
     seeds = np.random.SeedSequence(args.seed).spawn(len(cases))
-    workers = min(len(cases), os.cpu_count() or 1)
+    workers = min(len(cases), available_cpus())
     with ProcessPoolExecutor(workers) as pool:
         results = list(
             pool.map(run_case, cases, seeds, repeat(args.n_stars), repeat(args.time))

@@ -10,7 +10,6 @@ Usage: uv run python scripts/convergence_table.py [--output-dir results]
 import argparse
 import csv
 import json
-import os
 from collections.abc import Callable, Iterable
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict, dataclass, replace
@@ -19,6 +18,7 @@ from pathlib import Path
 import numpy as np
 from numpy.typing import NDArray
 
+from dualgrav.compute import available_cpus
 from dualgrav.disturbances import breathing_kick, uniform_kick
 from dualgrav.estimators import ESTIMATORS, acceleration_error
 from dualgrav.metrics import TIME_WINDOWS, observed_order, windowed_rms
@@ -328,7 +328,7 @@ def main() -> None:
     """Run every case and write the results."""
     parser = argparse.ArgumentParser(description="Measure numerical convergence.")
     parser.add_argument("--output-dir", type=Path, default=Path("results"))
-    parser.add_argument("--workers", type=int, default=os.cpu_count())
+    parser.add_argument("--workers", type=int, default=available_cpus())
     arguments = parser.parse_args()
     output_dir = arguments.output_dir
     output_dir.mkdir(parents=True, exist_ok=True)

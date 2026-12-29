@@ -21,6 +21,7 @@ import full_height_table as base
 import numpy as np
 from numpy.typing import NDArray
 
+from dualgrav.compute import available_cpus
 from dualgrav.fullheight import (
     MIXTURE_SIGMAS_KMS,
     fit_isothermal,
@@ -316,7 +317,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Test flexible full-height fits.")
     parser.add_argument("--repeats", type=int, default=400)
     parser.add_argument("--seed", type=int, default=2)
-    parser.add_argument("--workers", type=int, default=os.cpu_count())
+    parser.add_argument("--workers", type=int, default=available_cpus())
     parser.add_argument("--output-dir", type=Path, default=Path("results"))
     args = parser.parse_args()
     args.output_dir.mkdir(parents=True, exist_ok=True)
