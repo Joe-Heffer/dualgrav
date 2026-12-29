@@ -100,6 +100,8 @@ The criterion is:
 
 A linear model would give about 94 to 95% here. The binomial standard error for 400 repeats is about 1.2 percentage points, so 90% is more than three standard errors below that. Offsets of 2 times the uncertainty are a stress test with no threshold. A linear model would give about 67%.
 
+The criterion [failed at 800 pc](../results/cause-budget-mocks.md#coverage-with-wrong-central-values) for the ablation form. The threshold and the method have not been changed.
+
 ## Changes made after seeing results
 
 A review of the first full run led to these changes. No threshold changed, and every number already reported stayed the same.

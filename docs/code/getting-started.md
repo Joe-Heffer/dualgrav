@@ -288,7 +288,7 @@ Compares the coarse and held-out outputs of the training script, so run it with 
 uv run python scripts/stage2_cause_budget_mock.py
 ```
 
-Tests the [Stage 2 cause-budget method](../methods/cause-budget.md) on mocks where the size of each cause is known. It takes about two minutes and needs no survey data. Writes `stage2_cause_budget_mock/stage2_cause_budget_mock.json`.
+Tests the [Stage 2 cause-budget method](../methods/cause-budget.md) on mocks where the size of each cause is known. It takes about six minutes, most of it on the coverage test with wrong central values, and needs no survey data. Writes `stage2_cause_budget_mock/stage2_cause_budget_mock.json`.
 
 ## Stage 1 held-out runs
 
