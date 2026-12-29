@@ -15,6 +15,7 @@ import numpy as np
 from numpy.typing import ArrayLike, NDArray
 from scipy.stats import norm
 
+from dualgrav._kernels import noisy_score_c
 from dualgrav.tilt import aligned_cross_term
 from dualgrav.units import KMS_TO_PC_PER_MYR
 
@@ -572,11 +573,14 @@ def noisy_score(
     # From high to low, so that both rates rise along the curve.
     thresholds = np.linspace(float(np.max(size + 8.0 * error)), 0.0, n_thresholds)
     tpr, fpr = np.empty(n_thresholds), np.empty(n_thresholds)
-    for i, threshold in enumerate(thresholds):
-        flagged = norm.sf((threshold - size) / error) + norm.sf(
-            (threshold + size) / error
-        )
-        tpr[i], fpr[i] = flagged[pos].mean(), flagged[~pos].mean()
+    noisy_score_c(
+        np.ascontiguousarray(size, dtype=float),
+        np.ascontiguousarray(error, dtype=float),
+        pos.astype(np.uint8, copy=False),
+        thresholds,
+        tpr,
+        fpr,
+    )
     return NoisyScore(
         auc=float(np.trapezoid(tpr, fpr)),
         detection_rate=float(np.interp(false_alarm_rate, fpr, tpr)),

@@ -5,6 +5,7 @@ uses. ``--full`` runs what CI runs, apart from Lean and the reference lookup.
 """
 
 import argparse
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -28,7 +29,7 @@ QUICK_TESTS = [
     "tests/test_agent_hooks.py",
 ]
 FULL = [
-    [*UV, "pytest", "-n", "auto", "--cov"],
+    [*UV, "pytest", "-n", "auto", "--dist=loadscope", "--cov"],
     [*UV, "--group", "docs", "mkdocs", "build", "--strict"],
 ]
 
@@ -40,9 +41,11 @@ def main() -> int:
     args = parser.parse_args()
     commands = STATIC + (FULL if args.full else [[*UV, "pytest", "-q", *QUICK_TESTS]])
     failed = []
+    test_env = {**os.environ, "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1"}
     for command in commands:
+        env = test_env if "pytest" in command else None
         run = subprocess.run(
-            command, cwd=ROOT, capture_output=True, text=True, check=False
+            command, cwd=ROOT, env=env, capture_output=True, text=True, check=False
         )
         if run.returncode != 0:
             failed.append(" ".join(command))

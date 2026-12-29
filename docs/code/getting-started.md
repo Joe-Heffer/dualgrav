@@ -1,6 +1,8 @@
 # Getting started
 
-Install [uv](https://docs.astral.sh/uv/), then run:
+Install [uv](https://docs.astral.sh/uv/) and a C compiler. The slowest loops are in `src/dualgrav/_kernels.c`, which `uv sync` compiles. On Linux, GCC builds it with OpenMP. The kernels and the scripts’ process pools use the processors that the process may use, so they follow CPU pinning, as in a batch system, and the CPU limit of a container. Set `OMP_NUM_THREADS` to choose the number of kernel threads. Worker processes use one thread each. Memory is not checked, so give `--workers` a smaller number where it is short. Other systems build it without OpenMP.
+
+Then run:
 
 ```sh
 git clone https://github.com/Joe-Heffer/dualgrav.git
@@ -298,6 +300,14 @@ uv run python scripts/stage1_settings_comparison.py
 ```
 
 Compares the coarse and held-out outputs of the training script, so run it with both settings first. It runs no simulation. Writes `stage1_settings_comparison/stage1_settings_comparison.json`. The run at the held-out settings takes up to an hour on 4 cores and needs about 12 GB of memory.
+
+## Stage 2 cause-budget mocks
+
+```sh
+uv run python scripts/stage2_cause_budget_mock.py
+```
+
+Tests the [Stage 2 cause-budget method](../methods/cause-budget.md) on mocks where the size of each cause is known. It takes about two minutes and needs no survey data. Writes `stage2_cause_budget_mock/stage2_cause_budget_mock.json`.
 
 ## Stage 1 held-out runs
 

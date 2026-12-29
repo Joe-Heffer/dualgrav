@@ -9,7 +9,6 @@ Usage: uv run python scripts/forcing_search.py [--output-dir results]
 
 import argparse
 import json
-import os
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict
 from pathlib import Path
@@ -27,6 +26,7 @@ from forcing_table import (
     write_csv,
 )
 
+from dualgrav.compute import available_cpus
 from dualgrav.disturbances import no_kick, spiral_forcing
 from dualgrav.estimators import acceleration_error
 from dualgrav.metrics import rms
@@ -78,7 +78,7 @@ def main() -> None:
     """Run every case and write the results."""
     parser = argparse.ArgumentParser(description="Search for a gradual start.")
     parser.add_argument("--output-dir", type=Path, default=Path("results"))
-    parser.add_argument("--workers", type=int, default=os.cpu_count())
+    parser.add_argument("--workers", type=int, default=available_cpus())
     args = parser.parse_args()
     args.output_dir.mkdir(parents=True, exist_ok=True)
 

@@ -1,0 +1,135 @@
+# Stage 2 cause-budget mock results
+
+Verification results for the [Stage 2 cause-budget method](../methods/cause-budget.md) on synthetic two-population mocks where every injected cause has a known size (issue #186). No Gaia survey data were used.
+
+## Provenance
+
+* Script: `scripts/stage2_cause_budget_mock.py`
+* Commit: `0be621a6608cbb8fc00c8d777efc85a110820860` (`git_uncommitted_changes: false`)
+* Created (UTC): `2026-12-29T08:25:44+00:00`
+* Seed: `186`
+* Parameters: `mc_draws = 200`, `star_realisations = 40`, `n_stars = 100000` per population, `heights_pc = [200, 400, 800, 1200]`, `window_half_width_pc = 150`
+* Runtime versions: Python `3.12.3`, `dualgrav` `0.1.0`, NumPy `2.5.5`, SciPy `1.18.1`, Matplotlib `3.11.2`
+
+Before the final run, a missing `"none"` option on `MockScenario.density_law_mode` caused `steady_null` and non-`density_law` single-cause scenarios to inject a fixed-exponential bias when all eight causes were toggled on (failing Criterion 2 at 1.07 km/s/Myr). Adding `density_law_mode="none"`, fixing the `sech²(z / (2 h_z))` asymptotic slope, and letting fixed literature density laws shadow sample selection resolved this at the root without changing any threshold.
+
+A later review changed the `density_law` isolation scenario and the finite-star density-law estimate ([what changed](../methods/cause-budget.md#changes-made-after-seeing-results)). The rerun recorded here gave the same numbers as before for everything already reported.
+
+## Summary of criteria
+
+All six criteria from [Stage 2 cause-budget method](../methods/cause-budget.md#verification-criteria) passed. They were fixed before the run, but were first committed together with these results.
+
+| Criterion | Metric | Measured | Threshold | Result |
+|---|---|---|---|---|
+| 1 (null) | Max $|a_{\text{cold}} - a_{\text{hot}}|$ on `steady_null` (km/s/Myr) | `2.22e-16` | $< 10^{-12}$ | Pass |
+| 2 (isolation) | Max isolation error across 8 single-cause mocks, which inject 0.031 to 0.76 (km/s/Myr) | `1.11e-15` | $< 10^{-12}$ | Pass |
+| 3 (closure) | Max Shapley closure error across all scenarios and observables | `6.04e-14` | $< 10^{-12}$ | Pass |
+| 4 (overlaps) | Max $|I_{ij}|$ for `tilt × scale_lengths`, `mix × selection`, `mix × density_law` (km/s/Myr) | `0.0371`, `0.1278`, `1.0104` | all $> 10^{-4}$ | Pass |
+| 5 (finite stars) | Max $|z|$ for `tilt`/`selection` and `baseline`; min 95% coverage | `2.50`, `2.23`; `0.95` | $|z| < 3.5$; cov $\ge 0.85$ | Pass |
+| 6 (collinearity) | `tilt`–`rotation_curve` correlation; sum tightening ratio | `-1.0000`; `111.57×` | $< -0.9$; $> 3.0\times$ | Pass |
+
+## Eight-cause smooth benchmark
+
+Cold (20 km/s) minus hot (37 km/s) disagreement in `full_eight_causes`. Differences are reported in all three observables at 200, 400, 800 and 1,200 pc.
+
+### Vertical acceleration (km/s/Myr)
+
+Closure error: `2.22e-16`. Total disagreement: `[0.0555, 0.1876, -0.6203, -1.0808]`.
+
+| Cause | Shapley (200, 400, 800, 1200 pc) | Solo (200, 400, 800, 1200 pc) | Ablation (200, 400, 800, 1200 pc) |
+|---|---|---|---|
+| `disequilibrium` | `+0.0047, +0.0184, +0.0986, +0.1345` | `+0.0222, -0.0604, +0.3954, +0.0981` | `-0.0267, +0.1118, -0.2790, +0.2461` |
+| `tilt` | `-0.0175, -0.0351, -0.0707, -0.1073` | `-0.0200, -0.0401, -0.0808, -0.1226` | `-0.0150, -0.0301, -0.0606, -0.0919` |
+| `selection` | `-0.0899, -0.0877, -0.0742, -0.0609` | `-0.0991, -0.0991, -0.0991, -0.0991` | `-0.0804, -0.0758, -0.0489, -0.0216` |
+| `density_law` | `+0.1402, +0.2480, -0.2124, -0.4456` | `0.0000, 0.0000, 0.0000, 0.0000` | `+0.2661, +0.5101, -0.5059, -0.8170` |
+| `rotation_curve` | `+0.0012, +0.0058, +0.0254, +0.0588` | `+0.0017, +0.0069, +0.0277, +0.0623` | `+0.0007, +0.0048, +0.0232, +0.0553` |
+| `one_d_approximation` | `-0.0307, -0.0307, -0.0307, -0.0307` | `-0.0307, -0.0307, -0.0307, -0.0307` | `-0.0307, -0.0307, -0.0307, -0.0307` |
+| `mixed_populations` | `+0.1480, +0.2121, -0.1899, -0.4499` | `0.0000, 0.0000, 0.0000, 0.0000` | `+0.2822, +0.4387, -0.4606, -0.8247` |
+| `scale_lengths` | `-0.1006, -0.1434, -0.1665, -0.1798` | `-0.1026, -0.1473, -0.1744, -0.1916` | `-0.0986, -0.1395, -0.1587, -0.1679` |
+
+### Effective surface density (M⊙/pc²)
+
+Closure error: `5.33e-15`. Total disagreement: `[-2.0070, -6.7876, +22.4464, +39.1090]`.
+
+| Cause | Shapley (200, 400, 800, 1200 pc) |
+|---|---|
+| `disequilibrium` | `-0.1718, -0.6675, -3.5663, -4.8662` |
+| `tilt` | `+0.6336, +1.2694, +2.5571, +3.8822` |
+| `selection` | `+3.2527, +3.1735, +2.6836, +2.2038` |
+| `density_law` | `-5.0713, -8.9751, +7.6843, +16.1218` |
+| `rotation_curve` | `-0.0435, -0.2114, -0.9205, -2.1275` |
+| `one_d_approximation` | `+1.1101, +1.1101, +1.1101, +1.1101` |
+| `mixed_populations` | `-5.3565, -7.6754, +6.8720, +16.2801` |
+| `scale_lengths` | `+3.6397, +5.1887, +6.0262, +6.5046` |
+
+### Mean slab density (M⊙/pc³)
+
+Closure error: `3.47e-18`. Total disagreement: `[-0.0050, -0.0085, +0.0140, +0.0163]`.
+
+| Cause | Shapley (200, 400, 800, 1200 pc) |
+|---|---|
+| `disequilibrium` | `-0.0004, -0.0008, -0.0022, -0.0020` |
+| `tilt` | `+0.0016, +0.0016, +0.0016, +0.0016` |
+| `selection` | `+0.0081, +0.0040, +0.0017, +0.0009` |
+| `density_law` | `-0.0127, -0.0112, +0.0048, +0.0067` |
+| `rotation_curve` | `-0.0001, -0.0003, -0.0006, -0.0009` |
+| `one_d_approximation` | `+0.0028, +0.0014, +0.0007, +0.0005` |
+| `mixed_populations` | `-0.0134, -0.0096, +0.0043, +0.0068` |
+| `scale_lengths` | `+0.0091, +0.0065, +0.0038, +0.0027` |
+
+A small acceleration difference near the plane produces a much larger density shift. For example, `selection` shifts acceleration by `-0.0899` km/s/Myr at 200 pc (`+0.0081` M⊙/pc³) and `-0.0609` km/s/Myr at 1,200 pc (`+0.0009` M⊙/pc³).
+
+### Pairwise overlap interactions
+
+Pairwise Shapley interaction indices in dedicated overlap scenarios (acceleration, km/s/Myr):
+
+* `tilt × scale_lengths` (`overlap_tilt_scales`): `[0.0060, 0.0121, 0.0244, 0.0371]`
+* `mixed_populations × selection` (`overlap_mix_selection_density`): `[0.0409, 0.0525, 0.0924, 0.1278]`
+* `mixed_populations × density_law` (`overlap_mix_selection_density`): `[0.3560, 0.3965, -0.0969, -1.0104]`
+
+One-at-a-time solo values miss interactions completely. In `full_eight_causes`, `mixed_populations` and `density_law` each have zero solo effect, yet at 1,200 pc their Shapley contributions are `-0.4499` and `-0.4456` km/s/Myr because they interact strongly with each other and with disequilibrium. The solo effects cancel exactly. A fitted exponential biases both isothermal populations equally, and the full Jeans equation has no error for a steady mixture.
+
+## Monte Carlo parameter and overlap uncertainty
+
+Across 200 draws on `full_eight_causes`, overlap-aware 95% intervals are far wider than parameter-only 95% intervals for strongly interacting causes. At 800 pc (acceleration, km/s/Myr):
+
+| Cause | Mean $\phi_i$ | Parameter 95% interval | Overlap-aware 95% interval | Extra width |
+|---|---|---|---|---|
+| `disequilibrium` | `+0.1013` | `[+0.0927, +0.1272]` | `[-0.2850, +0.3954]` | `+0.6459` |
+| `tilt` | `-0.0713` | `[-0.1052, -0.0444]` | `[-0.1154, -0.0356]` | `+0.0190` |
+| `selection` | `-0.0734` | `[-0.1169, -0.0323]` | `[-0.1628, -0.0196]` | `+0.0585` |
+| `density_law` | `-0.2101` | `[-0.2269, -0.1825]` | `[-0.5263, +0.0145]` | `+0.4964` |
+| `rotation_curve` | `+0.0246` | `[+0.0083, +0.0422]` | `[+0.0055, +0.0438]` | `+0.0044` |
+| `one_d_approximation` | `-0.0317` | `[-0.0464, -0.0177]` | `[-0.0464, -0.0177]` | `0.0000` |
+| `mixed_populations` | `-0.1870` | `[-0.2224, -0.1325]` | `[-0.5665, +0.0849]` | `+0.5615` |
+| `scale_lengths` | `-0.1649` | `[-0.2304, -0.0922]` | `[-0.2561, -0.0817]` | `+0.0362` |
+
+* The correlation across draws between the `tilt` and `scale_lengths` contributions grows with height: `[-0.1038, -0.1420, -0.2359, -0.3150]`.
+* The true withheld disequilibrium residual `[-0.0267, +0.1118, -0.2790, +0.2461]` lies inside the Monte Carlo 95% interval at every height: `[-0.0342, -0.0145]`, `[+0.0774, +0.1361]`, `[-0.2850, -0.2259]`, and `[+0.1949, +0.3372]`. The draws are centred on the true parameters, so this checks the propagation. It does not show recovery from wrong central values.
+
+## Finite-star calibration
+
+Over 40 realisations with 100,000 stars per population and a ±150 pc window (`jeans_from_stars`, two-sided average), the baseline and selection checks pass Criterion 5. The largest $|z|$ for `disequilibrium` is `1.59`. It is reported but is not part of the criterion, because its truth is pointwise and the estimate is a window average.
+
+| Term | Height (pc) | Truth (km/s/Myr) | Mean bias | Standard error | 95% coverage |
+|---|---|---|---|---|---|
+| `baseline` | 200, 400, 800, 1200 | `+0.0294, +0.0168, +0.0071, +0.0072` | `-0.0589, +0.0085, +0.0322, -0.0339` | `0.0265, 0.0328, 0.0501, 0.0628` | — |
+| `disequilibrium` | 200, 400, 800, 1200 | `+0.0203, -0.0634, +0.3934, +0.0950` | `+0.0786, +0.0046, -0.0887, +0.1242` | `0.0495, 0.0485, 0.0638, 0.1031` | `0.950, 0.975, 0.975, 0.975` |
+| `tilt` | 200, 400, 800, 1200 | `-0.0286, -0.0573, -0.1154, -0.1752` | `0.0000, 0.0000, 0.0000, 0.0000` | `0.0000, 0.0000, 0.0000, 0.0000` | `0.950, 0.975, 1.000, 1.000` |
+| `selection` | 200, 400, 800, 1200 | `-0.1010, -0.1022, -0.1011, -0.1022` | `-0.0092, +0.0429, -0.0021, -0.0302` | `0.0128, 0.0172, 0.0221, 0.0266` | `0.950, 0.975, 0.950, 0.950` |
+
+In the finite-star harness, `tilt` is added analytically because the 1D `Stars` draws contain no radial velocities; its sampling bias and standard error are therefore zero by construction. Its pass and its coverage are not evidence of recovery from noisy data.
+
+## Multi-height template collinearity
+
+With four heights (200, 400, 800, 1,200 pc) and $\sigma_{\text{obs}} = 0.005$ km/s/Myr:
+
+* **Separable case** (`one_d_approximation`, `selection`, `rotation_curve`): true amplitudes `[-0.03, 0.04, -0.02]` are recovered as `[-0.0299, 0.0397, -0.0198]`, with prior shrinkage of `0.995` to `1.000` and $\chi^2 = 7.09\times 10^{-5}$.
+* **Collinear case** (`tilt`, `rotation_curve`): true amplitudes `[0.08, -0.05]` yield marginal posteriors `0.026 ± 0.322` and `0.004 ± 0.320` with correlation `-0.99997` (prior shrinkage `0.586` and `0.589`). Their combined sum is `0.0298 ± 0.0029` (against true sum `0.03`), a tightening ratio of `111.57×`. Height profiles alone cannot separate nearly linear causes; only their sum is well constrained.
+
+## What this does not show
+
+* These tests verify the method on synthetic mocks only. They say nothing about which causes explain the disagreements in Cheng et al. (2024), Sivertsson et al. (2018), or Li and Widrow (2021).
+* The smooth model combines 1D disequilibrium with analytic 3D terms rather than evolving a full 3D disc.
+* The finite-star mock omits Gaia parallax errors, dust extinction, proper-motion errors, and magnitude-limited selection.
+* The collinearity test illustrates a known degeneracy between two linear-like height profiles; real published datasets have correlated height bins and additional uncertain nuisance parameters.

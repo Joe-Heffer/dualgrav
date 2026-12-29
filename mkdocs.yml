@@ -4,7 +4,7 @@ site_url: https://joe-heffer.github.io/dualgrav/
 repo_url: https://github.com/Joe-Heffer/dualgrav
 repo_name: Joe-Heffer/dualgrav
 copyright: >-
-  © 2026 Joe Salvador Thornhill Heffer. Documentation and figures:
+  © 2026 Joe Heffer. Documentation and figures:
   <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Code:
   <a href="https://github.com/Joe-Heffer/dualgrav/blob/main/LICENSE">MIT</a>.
 edit_uri: edit/main/docs/
@@ -69,6 +69,7 @@ nav:
           - Null Test 2: methods/null-test-2.md
           - Selection model: methods/selection-model.md
           - Dust and labels: methods/dust-labels.md
+          - Stage 2 cause budget: methods/cause-budget.md
   - Results:
       - Toy models: results/toy-models.md
       - Early checks: results/early-checks.md
@@ -80,6 +81,7 @@ nav:
       - Selection model: results/selection-model.md
       - Full-height fit: results/full-height-fit.md
       - Flexible full-height fit: results/flexible-fit.md
+      - Stage 2 cause-budget mocks: results/cause-budget-mocks.md
       - Limitations: results/limitations.md
   - Code:
       - Getting started: code/getting-started.md

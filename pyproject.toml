@@ -40,8 +40,22 @@ docs = [
 ]
 
 [build-system]
-requires = ["uv_build>=0.11,<0.12"]
-build-backend = "uv_build"
+requires = ["setuptools>=75.0"]
+build-backend = "setuptools.build_meta"
+
+# uv rebuilds the extension when one of these files changes.
+[tool.uv]
+cache-keys = [
+    { file = "pyproject.toml" },
+    { file = "setup.py" },
+    { file = "src/dualgrav/_kernels.c" },
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+dualgrav = ["_kernels.pyi"]
 
 [tool.ruff]
 line-length = 88
@@ -137,13 +151,13 @@ type = "layers"
 containers = ["dualgrav"]
 exhaustive = true
 layers = [
-    "calibration | nulltest",
+    "calibration | causebudget | nulltest",
     "counts | fullheight | jointtest | losses | tilt | mixing | mock | pulsars | selfgravity | orbitphase | systematics | velocitytest",
     "dustmap | estimators | sample | selection",
     "simulation",
     "disturbances | dynamics | populations",
     "potentials | kinematics",
-    "units | metrics | provenance",
+    "units | metrics | provenance | compute",
 ]
 
 [tool.deptry]
@@ -183,6 +197,7 @@ known_first_party = [
     "stage1_held_out",
     "stage1_settings_comparison",
     "stage1_training_design",
+    "stage2_cause_budget_mock",
     "tilt_table",
     "toy_reference_table",
     "tracer_counts",

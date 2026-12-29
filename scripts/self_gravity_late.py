@@ -16,7 +16,6 @@ Usage: uv run python scripts/self_gravity_late.py --stage STAGE
 
 import argparse
 import json
-import os
 import time
 import tracemalloc
 from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -38,6 +37,7 @@ from self_gravity_convergence import (
     write_csv,
 )
 
+from dualgrav.compute import available_cpus
 from dualgrav.dynamics import trace_back_changing
 from dualgrav.metrics import windowed_rms
 from dualgrav.mixing import (
@@ -545,7 +545,7 @@ def main() -> None:
     """Run one stage and record how it was made."""
     parser = argparse.ArgumentParser(description="Check self-gravity to 1.5 Gyr.")
     parser.add_argument("--output-dir", type=Path, default=Path("results"))
-    parser.add_argument("--workers", type=int, default=os.cpu_count())
+    parser.add_argument("--workers", type=int, default=available_cpus())
     parser.add_argument(
         "--stage", choices=("sweep", "noise", "proposed", "mixing"), required=True
     )

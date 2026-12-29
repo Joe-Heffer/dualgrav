@@ -6,6 +6,7 @@ extra pull that keeps changing, as when stars drift through a series of arms.
 """
 
 from collections.abc import Callable
+from dataclasses import dataclass
 
 import numpy as np
 from numpy.typing import NDArray
@@ -63,6 +64,22 @@ def mixed_kick(amplitude_kms: float = 5.0, scale_height: float = 500.0) -> Kick:
     return kick
 
 
+@dataclass(frozen=True)
+class _SpiralForcing:
+    """Callable holding the parameters of ``spiral_forcing``."""
+
+    amplitude: float
+    frequency: float
+    scale_height: float
+    phase: float
+    ramp: float
+
+    def __call__(self, z: NDArray[np.float64], t: float) -> NDArray[np.float64]:
+        growth = np.sin(np.pi * t / (2 * self.ramp)) ** 2 if t < self.ramp else 1.0
+        swing = growth * np.sin(self.frequency * t + self.phase)
+        return -self.amplitude * swing * np.tanh(z / self.scale_height)
+
+
 def spiral_forcing(
     amplitude_kms_per_myr: float,
     period: float,
@@ -90,12 +107,10 @@ def spiral_forcing(
         ramp: Time in Myr over which the strength grows smoothly from zero, as
             sin²(π t / 2 ramp). With 0, the force has full strength at once.
     """
-    amplitude = amplitude_kms_per_myr * KMS_TO_PC_PER_MYR
-    frequency = 2 * np.pi / period
-
-    def forcing(z: NDArray[np.float64], t: float) -> NDArray[np.float64]:
-        growth = np.sin(np.pi * t / (2 * ramp)) ** 2 if t < ramp else 1.0
-        swing = growth * np.sin(frequency * t + phase)
-        return -amplitude * swing * np.tanh(z / scale_height)
-
-    return forcing
+    return _SpiralForcing(
+        amplitude=amplitude_kms_per_myr * KMS_TO_PC_PER_MYR,
+        frequency=2 * np.pi / period,
+        scale_height=scale_height,
+        phase=phase,
+        ramp=ramp,
+    )

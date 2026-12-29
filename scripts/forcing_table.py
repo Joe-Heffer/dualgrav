@@ -10,7 +10,6 @@ Usage: uv run python scripts/forcing_table.py [--output-dir results]
 import argparse
 import csv
 import json
-import os
 from collections.abc import Iterator
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict, dataclass, replace
@@ -19,6 +18,7 @@ from pathlib import Path
 import numpy as np
 from numpy.typing import NDArray
 
+from dualgrav.compute import available_cpus
 from dualgrav.disturbances import no_kick, spiral_forcing
 from dualgrav.estimators import ESTIMATORS, acceleration_error
 from dualgrav.metrics import TIME_WINDOWS, windowed_rms
@@ -230,7 +230,7 @@ def main() -> None:
     """Run every case and write the results."""
     parser = argparse.ArgumentParser(description="Measure errors under forcing.")
     parser.add_argument("--output-dir", type=Path, default=Path("results"))
-    parser.add_argument("--workers", type=int, default=os.cpu_count())
+    parser.add_argument("--workers", type=int, default=available_cpus())
     parser.add_argument(
         "--check",
         action="store_true",
