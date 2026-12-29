@@ -83,6 +83,16 @@ nav:
       - Flexible full-height fit: results/flexible-fit.md
       - Stage 2 cause-budget mocks: results/cause-budget-mocks.md
       - Limitations: results/limitations.md
+  - Videos:
+      - Series plan: videos/index.md
+      - "1. Overview": videos/01-overview.md
+      - "2. Why it matters": videos/02-why-it-matters.md
+      - "3. The question": videos/03-the-question.md
+      - "4. Theory": videos/04-theory.md
+      - "5. Study design": videos/05-study-design.md
+      - "6. Toy models": videos/06-toy-models.md
+      - "7. Real stars": videos/07-real-stars.md
+      - "8. Limitations": videos/08-limitations.md
   - Code:
       - Getting started: code/getting-started.md
       - Reproducing the results: code/reproducing.md
