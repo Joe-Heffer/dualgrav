@@ -84,6 +84,60 @@
     "DOI": "10.1111/j.1365-2966.2010.16253.x"
   },
   {
+    "id": "arXiv:1007.0414",
+    "title": "A Survey of Stellar Families: Multiplicity of Solar-Type Stars",
+    "author": [
+      {
+        "family": "Raghavan",
+        "given": "Deepak"
+      },
+      {
+        "family": "McAlister",
+        "given": "Harold A."
+      },
+      {
+        "family": "Henry",
+        "given": "Todd J."
+      },
+      {
+        "family": "Latham",
+        "given": "David W."
+      },
+      {
+        "family": "Marcy",
+        "given": "Geoffrey W."
+      },
+      {
+        "family": "Mason",
+        "given": "Brian D."
+      },
+      {
+        "family": "Gies",
+        "given": "Douglas R."
+      },
+      {
+        "family": "White",
+        "given": "Russel J."
+      },
+      {
+        "family": "Brummelaar",
+        "given": "Theo A. ten"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2010
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:1007.0414",
+    "URL": "https://arxiv.org/abs/1007.0414",
+    "DOI": "10.1088/0067-0049/190/1/1"
+  },
+  {
     "id": "arXiv:1108.2404",
     "title": "A Method for Measuring (Slopes of) the Mass Profiles of Dwarf Spheroidal Galaxies",
     "author": [
@@ -1236,6 +1290,120 @@
     "number": "arXiv:1709.06744",
     "URL": "https://arxiv.org/abs/1709.06744",
     "DOI": "10.1093/mnras/stx2441"
+  },
+  {
+    "id": "arXiv:1711.00660",
+    "title": "Stellar Multiplicity Meets Stellar Evolution And Metallicity: The APOGEE View",
+    "author": [
+      {
+        "family": "Badenes",
+        "given": "Carles"
+      },
+      {
+        "family": "Mazzola",
+        "given": "Christine"
+      },
+      {
+        "family": "Thompson",
+        "given": "Todd A."
+      },
+      {
+        "family": "Covey",
+        "given": "Kevin"
+      },
+      {
+        "family": "Freeman",
+        "given": "Peter E."
+      },
+      {
+        "family": "Walker",
+        "given": "Matthew G."
+      },
+      {
+        "family": "Moe",
+        "given": "Maxwell"
+      },
+      {
+        "family": "Troup",
+        "given": "Nicholas"
+      },
+      {
+        "family": "Nidever",
+        "given": "David"
+      },
+      {
+        "family": "Prieto",
+        "given": "Carlos Allende"
+      },
+      {
+        "family": "Andrews",
+        "given": "Brett"
+      },
+      {
+        "family": "Barbá",
+        "given": "Rodolfo H."
+      },
+      {
+        "family": "Beers",
+        "given": "Timothy C."
+      },
+      {
+        "family": "Bovy",
+        "given": "Jo"
+      },
+      {
+        "family": "Carlberg",
+        "given": "Joleen K."
+      },
+      {
+        "family": "De Lee",
+        "given": "Nathan"
+      },
+      {
+        "family": "Johnson",
+        "given": "Jennifer"
+      },
+      {
+        "family": "Lewis",
+        "given": "Hannah"
+      },
+      {
+        "family": "Majewski",
+        "given": "Steven R."
+      },
+      {
+        "family": "Pinsonneault",
+        "given": "Marc"
+      },
+      {
+        "family": "Sobeck",
+        "given": "Jennifer"
+      },
+      {
+        "family": "Stassun",
+        "given": "Keivan G."
+      },
+      {
+        "family": "Stringfellow",
+        "given": "Guy"
+      },
+      {
+        "family": "Zasowski",
+        "given": "Gail"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2017
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:1711.00660",
+    "URL": "https://arxiv.org/abs/1711.00660",
+    "DOI": "10.3847/1538-4357/aaa765"
   },
   {
     "id": "arXiv:1711.03103",
@@ -3035,6 +3203,36 @@
     "DOI": "10.1088/1361-6633/ac24e7"
   },
   {
+    "id": "arXiv:2101.05282",
+    "title": "A million binaries from Gaia eDR3: sample selection and validation of Gaia parallax uncertainties",
+    "author": [
+      {
+        "family": "El-Badry",
+        "given": "Kareem"
+      },
+      {
+        "family": "Rix",
+        "given": "Hans-Walter"
+      },
+      {
+        "family": "Heintz",
+        "given": "Tyler M."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2021
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2101.05282",
+    "URL": "https://arxiv.org/abs/2101.05282",
+    "DOI": "10.1093/mnras/stab323"
+  },
+  {
     "id": "arXiv:2101.07080",
     "title": "The Stellar Distribution Function and Local Vertical Potential from Gaia DR2",
     "author": [
@@ -3059,6 +3257,62 @@
     "number": "arXiv:2101.07080",
     "URL": "https://arxiv.org/abs/2101.07080",
     "DOI": "10.1093/mnras/stab574"
+  },
+  {
+    "id": "arXiv:2101.07252",
+    "title": "Validation of the Gaia Early Data Release 3 parallax zero-point model with asteroseismology",
+    "author": [
+      {
+        "family": "Zinn",
+        "given": "Joel C."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2021
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2101.07252",
+    "URL": "https://arxiv.org/abs/2101.07252",
+    "DOI": "10.3847/1538-3881/abe936"
+  },
+  {
+    "id": "arXiv:2101.09691",
+    "title": "The Parallax Zero-Point of Gaia Early Data Release 3 from LAMOST Primary Red Clump Stars",
+    "author": [
+      {
+        "family": "Huang",
+        "given": "Yang"
+      },
+      {
+        "family": "Yuan",
+        "given": "Haibo"
+      },
+      {
+        "family": "Beers",
+        "given": "Timothy C."
+      },
+      {
+        "family": "Zhang",
+        "given": "Huawei"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2021
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2101.09691",
+    "URL": "https://arxiv.org/abs/2101.09691",
+    "DOI": "10.3847/2041-8213/abe69a"
   },
   {
     "id": "arXiv:2102.08955",
@@ -3793,6 +4047,196 @@
     "number": "arXiv:2206.05902",
     "URL": "https://arxiv.org/abs/2206.05902",
     "DOI": "10.1051/0004-6361/202244220"
+  },
+  {
+    "id": "arXiv:2206.05989",
+    "title": "Gaia Data Release 3: Catalogue Validation",
+    "author": [
+      {
+        "family": "Babusiaux",
+        "given": "C."
+      },
+      {
+        "family": "Fabricius",
+        "given": "C."
+      },
+      {
+        "family": "Khanna",
+        "given": "S."
+      },
+      {
+        "family": "Muraveva",
+        "given": "T."
+      },
+      {
+        "family": "Reylé",
+        "given": "C."
+      },
+      {
+        "family": "Spoto",
+        "given": "F."
+      },
+      {
+        "family": "Vallenari",
+        "given": "A."
+      },
+      {
+        "family": "Luri",
+        "given": "X."
+      },
+      {
+        "family": "Arenou",
+        "given": "F."
+      },
+      {
+        "family": "Alvarez",
+        "given": "M. A."
+      },
+      {
+        "family": "Anders",
+        "given": "F."
+      },
+      {
+        "family": "Antoja",
+        "given": "T."
+      },
+      {
+        "family": "Balbinot",
+        "given": "E."
+      },
+      {
+        "family": "Barache",
+        "given": "C."
+      },
+      {
+        "family": "Bauchet",
+        "given": "N."
+      },
+      {
+        "family": "Bossini",
+        "given": "D."
+      },
+      {
+        "family": "Busonero",
+        "given": "D."
+      },
+      {
+        "family": "Cantat-Gaudin",
+        "given": "T."
+      },
+      {
+        "family": "Carrasco",
+        "given": "J. M."
+      },
+      {
+        "family": "Dafonte",
+        "given": "C."
+      },
+      {
+        "family": "Diakite",
+        "given": "S."
+      },
+      {
+        "family": "Figueras",
+        "given": "F."
+      },
+      {
+        "family": "Garcia-Gutierrez",
+        "given": "A."
+      },
+      {
+        "family": "Garofalo",
+        "given": "A."
+      },
+      {
+        "family": "Helmi",
+        "given": "A."
+      },
+      {
+        "family": "Jimenez-Arranz",
+        "given": "O."
+      },
+      {
+        "family": "Jordi",
+        "given": "C."
+      },
+      {
+        "family": "Kervella",
+        "given": "P."
+      },
+      {
+        "family": "Kostrzewa-Rutkowska",
+        "given": "Z."
+      },
+      {
+        "family": "Leclerc",
+        "given": "N."
+      },
+      {
+        "family": "Licata",
+        "given": "E."
+      },
+      {
+        "family": "Manteiga",
+        "given": "M."
+      },
+      {
+        "family": "Masip",
+        "given": "A."
+      },
+      {
+        "family": "Monguio",
+        "given": "M."
+      },
+      {
+        "family": "Ramos",
+        "given": "P."
+      },
+      {
+        "family": "Robichon",
+        "given": "N."
+      },
+      {
+        "family": "Robin",
+        "given": "A. C."
+      },
+      {
+        "family": "Romero-Gomez",
+        "given": "M."
+      },
+      {
+        "family": "Saez",
+        "given": "A."
+      },
+      {
+        "family": "Santovena",
+        "given": "R."
+      },
+      {
+        "family": "Spina",
+        "given": "L."
+      },
+      {
+        "family": "Elipe",
+        "given": "G. Torralba"
+      },
+      {
+        "family": "Weiler",
+        "given": "M."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2022
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2206.05989",
+    "URL": "https://arxiv.org/abs/2206.05989",
+    "DOI": "10.1051/0004-6361/202243790"
   },
   {
     "id": "arXiv:2207.03516",

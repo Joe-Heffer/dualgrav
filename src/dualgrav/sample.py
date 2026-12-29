@@ -8,6 +8,7 @@ from functools import cache
 from itertools import pairwise
 
 import numpy as np
+from numpy.typing import NDArray
 from scipy.ndimage import gaussian_filter1d
 from scipy.signal import find_peaks
 from zero_point import zpt
@@ -21,6 +22,9 @@ MAX_G_RVS = 13.0
 MAX_PARALLAX_ERROR_FRACTION = 0.1
 MAX_RUWE = 1.4
 ALPHA_GAP_DEX = 0.05
+RV_ERROR_BRIGHT = (0.318, 0.3884, -0.02778)
+RV_ERROR_FAINT = (16.554, -2.4899, 0.09933)
+"""Table 1 of Babusiaux et al. (2022), arXiv:2206.05989, below and above G_RVS = 12."""
 
 
 @cache
@@ -58,6 +62,24 @@ def parallax_zero_point(
     # Without warnings, stars outside the calibrated range are NaN.
     result[known] = zpt.get_zpt(*(x[known] for x in columns), _warnings=False)
     return result
+
+
+def radial_velocity_error_factor(
+    g_rvs: NDArray[np.float64],
+) -> NDArray[np.float64]:
+    """True Gaia DR3 radial velocity errors over the quoted ones.
+
+    Gaia's quoted errors are too small for most bright stars. This is Equation 1 of
+    Babusiaux et al. (2022), arXiv:2206.05989, a quadratic in the magnitude in the
+    spectrometer's band, G_RVS. They fix it only down to magnitude 8, and suggest the
+    value there for brighter stars.
+    """
+    g = np.maximum(np.asarray(g_rvs, dtype=float), 8.0)
+    bright, faint = (
+        np.polynomial.polynomial.polyval(g, c)
+        for c in (RV_ERROR_BRIGHT, RV_ERROR_FAINT)
+    )
+    return np.where(g < 12.0, bright, faint)
 
 
 def galactic_position(
