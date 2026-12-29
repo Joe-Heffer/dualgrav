@@ -67,6 +67,7 @@ nav:
           - Errors and selection: methods/errors-and-selection.md
           - Dust and selection packages: methods/dust-and-selection.md
           - Null Test 2: methods/null-test-2.md
+          - Selection model: methods/selection-model.md
   - Results:
       - Toy models: results/toy-models.md
       - Early checks: results/early-checks.md

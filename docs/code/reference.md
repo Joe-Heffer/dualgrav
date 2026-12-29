@@ -24,6 +24,10 @@ These pages are built from the docstrings in `src/dualgrav/`. Heights are in pc 
 
 ::: dualgrav.sample
 
+::: dualgrav.dustmap
+
+::: dualgrav.selection
+
 ::: dualgrav.kinematics
 
 ::: dualgrav.counts

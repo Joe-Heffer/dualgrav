@@ -13,13 +13,15 @@ where the sample loses stars. See docs/results/count-audit.md.
 With --dr4, it fetches bright giants near the red clump from Gaia DR4, and counts of
 DR4 stars by magnitude. With --apogee, it fetches APOGEE DR17 chemistry, masses and
 ages. Both archives filter by longitude. See docs/methods/errors-and-selection.md.
+With --dust, it reads the cells of two dust maps that touch the slice. It asks the
+server for those cells only. See docs/methods/selection-model.md.
 
 Each stage saves its output and a .request.json file that says what was asked for.
 A later run reuses the output if the request is the same, and stops if it is not.
 So a failed run can be repeated, and a changed query cannot reuse old rows.
 
 Usage: uv run python scripts/fetch_development_slice.py [--velocities | --parent |
-           --dr4 | --apogee] [--data-dir data]
+           --dr4 | --apogee | --dust] [--data-dir data]
 """
 
 import argparse
@@ -29,6 +31,7 @@ import http.client
 import io
 import json
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from collections import Counter
@@ -39,6 +42,7 @@ from pathlib import Path
 
 import numpy as np
 
+from dualgrav.dustmap import healpix_nested
 from dualgrav.provenance import run_metadata
 from dualgrav.sample import LONGITUDE_RANGE
 
@@ -93,6 +97,25 @@ ASPGAP_COLUMNS = {
     "aom_xp": (7_533_996_528, "<f4"),
     "e_aom_xp": (7_681_721_016, "<f8"),
 }
+
+DUST_URL = "https://zenodo.org/api/records/10658339/files/{}/content"  # v1.0.2
+DUST_NSIDE = 256
+DUST_HEADER_BYTES = 5_760
+DUST_LATITUDE_RANGE = (5.0, 68.0)
+"""Stars in the sample volume lie between these distances from latitude zero."""
+# File, size in bytes and number of shells. The files hold the mean, the standard
+# deviation and the shell distances, in that order.
+DUST_MAPS = {
+    "2kpc": (
+        "validation_with_less_data_but_2kpc_mean_and_std_healpix.fits",
+        4_120_937_280,
+        654,
+    ),
+    "main": ("mean_and_std_healpix.fits", 3_252_715_200, 516),
+}
+# The server refuses a longer request header.
+DUST_RANGES_PER_REQUEST = 305
+DUST_REQUESTS_PER_MINUTE = 110
 
 GAIA_URL = "https://gea.esac.esa.int/tap-server/tap/async"
 GAIA_STEP_DEG = 10
@@ -200,7 +223,11 @@ def retry[T](action: Callable[[], T]) -> T:
             if attempt == ATTEMPTS - 1:
                 raise
             print(f"Retrying after: {error}", flush=True)
-            time.sleep(5 * 2**attempt)
+            wait = 5 * 2**attempt
+            if isinstance(error, urllib.error.HTTPError):
+                asked = error.headers.get("Retry-After", "")
+                wait = max(wait, int(asked) if asked.isdigit() else 0)
+            time.sleep(wait)
     raise AssertionError("unreachable")
 
 
@@ -296,6 +323,101 @@ def fetch_aspgap(wanted: np.ndarray) -> np.ndarray:
     for name, values in columns.items():
         result[name] = values
     return result
+
+
+def dust_cells() -> np.ndarray:
+    """Return the numbers of the dust map's cells that touch the slice, in order."""
+    # The cells are 0.23° across, so this grid finds all but slivers of cells.
+    longitude = np.arange(LONGITUDE_RANGE[0], LONGITUDE_RANGE[1], 0.04)
+    latitude = np.arange(*DUST_LATITUDE_RANGE, 0.04)
+    grid = np.meshgrid(longitude, np.concatenate([-latitude, latitude]))
+    return np.unique(healpix_nested(grid[0].ravel(), grid[1].ravel(), DUST_NSIDE))
+
+
+def split_multipart(body: bytes) -> list[tuple[int, bytes]]:
+    """Return the first byte and the content of each part of a reply.
+
+    Zenodo gives the wrong content type, so the boundary comes from the first line.
+    """
+    first_line = body.lstrip(b"\r\n").split(b"\r\n", 1)[0]
+    if not first_line.startswith(b"--"):
+        raise ValueError("The reply does not hold several parts")
+    parts, position = [], 0
+    while (start := body.find(first_line, position)) >= 0:
+        head_end = body.find(b"\r\n\r\n", start)
+        if head_end < 0:
+            break
+        head = body[start:head_end].decode("latin-1").lower()
+        first, last = head.split("content-range: bytes ")[1].split("/")[0].split("-")
+        length = int(last) - int(first) + 1
+        parts.append((int(first), body[head_end + 4 : head_end + 4 + length]))
+        # The content may contain the boundary by chance, so step over it.
+        position = head_end + 4 + length
+    return parts
+
+
+def read_ranges(url: str, ranges: list[tuple[int, int]]) -> bytes:
+    """Read several parts of a remote file with one request, and join them.
+
+    Each range is a first byte and a length.
+    """
+    wanted = ",".join(f"{start}-{start + length - 1}" for start, length in ranges)
+
+    def action() -> bytes:
+        request = urllib.request.Request(url, headers={"Range": f"bytes={wanted}"})
+        with urllib.request.urlopen(request, timeout=120) as response:
+            parts = split_multipart(response.read())
+        # Several threads share the server's limit of 133 requests a minute.
+        time.sleep(CONNECTIONS * 60 / DUST_REQUESTS_PER_MINUTE)
+        if [(start, len(content)) for start, content in parts] != ranges:
+            raise OSError("The server did not return the ranges asked for")
+        return b"".join(content for _, content in parts)
+
+    return retry(action)
+
+
+def fetch_dust(name: str) -> np.ndarray:
+    """Read the mean of one dust map in the slice, by (shell, cell).
+
+    Only cells that touch the slice are transferred.
+    """
+    file, _, shells = DUST_MAPS[name]
+    url, cells = DUST_URL.format(file), dust_cells()
+    groups = group_rows(cells, 1)
+    row_bytes = 12 * DUST_NSIDE**2 * 4
+
+    def read(shell: int) -> np.ndarray:
+        first = DUST_HEADER_BYTES + shell * row_bytes
+        ranges = [(first + 4 * int(g[0]), 4 * g.size) for g in groups]
+        step = DUST_RANGES_PER_REQUEST
+        body = b"".join(
+            read_ranges(url, ranges[i : i + step]) for i in range(0, len(ranges), step)
+        )
+        if shell % 50 == 0:
+            print(f"Dust map {name}: shell {shell} of {shells}", flush=True)
+        return np.frombuffer(body, ">f4").astype(np.float32)
+
+    with ThreadPoolExecutor(CONNECTIONS) as pool:
+        return np.stack(list(pool.map(read, range(shells))))
+
+
+def fetch_dust_distances(name: str) -> np.ndarray:
+    """Read the distance of each shell of one dust map, in pc."""
+    file, size, shells = DUST_MAPS[name]
+
+    def padded(length: int) -> int:
+        """Size of a FITS block that holds this many bytes."""
+        return -(-length // 2880) * 2880
+
+    image = padded(shells * 12 * DUST_NSIDE**2 * 4)
+    # Two images, the second with its own header, and then the table's header.
+    start = DUST_HEADER_BYTES + image + 2880 + image + 2880
+    body = read_range(DUST_URL.format(file), start, 4 * shells, size)
+    distances = np.frombuffer(body, ">f4").astype(float)
+    steps = np.diff(np.log(distances))
+    if not np.allclose(steps, steps.mean(), rtol=1e-2):
+        raise ValueError("The shells are not evenly spaced in log distance")
+    return distances
 
 
 def run_gaia_query(query: str) -> str:
@@ -530,6 +652,26 @@ def cached(
     return rows, record
 
 
+def fetch_dust_maps(
+    stage: Callable[[str, dict[str, object], Callable[[], np.ndarray]], np.ndarray],
+) -> dict[str, tuple[int, ...]]:
+    """Fetch both dust maps, and return the number of shells and cells in each."""
+    shapes: dict[str, tuple[int, ...]] = {}
+    for name, (file, size, shells) in DUST_MAPS.items():
+        request: dict[str, object] = {
+            "url": DUST_URL.format(file),
+            "size_bytes": size,
+            "shells": shells,
+            "longitude_range_deg": LONGITUDE_RANGE,
+            "latitude_range_deg": DUST_LATITUDE_RANGE,
+            "nside": DUST_NSIDE,
+        }
+        stage(f"dust_{name}_distances", request, partial(fetch_dust_distances, name))
+        density = stage(f"dust_{name}", request, partial(fetch_dust, name))
+        shapes[name] = density.shape
+    return shapes
+
+
 def main() -> None:
     """Fetch each source in turn, and record what was fetched."""
     parser = argparse.ArgumentParser(description="Download the development slice.")
@@ -538,6 +680,7 @@ def main() -> None:
     extra.add_argument("--parent", action="store_true")
     extra.add_argument("--dr4", action="store_true")
     extra.add_argument("--apogee", action="store_true")
+    extra.add_argument("--dust", action="store_true")
     parser.add_argument("--data-dir", type=Path, default=Path("data"))
     args = parser.parse_args()
     args.data_dir.mkdir(parents=True, exist_ok=True)
@@ -572,6 +715,10 @@ def main() -> None:
             partial(fetch_dr4_stars, kept["candidates"]),
         )
         write_record("slice_dr4_record", {"counted": kept, "rows_kept": int(rows.size)})
+        return
+    if args.dust:
+        shapes = fetch_dust_maps(stage)
+        write_record("slice_dust_record", {"shells_and_cells": shapes})
         return
     if args.apogee:
         rows = stage(

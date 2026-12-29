@@ -139,7 +139,7 @@ exhaustive = true
 layers = [
     "calibration | nulltest",
     "counts | fullheight | jointtest | losses | tilt | mixing | mock | pulsars | selfgravity | orbitphase | systematics | velocitytest",
-    "estimators | sample",
+    "dustmap | estimators | sample | selection",
     "simulation",
     "disturbances | dynamics | populations",
     "potentials | kinematics",
