@@ -8701,6 +8701,36 @@
     "URL": "https://arxiv.org/abs/2612.31334"
   },
   {
+    "id": "doi:10.1007/s001820050125",
+    "title": "An axiomatic approach to the concept of interaction among players in cooperative games",
+    "author": [
+      {
+        "given": "Michel",
+        "family": "Grabisch"
+      },
+      {
+        "given": "Marc",
+        "family": "Roubens"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1999,
+          11,
+          16
+        ]
+      ]
+    },
+    "type": "article-journal",
+    "DOI": "10.1007/s001820050125",
+    "URL": "https://doi.org/10.1007/s001820050125",
+    "container-title": "International Journal of Game Theory",
+    "volume": "28",
+    "issue": "4",
+    "page": "547-565"
+  },
+  {
     "id": "doi:10.1017/s1743921317007153",
     "title": "Galactoseismology in the Age of Gaia",
     "author": [
