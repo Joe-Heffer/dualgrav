@@ -37,7 +37,7 @@ from dualgrav.dynamics import trace_back
 from dualgrav.estimators import acceleration_error
 from dualgrav.populations import COLD_SIGMA_KMS, HOT_SIGMA_KMS, isothermal
 from dualgrav.potentials import DiscHaloPotential
-from dualgrav.provenance import run_metadata
+from dualgrav.provenance import load_input, run_metadata
 from dualgrav.simulation import Grid, simulate
 from dualgrav.units import KMS_TO_PC_PER_MYR
 
@@ -459,7 +459,7 @@ def plot_height_counts(path: Path, counts: dict[str, dict[str, list[int]]]) -> N
 
 def plot_real_stars(stars_file: Path, output_dir: Path) -> None:
     """Draw the figures that need survey data, with their own metadata."""
-    with np.load(stars_file) as archive:
+    with load_input(stars_file) as archive:
         stars = {name: archive[name] for name in ("m_h", "alpha_m", "height_pc")}
     abundance, heights, record = (
         output_dir / f"first_pass_{name}"

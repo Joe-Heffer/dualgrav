@@ -36,7 +36,7 @@ from dualgrav.kinematics import (
     vertical_velocity,
     vertical_velocity_variance,
 )
-from dualgrav.provenance import run_metadata
+from dualgrav.provenance import load_input, run_metadata
 from dualgrav.units import KMS_TO_PC_PER_MYR
 
 LAYER_PC = 100.0
@@ -95,13 +95,13 @@ def share(part: NDArray, whole: NDArray) -> NDArray[np.float64]:
 def load_sample(data_dir: Path, tier: str) -> Table:
     """Selected stars with chemistry, velocity and the catalogue's dust estimate."""
     stars: Table = dict(load_tier(data_dir, tier))
-    selected = np.load(data_dir / f"first_pass_{tier}.npz")
+    selected = load_input(data_dir / f"first_pass_{tier}.npz")
     rows, others = match(stars_as_array(stars), selected)
     if rows.size != stars["b"].size:
         raise ValueError("Some selected stars are missing")
     names = ("l_deg", "height_pc", "m_h", "alpha_m", "alpha_m_error")
     stars |= {name: selected[name][others] for name in names}
-    catalogue = np.load(data_dir / f"slice_{tier}.npy")
+    catalogue = load_input(data_dir / f"slice_{tier}.npy")
     _, others = match(stars_as_array(stars), catalogue)
     stars["a_ks"] = catalogue["A_Ks"][others].astype(float)
     stars["v"] = vertical_velocity(
@@ -137,8 +137,8 @@ def stars_as_array(stars: Table) -> Table:
 
 def load_parent(data_dir: Path) -> Table:
     """Giants near the red clump in the sample volume, with the steps each passes."""
-    parent = np.sort(np.load(data_dir / "slice_parent.npy"), order="source_id")
-    chemistry = np.load(data_dir / "slice_parent_aspgap.npy")
+    parent = np.sort(load_input(data_dir / "slice_parent.npy"), order="source_id")
+    chemistry = load_input(data_dir / "slice_parent_aspgap.npy")
     corrected = parent["parallax"] - sample.parallax_zero_point(
         parent["phot_g_mean_mag"],
         parent["nu_eff_used_in_astrometry"],
@@ -175,7 +175,7 @@ def load_parent(data_dir: Path) -> Table:
         "low_alpha": low,
     }
     for tier in ("tier2", "tier1"):
-        catalogue = np.load(data_dir / f"slice_{tier}.npy")["source_id"]
+        catalogue = load_input(data_dir / f"slice_{tier}.npy")["source_id"]
         table[tier] = np.isin(parent["source_id"], catalogue)
     return {name: values[inside] for name, values in table.items()}
 

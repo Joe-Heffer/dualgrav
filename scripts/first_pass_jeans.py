@@ -34,7 +34,7 @@ from dualgrav.kinematics import (
 )
 from dualgrav.mock import MeasurementErrors, draw_isothermal, observe
 from dualgrav.potentials import DiscHaloPotential
-from dualgrav.provenance import run_metadata
+from dualgrav.provenance import load_input, run_metadata
 from dualgrav.sample import (
     HEIGHT_RANGE_PC,
     PLANAR_DISTANCE_RANGE_PC,
@@ -226,8 +226,8 @@ def summarise_mock(results: NDArray[np.float64]) -> list[dict[str, object]]:
 
 def load_tier(data_dir: Path, tier: str) -> dict[str, NDArray]:
     """Join the selected stars of one tier to their velocities."""
-    selected = np.load(data_dir / f"first_pass_{tier}.npz")
-    velocities = np.load(data_dir / "slice_velocities.npy")
+    selected = load_input(data_dir / f"first_pass_{tier}.npz")
+    velocities = load_input(data_dir / "slice_velocities.npy")
     if not set(CORRELATIONS) <= set(velocities.dtype.names):
         raise ValueError(
             "slice_velocities.npy has no error correlations. Delete it, and run "

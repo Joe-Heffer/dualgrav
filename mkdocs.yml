@@ -32,7 +32,9 @@ theme:
 
 nav:
   - Home: index.md
+  - Working draft paper: https://joe-heffer.github.io/dualgrav/paper/
   - The project:
+      - Why it matters: project/why-it-matters.md
       - The question: project/question.md
       - Theory: project/theory.md
       - Prior work: project/prior-work.md
@@ -76,6 +78,7 @@ nav:
       - Limitations: results/limitations.md
   - Code:
       - Getting started: code/getting-started.md
+      - Reproducing the results: code/reproducing.md
       - Code reference: code/reference.md
       - Repository and conventions: code/contributing.md
       - Use of AI: code/ai-use.md
@@ -93,6 +96,7 @@ nav:
           - Spiral arms (review): literature/spiral-arms.md
       - "Evaluation: population disagreement": evaluations/population-disagreement/report.md
       - "Evaluation: papers citing Banik": evaluations/population-disagreement/citing-papers.md
+      - "Evaluation: Lanyon": evaluations/lanyon/report.md
 
 hooks:
   - docs_hooks/figures.py

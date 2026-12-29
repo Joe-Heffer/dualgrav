@@ -18,7 +18,7 @@ import numpy as np
 
 from dualgrav import sample
 from dualgrav.kinematics import SUN_HEIGHT_PC, SUN_RADIUS_PC
-from dualgrav.provenance import run_metadata
+from dualgrav.provenance import load_input, run_metadata
 from dualgrav.sample import DividingLine
 
 # Fixed before any velocity was fetched. See docs/methods/sample.md.
@@ -138,7 +138,7 @@ def main() -> None:
     parser.add_argument("--output-dir", type=Path, default=Path("results"))
     args = parser.parse_args()
     tables = {
-        name: np.load(args.data_dir / f"slice_{name}.npy")
+        name: load_input(args.data_dir / f"slice_{name}.npy")
         for name in ("tier1", "tier2", "gaia", "aspgap")
     }
 
