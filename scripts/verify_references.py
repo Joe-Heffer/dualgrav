@@ -29,7 +29,7 @@ def fetch_source(doi: str) -> dict | None:
     for attempt in range(1, ATTEMPTS + 1):
         try:
             return csl(doi)
-        except urllib.error.URLError as error:  # includes HTTPError
+        except OSError as error:  # includes HTTPError and TimeoutError
             if isinstance(error, urllib.error.HTTPError):
                 error.close()
                 if attempt == ATTEMPTS and error.code == 404:
