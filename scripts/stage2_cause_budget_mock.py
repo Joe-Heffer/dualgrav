@@ -4,7 +4,7 @@ Verifies the cause-budget method on synthetic two-population mocks where the
 size of each injected cause is known, before applying the method to published
 disagreements (issue #186). No Gaia survey data are used.
 
-The script runs four checks:
+The script runs five checks:
 
 1. Smooth noise-free benchmark suite across ``default_benchmark_scenarios()``,
    reporting accelerations (km/s/Myr), effective surface densities (M⊙/pc²)
@@ -16,10 +16,13 @@ The script runs four checks:
    bias against windowed truth and empirical 95% interval coverage.
 4. Inverse multi-height template fitting for both separable and collinear
    pairs of causes.
+5. Coverage of the 95% interval on the disequilibrium residual when the assumed
+   central values are offset from the truth.
 """
 
 import argparse
 import json
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -40,6 +43,7 @@ from dualgrav.causebudget import (
     evaluate_windowed_mock_disagreement,
     fit_template_cause_budget,
     monte_carlo_cause_budget,
+    offset_centre_coverage,
     precompute_disequilibrium,
     precompute_windowed_disequilibrium,
     shapley_budget,
@@ -60,6 +64,32 @@ SINGLE_CAUSE_SCENARIOS: tuple[tuple[str, str], ...] = (
 )
 FINITE_STAR_CAUSES: tuple[str, ...] = ("disequilibrium", "tilt", "selection")
 WINDOW_HALF_WIDTH_PC = 150.0
+
+# Uncertain parameters of the budget: standard deviation, lowest and highest
+# value. The order matches ``_budget_parameters``.
+PARAMETER_TABLE = np.array(
+    [
+        (0.03, -np.inf, np.inf),  # selection gradient, 1/kpc
+        (0.8, -np.inf, np.inf),  # rotation-curve slope error, km/s/kpc
+        (0.4, -np.inf, np.inf),  # its vertical gradient (hot), km/s/kpc²
+        (0.25, -np.inf, np.inf),  # azimuthal gradient of u_z, km/s/kpc
+        (0.15, 0.0, 1.0),  # assumed tilt alignment
+        (0.03, 0.0, 0.4),  # cold mixing fraction
+        (400.0, 1200.0, 6000.0),  # cold density scale length, pc
+        (1200.0, 2000.0, 12000.0),  # cold cross-term scale length, pc
+        (40.0, -np.inf, np.inf),  # cold mean radius offset, pc
+        (0.015, 0.0, 0.4),  # hot mixing fraction
+        (400.0, 1200.0, 6000.0),  # hot density scale length, pc
+        (1200.0, 2000.0, 12000.0),  # hot cross-term scale length, pc
+        (40.0, -np.inf, np.inf),  # hot mean radius offset, pc
+    ]
+)
+PARAMETER_STD, PARAMETER_LOW, PARAMETER_HIGH = PARAMETER_TABLE.T
+
+# Fixed before the run, in docs/methods/cause-budget.md (criterion 7).
+OFFSET_SCALES: tuple[float, ...] = (1.0, 2.0)
+MIN_OFFSET_COVERAGE = 0.90
+RESIDUAL_FORMS: tuple[str, ...] = ("ablation", "observed_minus_modelled")
 
 
 def _budget_to_dict(budget: ShapleyBudget) -> dict[str, Any]:
@@ -183,28 +213,52 @@ def _evaluate_smooth_suite() -> dict[str, Any]:
     }
 
 
-def _jitter_population(
-    base: PopulationSpec,
-    rng: np.random.Generator,
-    sel_grad: float,
-    rot_slope: float,
-    rot_z_grad: float,
-    mix_frac: float,
-) -> PopulationSpec:
-    h_d = float(np.clip(rng.normal(base.h_density_assumed_pc, 400.0), 1200.0, 6000.0))
-    h_c = float(np.clip(rng.normal(base.h_cross_assumed_pc, 1200.0), 2000.0, 12000.0))
-    offset = float(rng.normal(base.mean_radius_offset_pc, 40.0))
-    return PopulationSpec(
-        **{
-            **base.__dict__,
-            "h_density_assumed_pc": h_d,
-            "h_cross_assumed_pc": h_c,
-            "mean_radius_offset_pc": offset,
-            "selection_gradient_per_kpc": sel_grad,
-            "rotation_slope_error_kms_per_kpc": rot_slope,
-            "rotation_slope_z_grad_kms_per_kpc2": rot_z_grad,
-            "mixing_fraction": float(np.clip(mix_frac, 0.0, 0.4)),
-        }
+def _budget_parameters(base: MockScenario) -> NDArray[np.float64]:
+    """Return the true values of the uncertain parameters, in table order."""
+    cold, hot = base.cold, base.hot
+    return np.array(
+        [
+            cold.selection_gradient_per_kpc,
+            cold.rotation_slope_error_kms_per_kpc,
+            hot.rotation_slope_z_grad_kms_per_kpc2,
+            base.du_z_dphi_kms_per_kpc,
+            base.tilt_alignment_model,
+            cold.mixing_fraction,
+            cold.h_density_assumed_pc,
+            cold.h_cross_assumed_pc,
+            cold.mean_radius_offset_pc,
+            hot.mixing_fraction,
+            hot.h_density_assumed_pc,
+            hot.h_cross_assumed_pc,
+            hot.mean_radius_offset_pc,
+        ]
+    )
+
+
+def _scenario_with(base: MockScenario, values: NDArray[np.float64]) -> MockScenario:
+    """Return ``base`` with its uncertain parameters replaced by ``values``."""
+    sel, rot, rot_z, du_z_dphi, align, *populations = map(float, values)
+
+    def population(
+        spec: PopulationSpec, own: list[float], rot_z_grad: float
+    ) -> PopulationSpec:
+        return replace(
+            spec,
+            selection_gradient_per_kpc=sel,
+            rotation_slope_error_kms_per_kpc=rot,
+            rotation_slope_z_grad_kms_per_kpc2=rot_z_grad,
+            mixing_fraction=own[0],
+            h_density_assumed_pc=own[1],
+            h_cross_assumed_pc=own[2],
+            mean_radius_offset_pc=own[3],
+        )
+
+    return replace(
+        base,
+        cold=population(base.cold, populations[:4], 0.0),
+        hot=population(base.hot, populations[4:], rot_z),
+        tilt_alignment_model=align,
+        du_z_dphi_kms_per_kpc=du_z_dphi,
     )
 
 
@@ -221,34 +275,13 @@ def _evaluate_mc_uncertainty(n_draws: int, seed: int) -> dict[str, Any]:
     i_diseq = CAUSE_NAMES.index("disequilibrium")
     true_residual = truth_budget.ablation[:, i_diseq]
 
+    true_values = _budget_parameters(base)
+
     def sample_eval(rng: np.random.Generator) -> Any:
-        sel_grad = float(rng.normal(0.10, 0.03))
-        rot_slope = float(rng.normal(-2.9, 0.8))
-        rot_z_grad = float(rng.normal(-1.5, 0.4))
-        du_z_dphi = float(rng.normal(base.du_z_dphi_kms_per_kpc, 0.25))
-        align_model = float(
-            np.clip(rng.normal(base.tilt_alignment_model, 0.15), 0.0, 1.0)
+        values = np.clip(
+            rng.normal(true_values, PARAMETER_STD), PARAMETER_LOW, PARAMETER_HIGH
         )
-        cold = _jitter_population(
-            base.cold, rng, sel_grad, rot_slope, 0.0, float(rng.normal(0.15, 0.03))
-        )
-        hot = _jitter_population(
-            base.hot,
-            rng,
-            sel_grad,
-            rot_slope,
-            rot_z_grad,
-            float(rng.normal(0.05, 0.015)),
-        )
-        draw_scenario = MockScenario(
-            **{
-                **base.__dict__,
-                "cold": cold,
-                "hot": hot,
-                "tilt_alignment_model": align_model,
-                "du_z_dphi_kms_per_kpc": du_z_dphi,
-            }
-        )
+        draw_scenario = _scenario_with(base, values)
         return lambda active: evaluate_mock_disagreement(
             draw_scenario, active, observable="acceleration", precomputed_diseq=diseq
         )
@@ -303,6 +336,74 @@ def _evaluate_mc_uncertainty(n_draws: int, seed: int) -> dict[str, Any]:
         "residual_p025": mc.residual_p025.tolist(),
         "residual_p975": mc.residual_p975.tolist(),
         "true_residual_in_95_interval": res_in_95,
+    }
+
+
+def _evaluate_offset_coverage(
+    n_repeats: int, n_draws: int, seed: int
+) -> dict[str, Any]:
+    """Measure 95% coverage of the residual when central values are wrong.
+
+    ``ablation`` is the residual that the Monte Carlo check reports. Both of its
+    terms use the assumed parameters, so additive errors cancel.
+    ``observed_minus_modelled`` subtracts the modelled systematics from the true
+    total disagreement, as an application to published values would.
+    """
+    base = default_benchmark_scenarios()["full_eight_causes"]
+    diseq = precompute_disequilibrium(base)
+    all_causes = frozenset(CAUSE_NAMES)
+    systematics = all_causes - {"disequilibrium"}
+
+    def disagreement(
+        scenario: MockScenario, active: frozenset[str]
+    ) -> NDArray[np.float64]:
+        return evaluate_mock_disagreement(scenario, active, precomputed_diseq=diseq)
+
+    observed = disagreement(base, all_causes)
+    true_residual = observed - disagreement(base, systematics)
+
+    def predict(values: NDArray[np.float64]) -> NDArray[np.float64]:
+        scenario = _scenario_with(base, values)
+        modelled = disagreement(scenario, systematics)
+        return np.stack(
+            [disagreement(scenario, all_causes) - modelled, observed - modelled]
+        )
+
+    by_scale: dict[str, Any] = {}
+    for index, scale in enumerate(OFFSET_SCALES):
+        result = offset_centre_coverage(
+            predict,
+            np.stack([true_residual, true_residual]),
+            _budget_parameters(base),
+            PARAMETER_STD,
+            scale,
+            n_repeats,
+            n_draws,
+            np.random.default_rng([seed, index]),
+            limits=(PARAMETER_LOW, PARAMETER_HIGH),
+        )
+        by_scale[str(scale)] = {
+            form: {
+                "coverage_95": result.coverage[row].tolist(),
+                "truth_below": result.truth_below[row].tolist(),
+                "truth_above": result.truth_above[row].tolist(),
+                "mean_width_95": result.mean_width[row].tolist(),
+            }
+            for row, form in enumerate(RESIDUAL_FORMS)
+        }
+    min_coverage = min(
+        min(by_scale["1.0"][form]["coverage_95"]) for form in RESIDUAL_FORMS
+    )
+    return {
+        "n_repeats": n_repeats,
+        "n_draws": n_draws,
+        "heights_pc": list(base.heights_pc),
+        "true_residual": true_residual.tolist(),
+        "by_offset_scale": by_scale,
+        "checks": {
+            "criterion_7_min_coverage": min_coverage,
+            "criterion_7_pass": min_coverage >= MIN_OFFSET_COVERAGE,
+        },
     }
 
 
@@ -507,12 +608,14 @@ def run_benchmark(
     mc_draws: int = 200,
     star_realisations: int = 40,
     n_stars: int = 100_000,
+    offset_repeats: int = 400,
 ) -> dict[str, Any]:
     """Execute the full Stage 2 mock cause-budget verification suite."""
     smooth = _evaluate_smooth_suite()
     mc = _evaluate_mc_uncertainty(mc_draws, seed)
     stars = _evaluate_finite_star_suite(star_realisations, n_stars, seed + 1)
     templates = _evaluate_template_collinearity()
+    offsets = _evaluate_offset_coverage(offset_repeats, mc_draws, seed + 2)
     all_pass = bool(
         smooth["checks"]["criterion_1_pass"]
         and smooth["checks"]["criterion_2_pass"]
@@ -520,12 +623,14 @@ def run_benchmark(
         and smooth["checks"]["criterion_4_pass"]
         and stars["checks"]["criterion_5_pass"]
         and templates["checks"]["criterion_6_pass"]
+        and offsets["checks"]["criterion_7_pass"]
     )
     return {
         "smooth": smooth,
         "monte_carlo": mc,
         "finite_stars": stars,
         "templates": templates,
+        "offset_coverage": offsets,
         "all_criteria_pass": all_pass,
     }
 
@@ -556,6 +661,11 @@ def _print_summary(payload: dict[str, Any]) -> None:
     print(
         f"  C6 collinear corr, ratio:   {tm['collinear_corr_01']:.4f}, "
         f"{tm['collinear_tightening_ratio']:.2f}x ({tm['criterion_6_pass']})"
+    )
+    oc = payload["offset_coverage"]["checks"]
+    print(
+        f"  C7 min offset coverage:     {oc['criterion_7_min_coverage']:.4f} "
+        f"({oc['criterion_7_pass']})"
     )
     print(f"  Overall pass:               {payload['all_criteria_pass']}")
 
@@ -588,6 +698,12 @@ def main() -> None:
         default=100_000,
         help="Number of stars drawn per population in each finite-star run.",
     )
+    parser.add_argument(
+        "--offset-repeats",
+        type=int,
+        default=400,
+        help="Number of sets of wrong central values for each offset size.",
+    )
     args = parser.parse_args()
 
     result = run_benchmark(
@@ -595,6 +711,7 @@ def main() -> None:
         mc_draws=args.mc_draws,
         star_realisations=args.star_realisations,
         n_stars=args.n_stars,
+        offset_repeats=args.offset_repeats,
     )
     payload: dict[str, Any] = {
         **result,
@@ -604,6 +721,8 @@ def main() -> None:
                 "mc_draws": args.mc_draws,
                 "star_realisations": args.star_realisations,
                 "n_stars": args.n_stars,
+                "offset_repeats": args.offset_repeats,
+                "offset_scales": list(OFFSET_SCALES),
                 "heights_pc": list(DEFAULT_HEIGHTS_PC),
                 "window_half_width_pc": WINDOW_HALF_WIDTH_PC,
             },
