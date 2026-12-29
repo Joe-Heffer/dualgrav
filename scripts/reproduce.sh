@@ -64,6 +64,7 @@ step make_mock.py
 step first_pass_jeans.py --data-dir "${DATA}"
 step errors_table.py --data-dir "${DATA}"
 step parallax_smearing_table.py
+step null_test_2.py
 step full_height_table.py
 step flexible_fit_table.py
 step pulsar_detectability.py
@@ -82,6 +83,11 @@ if [[ ${REAL} -eq 1 ]]; then
   step first_pass_jeans.py --real --data-dir "${DATA}"
   step tilt_table.py --data-dir "${DATA}"
   step audit_counts.py --data-dir "${DATA}"
+  step selection_model.py --data-dir "${DATA}"
+  step slice_inputs.py --data-dir "${DATA}"
+  # This replaces the mock run above with the measured distribution of radius.
+  step null_test_2.py --measured-radii "${DATA}"
+  step dust_labels.py --data-dir "${DATA}"
   step errors_table.py --real --data-dir "${DATA}"
   step purity_table.py --data-dir "${DATA}"
   # It queries the Gaia archive, unless its counts are already saved in data/.

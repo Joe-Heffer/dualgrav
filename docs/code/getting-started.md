@@ -193,6 +193,15 @@ uv run python scripts/audit_counts.py
 
 The first command fetches giants near the red clump, whatever their quality, and can take ten minutes or more. The second takes a few seconds and writes tables and a figure whose names start with `count_audit`. The [count audit](../results/count-audit.md) explains them. The site uses the copies of the figure and its record in `docs/images/`.
 
+To model the stars lost to missing spectra and to dust, after all of the commands above:
+
+```sh
+uv run python scripts/fetch_development_slice.py --dust
+uv run python scripts/selection_model.py
+```
+
+The first command reads the parts of two dust maps that touch the slice. It took about an hour and a quarter, because the server limits the number of requests. The second takes about a minute and writes `selection_model_marks.csv`, `_pulls.csv`, `_left.csv`, `_limit.csv`, `_limited_left.csv` and `selection_model.json`. The [selection model](../results/selection-model.md) page explains them.
+
 To check the same code on mock stars, which needs no data and takes about a minute and a half:
 
 ```sh
@@ -227,6 +236,27 @@ The DR4 download can take half an hour. The other commands take under a minute e
 * `errors_populations.csv`: counts and dispersions of each population
 * `purity_leakage.csv`: stars that APOGEE puts in another population
 * `purity_heights.csv` and `purity_tiers.csv`: ages and star types, and Tier 1 against Tier 2
+
+## Null Test 2
+
+```sh
+uv run python scripts/null_test_2.py
+```
+
+This needs no data and takes about 45 minutes on four cores. It adds selection and measurement effects to a steady mock, one at a time and then together. The [method](../methods/null-test-2.md) lists the choices, and the [results](../results/null-test-2.md) are on their own page. The thresholds are not locked, so the output is provisional. It writes:
+
+* `null_test_2.csv`: the false difference between populations, by effect and height
+* `null_test_2_allowance.csv`: the allowance for bias in each height window
+
+With the development slice in `data/`, the mock can use measured inputs:
+
+```sh
+uv run python scripts/slice_inputs.py
+uv run python scripts/null_test_2.py --measured-radii data
+```
+
+The first writes `slice_mix.csv`, the change in the mix of low-α stars with distance, and `slice_checks.csv`, two checks on the first pass. The second weights the mock to the measured distribution of radius. The [method](../methods/null-test-2.md#measured-inputs-from-the-slice) explains both.
+* `.json` files beside them: parameters, random seed, git commit and package versions
 
 ## Full-height fit
 

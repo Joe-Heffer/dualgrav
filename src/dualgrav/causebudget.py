@@ -249,7 +249,18 @@ def _validate_causes(causes: Sequence[str]) -> tuple[str, ...]:
 def _pairwise_interactions(
     values: NDArray[np.float64], n_causes: int, obs_shape: tuple[int, ...]
 ) -> NDArray[np.float64]:
-    """Compute Grabisch-Roubens pairwise Shapley interaction indices."""
+    r"""Compute Grabisch and Roubens (1999) pairwise Shapley interaction indices.
+
+    Implements Eq. (15) of Grabisch and Roubens (1999)
+    (https://doi.org/10.1007/s001820050125) for pairs {i, j} (s = 2):
+
+        I_ij = sum_{T subset C \ {i, j}} w(|T|) *
+               [v(T u {i, j}) - v(T u {i}) - v(T u {j}) + v(T)]
+
+    with weights w(t) = t! * (n - t - 2)! / (n - 1)! for t = 0, ..., n - 2.
+    Any non-zero baseline v(empty) cancels identically in the second-order
+    difference.
+    """
     interactions = np.zeros((*obs_shape, n_causes, n_causes), dtype=float)
     if n_causes < 2:
         return interactions

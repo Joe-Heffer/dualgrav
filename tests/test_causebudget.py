@@ -137,6 +137,57 @@ def test_shapley_budget_additive_interaction_and_validation():
         shapley_budget([f"c{i}" for i in range(13)], lambda _: 0.0)
 
 
+def test_pairwise_interaction_four_causes_and_recursive_axiom():
+    """Verify 4-cause Grabisch-Roubens interaction, recursion, and shift invariance."""
+    b0 = 7.5
+    b1, b2, b3, b4 = 1.2, -0.8, 2.3, -1.7
+    b12, b13, b14, b23, b24, b34 = 4.0, -1.5, 0.7, 2.2, -0.9, 3.1
+    b123, b124, b134, b234 = 6.0, -3.0, 1.4, -2.5
+    b1234 = 9.0
+
+    def game(active: frozenset[str], shift: float = 0.0) -> float:
+        x1 = 1.0 if "c1" in active else 0.0
+        x2 = 1.0 if "c2" in active else 0.0
+        x3 = 1.0 if "c3" in active else 0.0
+        x4 = 1.0 if "c4" in active else 0.0
+        return (
+            b0
+            + shift
+            + b1 * x1
+            + b2 * x2
+            + b3 * x3
+            + b4 * x4
+            + b12 * x1 * x2
+            + b13 * x1 * x3
+            + b14 * x1 * x4
+            + b23 * x2 * x3
+            + b24 * x2 * x4
+            + b34 * x3 * x4
+            + b123 * x1 * x2 * x3
+            + b124 * x1 * x2 * x4
+            + b134 * x1 * x3 * x4
+            + b234 * x2 * x3 * x4
+            + b1234 * x1 * x2 * x3 * x4
+        )
+
+    res = shapley_budget(("c1", "c2", "c3", "c4"), game)
+    expected_01 = b12 + 0.5 * (b123 + b124) + b1234 / 3.0
+    np.testing.assert_allclose(res.interactions[0, 1], expected_01, atol=1e-14)
+    np.testing.assert_allclose(res.interactions[1, 0], expected_01, atol=1e-14)
+    np.testing.assert_allclose(np.diag(res.interactions), 0.0)
+
+    # Recursive axiom: I_12(v) = φ_1(v_with_2) - φ_1(v_without_2).
+    with_c2 = shapley_budget(("c1", "c3", "c4"), lambda s: game(s | {"c2"}))
+    without_c2 = shapley_budget(("c1", "c3", "c4"), game)
+    np.testing.assert_allclose(
+        res.interactions[0, 1], with_c2.shapley[0] - without_c2.shapley[0], atol=1e-14
+    )
+
+    # Constant baseline shift cancels identically in the interaction matrix.
+    res_shifted = shapley_budget(("c1", "c2", "c3", "c4"), lambda s: game(s, 100.0))
+    np.testing.assert_allclose(res_shifted.interactions, res.interactions, atol=1e-13)
+
+
 def test_smooth_benchmark_scenarios_isolation_and_physics():
     scenarios = default_benchmark_scenarios()
     diseq = precompute_disequilibrium(scenarios["full_eight_causes"])

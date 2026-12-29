@@ -56,6 +56,8 @@ The reach and footprint figures come from the packages and data notes. The paper
 
 ## Before running the check
 
+The check has been made. Its [method](selection-model.md) and [results](../results/selection-model.md) have their own pages.
+
 * Fix the dust classes and the way of reading the result, and write them here
 * Note that the thresholds in the audit were chosen after a first look at the data
 * Do not reuse the limits in A_Ks without converting units. Edenhofer uses its own measure of extinction
