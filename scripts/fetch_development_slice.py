@@ -30,6 +30,7 @@ import hashlib
 import http.client
 import io
 import json
+import re
 import time
 import urllib.error
 import urllib.parse
@@ -334,25 +335,20 @@ def dust_cells() -> np.ndarray:
     return np.unique(healpix_nested(grid[0].ravel(), grid[1].ravel(), DUST_NSIDE))
 
 
-def split_multipart(body: bytes) -> list[tuple[int, bytes]]:
-    """Return the first byte and the content of each part of a reply.
+PART_HEADER = re.compile(
+    rb"content-range: bytes (\d+)-(\d+)/\d+\r?\n(?:[^\r\n]+\r?\n)*\r?\n", re.IGNORECASE
+)
+"""The end of a part's header. Zenodo ends lines without a carriage return."""
 
-    Zenodo gives the wrong content type, so the boundary comes from the first line.
-    """
-    first_line = body.lstrip(b"\r\n").split(b"\r\n", 1)[0]
-    if not first_line.startswith(b"--"):
-        raise ValueError("The reply does not hold several parts")
+
+def split_multipart(body: bytes) -> list[tuple[int, bytes]]:
+    """Return the first byte and the content of each part of a reply."""
     parts, position = [], 0
-    while (start := body.find(first_line, position)) >= 0:
-        head_end = body.find(b"\r\n\r\n", start)
-        if head_end < 0:
-            break
-        head = body[start:head_end].decode("latin-1").lower()
-        first, last = head.split("content-range: bytes ")[1].split("/")[0].split("-")
-        length = int(last) - int(first) + 1
-        parts.append((int(first), body[head_end + 4 : head_end + 4 + length]))
-        # The content may contain the boundary by chance, so step over it.
-        position = head_end + 4 + length
+    while header := PART_HEADER.search(body, position):
+        first, last = int(header[1]), int(header[2])
+        # The content may look like a header by chance, so step over it.
+        position = header.end() + last - first + 1
+        parts.append((first, body[header.end() : position]))
     return parts
 
 

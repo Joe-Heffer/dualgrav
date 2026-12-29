@@ -57,17 +57,17 @@ def test_only_cells_in_the_slice_are_requested():
     assert not np.isin(outside, fetch.dust_cells()).any()
 
 
-def test_multipart_reply_is_split_even_with_the_boundary_inside():
-    contents = [(5, b"ab--XYZ\r\n\r\ncd"), (90, b"\x00\x01")]
-    body = b"".join(
-        b"\r\n--XYZ\r\nContent-Type: x/y\r\nContent-Range: bytes %d-%d/100\r\n\r\n%s"
-        % (start, start + len(data) - 1, data)
-        for start, data in contents
-    )
-    reply = body + b"\r\n--XYZ--\r\n"
-    assert fetch.split_multipart(reply) == contents
-    with pytest.raises(ValueError, match="several parts"):
-        fetch.split_multipart(b"<html></html>")
+@pytest.mark.parametrize("newline", [b"\n", b"\r\n"])
+def test_multipart_reply_is_split_even_with_a_header_inside(newline):
+    lines = [b"--XYZ", b"Content-Type: x/y", b"Content-Range: bytes 1-2/100", b"", b""]
+    inner = newline.join(lines)
+    contents = [(5, b"ab" + inner + b"cd"), (90, b"\x00\x01")]
+    reply = b""
+    for start, data in contents:
+        span = b"%d-%d" % (start, start + len(data) - 1)
+        reply += newline + inner.replace(b"1-2", span) + data
+    assert fetch.split_multipart(reply + newline + b"--XYZ--") == contents
+    assert fetch.split_multipart(b"<html></html>") == []
 
 
 def test_logistic_fit_of_groups_gives_their_shares():
