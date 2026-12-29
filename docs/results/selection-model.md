@@ -98,7 +98,7 @@ The marks are met, so by the [rule set beforehand](../methods/selection-model.md
 None of these has been tried.
 
 * **Leave out dusty sky for both populations.** At +400 pc, 141 of the 1,283 high-α stars are behind E above 0.28. This needs a limit fixed in advance, and a check that it does not add its own slope with height
-* **Get labels that do not depend on dust,** for example by comparing AspGap with APOGEE in classes of dust
+* **Get labels that do not depend on dust,** or first test whether dust changes them. The first-pass sample has [too few APOGEE stars behind dust](errors-and-selection.md#stars-in-the-wrong-population) for that, so a [test with more giants](../methods/dust-labels.md) is proposed
 
 Any new version would be chosen with these results in view, and its page must say so.
 
