@@ -114,3 +114,37 @@ def test_retry_waits_as_long_as_the_server_asks(monkeypatch):
 
     assert fetch.retry(action) == "done"
     assert waits == [90]
+
+
+def test_gaia_resumes_with_the_missing_strip(tmp_path, monkeypatch):
+    asked: list[int] = []
+    broken = [True]
+
+    def run_gaia_query(query: str) -> str:
+        columns, low = query.replace(" AS n", "").split()
+        if columns == "COUNT(*)":
+            return "n\n1\n"
+        asked.append(int(low))
+        if int(low) == 110 and broken:
+            raise RuntimeError("stopped")
+        return f"source_id,ruwe\n{low},\n"
+
+    monkeypatch.setattr(fetch, "run_gaia_query", run_gaia_query)
+    query = "{columns} {low}"
+    with pytest.raises(RuntimeError, match="stopped"):
+        fetch.fetch_gaia("source_id", query, tmp_path)
+    broken.clear()
+    asked.clear()
+    rows = fetch.fetch_gaia("source_id", query, tmp_path)
+    assert asked == [110]
+    assert rows["source_id"].tolist() == list(range(60, 120, 10))
+    assert np.isnan(rows["ruwe"]).all()
+
+
+def test_wrong_total_discards_the_saved_pixels(tmp_path, monkeypatch):
+    monkeypatch.setattr(fetch, "slice_pixels", lambda: [1])
+    monkeypatch.setattr(fetch, "run_gaia_query", lambda _query: "source_id\n5\n")
+    folder = tmp_path / "parts"
+    with pytest.raises(RuntimeError, match="1 rows of 2"):
+        fetch.fetch_dr4_stars(2, folder)
+    assert not folder.exists()

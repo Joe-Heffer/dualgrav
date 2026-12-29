@@ -17,9 +17,9 @@ ages. Both archives filter by longitude. See docs/methods/errors-and-selection.m
 Each stage saves its output and a .request.json file that says what was asked for.
 A later run reuses the output if the request is the same, and stops if it is not.
 So a failed run can be repeated, and a changed query cannot reuse old rows.
-The red clump and AspGap stages also save each part as it arrives, in a .chunks
-folder, so a repeated run asks only for the missing parts. The folder is removed
-when the stage is complete.
+Each stage also saves each part as it arrives, in a .chunks folder, so a repeated
+run asks only for the missing parts. The folder is removed when the stage is
+complete.
 
 Usage: uv run python scripts/fetch_development_slice.py [--velocities | --parent |
            --dr4 | --apogee] [--data-dir data]
@@ -224,6 +224,25 @@ def chunk_folder(path: Path, request: dict[str, object]) -> Path:
     return path.with_suffix(f".{digest.hexdigest()[:12]}.chunks")
 
 
+def typed_rows(
+    names: list[str], rows: list[list[str]], integers: set[str]
+) -> np.ndarray:
+    """Turn CSV rows into a table. An empty integer is -1."""
+    dtype = [(name, "i8" if name in integers else "f8") for name in names]
+    return np.array(
+        [
+            tuple(
+                int(value or -1)
+                if name in integers
+                else parse_number("" if value == "null" else value)
+                for name, value in zip(names, row, strict=True)
+            )
+            for row in rows
+        ],
+        dtype,
+    )
+
+
 def retry[T](action: Callable[[], T]) -> T:
     """Call a function again after network errors, waiting longer each time."""
     for attempt in range(ATTEMPTS):
@@ -283,12 +302,16 @@ def fetch_red_clump(tier: str, folder: Path | None = None) -> np.ndarray:
     def chunk(first: int) -> np.ndarray:
         # The size is in the name, so a changed size cannot reuse old parts.
         name = f"{first}-{RED_CLUMP_CHUNK_ROWS}"
-        return saved(folder, name, partial(download, first))
+        rows = saved(folder, name, partial(download, first))
+        done.append(first)
+        print(f"{tier}: {len(done)} of {len(starts)} chunks", flush=True)
+        return rows
+
+    starts = range(0, n_rows, RED_CLUMP_CHUNK_ROWS)
+    done: list[int] = []
 
     with ThreadPoolExecutor(CONNECTIONS) as pool:
-        rows = np.concatenate(
-            list(pool.map(chunk, range(0, n_rows, RED_CLUMP_CHUNK_ROWS)))
-        )
+        rows = np.concatenate(list(pool.map(chunk, starts)))
     return rows.astype(rows.dtype.newbyteorder("="))
 
 
@@ -387,10 +410,18 @@ def run_gaia_query(query: str) -> str:
     return get(f"{job}/results/result")
 
 
-def fetch_gaia(columns: str, query: str = GAIA_QUERY) -> np.ndarray:
-    """Return Gaia columns for the stars in the slice that match a query."""
+def fetch_gaia(
+    columns: str, query: str = GAIA_QUERY, folder: Path | None = None
+) -> np.ndarray:
+    """Return Gaia columns for the stars in the slice that match a query.
 
-    def fetch(low: int) -> tuple[list[str], list[tuple[float, ...]]]:
+    Args:
+        columns: Columns to select.
+        query: ADQL with places for the columns and the longitude limits.
+        folder: Where to save the rows of each strip of longitude.
+    """
+
+    def download(low: int) -> np.ndarray:
         limits = {"low": low, "high": low + GAIA_STEP_DEG}
         count_query = query.format(columns="COUNT(*) AS n", **limits)
         expected = int(run_gaia_query(count_query).split()[1])
@@ -398,21 +429,18 @@ def fetch_gaia(columns: str, query: str = GAIA_QUERY) -> np.ndarray:
             io.StringIO(run_gaia_query(query.format(columns=columns, **limits)))
         )
         names = next(reader)
-        rows = [
-            (int(row[0]), *(parse_number(value) for value in row[1:])) for row in reader
-        ]
-        if len(rows) != expected:
-            raise RuntimeError(f"Gaia returned {len(rows)} rows of {expected}")
-        print(f"Gaia: {len(rows)} rows from l = {low}°", flush=True)
-        return names, rows
+        rows = typed_rows(names, list(reader), {"source_id"})
+        if rows.size != expected:
+            raise RuntimeError(f"Gaia returned {rows.size} rows of {expected}")
+        print(f"Gaia: {rows.size} rows from l = {low}°", flush=True)
+        return rows
+
+    def fetch(low: int) -> np.ndarray:
+        return saved(folder, f"l-{low}-{GAIA_STEP_DEG}", partial(download, low))
 
     low, high = (int(limit) for limit in LONGITUDE_RANGE)
     with ThreadPoolExecutor(3) as pool:
-        parts = list(pool.map(fetch, range(low, high, GAIA_STEP_DEG)))
-    names = parts[0][0]
-    rows = [row for _, part in parts for row in part]
-    dtype = [(name, "i8" if name == "source_id" else "f8") for name in names]
-    return np.array(rows, dtype)
+        return np.concatenate(list(pool.map(fetch, range(low, high, GAIA_STEP_DEG))))
 
 
 def split_query(query: str, low: float, high: float) -> list[list[str]]:
@@ -440,43 +468,53 @@ def slice_pixels() -> list[int]:
     return sorted({int(source_id) // GAIA_DR4_PIXEL for source_id in bright})
 
 
-def fetch_dr4_stars(expected: int) -> np.ndarray:
+def fetch_dr4_stars(expected: int, folder: Path | None = None) -> np.ndarray:
     """Return red clump candidates in the slice from Gaia DR4.
 
     Args:
         expected: Number of candidates that the archive counts in the slice.
+        folder: Where to save the rows of each pixel of sky.
     """
     low, high = LONGITUDE_RANGE
 
-    def fetch(pixel: int) -> list[list[str]]:
+    def download(pixel: int) -> np.ndarray:
         first = pixel * GAIA_DR4_PIXEL
         query = GAIA_DR4_QUERY.format(
             low=low, high=high, first=first, last=first + GAIA_DR4_PIXEL
         )
-        return list(csv.reader(io.StringIO(run_gaia_query(query))))
+        names, *rows = csv.reader(io.StringIO(run_gaia_query(query)))
+        return typed_rows(names, rows, {"source_id"})
+
+    def fetch(pixel: int) -> np.ndarray:
+        return saved(folder, f"pixel-{pixel}", partial(download, pixel))
 
     with ThreadPoolExecutor(3) as pool:
-        parts = list(pool.map(fetch, slice_pixels()))
-    rows = [row for part in parts for row in part[1:]]
-    if len(rows) != expected:
-        raise RuntimeError(f"Gaia returned {len(rows)} rows of {expected}")
-    dtype = [(name, "i8" if name == "source_id" else "f8") for name in parts[0][0]]
-    return np.array(
-        [(int(row[0]), *(parse_number(value) for value in row[1:])) for row in rows],
-        dtype,
-    )
+        rows = np.concatenate(list(pool.map(fetch, slice_pixels())))
+    if rows.size != expected:
+        # A saved pixel is wrong, so none can be trusted on the next run.
+        if folder is not None:
+            shutil.rmtree(folder, ignore_errors=True)
+        raise RuntimeError(f"Gaia returned {rows.size} rows of {expected}")
+    return rows
 
 
-def fetch_dr4_counts(kind: str) -> np.ndarray:
+def fetch_dr4_counts(kind: str, folder: Path | None = None) -> np.ndarray:
     """Count DR4 stars in the slice in steps of half a magnitude in G_RVS."""
     query = GAIA_DR4_COUNT_QUERIES[kind]
     edges = np.arange(*LONGITUDE_RANGE, GAIA_DR4_STEP_DEG).tolist()
+
+    def download(low: float) -> np.ndarray:
+        _, *rows = split_query(query, low, low + GAIA_DR4_STEP_DEG)
+        return np.array([(float(step), int(stars)) for step, stars in rows], float)
+
+    def fetch(low: float) -> np.ndarray:
+        name = f"l-{low}-{GAIA_DR4_STEP_DEG}"
+        return saved(folder, name, partial(download, low))
+
     totals: Counter[int] = Counter()
     with ThreadPoolExecutor(3) as pool:
-        for rows in pool.map(
-            lambda low: split_query(query, low, low + GAIA_DR4_STEP_DEG), edges
-        ):
-            for step, stars in rows[1:]:
+        for rows in pool.map(fetch, edges):
+            for step, stars in rows.reshape(-1, 2):
                 totals[round(float(step))] += int(stars)
     return np.array(
         [(step / 2, stars) for step, stars in sorted(totals.items())],
@@ -484,10 +522,10 @@ def fetch_dr4_counts(kind: str) -> np.ndarray:
     )
 
 
-def fetch_apogee() -> np.ndarray:
+def fetch_apogee(folder: Path | None = None) -> np.ndarray:
     """Return APOGEE stars in the slice, one row for each."""
 
-    def fetch(low: int) -> list[list[str]]:
+    def download(low: int) -> np.ndarray:
         query = APOGEE_QUERY.format(low=low, high=low + APOGEE_STEP_DEG)
         form = urllib.parse.urlencode({"cmd": query, "format": "csv"})
 
@@ -501,26 +539,14 @@ def fetch_apogee() -> np.ndarray:
             raise RuntimeError(
                 f"Unexpected reply from APOGEE at l = {low}°: {rows[:2]}"
             )
-        return rows
+        return typed_rows(rows[0], rows[1:], {"source_id", "aspcapflag", "bitmask"})
+
+    def fetch(low: int) -> np.ndarray:
+        return saved(folder, f"l-{low}-{APOGEE_STEP_DEG}", partial(download, low))
 
     low, high = (int(limit) for limit in LONGITUDE_RANGE)
     with ThreadPoolExecutor(3) as pool:
-        parts = list(pool.map(fetch, range(low, high, APOGEE_STEP_DEG)))
-    dtype = [
-        (name, "i8" if name in {"source_id", "aspcapflag", "bitmask"} else "f8")
-        for name in parts[0][0]
-    ]
-    rows = [
-        tuple(
-            int(value or -1)
-            if kind == "i8"
-            else parse_number("" if value == "null" else value)
-            for value, (_, kind) in zip(row, dtype, strict=True)
-        )
-        for part in parts
-        for row in part[1:]
-    ]
-    return np.array(rows, dtype)
+        return np.concatenate(list(pool.map(fetch, range(low, high, APOGEE_STEP_DEG))))
 
 
 def red_clump_request(tier: str) -> dict[str, object]:
@@ -587,6 +613,44 @@ def cached(
     return rows, record
 
 
+def fetch_first_pass(
+    stage: Callable[[str, dict[str, object], Callable[[], np.ndarray]], np.ndarray],
+    parts: Callable[[str, dict[str, object]], Path],
+) -> dict[str, np.ndarray]:
+    """Fetch the red clump catalogues, Gaia and AspGap, and return each table.
+
+    Args:
+        stage: Loads or fetches one table.
+        parts: Gives the folder for the parts of one table.
+    """
+
+    def red_clump(tier: str) -> np.ndarray:
+        request = red_clump_request(tier)
+        folder = parts(tier, request)
+        return stage(tier, request, partial(fetch_red_clump, tier, folder))
+
+    def gaia() -> np.ndarray:
+        request = gaia_request(GAIA_COLUMNS)
+        folder = parts("gaia", request)
+        fetch = partial(fetch_gaia, GAIA_COLUMNS, folder=folder)
+        return stage("gaia", request, fetch)
+
+    independent: dict[str, Callable[[], np.ndarray]] = {
+        "tier1": partial(red_clump, "tier1"),
+        "tier2": partial(red_clump, "tier2"),
+        "gaia": gaia,
+    }
+    with ThreadPoolExecutor(len(independent)) as pool:
+        futures = {name: pool.submit(job) for name, job in independent.items()}
+        tables = {name: future.result() for name, future in futures.items()}
+    wanted = np.union1d(tables["tier1"]["source_id"], tables["tier2"]["source_id"])
+    request = aspgap_request(wanted)
+    tables["aspgap"] = stage(
+        "aspgap", request, partial(fetch_aspgap, wanted, parts("aspgap", request))
+    )
+    return tables
+
+
 def main() -> None:
     """Fetch each source in turn, and record what was fetched."""
     parser = argparse.ArgumentParser(description="Download the development slice.")
@@ -623,36 +687,36 @@ def main() -> None:
     if args.dr4:
         kept = {}
         for kind, query in GAIA_DR4_COUNT_QUERIES.items():
+            name = f"dr4_{kind}_counts"
+            request = gaia_request("", query)
             counts = stage(
-                f"dr4_{kind}_counts",
-                gaia_request("", query),
-                partial(fetch_dr4_counts, kind),
+                name, request, partial(fetch_dr4_counts, kind, parts(name, request))
             )
             kept[kind] = int(counts["stars"].sum())
+        request = gaia_request(GAIA_DR4_COLUMNS, GAIA_DR4_QUERY)
         rows = stage(
             "dr4",
-            gaia_request(GAIA_DR4_COLUMNS, GAIA_DR4_QUERY),
-            partial(fetch_dr4_stars, kept["candidates"]),
+            request,
+            partial(fetch_dr4_stars, kept["candidates"], parts("dr4", request)),
         )
         write_record("slice_dr4_record", {"counted": kept, "rows_kept": int(rows.size)})
         return
     if args.apogee:
-        rows = stage(
-            "apogee",
-            {
-                "url": APOGEE_URL,
-                "query": APOGEE_QUERY,
-                "longitude_range_deg": LONGITUDE_RANGE,
-            },
-            fetch_apogee,
-        )
+        request = {
+            "url": APOGEE_URL,
+            "query": APOGEE_QUERY,
+            "longitude_range_deg": LONGITUDE_RANGE,
+        }
+        rows = stage("apogee", request, partial(fetch_apogee, parts("apogee", request)))
         write_record("slice_apogee_record", {"rows_kept": int(rows.size)})
         return
     if args.velocities:
+        request = gaia_request(GAIA_VELOCITY_COLUMNS)
+        folder = parts("velocities", request)
         rows = stage(
             "velocities",
-            gaia_request(GAIA_VELOCITY_COLUMNS),
-            lambda: fetch_gaia(GAIA_VELOCITY_COLUMNS),
+            request,
+            partial(fetch_gaia, GAIA_VELOCITY_COLUMNS, folder=folder),
         )
         write_record(
             "slice_velocities",
@@ -666,10 +730,12 @@ def main() -> None:
         )
         return
     if args.parent:
+        request = gaia_request(GAIA_PARENT_COLUMNS, GAIA_PARENT_QUERY)
+        folder = parts("parent", request)
         rows = stage(
             "parent",
-            gaia_request(GAIA_PARENT_COLUMNS, GAIA_PARENT_QUERY),
-            lambda: fetch_gaia(GAIA_PARENT_COLUMNS, GAIA_PARENT_QUERY),
+            request,
+            partial(fetch_gaia, GAIA_PARENT_COLUMNS, GAIA_PARENT_QUERY, folder),
         )
         parent_ids = np.sort(rows["source_id"])
         request = aspgap_request(parent_ids)
@@ -694,26 +760,7 @@ def main() -> None:
         )
         return
 
-    def red_clump(tier: str) -> tuple[dict[str, object], Callable[[], np.ndarray]]:
-        request = red_clump_request(tier)
-        return request, partial(fetch_red_clump, tier, parts(tier, request))
-
-    independent = {
-        "tier1": red_clump("tier1"),
-        "tier2": red_clump("tier2"),
-        "gaia": (gaia_request(GAIA_COLUMNS), lambda: fetch_gaia(GAIA_COLUMNS)),
-    }
-    with ThreadPoolExecutor(len(independent)) as pool:
-        futures = {
-            name: pool.submit(stage, name, *job) for name, job in independent.items()
-        }
-        tables = {name: future.result() for name, future in futures.items()}
-    wanted = np.union1d(tables["tier1"]["source_id"], tables["tier2"]["source_id"])
-    request = aspgap_request(wanted)
-    tables["aspgap"] = stage(
-        "aspgap", request, partial(fetch_aspgap, wanted, parts("aspgap", request))
-    )
-
+    tables = fetch_first_pass(stage, parts)
     write_record(
         "slice",
         {
