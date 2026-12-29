@@ -207,3 +207,9 @@ def test_draws_stay_finite_where_the_sky_map_has_few_stars():
     refit = model.draw(parent, stars, "main")
     drawn = [refit(seed) for seed in np.random.SeedSequence(1).spawn(20)]
     assert np.isfinite(drawn).all()
+
+
+def test_dust_limit_keeps_stars_up_to_the_limit():
+    stars = {"dust": np.array([0.0, 0.28, 0.29]), "source_id": np.array([1, 2, 3])}
+    kept = model.limit_dust(stars, 0.28)
+    np.testing.assert_array_equal(kept["source_id"], [1, 2])

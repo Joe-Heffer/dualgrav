@@ -64,6 +64,17 @@ The correction can be wrong in ways that the pass marks do not size. In each win
 
 It is given as a share of the low-α pull in the toy potential. It replaces `selection_left` in the sum that sets $B$ in [Null Test 2](null-test-2.md#threshold), **if all three marks pass**. If any fails, the number is reported and the planning value stays.
 
+## A dust limit
+
+**Added on 29 December 2026, after the results of this model and of the [test of labels](dust-labels.md) had been seen,** and before any estimate with a limit had been made. The test was [undecided](../results/dust-labels.md), so dusty sky is treated as unusable for now.
+
+* **Limit:** stars of both populations with E above 0.28 are left out. This is the limit of thick dust in that test, and a limit between classes here
+* **Model:** unchanged, and still fitted to the whole parent sample. Only the stars that are corrected change
+* **Error left:** the [same rule](#the-error-that-is-left), for the stars that remain
+* **Check for a new slope with height:** the limit removes more stars near the plane. Low-α stars lose little to dust, so their corrected pull should not change. The change in it is reported in each window, with the standard error from the same 200 draws. A change above 3 standard errors means that the limit moves the pull by itself
+
+The limit does not replace the model above, and nothing adopts it. Whether the locked analysis uses it is the project owner’s choice.
+
 ## What this does not cover
 
 * **A loss that depends on chemistry and height together,** apart from dust

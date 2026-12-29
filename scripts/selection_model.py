@@ -65,6 +65,8 @@ CATALOGUE_LIMITS = DUST_LIMITS[1:-1]
 """Limits of the classes of the catalogue's own dust, in A_Ks."""
 VERSIONS = ("main", "catalogue_dust", "own_sides", "smooth_dust")
 FOLDS = 5
+MAX_DUST = 0.28
+"""Dust limit in the map's unit E, tried after the first results had been seen."""
 MARK_ERRORS = 3.0
 """Standard errors from 1 within which every ratio must lie, in marks 1 and 3."""
 MARK_GAIN_ERRORS = 2.0
@@ -355,30 +357,102 @@ def corrections(
     }
 
 
-def corrected_difference(stars: Table, before: Array, dust: dict[str, Array]) -> Array:
-    """Population difference after both corrections."""
-    weights = {name: 1 / (before * dust[name]) for name in POPULATIONS}
-    return difference(pulls(stars, weights))
-
-
 def draw(
     parent: Table, stars: Table, version: str
-) -> Callable[[np.random.SeedSequence], Array]:
+) -> Callable[[np.random.SeedSequence], tuple[Array, Array]]:
     """Return a function that refits both steps to one random draw."""
     patches = np.unique(parent["patch"])
 
-    def refit(seed: np.random.SeedSequence) -> Array:
+    def refit(seed: np.random.SeedSequence) -> tuple[Array, Array]:
         rng = np.random.default_rng(seed)
         chosen = rng.choice(patches, patches.size)
         patch_weights = np.bincount(chosen, minlength=12 * PATCH_NSIDE**2).astype(float)
         # Smooth weights stand in for counts of 0, 1, 2 and so on. A sparse cell can
         # then never lose all its kept stars, which would give an infinite weight.
         star_weights = rng.exponential(1.0, parent["kept"].size)
-        return corrected_difference(
-            stars, *corrections(parent, stars, version, star_weights, patch_weights)
-        )
+        before, dust = corrections(parent, stars, version, star_weights, patch_weights)
+        weights = {name: 1 / (before * dust[name]) for name in POPULATIONS}
+        values = pulls(stars, weights)
+        return difference(values), values[0, :, 0]
 
     return refit
+
+
+def limit_dust(stars: Table, max_dust: float) -> Table:
+    """The stars with no more than this dust in front of them."""
+    keep = stars["dust"] <= max_dust
+    return {name: values[keep] for name, values in stars.items()}
+
+
+def left_rows(
+    parent: Table, stars: Table, draws: int, seed: int
+) -> tuple[list[dict[str, object]], dict[str, dict[str, Array]], Array]:
+    """Measure the error left after both corrections, for one set of stars.
+
+    Returns:
+        A row for each window, the weights under each version, and the low-α pull
+        after the main correction in each random draw, by (draw, window).
+    """
+    fits = {name: corrections(parent, stars, name) for name in VERSIONS}
+    before, dust = fits["main"]
+    one = np.ones(before.size)
+    weights = {
+        "none": dict.fromkeys(POPULATIONS, one),
+        "before_chemistry": dict.fromkeys(POPULATIONS, 1 / before),
+        "dust": {name: 1 / dust[name] for name in POPULATIONS},
+    } | {
+        f"both_{version}": {name: 1 / (first * second[name]) for name in POPULATIONS}
+        for version, (first, second) in fits.items()
+    }
+    seeds = np.random.SeedSequence(seed).spawn(draws)
+    with ThreadPoolExecutor(os.cpu_count()) as pool:
+        drawn = list(pool.map(draw(parent, stars, "main"), seeds))
+    scatter = np.array([each[0] for each in drawn]).std(axis=0, ddof=1)
+    found = {
+        label: difference(pulls(stars, chosen)) for label, chosen in weights.items()
+    }
+    changes = {name: found[f"both_{name}"] - found["both_main"] for name in VERSIONS}
+    largest = np.max([np.abs(change) for change in changes.values()], axis=0)
+    rows: list[dict[str, object]] = [
+        {
+            "height_pc": height,
+            "correction_percent": float(found["both_main"][j] - found["none"][j]),
+            **{
+                f"change_{name}_percent": float(changes[name][j])
+                for name in VERSIONS[1:]
+            },
+            "correction_error_percent": float(scatter[j]),
+            "error_left_percent": float(largest[j] + 2 * scatter[j]),
+        }
+        for j, height in enumerate(WINDOW_CENTRES_PC)
+    ]
+    return rows, weights, np.array([each[1] for each in drawn])
+
+
+def limit_rows(
+    stars: Table,
+    limited: Table,
+    weights: dict[str, Array],
+    limited_weights: dict[str, Array],
+    scatter: Array,
+) -> list[dict[str, object]]:
+    """What the dust limit removes, and what it does to the low-α pull."""
+    whole, kept = pulls(stars, weights), pulls(limited, limited_weights)
+    rows: list[dict[str, object]] = []
+    for j, height in enumerate(WINDOW_CENTRES_PC):
+        row: dict[str, object] = {"height_pc": height}
+        for name in POPULATIONS:
+            for label, table in (("stars", stars), ("kept", limited)):
+                near = np.abs(table["height_pc"] - height) < WINDOW_HALF_WIDTH_PC
+                row[f"{name}_{label}"] = int((table[name] & near).sum())
+        change = float(kept[0, j, 0] - whole[0, j, 0])
+        row |= {
+            "low_alpha_change_kms_myr": change,
+            "change_error_kms_myr": float(scatter[j]),
+            "new_slope": abs(change) > MARK_ERRORS * float(scatter[j]),
+        }
+        rows.append(row)
+    return rows
 
 
 def write_table(path: Path, rows: list[dict[str, object]]) -> None:
@@ -409,17 +483,7 @@ def main() -> None:
     marks = mark_rows(parent, np.random.default_rng(args.seed))
     write_table(args.output_dir / "selection_model_marks.csv", marks)
 
-    fits = {name: corrections(parent, stars, name) for name in VERSIONS}
-    before, dust = fits["main"]
-    one = np.ones(before.size)
-    weights = {
-        "none": dict.fromkeys(POPULATIONS, one),
-        "before_chemistry": dict.fromkeys(POPULATIONS, 1 / before),
-        "dust": {name: 1 / dust[name] for name in POPULATIONS},
-    } | {
-        f"both_{version}": {name: 1 / (first * second[name]) for name in POPULATIONS}
-        for version, (first, second) in fits.items()
-    }
+    left, weights, low_pulls = left_rows(parent, stars, args.draws, args.seed)
     estimates = {label: pulls(stars, chosen) for label, chosen in weights.items()}
     write_table(
         args.output_dir / "selection_model_pulls.csv",
@@ -436,29 +500,24 @@ def main() -> None:
             for j, height in enumerate(WINDOW_CENTRES_PC)
         ],
     )
+    write_table(args.output_dir / "selection_model_left.csv", left)
 
-    seeds = np.random.SeedSequence(args.seed).spawn(args.draws)
-    with ThreadPoolExecutor(os.cpu_count()) as pool:
-        drawn = np.array(list(pool.map(draw(parent, stars, "main"), seeds)))
-    scatter = drawn.std(axis=0, ddof=1)
-    found = {label: difference(values) for label, values in estimates.items()}
-    changes = {name: found[f"both_{name}"] - found["both_main"] for name in VERSIONS}
-    largest = np.max([np.abs(change) for change in changes.values()], axis=0)
+    limited = limit_dust(stars, MAX_DUST)
+    left, limited_weights, limited_pulls = left_rows(
+        parent, limited, args.draws, args.seed
+    )
+    write_table(args.output_dir / "selection_model_limited_left.csv", left)
+    # The same seed gives both sets of stars the same draws, so the draws are paired.
+    scatter = (limited_pulls - low_pulls).std(axis=0, ddof=1)
     write_table(
-        args.output_dir / "selection_model_left.csv",
-        [
-            {
-                "height_pc": height,
-                "correction_percent": float(found["both_main"][j] - found["none"][j]),
-                **{
-                    f"change_{name}_percent": float(changes[name][j])
-                    for name in VERSIONS[1:]
-                },
-                "correction_error_percent": float(scatter[j]),
-                "error_left_percent": float(largest[j] + 2 * scatter[j]),
-            }
-            for j, height in enumerate(WINDOW_CENTRES_PC)
-        ],
+        args.output_dir / "selection_model_limit.csv",
+        limit_rows(
+            stars,
+            limited,
+            weights["both_main"],
+            limited_weights["both_main"],
+            scatter,
+        ),
     )
     passed = {
         str(mark): all(bool(row["passes"]) for row in marks if row["mark"] == mark)
@@ -474,6 +533,7 @@ def main() -> None:
             "catalogue_dust_class_limits_a_ks": CATALOGUE_LIMITS,
             "folds": FOLDS,
             "draws": args.draws,
+            "max_dust_e": MAX_DUST,
             "estimator": "jeans_central",
             "facts": facts,
             "marks_passed": passed,
