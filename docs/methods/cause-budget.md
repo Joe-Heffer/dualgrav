@@ -43,7 +43,7 @@ For a subset evaluator $v(S)$ over $M$ causes $C$, `shapley_budget` evaluates al
 * **Solo effect** $v(\{i\}) - v(\emptyset)$ and **ablation effect** $v(C) - v(C\setminus\{i\})$.
 * **Overlap range** $[\min_S \Delta_i v(S), \max_S \Delta_i v(S)]$, showing how much cause $i$'s marginal contribution varies depending on which other causes are present.
 * **Pairwise Shapley interaction index** $I_{ij}$ (Grabisch and Roubens 1999), symmetric with zeros on the diagonal.
-* **Signed shares** $\phi_i / [v(C) - v(\emptyset)]$ (NaN when the total is below $10^{-12}$ in magnitude) and **magnitude shares** $|\phi_i| / \sum_j |\phi_j|$.
+* **Signed shares** $\phi_i / [v(C) - v(\emptyset)]$ and **magnitude shares** $|\phi_i| / \sum_j |\phi_j|$. Each is NaN when its denominator is at most $10^{-12}$ in magnitude, so rounding noise is not reported as a share.
 
 ## Uncertainty propagation and residuals
 
@@ -51,7 +51,7 @@ For a subset evaluator $v(S)$ over $M$ causes $C$, `shapley_budget` evaluates al
 
 * **Parameter-only intervals** (16th/84th and 2.5th/97.5th percentiles of $\phi_i$).
 * **Overlap-aware intervals** (16th/2.5th percentile of the minimum marginal effect to 84th/97.5th percentile of the maximum marginal effect).
-* **Full posterior covariance** of $\phi$ across draws.
+* **Covariance** of $\phi$ across draws.
 * **Residual recovery** for a withheld cause (for example `disequilibrium`): the distribution of $v(C) - v(C\setminus\{\text{disequilibrium}\})$ after removing the modelled systematics.
 
 ## Multi-height template collinearity check
@@ -63,7 +63,7 @@ For a subset evaluator $v(S)$ over $M$ causes $C$, `shapley_budget` evaluates al
 The benchmark suite (`default_benchmark_scenarios`) uses thin-disc (20 km/s) and thick-disc (37 km/s) populations in `DiscHaloPotential(53.0, 250.0, 0.0084)` at 200, 400, 800 and 1,200 pc. It includes:
 
 * A **smooth noise-free model** using analytic steady-state moments and `simulation.simulate` snapshots normalised by $\sqrt{2\pi}\,\sigma$ so that midplane density is $\nu(0) = 1$ in equilibrium.
-* A **finite-star mock** drawing particles via `mock.draw_isothermal` and `mock.make_mock`, converting midplane mixing fractions to column-density sampling probabilities, applying common-random-number thinning for selection, and estimating accelerations with two-sided `jeans_from_stars` averaging.
+* A **finite-star mock** drawing particles via `mock.draw_isothermal` and `mock.make_mock`, converting midplane mixing fractions to column-density sampling probabilities, applying common-random-number thinning for selection, and estimating accelerations with two-sided `jeans_from_stars` averaging. With an assumed density law, the mean flow is fitted on each side of the plane separately, so that breathing is not counted as velocity dispersion.
 
 ## Pre-registered verification criteria
 
@@ -73,10 +73,20 @@ These six criteria were fixed before running `scripts/stage2_cause_budget_mock.p
 * **Criterion 2 (isolation):** On each single-cause scenario, the Shapley value matches the solo value and all inactive causes are zero to within $10^{-12}$ km/s/Myr.
 * **Criterion 3 (closure):** Across every benchmark scenario and all three observables, $|\sum_i \phi_i - [v(C) - v(\emptyset)]|$ is below $10^{-12}$.
 * **Criterion 4 (overlaps):** On `overlap_tilt_scales` and `overlap_mix_selection_density`, pairwise interaction indices exceed $10^{-4}$ km/s/Myr for tilt–scale lengths, mixing–selection and mixing–density law.
-* **Criterion 5 (finite-star recovery):** Over 40 realisations with 100,000 stars per population, mean biases against smooth/windowed truth for baseline, tilt and selection have $|z| < 3.5$, and the empirical nominal 95% coverage across all causes and heights is at least 85% (the binomial 95% lower bound for 40 trials).
+* **Criterion 5 (finite-star recovery):** Over 40 realisations with 100,000 stars per population, mean biases against smooth/windowed truth for baseline, tilt and selection have $|z| < 3.5$, and the empirical nominal 95% coverage across all causes and heights is at least 85%. For 40 trials at 95% coverage, the chance of falling below this is about 0.3%.
 * **Criterion 6 (collinearity):** On the collinear tilt plus rotation-curve template test, the posterior correlation is below $-0.9$ and the combined sum uncertainty is more than 3 times tighter than the smaller marginal uncertainty.
 
+## Changes made after seeing results
+
+A review of the first full run led to these changes. No threshold changed, and every number already reported stayed the same.
+
+* **Density-law isolation:** Criterion 2 first used a fitted exponential for `density_law`. For isothermal populations the fit biases $a_z$ equally whatever their dispersion, so the injected difference was zero and the check tested nothing. It now uses `single_density_law_fixed`, which injects up to 0.19 km/s/Myr. The script also reports the size injected in each isolation scenario.
+* **Mean flow:** the finite-star density-law estimate fitted one mean flow to both sides of the plane together. Breathing then counted as velocity dispersion. No reported finite-star result used this path.
+
 ## What this does not show
+
+* The truth and the smooth estimates come from the same forward model. Criteria 1 to 3 therefore test the bookkeeping, and not whether the formula for each cause is right. The formulae have separate symbolic and unit tests.
+* Criterion 5 does not test tilt against sampling noise. Tilt is added analytically, so it has no scatter. The 95% intervals use the scatter between the same 40 realisations, and not an error estimated from one sample.
 
 * Passing synthetic mocks checks the decomposition algebra, sign conventions and uncertainty machinery. It does not determine which causes explain any real published disagreement.
 * The smooth mock treats disequilibrium as a 1D breathing kick and adds 3D terms linearly. It does not capture coupled 3D dynamical evolution.
