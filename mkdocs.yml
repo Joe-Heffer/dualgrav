@@ -32,7 +32,6 @@ theme:
 
 nav:
   - Home: index.md
-  - Write-up: write-up.md
   - The project:
       - Why it matters: project/why-it-matters.md
       - The question: project/question.md

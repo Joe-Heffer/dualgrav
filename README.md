@@ -51,7 +51,6 @@ This takes a few seconds. It saves a chart, `toy_reference.png`, in the `results
 ## Find out more
 
 * [Documentation site](https://joe-heffer.github.io/dualgrav/), with figures and a code reference
-* [Write-up](https://joe-heffer.github.io/dualgrav/write-up/), the working draft on the documentation site
 * [The question](docs/project/question.md), with the scientific background
 * [Stages and decisions](docs/study/stages.md)
 * [Planned work](https://github.com/Joe-Heffer/dualgrav/issues)
