@@ -1,6 +1,6 @@
 # The selection model
 
-This page sets out a model of the stars that the first-pass sample loses to missing XP spectra and to dust, for [issue 185](https://github.com/Joe-Heffer/dualgrav/issues/185). It uses the [development slice](sample.md#the-development-slice) only.
+This page sets out a model of the stars that the first-pass sample loses to missing XP spectra and to dust, for [issue 185](https://github.com/Joe-Heffer/dualgrav/issues/185). It uses the [development slice](sample.md#the-development-slice) only. The [results](../results/selection-model.md) are on their own page.
 
 It follows the [count audit](../results/count-audit.md), which found both losses but had no measure of dust from outside the red clump catalogue. It also replaces a planning value in [Null Test 2](null-test-2.md), that 20% of the loss is left after correction.
 

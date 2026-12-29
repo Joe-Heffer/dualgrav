@@ -76,7 +76,7 @@ These do not enter $B$.
 
 ## What this does not show
 
-* **It does not show that 20% is the right share of selection left.** This effect is close to proportional to that share. A share of 5% would lower $B$ at +400 pc to roughly 13%
+* **It does not show that 20% is the right share of selection left.** The [selection model](selection-model.md#what-it-means-for-null-test-2) has since found more, which raises $B$ to roughly 27 to 116%. This effect is close to proportional to that share. A share of 5% would lower $B$ at +400 pc to roughly 13%
 * **It does not cover tilt, disequilibrium or correlated errors.** The [method](../methods/null-test-2.md#what-this-does-not-test) lists what is left out
 * **It does not measure the changing mix of stars.** That input has no source outside this project
 

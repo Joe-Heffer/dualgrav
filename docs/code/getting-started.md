@@ -189,6 +189,15 @@ uv run python scripts/audit_counts.py
 
 The first command fetches giants near the red clump, whatever their quality, and can take ten minutes or more. The second takes a few seconds and writes tables and a figure whose names start with `count_audit`. The [count audit](../results/count-audit.md) explains them. The site uses the copies of the figure and its record in `docs/images/`.
 
+To model the stars lost to missing spectra and to dust, after all of the commands above:
+
+```sh
+uv run python scripts/fetch_development_slice.py --dust
+uv run python scripts/selection_model.py
+```
+
+The first command reads the parts of two dust maps that touch the slice. It took about an hour and a quarter, because the server limits the number of requests. The second takes about a minute and writes `selection_model_marks.csv`, `_pulls.csv`, `_left.csv` and `selection_model.json`. The [selection model](../results/selection-model.md) page explains them.
+
 To check the same code on mock stars, which needs no data and takes about a minute and a half:
 
 ```sh

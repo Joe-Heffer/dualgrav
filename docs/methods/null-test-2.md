@@ -95,7 +95,7 @@ The default is 200 repeats, each with 400,000 stars in each population. Scaling 
 
 ## What has to happen before the thresholds are locked
 
-1. Model dust and missing XP spectra in the slice, and measure how much of the loss is left after correction. This replaces the 20%
+1. Model dust and missing XP spectra in the slice, and measure how much of the loss is left after correction. This replaces the 20%. **Done for Tier 2,** with an [error too large to be useful](../results/selection-model.md#what-it-means-for-null-test-2). The code still uses the 20%
 2. Measure how the mix of low-α stars changes with distance
 3. Replace the mean radii with the full measured distributions
 4. Repeat the run from a clean commit, and commit the values of $B$

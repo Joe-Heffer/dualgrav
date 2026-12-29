@@ -76,6 +76,7 @@ nav:
       - Count audit: results/count-audit.md
       - Errors and selection: results/errors-and-selection.md
       - Null Test 2: results/null-test-2.md
+      - Selection model: results/selection-model.md
       - Full-height fit: results/full-height-fit.md
       - Flexible full-height fit: results/flexible-fit.md
       - Limitations: results/limitations.md
