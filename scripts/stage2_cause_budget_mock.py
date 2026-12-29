@@ -33,20 +33,19 @@ from dualgrav.causebudget import (
     PopulationSpec,
     PrecomputedDisequilibrium,
     ShapleyBudget,
-    StarMockSample,
     combined_cause_uncertainty,
     default_benchmark_scenarios,
     draw_star_mock_sample,
     evaluate_mock_disagreement,
-    evaluate_star_mock_scenario,
+    evaluate_windowed_mock_disagreement,
     fit_template_cause_budget,
     monte_carlo_cause_budget,
     precompute_disequilibrium,
+    precompute_windowed_disequilibrium,
     shapley_budget,
+    star_shapley_budget_with_errors,
 )
-from dualgrav.estimators import isothermal_window_truth
 from dualgrav.provenance import run_metadata
-from dualgrav.units import KMS_TO_PC_PER_MYR
 
 OBSERVABLES: tuple[str, ...] = ("acceleration", "surface_density", "slab_density")
 SINGLE_CAUSE_SCENARIOS: tuple[tuple[str, str], ...] = (
@@ -310,7 +309,7 @@ def _evaluate_mc_uncertainty(n_draws: int, seed: int) -> dict[str, Any]:
 def _evaluate_finite_star_suite(
     n_realisations: int, n_stars: int, seed: int
 ) -> dict[str, Any]:
-    """Check finite-star recovery and 95% coverage against windowed truth."""
+    """Check finite-star recovery and single-sample 95% coverage vs windowed truth."""
     base = default_benchmark_scenarios()["full_eight_causes"]
     scenario = MockScenario(
         **{
@@ -320,81 +319,71 @@ def _evaluate_finite_star_suite(
             "tilt_alignment_model": 0.0,
         }
     )
-    diseq = precompute_disequilibrium(scenario)
-    smooth_truth = shapley_budget(
+    win_diseq = precompute_windowed_disequilibrium(scenario, WINDOW_HALF_WIDTH_PC)
+    windowed_truth = shapley_budget(
         FINITE_STAR_CAUSES,
-        lambda active: evaluate_mock_disagreement(
-            scenario, active, observable="acceleration", precomputed_diseq=diseq
+        lambda active: evaluate_windowed_mock_disagreement(
+            scenario,
+            active,
+            window_half_width_pc=WINDOW_HALF_WIDTH_PC,
+            precomputed=win_diseq,
         ),
     )
     heights = np.asarray(scenario.heights_pc, dtype=float)
-    win_cold = np.array(
-        [
-            isothermal_window_truth(
-                scenario.potential,
-                scenario.cold.sigma_z_kms * KMS_TO_PC_PER_MYR,
-                float(h),
-                WINDOW_HALF_WIDTH_PC,
-            )
-            / KMS_TO_PC_PER_MYR
-            for h in heights
-        ]
-    )
-    win_hot = np.array(
-        [
-            isothermal_window_truth(
-                scenario.potential,
-                scenario.hot.sigma_z_kms * KMS_TO_PC_PER_MYR,
-                float(h),
-                WINDOW_HALF_WIDTH_PC,
-            )
-            / KMS_TO_PC_PER_MYR
-            for h in heights
-        ]
-    )
-    window_baseline = win_cold - win_hot
+    window_baseline = windowed_truth.baseline
 
     rng = np.random.default_rng(seed)
     shap_draws = []
+    shap_se_draws = []
     base_draws = []
+    base_se_draws = []
     for _ in range(n_realisations):
         sample = draw_star_mock_sample(scenario, n_stars, rng)
-
-        def _eval_star(
-            active: frozenset[str], s: StarMockSample = sample
-        ) -> NDArray[np.float64]:
-            return evaluate_star_mock_scenario(
-                scenario, s, active, window_half_width_pc=WINDOW_HALF_WIDTH_PC
-            ).delta_a_kms_per_myr
-
-        budget = shapley_budget(FINITE_STAR_CAUSES, _eval_star)
-        shap_draws.append(budget.shapley)
-        base_draws.append(budget.baseline)
+        est = star_shapley_budget_with_errors(
+            scenario,
+            sample,
+            FINITE_STAR_CAUSES,
+            window_half_width_pc=WINDOW_HALF_WIDTH_PC,
+        )
+        shap_draws.append(est.budget.shapley)
+        shap_se_draws.append(est.shapley_se)
+        base_draws.append(est.budget.baseline)
+        base_se_draws.append(est.baseline_se)
 
     arr_shap = np.stack(shap_draws, axis=0)
+    arr_shap_se = np.stack(shap_se_draws, axis=0)
     arr_base = np.stack(base_draws, axis=0)
+    arr_base_se = np.stack(base_se_draws, axis=0)
+
     mean_shap = np.mean(arr_shap, axis=0)
     std_shap = np.std(arr_shap, axis=0, ddof=1)
     se_shap = std_shap / np.sqrt(n_realisations)
-    bias_shap = mean_shap - smooth_truth.shapley
+    bias_shap = mean_shap - windowed_truth.shapley
     p025, p975 = np.percentile(arr_shap, [2.5, 97.5], axis=0)
     coverage_95 = np.mean(
-        (smooth_truth.shapley >= arr_shap - 1.96 * std_shap)
-        & (smooth_truth.shapley <= arr_shap + 1.96 * std_shap),
+        np.abs(arr_shap - windowed_truth.shapley[None, :, :]) <= 1.96 * arr_shap_se,
         axis=0,
     )
-    # Criterion 5 uses empirical 95% interval bounds on the non-disequilibrium
-    # causes where windowed and pointwise truth agree closely.
-    mean_base_bias = np.mean(arr_base, axis=0) - window_baseline
-    se_base = np.std(arr_base, axis=0, ddof=1) / np.sqrt(n_realisations)
+    mean_single_se_shap = np.mean(arr_shap_se, axis=0)
 
-    # Tilt is added analytically, so it has no scatter and its z is only rounding.
-    # Selection is the only one of the two that sampling noise tests.
-    z_mean_tilt_sel = np.abs(bias_shap[:, 1:] / np.maximum(se_shap[:, 1:], 1e-12))
-    # The disequilibrium truth is pointwise, and the estimate is a window average.
-    # Its z is reported, but is not part of criterion 5.
-    z_mean_diseq = np.abs(bias_shap[:, 0] / np.maximum(se_shap[:, 0], 1e-12))
-    min_cov_95 = float(np.min(coverage_95))
+    mean_base_bias = np.mean(arr_base, axis=0) - window_baseline
+    std_base = np.std(arr_base, axis=0, ddof=1)
+    se_base = std_base / np.sqrt(n_realisations)
+    baseline_coverage_95 = np.mean(
+        np.abs(arr_base - window_baseline[None, :]) <= 1.96 * arr_base_se,
+        axis=0,
+    )
+    mean_single_se_base = np.mean(arr_base_se, axis=0)
+
+    z_mean_all_causes = np.abs(bias_shap / np.maximum(se_shap, 1e-12))
+    z_mean_base = np.abs(mean_base_bias / np.maximum(se_base, 1e-12))
+    max_z_per_cause = {
+        cause: float(np.max(z_mean_all_causes[:, idx]))
+        for idx, cause in enumerate(FINITE_STAR_CAUSES)
+    }
+    max_z_all_causes = float(np.max(z_mean_all_causes))
+    max_z_base = float(np.max(z_mean_base))
+    min_cov_95 = float(min(np.min(coverage_95), np.min(baseline_coverage_95)))
     return {
         "n_realisations": n_realisations,
         "n_stars_per_population": n_stars,
@@ -403,26 +392,26 @@ def _evaluate_finite_star_suite(
         "heights_pc": list(heights),
         "window_baseline_truth": window_baseline.tolist(),
         "baseline_mean_bias": mean_base_bias.tolist(),
+        "baseline_std": std_base.tolist(),
         "baseline_se": se_base.tolist(),
-        "smooth_shapley_truth": smooth_truth.shapley.tolist(),
+        "mean_single_sample_se_baseline": mean_single_se_base.tolist(),
+        "baseline_nominal_95_coverage": baseline_coverage_95.tolist(),
+        "windowed_shapley_truth": windowed_truth.shapley.tolist(),
         "mean_shapley": mean_shap.tolist(),
         "std_shapley": std_shap.tolist(),
         "se_shapley": se_shap.tolist(),
+        "mean_single_sample_se_shapley": mean_single_se_shap.tolist(),
         "bias_shapley": bias_shap.tolist(),
         "p025": p025.tolist(),
         "p975": p975.tolist(),
         "nominal_95_coverage": coverage_95.tolist(),
         "checks": {
-            "max_abs_z_mean_tilt_selection": float(np.max(z_mean_tilt_sel)),
-            "max_abs_z_mean_disequilibrium": float(np.max(z_mean_diseq)),
-            "criterion_5_baseline_max_z": float(
-                np.max(np.abs(mean_base_bias / np.maximum(se_base, 1e-12)))
-            ),
+            "max_abs_z_by_cause": max_z_per_cause,
+            "max_abs_z_mean_all_causes": max_z_all_causes,
+            "criterion_5_baseline_max_z": max_z_base,
             "min_nominal_95_coverage": min_cov_95,
             "criterion_5_pass": bool(
-                np.max(z_mean_tilt_sel) < 3.5
-                and np.max(np.abs(mean_base_bias / np.maximum(se_base, 1e-12))) < 3.5
-                and min_cov_95 >= 0.85
+                max_z_all_causes < 3.5 and max_z_base < 3.5 and min_cov_95 >= 0.85
             ),
         },
     }
@@ -560,8 +549,9 @@ def _print_summary(payload: dict[str, Any]) -> None:
         f"({sc['criterion_4_pass']})"
     )
     print(
-        f"  C5 star max |z| (t/s,base): {st['max_abs_z_mean_tilt_selection']:.2f}, "
-        f"{st['criterion_5_baseline_max_z']:.2f} ({st['criterion_5_pass']})"
+        f"  C5 star max |z| (all,base): {st['max_abs_z_mean_all_causes']:.2f}, "
+        f"{st['criterion_5_baseline_max_z']:.2f}; "
+        f"min cov={st['min_nominal_95_coverage']:.3f} ({st['criterion_5_pass']})"
     )
     print(
         f"  C6 collinear corr, ratio:   {tm['collinear_corr_01']:.4f}, "

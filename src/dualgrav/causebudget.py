@@ -34,16 +34,23 @@ import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
 from dualgrav.disturbances import Kick, breathing_kick, no_kick
-from dualgrav.estimators import jeans_from_stars
+from dualgrav.estimators import (
+    _window,
+    jeans_central,
+    jeans_from_stars,
+    window_average,
+)
 from dualgrav.mock import Stars, draw_isothermal, make_mock
 from dualgrav.potentials import DiscHaloPotential
-from dualgrav.simulation import Grid, simulate
+from dualgrav.simulation import Grid, Snapshots, simulate
 from dualgrav.tilt import (
     Measured,
     ScaleLengths,
     aligned_cross_term,
     radius_effect,
+    remove_flow,
     tilt_term,
+    window_mean,
 )
 from dualgrav.units import KMS_TO_PC_PER_MYR, G
 
@@ -969,6 +976,38 @@ def _apply_density_law(
     raise ValueError(f"unknown density_law_mode: {mode!r}")
 
 
+def _radius_effect_terms(
+    scenario: MockScenario,
+    pop: PopulationSpec,
+    heights: NDArray[np.float64],
+    active: frozenset[str],
+) -> NDArray[np.float64]:
+    """Return acceleration difference (km/s/Myr) from population mean radius offset."""
+    out = np.zeros_like(heights)
+    if "scale_lengths" not in active or pop.mean_radius_offset_pc == 0.0:
+        return out
+    disc_pot = DiscHaloPotential(
+        scenario.potential.surface_density,
+        scenario.potential.scale_height,
+        0.0,
+    )
+    halo_pot = DiscHaloPotential(
+        0.0, scenario.potential.scale_height, scenario.potential.halo_density
+    )
+    offset = Measured(pop.mean_radius_offset_pc, 0.0)
+    part_lengths = (
+        Measured(scenario.disc_mass_scale_length_pc, 0.0),
+        Measured(scenario.halo_scale_length_pc, 0.0),
+    )
+    for idx, z_pc in enumerate(heights):
+        parts = (
+            float(disc_pot.acceleration(z_pc)) / KMS_TO_PC_PER_MYR,
+            float(halo_pot.acceleration(z_pc)) / KMS_TO_PC_PER_MYR,
+        )
+        out[idx] = radius_effect(parts, offset, part_lengths)[0]
+    return out
+
+
 def _tilt_and_radius_error(
     scenario: MockScenario,
     pop: PopulationSpec,
@@ -1012,37 +1051,17 @@ def _tilt_and_radius_error(
         )[0]
         out[idx] = t_model - t_true
 
-    if use_scales and pop.mean_radius_offset_pc != 0.0:
-        disc_pot = DiscHaloPotential(
-            scenario.potential.surface_density,
-            scenario.potential.scale_height,
-            0.0,
-        )
-        halo_pot = DiscHaloPotential(
-            0.0, scenario.potential.scale_height, scenario.potential.halo_density
-        )
-        offset = Measured(pop.mean_radius_offset_pc, 0.0)
-        part_lengths = (
-            Measured(scenario.disc_mass_scale_length_pc, 0.0),
-            Measured(scenario.halo_scale_length_pc, 0.0),
-        )
-        for idx, z_pc in enumerate(heights):
-            parts = (
-                float(disc_pot.acceleration(z_pc)) / KMS_TO_PC_PER_MYR,
-                float(halo_pot.acceleration(z_pc)) / KMS_TO_PC_PER_MYR,
-            )
-            out[idx] += radius_effect(parts, offset, part_lengths)[0]
-    return out
+    return out + _radius_effect_terms(scenario, pop, heights, active)
 
 
-def _extra_systematic_terms(
+def _non_tilt_systematic_terms(
     scenario: MockScenario,
     pop: PopulationSpec,
     heights: NDArray[np.float64],
     active: frozenset[str],
 ) -> NDArray[np.float64]:
-    """Return additive error terms from tilt, scales, 1D approx and rotation."""
-    err = _tilt_and_radius_error(scenario, pop, heights, active)
+    """Return additive error terms from radius offset, 1D approx and rotation."""
+    err = _radius_effect_terms(scenario, pop, heights, active)
     if "one_d_approximation" in active:
         adv_r = (
             pop.u_r_kms * scenario.du_z_dr_kms_per_kpc / 1000.0
@@ -1064,6 +1083,20 @@ def _extra_systematic_terms(
             pop.rotation_slope_z_grad_kms_per_kpc2,
         )
     return err
+
+
+def _extra_systematic_terms(
+    scenario: MockScenario,
+    pop: PopulationSpec,
+    heights: NDArray[np.float64],
+    active: frozenset[str],
+) -> NDArray[np.float64]:
+    """Return additive error terms from tilt, scales, 1D approx and rotation."""
+    return (
+        _tilt_and_radius_error(scenario, pop, heights, active)
+        - _radius_effect_terms(scenario, pop, heights, active)
+        + _non_tilt_systematic_terms(scenario, pop, heights, active)
+    )
 
 
 def _evaluate_smooth_population(
@@ -1213,33 +1246,82 @@ class StarMockSample:
 
     Every subset of causes reuses these catalogues and uniforms, so differences
     between subsets carry less noise. The steady and kicked catalogues are
-    independent draws. A mixed population takes its contaminants from the other
-    population's catalogue, so the two mixtures share some stars.
+    independent draws. Radial velocities in km/s are drawn correlated with
+    vertical velocities using ``aligned_cross_term``. A mixed population takes
+    its contaminants from the other population's catalogue, so the two mixtures
+    share some stars.
     """
 
     cold_steady: Stars
     hot_steady: Stars
     cold_kicked: Stars
     hot_kicked: Stars
+    vr_cold_steady_kms: NDArray[np.float64]
+    vr_hot_steady_kms: NDArray[np.float64]
+    vr_cold_kicked_kms: NDArray[np.float64]
+    vr_hot_kicked_kms: NDArray[np.float64]
     mix_u_cold: NDArray[np.float64]
     mix_u_hot: NDArray[np.float64]
     sel_u_cold: NDArray[np.float64]
     sel_u_hot: NDArray[np.float64]
 
 
+def _draw_correlated_vr_kms(
+    stars: Stars,
+    pop: PopulationSpec,
+    radius_pc: float,
+    tilt_alignment: float,
+    rng: np.random.Generator,
+) -> NDArray[np.float64]:
+    """Draw radial velocities correlated with vertical velocities in km/s.
+
+    The target covariance is ``tilt_alignment * aligned_cross_term``. The
+    correlation coefficient is clipped to ``[-0.999, 0.999]`` so extreme-tail
+    stars near ``|z| ~ R`` (where ``tan(2 arctan(z/R))`` diverges) remain finite
+    while all reporting windows stay exact.
+    """
+    vz_kms = stars.v / KMS_TO_PC_PER_MYR
+    c_target = tilt_alignment * aligned_cross_term(
+        pop.sigma_r_kms**2, pop.sigma_z_kms**2, radius_pc, stars.z
+    )
+    rho = np.clip(c_target / (pop.sigma_r_kms * pop.sigma_z_kms), -0.999, 0.999)
+    indep = rng.normal(0.0, 1.0, stars.z.size)
+    return np.asarray(
+        (pop.sigma_r_kms / pop.sigma_z_kms) * rho * vz_kms
+        + pop.sigma_r_kms * np.sqrt(1.0 - rho**2) * indep,
+        dtype=float,
+    )
+
+
 def draw_star_mock_sample(
     scenario: MockScenario, n_stars: int, rng: np.random.Generator
 ) -> StarMockSample:
-    """Draw the steady and kicked catalogues, and uniforms for mixing and selection."""
+    """Draw steady and kicked catalogues with correlated radial velocities."""
     cold_steady = draw_isothermal(
         n_stars, scenario.cold.sigma_z_kms, scenario.potential, rng
     )
     hot_steady = draw_isothermal(
         n_stars, scenario.hot.sigma_z_kms, scenario.potential, rng
     )
+    vr_cold_steady_kms = _draw_correlated_vr_kms(
+        cold_steady,
+        scenario.cold,
+        scenario.radius_pc,
+        scenario.tilt_alignment_true,
+        rng,
+    )
+    vr_hot_steady_kms = _draw_correlated_vr_kms(
+        hot_steady,
+        scenario.hot,
+        scenario.radius_pc,
+        scenario.tilt_alignment_true,
+        rng,
+    )
     if scenario.kick is None:
         cold_kicked = cold_steady
         hot_kicked = hot_steady
+        vr_cold_kicked_kms = vr_cold_steady_kms
+        vr_hot_kicked_kms = vr_hot_steady_kms
     else:
         cold_kicked = make_mock(
             n_stars,
@@ -1257,11 +1339,29 @@ def draw_star_mock_sample(
             scenario.disequilibrium_time_myr,
             rng,
         )
+        vr_cold_kicked_kms = _draw_correlated_vr_kms(
+            cold_kicked,
+            scenario.cold,
+            scenario.radius_pc,
+            scenario.tilt_alignment_true,
+            rng,
+        )
+        vr_hot_kicked_kms = _draw_correlated_vr_kms(
+            hot_kicked,
+            scenario.hot,
+            scenario.radius_pc,
+            scenario.tilt_alignment_true,
+            rng,
+        )
     return StarMockSample(
         cold_steady=cold_steady,
         hot_steady=hot_steady,
         cold_kicked=cold_kicked,
         hot_kicked=hot_kicked,
+        vr_cold_steady_kms=vr_cold_steady_kms,
+        vr_hot_steady_kms=vr_hot_steady_kms,
+        vr_cold_kicked_kms=vr_cold_kicked_kms,
+        vr_hot_kicked_kms=vr_hot_kicked_kms,
         mix_u_cold=rng.random(n_stars),
         mix_u_hot=rng.random(n_stars),
         sel_u_cold=rng.random(n_stars),
@@ -1269,18 +1369,17 @@ def draw_star_mock_sample(
     )
 
 
-def _apply_selection_thinning(
-    stars: Stars,
+def _selection_keep_mask(
+    z: NDArray[np.float64],
     uniforms: NDArray[np.float64],
     gradient_per_kpc: float,
-) -> Stars:
-    """Thin stars using exp(g |z| / 1000) normalised so keep probability <= 1."""
+) -> NDArray[np.bool_]:
+    """Return boolean mask thinning stars with exp(g |z| / 1000) <= 1."""
     if gradient_per_kpc == 0.0:
-        return stars
-    exponent = gradient_per_kpc * np.abs(stars.z) / 1000.0
+        return np.ones(z.size, dtype=bool)
+    exponent = gradient_per_kpc * np.abs(z) / 1000.0
     prob = np.exp(exponent - float(np.max(exponent)))
-    keep = uniforms < prob
-    return Stars(stars.z[keep], stars.v[keep])
+    return np.asarray(uniforms < prob, dtype=bool)
 
 
 def _empirical_density_law_estimate(
@@ -1329,18 +1428,201 @@ def _empirical_density_law_estimate(
     return np.asarray((sigma2 * dln_nu + grad) / KMS_TO_PC_PER_MYR, dtype=float)
 
 
+def _jeans_side_with_influence(
+    z: NDArray[np.float64],
+    v: NDArray[np.float64],
+    keep: NDArray[np.bool_],
+    height: float,
+    half_width: float,
+) -> tuple[float, NDArray[np.float64], NDArray[np.bool_]]:
+    """Run ``jeans_from_stars`` on one side and return star-level influence."""
+    inside = keep & (np.abs(z - height) < half_width)
+    if np.count_nonzero(inside) < 3:
+        raise ValueError(
+            f"fewer than three stars within {half_width} pc of {height} pc"
+        )
+    z_in = z[inside]
+    v_in = v[inside]
+    design = np.column_stack([np.ones_like(z_in), (z_in - height) / half_width])
+    v_res = v_in - design @ np.linalg.lstsq(design, v_in, rcond=None)[0]
+    kernel, slope = _window(z_in, height, half_width)
+    pull = -(v_res**2) * slope
+    k_sum = float(kernel.sum())
+    est = float(pull.sum() / k_sum)
+    psi_in = (pull - est * kernel) / k_sum
+    return est, psi_in, inside
+
+
+def _jeans_two_sided_with_influence(
+    z: NDArray[np.float64],
+    v: NDArray[np.float64],
+    keep: NDArray[np.bool_],
+    heights: NDArray[np.float64],
+    half_width: float,
+) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
+    """Compute two-sided ``jeans_from_stars`` acceleration and influence (km/s/Myr)."""
+    out = np.zeros(heights.size, dtype=float)
+    psi = np.zeros((heights.size, z.size), dtype=float)
+    scale = 0.5 / KMS_TO_PC_PER_MYR
+    for idx, h in enumerate(heights):
+        a_n, psi_n, in_n = _jeans_side_with_influence(z, v, keep, float(h), half_width)
+        a_s, psi_s, in_s = _jeans_side_with_influence(z, v, keep, float(-h), half_width)
+        out[idx] = scale * (a_n - a_s)
+        psi[idx, in_n] += scale * psi_n
+        psi[idx, in_s] -= scale * psi_s
+    return out, psi
+
+
+def _cross_side_with_influence(
+    z: NDArray[np.float64],
+    vz_kms: NDArray[np.float64],
+    vr_kms: NDArray[np.float64],
+    keep: NDArray[np.bool_],
+    height: float,
+    half_width: float,
+) -> tuple[Measured, NDArray[np.float64], NDArray[np.bool_]]:
+    """Estimate radial-vertical covariance and star-level influence on one side."""
+    inside = keep & (np.abs(z - height) < half_width)
+    if np.count_nonzero(inside) < 3:
+        raise ValueError(
+            f"fewer than three stars within {half_width} pc of {height} pc"
+        )
+    z_in = z[inside]
+    vr_res = remove_flow(vr_kms[inside], [z_in])
+    vz_res = remove_flow(vz_kms[inside], [z_in])
+    prod = vr_res * vz_res
+    cov = window_mean(prod, z_in, height, half_width)
+    kernel, _ = _window(z_in, height, half_width)
+    psi_in = kernel * (prod - cov.value) / float(kernel.sum())
+    return cov, psi_in, inside
+
+
+def _empirical_tilt_error_with_influence(
+    scenario: MockScenario,
+    pop: PopulationSpec,
+    z: NDArray[np.float64],
+    v: NDArray[np.float64],
+    vr_kms: NDArray[np.float64],
+    keep: NDArray[np.bool_],
+    heights: NDArray[np.float64],
+    active: frozenset[str],
+    half_width: float,
+) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
+    """Estimate tilt error (estimate minus truth) and star influence from stars."""
+    out = np.zeros(heights.size, dtype=float)
+    psi = np.zeros((heights.size, z.size), dtype=float)
+    use_tilt = "tilt" in active
+    use_scales = "scale_lengths" in active
+    if not (use_tilt or use_scales):
+        return out, psi
+
+    align_true = scenario.tilt_alignment_true
+    align_model = scenario.tilt_alignment_model if use_tilt else align_true
+    if not use_scales and align_model == align_true:
+        return out, psi
+
+    r_pop = scenario.radius_pc + (pop.mean_radius_offset_pc if use_scales else 0.0)
+    true_lengths = ScaleLengths(
+        Measured(pop.h_density_true_pc, 0.0), Measured(pop.h_cross_true_pc, 0.0)
+    )
+    model_lengths = (
+        ScaleLengths(
+            Measured(pop.h_density_assumed_pc, 0.0),
+            Measured(pop.h_cross_assumed_pc, 0.0),
+        )
+        if use_scales
+        else true_lengths
+    )
+    factor_true = (
+        1.0 / r_pop - 1.0 / true_lengths.density.value - 1.0 / true_lengths.cross.value
+    )
+    factor_model = (
+        1.0 / r_pop
+        - 1.0 / model_lengths.density.value
+        - 1.0 / model_lengths.cross.value
+    )
+    vz_kms = v / KMS_TO_PC_PER_MYR
+    for idx, h in enumerate(heights):
+        c_n, psi_n, in_n = _cross_side_with_influence(
+            z, vz_kms, vr_kms, keep, float(h), half_width
+        )
+        c_s, psi_s, in_s = _cross_side_with_influence(
+            z, vz_kms, vr_kms, keep, float(-h), half_width
+        )
+        c_2s = 0.5 * (c_n.value - c_s.value)
+        c_2s_err = 0.5 * math.hypot(c_n.error, c_s.error)
+        psi[idx, in_n] += 0.5 * psi_n
+        psi[idx, in_s] -= 0.5 * psi_s
+
+        t_true = tilt_term(Measured(c_2s, c_2s_err), r_pop, true_lengths)[0]
+        if align_true != 0.0:
+            ratio = align_model / align_true
+            t_model = tilt_term(
+                Measured(ratio * c_2s, abs(ratio) * c_2s_err), r_pop, model_lengths
+            )[0]
+            net_factor = (ratio * factor_model - factor_true) * KMS_TO_PC_PER_MYR
+        else:
+            c_unit = float(
+                aligned_cross_term(
+                    pop.sigma_r_kms**2, pop.sigma_z_kms**2, r_pop, float(h)
+                )
+            )
+            t_model = tilt_term(
+                Measured(align_model * c_unit, 0.0), r_pop, model_lengths
+            )[0]
+            net_factor = -factor_true * KMS_TO_PC_PER_MYR
+        out[idx] = t_model - t_true
+        psi[idx] *= net_factor
+    return out, psi
+
+
+def _evaluate_star_population_with_influence(
+    scenario: MockScenario,
+    pop: PopulationSpec,
+    main_stars: Stars,
+    main_vr_kms: NDArray[np.float64],
+    sel_u: NDArray[np.float64],
+    active: frozenset[str],
+    half_width: float,
+) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
+    """Evaluate one unmixed, free-density finite-star population and its influence."""
+    heights = np.asarray(scenario.heights_pc, dtype=float)
+    sel_grad = pop.selection_gradient_per_kpc if "selection" in active else 0.0
+    keep = _selection_keep_mask(main_stars.z, sel_u, sel_grad)
+    a_base, psi_base = _jeans_two_sided_with_influence(
+        main_stars.z, main_stars.v, keep, heights, half_width
+    )
+    a_tilt, psi_tilt = _empirical_tilt_error_with_influence(
+        scenario,
+        pop,
+        main_stars.z,
+        main_stars.v,
+        main_vr_kms,
+        keep,
+        heights,
+        active,
+        half_width,
+    )
+    a_total = (
+        a_base + a_tilt + _non_tilt_systematic_terms(scenario, pop, heights, active)
+    )
+    return a_total, psi_base + psi_tilt
+
+
 def _evaluate_star_population(
     scenario: MockScenario,
     pop: PopulationSpec,
     contam: PopulationSpec,
     main_stars: Stars,
     contam_stars: Stars,
+    main_vr_kms: NDArray[np.float64],
+    contam_vr_kms: NDArray[np.float64],
     mix_u: NDArray[np.float64],
     sel_u: NDArray[np.float64],
     active: frozenset[str],
     half_width: float,
 ) -> NDArray[np.float64]:
-    """Evaluate one finite-star population using two-sided ``jeans_from_stars``."""
+    """Evaluate one finite-star population with empirical tilt from stars."""
     heights = np.asarray(scenario.heights_pc, dtype=float)
     if "mixed_populations" in active and pop.mixing_fraction > 0.0:
         p_col = _column_mixing_probability(
@@ -1351,15 +1633,18 @@ def _evaluate_star_population(
             np.where(take_contam, contam_stars.z, main_stars.z),
             np.where(take_contam, contam_stars.v, main_stars.v),
         )
+        vr_kms = np.where(take_contam, contam_vr_kms, main_vr_kms)
     else:
         stars = main_stars
+        vr_kms = main_vr_kms
 
-    if "selection" in active and pop.selection_gradient_per_kpc != 0.0:
-        stars = _apply_selection_thinning(stars, sel_u, pop.selection_gradient_per_kpc)
+    sel_grad = pop.selection_gradient_per_kpc if "selection" in active else 0.0
+    keep = _selection_keep_mask(stars.z, sel_u, sel_grad)
 
     if "density_law" in active and scenario.density_law_mode != "none":
+        thinned = Stars(stars.z[keep], stars.v[keep])
         a_base = _empirical_density_law_estimate(
-            stars,
+            thinned,
             heights,
             half_width,
             scenario.density_law_mode,
@@ -1368,13 +1653,18 @@ def _evaluate_star_population(
         )
     else:
         a_base = np.zeros_like(heights)
+        z_kept = stars.z[keep]
+        v_kept = stars.v[keep]
         for idx, h in enumerate(heights):
-            a_north, _ = jeans_from_stars(stars.z, stars.v, float(h), half_width)
-            a_south, _ = jeans_from_stars(stars.z, stars.v, float(-h), half_width)
+            a_north, _ = jeans_from_stars(z_kept, v_kept, float(h), half_width)
+            a_south, _ = jeans_from_stars(z_kept, v_kept, float(-h), half_width)
             a_base[idx] = 0.5 * (a_north - a_south) / KMS_TO_PC_PER_MYR
 
+    a_tilt, _ = _empirical_tilt_error_with_influence(
+        scenario, pop, stars.z, stars.v, vr_kms, keep, heights, active, half_width
+    )
     return np.asarray(
-        a_base + _extra_systematic_terms(scenario, pop, heights, active),
+        a_base + a_tilt + _non_tilt_systematic_terms(scenario, pop, heights, active),
         dtype=float,
     )
 
@@ -1388,17 +1678,23 @@ def evaluate_star_mock_scenario(
     """Evaluate a finite-star mock scenario for one subset of causes.
 
     Uses two-sided averaging ``(a(+z) - a(-z)) / 2`` from ``jeans_from_stars``
-    so bulk vertical motions cancel to first order, matching model 9.
+    so bulk vertical motions cancel to first order, matching model 9, and
+    estimates the tilt term empirically from the stars' radial and vertical
+    velocities.
     """
     use_diseq = "disequilibrium" in active
     cold_main = sample.cold_kicked if use_diseq else sample.cold_steady
     hot_main = sample.hot_kicked if use_diseq else sample.hot_steady
+    cold_vr = sample.vr_cold_kicked_kms if use_diseq else sample.vr_cold_steady_kms
+    hot_vr = sample.vr_hot_kicked_kms if use_diseq else sample.vr_hot_steady_kms
     a_cold = _evaluate_star_population(
         scenario,
         scenario.cold,
         scenario.hot,
         cold_main,
         hot_main,
+        cold_vr,
+        hot_vr,
         sample.mix_u_cold,
         sample.sel_u_cold,
         active,
@@ -1410,12 +1706,331 @@ def evaluate_star_mock_scenario(
         scenario.cold,
         hot_main,
         cold_main,
+        hot_vr,
+        cold_vr,
         sample.mix_u_hot,
         sample.sel_u_hot,
         active,
         window_half_width_pc,
     )
     return _make_evaluation(np.asarray(scenario.heights_pc, dtype=float), a_cold, a_hot)
+
+
+@dataclass(frozen=True)
+class StarShapleyEstimate:
+    """Finite-star Shapley budget with single-sample first-order standard errors."""
+
+    budget: ShapleyBudget
+    baseline_se: NDArray[np.float64]
+    shapley_se: NDArray[np.float64]
+
+
+def star_shapley_budget_with_errors(
+    scenario: MockScenario,
+    sample: StarMockSample,
+    causes: Sequence[str],
+    window_half_width_pc: float = 150.0,
+) -> StarShapleyEstimate:
+    """Compute finite-star Shapley values and first-order single-sample SEs.
+
+    Accumulates each star's linear influence function across all subsets of
+    ``causes``, keeping independent steady and kicked catalogues separate so
+    shared-catalogue covariance (for example between selection-on and
+    selection-off) is propagated exactly to first order.
+    """
+    cause_tuple = tuple(causes)
+    m = len(cause_tuple)
+    if m == 0:
+        raise ValueError("causes must be non-empty")
+    if m > _MAX_SHAPLEY_CAUSES:
+        raise ValueError(f"at most {_MAX_SHAPLEY_CAUSES} causes supported, got {m}")
+    if "density_law" in cause_tuple and scenario.density_law_mode != "none":
+        raise ValueError(
+            "star_shapley_budget_with_errors does not support "
+            "density_law_mode != 'none'"
+        )
+    if "mixed_populations" in cause_tuple:
+        raise ValueError(
+            "star_shapley_budget_with_errors does not support mixed_populations"
+        )
+
+    n_heights = len(scenario.heights_pc)
+    cold_kicked_slot = 0 if sample.cold_kicked is sample.cold_steady else 2
+    hot_kicked_slot = 1 if sample.hot_kicked is sample.hot_steady else 3
+    cat_sizes = {
+        0: sample.cold_steady.z.size,
+        1: sample.hot_steady.z.size,
+    }
+    if cold_kicked_slot == 2:
+        cat_sizes[2] = sample.cold_kicked.z.size
+    if hot_kicked_slot == 3:
+        cat_sizes[3] = sample.hot_kicked.z.size
+
+    psi_base = {slot: np.zeros((n_heights, n)) for slot, n in cat_sizes.items()}
+    psi_shap = {slot: np.zeros((m, n_heights, n)) for slot, n in cat_sizes.items()}
+
+    m_fact = math.factorial(m)
+    weights_in = [
+        math.factorial(k - 1) * math.factorial(m - k) / m_fact for k in range(1, m + 1)
+    ]
+    weights_out = [
+        -math.factorial(k) * math.factorial(m - k - 1) / m_fact for k in range(m)
+    ]
+
+    cached: dict[frozenset[str], NDArray[np.float64]] = {}
+    for mask in range(1 << m):
+        active = frozenset(cause_tuple[i] for i in range(m) if (mask >> i) & 1)
+        use_diseq = "disequilibrium" in active
+        c_slot = cold_kicked_slot if use_diseq else 0
+        h_slot = hot_kicked_slot if use_diseq else 1
+        c_stars = sample.cold_kicked if use_diseq else sample.cold_steady
+        h_stars = sample.hot_kicked if use_diseq else sample.hot_steady
+        c_vr = sample.vr_cold_kicked_kms if use_diseq else sample.vr_cold_steady_kms
+        h_vr = sample.vr_hot_kicked_kms if use_diseq else sample.vr_hot_steady_kms
+
+        a_cold, psi_cold = _evaluate_star_population_with_influence(
+            scenario,
+            scenario.cold,
+            c_stars,
+            c_vr,
+            sample.sel_u_cold,
+            active,
+            window_half_width_pc,
+        )
+        a_hot, psi_hot = _evaluate_star_population_with_influence(
+            scenario,
+            scenario.hot,
+            h_stars,
+            h_vr,
+            sample.sel_u_hot,
+            active,
+            window_half_width_pc,
+        )
+        cached[active] = a_cold - a_hot
+        if mask == 0:
+            psi_base[c_slot] += psi_cold
+            psi_base[h_slot] -= psi_hot
+        k = mask.bit_count()
+        for i in range(m):
+            coeff = weights_in[k - 1] if (mask >> i) & 1 else weights_out[k]
+            psi_shap[c_slot][i] += coeff * psi_cold
+            psi_shap[h_slot][i] -= coeff * psi_hot
+
+    budget = shapley_budget(cause_tuple, lambda act: cached[act])
+    base_var = np.zeros(n_heights, dtype=float)
+    shap_var = np.zeros((n_heights, m), dtype=float)
+    for slot in cat_sizes:
+        base_var += np.sum(psi_base[slot] ** 2, axis=-1)
+        shap_var += np.sum(psi_shap[slot] ** 2, axis=-1).T
+    return StarShapleyEstimate(
+        budget=budget,
+        baseline_se=np.sqrt(base_var),
+        shapley_se=np.sqrt(shap_var),
+    )
+
+
+@dataclass(frozen=True)
+class PrecomputedWindowedDisequilibrium:
+    """Noise-free kicked snapshots covering each reporting window."""
+
+    heights_pc: NDArray[np.float64]
+    window_half_width_pc: float
+    cold_snapshots: tuple[Snapshots, ...]
+    hot_snapshots: tuple[Snapshots, ...]
+
+
+def precompute_windowed_disequilibrium(
+    scenario: MockScenario,
+    window_half_width_pc: float = 150.0,
+    height_step_pc: float = 5.0,
+    grid: Grid | None = None,
+) -> PrecomputedWindowedDisequilibrium:
+    """Simulate kicked snapshots across each window for ``window_average``."""
+    kick = no_kick if scenario.kick is None else scenario.kick
+    t = scenario.disequilibrium_time_myr
+    run_grid = (
+        Grid(t_max=t, t_output=t)
+        if grid is None
+        else Grid(
+            v_max=grid.v_max,
+            n_v=grid.n_v,
+            dz=grid.dz,
+            dt=grid.dt,
+            t_max=t,
+            t_output=t,
+        )
+    )
+    n_heights = round(2.0 * window_half_width_pc / height_step_pc) + 1
+    heights = np.asarray(scenario.heights_pc, dtype=float)
+    cold_snaps = []
+    hot_snaps = []
+    for h in heights:
+        z = np.linspace(
+            float(h) - window_half_width_pc,
+            float(h) + window_half_width_pc,
+            n_heights,
+        )
+        cold_snaps.append(
+            simulate(scenario.cold.sigma_z_kms, kick, scenario.potential, z, run_grid)
+        )
+        hot_snaps.append(
+            simulate(scenario.hot.sigma_z_kms, kick, scenario.potential, z, run_grid)
+        )
+    return PrecomputedWindowedDisequilibrium(
+        heights_pc=heights,
+        window_half_width_pc=window_half_width_pc,
+        cold_snapshots=tuple(cold_snaps),
+        hot_snapshots=tuple(hot_snaps),
+    )
+
+
+def _windowed_tilt_error(
+    scenario: MockScenario,
+    pop: PopulationSpec,
+    height: float,
+    c_win: float,
+    active: frozenset[str],
+) -> float:
+    """Return tilt error (estimate minus truth) from a window-averaged cross term."""
+    use_tilt = "tilt" in active
+    use_scales = "scale_lengths" in active
+    align_true = scenario.tilt_alignment_true
+    align_model = scenario.tilt_alignment_model if use_tilt else align_true
+    if not (use_tilt or use_scales) or (not use_scales and align_model == align_true):
+        return 0.0
+    r_pop = scenario.radius_pc + (pop.mean_radius_offset_pc if use_scales else 0.0)
+    true_lengths = ScaleLengths(
+        Measured(pop.h_density_true_pc, 0.0), Measured(pop.h_cross_true_pc, 0.0)
+    )
+    model_lengths = (
+        ScaleLengths(
+            Measured(pop.h_density_assumed_pc, 0.0),
+            Measured(pop.h_cross_assumed_pc, 0.0),
+        )
+        if use_scales
+        else true_lengths
+    )
+    t_true = tilt_term(Measured(c_win, 0.0), r_pop, true_lengths)[0]
+    if align_true != 0.0:
+        c_model = (align_model / align_true) * c_win
+    else:
+        c_unit = float(
+            aligned_cross_term(pop.sigma_r_kms**2, pop.sigma_z_kms**2, r_pop, height)
+        )
+        c_model = align_model * c_unit
+    t_model = tilt_term(Measured(c_model, 0.0), r_pop, model_lengths)[0]
+    return t_model - t_true
+
+
+def _windowed_population_acceleration(
+    scenario: MockScenario,
+    pop: PopulationSpec,
+    snaps: tuple[Snapshots, ...] | None,
+    active: frozenset[str],
+    half_width: float,
+) -> NDArray[np.float64]:
+    """Evaluate window-averaged acceleration (km/s/Myr) for one population."""
+    heights = np.asarray(scenario.heights_pc, dtype=float)
+    sel_slope = (
+        pop.selection_gradient_per_kpc / 1000.0 if "selection" in active else 0.0
+    )
+    use_scales = "scale_lengths" in active
+    r_pop = scenario.radius_pc + (pop.mean_radius_offset_pc if use_scales else 0.0)
+    out = np.zeros_like(heights)
+    use_diseq = "disequilibrium" in active and scenario.kick is not None
+    for idx, h_val in enumerate(heights):
+        h = float(h_val)
+        if use_diseq and snaps is not None:
+            snap = snaps[idx]
+            if sel_slope != 0.0:
+                z_off = (
+                    snap.heights[:, None]
+                    + np.array([-snap.dz, 0.0, snap.dz], dtype=float)[None, :]
+                )
+                scale = np.exp(sel_slope * (np.abs(z_off) - h))
+                snap_obs = Snapshots(
+                    f=snap.f * scale[None, :, :, None],
+                    times=snap.times,
+                    heights=snap.heights,
+                    velocities=snap.velocities,
+                    dz=snap.dz,
+                )
+            else:
+                snap_obs = snap
+            smooth = jeans_central(snap_obs.f, snap_obs.velocities, snap_obs.dz)
+            a_base = (
+                float(window_average(smooth, snap_obs, h, half_width)[-1])
+                / KMS_TO_PC_PER_MYR
+            )
+            f_last = snap_obs.f[-1, :, 1, :]
+            vels = snap_obs.velocities
+            num = f_last.sum(axis=-1)
+            mean_v = (f_last * vels).sum(axis=-1) / num
+            var_z_kms2 = (
+                (f_last * vels**2).sum(axis=-1) / num - mean_v**2
+            ) / KMS_TO_PC_PER_MYR**2
+            c_eff_z = (
+                scenario.tilt_alignment_true
+                * aligned_cross_term(
+                    pop.sigma_r_kms**2, pop.sigma_z_kms**2, r_pop, snap_obs.heights
+                )
+                * (var_z_kms2 / pop.sigma_z_kms**2)
+            )
+            c_win = float(window_average(c_eff_z, snap_obs, h, half_width)[-1])
+        else:
+            z = np.linspace(h - half_width, h + half_width, 2001)
+            phi = scenario.potential.potential(z)
+            sigma = pop.sigma_z_kms * KMS_TO_PC_PER_MYR
+            w = _window(z, h, half_width)[0] * np.exp(
+                -(phi - phi.min()) / sigma**2 + sel_slope * (np.abs(z) - h)
+            )
+            a_win = (
+                w
+                * (
+                    scenario.potential.acceleration(z)
+                    + sel_slope * np.sign(z) * sigma**2
+                )
+            ).sum() / w.sum()
+            a_base = float(a_win) / KMS_TO_PC_PER_MYR
+            c_true_z = scenario.tilt_alignment_true * aligned_cross_term(
+                pop.sigma_r_kms**2, pop.sigma_z_kms**2, r_pop, z
+            )
+            c_win = float((w * c_true_z).sum() / w.sum())
+
+        out[idx] = a_base + _windowed_tilt_error(scenario, pop, h, c_win, active)
+    return out + _non_tilt_systematic_terms(scenario, pop, heights, active)
+
+
+def evaluate_windowed_mock_disagreement(
+    scenario: MockScenario,
+    active: frozenset[str],
+    window_half_width_pc: float = 150.0,
+    precomputed: PrecomputedWindowedDisequilibrium | None = None,
+) -> NDArray[np.float64]:
+    """Evaluate window-averaged cold-minus-hot acceleration truth (km/s/Myr).
+
+    Steady components are integrated over the ``jeans_from_stars`` window
+    kernel. Kicked disequilibrium components use ``window_average`` on simulated
+    phase-space snapshots spanning each reporting window.
+    """
+    use_diseq = "disequilibrium" in active and scenario.kick is not None
+    if use_diseq:
+        win = (
+            precompute_windowed_disequilibrium(scenario, window_half_width_pc)
+            if precomputed is None
+            else precomputed
+        )
+        cold_snaps: tuple[Snapshots, ...] | None = win.cold_snapshots
+        hot_snaps: tuple[Snapshots, ...] | None = win.hot_snapshots
+    else:
+        cold_snaps = hot_snaps = None
+    a_cold = _windowed_population_acceleration(
+        scenario, scenario.cold, cold_snaps, active, window_half_width_pc
+    )
+    a_hot = _windowed_population_acceleration(
+        scenario, scenario.hot, hot_snaps, active, window_half_width_pc
+    )
+    return a_cold - a_hot
 
 
 def _base_populations() -> tuple[PopulationSpec, PopulationSpec]:

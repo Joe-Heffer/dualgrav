@@ -13,7 +13,10 @@ from dualgrav.causebudget import (
     MockScenario,
     PopulationSpec,
     _check_spd,
+    _cross_side_with_influence,
+    _draw_correlated_vr_kms,
     _empirical_density_law_estimate,
+    _jeans_side_with_influence,
     combined_cause_uncertainty,
     default_benchmark_scenarios,
     draw_star_mock_sample,
@@ -21,17 +24,29 @@ from dualgrav.causebudget import (
     evaluate_mock_disagreement,
     evaluate_mock_scenario,
     evaluate_star_mock_scenario,
+    evaluate_windowed_mock_disagreement,
     fit_template_cause_budget,
     mean_slab_density,
     monte_carlo_cause_budget,
     precompute_disequilibrium,
+    precompute_windowed_disequilibrium,
     rotation_curve_acceleration_shift,
     rotation_curve_density_shift,
     shapley_budget,
+    star_shapley_budget_with_errors,
 )
 from dualgrav.estimators import isothermal_window_truth, jeans_from_stars
 from dualgrav.mock import Stars
 from dualgrav.potentials import DiscHaloPotential
+from dualgrav.simulation import Grid
+from dualgrav.tilt import (
+    Measured,
+    ScaleLengths,
+    aligned_cross_term,
+    remove_flow,
+    tilt_term,
+    window_mean,
+)
 from dualgrav.units import KMS_TO_PC_PER_MYR
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -474,6 +489,224 @@ def test_template_fit_separable_and_collinear():
         _check_spd(np.ones((2, 3)), "m")
 
 
+def test_correlated_vr_moments_and_extreme_height():
+    scenario = default_benchmark_scenarios()["single_tilt"]
+    rng = np.random.default_rng(7)
+    n = 200_000
+    z = np.full(n, 800.0)
+    vz_kms = rng.normal(0.0, scenario.hot.sigma_z_kms, n)
+    stars = Stars(z, vz_kms * KMS_TO_PC_PER_MYR)
+    vr_kms = _draw_correlated_vr_kms(
+        stars, scenario.hot, scenario.radius_pc, scenario.tilt_alignment_true, rng
+    )
+    expected_cov = float(
+        aligned_cross_term(
+            scenario.hot.sigma_r_kms**2,
+            scenario.hot.sigma_z_kms**2,
+            scenario.radius_pc,
+            800.0,
+        )
+    )
+    np.testing.assert_allclose(np.cov(vr_kms, vz_kms)[0, 1], expected_cov, rtol=0.05)
+    np.testing.assert_allclose(np.var(vr_kms), scenario.hot.sigma_r_kms**2, rtol=0.02)
+
+    # Near |z| = R, tan(2 arctan(z/R)) diverges; clipping keeps velocities finite.
+    extreme = Stars(
+        np.array([-scenario.radius_pc, scenario.radius_pc * 0.999999]),
+        np.array([10.0, -10.0]) * KMS_TO_PC_PER_MYR,
+    )
+    vr_ext = _draw_correlated_vr_kms(
+        extreme, scenario.cold, scenario.radius_pc, 1.0, rng
+    )
+    assert np.all(np.isfinite(vr_ext))
+
+
+def test_star_shapley_budget_se_matches_tilt_and_jeans():
+    scenario = default_benchmark_scenarios()["single_tilt"]
+    rng = np.random.default_rng(42)
+    sample = draw_star_mock_sample(scenario, 100_000, rng)
+    est = star_shapley_budget_with_errors(scenario, sample, ("tilt", "disequilibrium"))
+
+    # Baseline SE must match two-sided jeans_from_stars SE exactly.
+    expected_base_se = np.zeros(len(scenario.heights_pc))
+    expected_tilt_se = np.zeros(len(scenario.heights_pc))
+    for idx, h in enumerate(scenario.heights_pc):
+        _, ec_n = jeans_from_stars(
+            sample.cold_steady.z, sample.cold_steady.v, float(h), 150.0
+        )
+        _, ec_s = jeans_from_stars(
+            sample.cold_steady.z, sample.cold_steady.v, float(-h), 150.0
+        )
+        _, eh_n = jeans_from_stars(
+            sample.hot_steady.z, sample.hot_steady.v, float(h), 150.0
+        )
+        _, eh_s = jeans_from_stars(
+            sample.hot_steady.z, sample.hot_steady.v, float(-h), 150.0
+        )
+        se_c = 0.5 * math.hypot(ec_n, ec_s) / KMS_TO_PC_PER_MYR
+        se_h = 0.5 * math.hypot(eh_n, eh_s) / KMS_TO_PC_PER_MYR
+        expected_base_se[idx] = math.hypot(se_c, se_h)
+
+        # Solo tilt SE must match tilt_term sampling error exactly.
+        pop_errs = []
+        for pop, stars, vr in (
+            (scenario.cold, sample.cold_steady, sample.vr_cold_steady_kms),
+            (scenario.hot, sample.hot_steady, sample.vr_hot_steady_kms),
+        ):
+            vz = stars.v / KMS_TO_PC_PER_MYR
+            in_n = np.abs(stars.z - h) < 150.0
+            in_s = np.abs(stars.z + h) < 150.0
+            cn = window_mean(
+                remove_flow(vr[in_n], [stars.z[in_n]])
+                * remove_flow(vz[in_n], [stars.z[in_n]]),
+                stars.z[in_n],
+                float(h),
+                150.0,
+            )
+            cs = window_mean(
+                remove_flow(vr[in_s], [stars.z[in_s]])
+                * remove_flow(vz[in_s], [stars.z[in_s]]),
+                stars.z[in_s],
+                float(-h),
+                150.0,
+            )
+            c2 = Measured(
+                0.5 * (cn.value - cs.value), 0.5 * math.hypot(cn.error, cs.error)
+            )
+            lengths = ScaleLengths(
+                Measured(pop.h_density_true_pc, 0.0),
+                Measured(pop.h_cross_true_pc, 0.0),
+            )
+            pop_errs.append(tilt_term(c2, scenario.radius_pc, lengths)[1])
+        expected_tilt_se[idx] = math.hypot(*pop_errs)
+
+    np.testing.assert_allclose(est.baseline_se, expected_base_se, rtol=1e-12)
+    np.testing.assert_allclose(est.shapley_se[:, 0], expected_tilt_se, rtol=1e-12)
+    # No kick: kicked and steady catalogues are shared, so disequilibrium SE is 0.
+    np.testing.assert_allclose(est.shapley_se[:, 1], 0.0, atol=1e-15)
+    # Tilt is estimated from noisy stars, so its SE must be strictly positive.
+    assert np.all(est.shapley_se[:, 0] > 0.0)
+
+    # Zero true alignment branch and scale-length-with-tilt branch.
+    zero_align = MockScenario(
+        **{
+            **scenario.__dict__,
+            "tilt_alignment_true": 0.0,
+            "tilt_alignment_model": 0.5,
+        }
+    )
+    sample_zero = draw_star_mock_sample(zero_align, 20_000, np.random.default_rng(11))
+    est_zero = star_shapley_budget_with_errors(zero_align, sample_zero, ("tilt",))
+    assert np.all(np.isfinite(est_zero.budget.shapley))
+    assert np.all(est_zero.shapley_se > 0.0)
+
+    # Equal true and model alignment with tilt alone gives exact zero.
+    eq_align = MockScenario(
+        **{**scenario.__dict__, "tilt_alignment_true": 1.0, "tilt_alignment_model": 1.0}
+    )
+    est_eq = star_shapley_budget_with_errors(eq_align, sample_zero, ("tilt",))
+    np.testing.assert_allclose(est_eq.budget.shapley, 0.0, atol=1e-15)
+    np.testing.assert_allclose(est_eq.shapley_se, 0.0, atol=1e-15)
+
+
+def test_star_shapley_validation_errors():
+    scenario = default_benchmark_scenarios()["single_tilt"]
+    sample = draw_star_mock_sample(scenario, 100, np.random.default_rng(13))
+    fixed = MockScenario(
+        **{**scenario.__dict__, "density_law_mode": "fixed_exponential"}
+    )
+    with pytest.raises(ValueError, match="non-empty"):
+        star_shapley_budget_with_errors(scenario, sample, ())
+    with pytest.raises(ValueError, match="at most"):
+        star_shapley_budget_with_errors(scenario, sample, ("a",) * 13)
+    with pytest.raises(ValueError, match="density_law_mode"):
+        star_shapley_budget_with_errors(fixed, sample, ("density_law",))
+    with pytest.raises(ValueError, match="mixed_populations"):
+        star_shapley_budget_with_errors(scenario, sample, ("mixed_populations",))
+
+    tiny_z = np.array([200.0, 210.0])
+    tiny_v = np.array([1.0, -1.0])
+    with pytest.raises(ValueError, match="fewer than three stars"):
+        _jeans_side_with_influence(tiny_z, tiny_v, np.ones(2, dtype=bool), 200.0, 150.0)
+    with pytest.raises(ValueError, match="fewer than three stars"):
+        _cross_side_with_influence(
+            tiny_z, tiny_v, tiny_v, np.ones(2, dtype=bool), 200.0, 150.0
+        )
+
+
+def test_empirical_tilt_varies_across_realisations():
+    scenario = default_benchmark_scenarios()["single_tilt"]
+    draws = []
+    for seed in (10, 11, 12):
+        sample = draw_star_mock_sample(scenario, 30_000, np.random.default_rng(seed))
+        ev = evaluate_star_mock_scenario(scenario, sample, frozenset({"tilt"}))
+        base = evaluate_star_mock_scenario(scenario, sample, frozenset())
+        draws.append(ev.delta_a_kms_per_myr - base.delta_a_kms_per_myr)
+    assert np.all(np.std(np.stack(draws, axis=0), axis=0, ddof=1) > 0.0)
+
+
+def test_windowed_mock_disagreement_matches_steady_and_disequilibrium():
+    scenarios = default_benchmark_scenarios()
+    sc = MockScenario(
+        **{
+            **scenarios["full_eight_causes"].__dict__,
+            "heights_pc": (400.0, 800.0),
+            "tilt_alignment_true": 1.0,
+            "tilt_alignment_model": 0.0,
+        }
+    )
+    win_base = evaluate_windowed_mock_disagreement(sc, frozenset(), 150.0)
+    expected = np.array(
+        [
+            (
+                isothermal_window_truth(
+                    sc.potential,
+                    sc.cold.sigma_z_kms * KMS_TO_PC_PER_MYR,
+                    float(h),
+                    150.0,
+                )
+                - isothermal_window_truth(
+                    sc.potential,
+                    sc.hot.sigma_z_kms * KMS_TO_PC_PER_MYR,
+                    float(h),
+                    150.0,
+                )
+            )
+            / KMS_TO_PC_PER_MYR
+            for h in sc.heights_pc
+        ]
+    )
+    np.testing.assert_allclose(win_base, expected, rtol=1e-12)
+
+    # Exercise disequilibrium (with custom grid & selection) and tilt_alignment_true=0.
+    grid = Grid(v_max=240.0, n_v=601, dz=2.0, dt=0.5, t_max=150.0, t_output=150.0)
+    pre = precompute_windowed_disequilibrium(
+        sc, window_half_width_pc=150.0, height_step_pc=30.0, grid=grid
+    )
+    win_diseq = evaluate_windowed_mock_disagreement(
+        sc, frozenset({"disequilibrium", "tilt", "selection"}), 150.0, precomputed=pre
+    )
+    win_diseq_only = evaluate_windowed_mock_disagreement(
+        sc, frozenset({"disequilibrium"}), 150.0, precomputed=pre
+    )
+    assert np.all(np.isfinite(win_diseq))
+    assert np.all(np.isfinite(win_diseq_only))
+
+    # Exercise on-demand precomputation without passing precomputed.
+    sc_zero = MockScenario(
+        **{
+            **sc.__dict__,
+            "heights_pc": (400.0,),
+            "tilt_alignment_true": 0.0,
+            "tilt_alignment_model": 0.5,
+        }
+    )
+    win_zero_tilt = evaluate_windowed_mock_disagreement(
+        sc_zero, frozenset({"tilt"}), 150.0
+    )
+    assert np.all(np.isfinite(win_zero_tilt))
+
+
 def test_script_smoke():
     result = run_benchmark(seed=186, mc_draws=10, star_realisations=2, n_stars=20_000)
     assert result["smooth"]["checks"]["criterion_1_pass"]
@@ -485,3 +718,17 @@ def test_script_smoke():
     assert result["smooth"]["checks"]["criterion_3_pass"]
     assert result["smooth"]["checks"]["criterion_4_pass"]
     assert result["templates"]["checks"]["criterion_6_pass"]
+
+    fs = result["finite_stars"]
+    tilt_idx = fs["causes"].index("tilt")
+    std_shap = np.asarray(fs["std_shapley"])
+    assert np.all(std_shap[:, tilt_idx] > 0.0)
+    assert "mean_single_sample_se_shapley" in fs
+    assert "mean_single_sample_se_baseline" in fs
+    assert "windowed_shapley_truth" in fs
+    assert "baseline_nominal_95_coverage" in fs
+    assert set(fs["checks"]["max_abs_z_by_cause"]) == {
+        "disequilibrium",
+        "tilt",
+        "selection",
+    }
