@@ -29,7 +29,7 @@ Levels: L0 mention; L1 different gravity from different populations in real data
 
 - **Zhang et al. 2013.** Three abundance groups of K dwarfs fitted jointly; ρ_DM = 0.0065 ± 0.0023 M⊙ pc⁻³. §4.2 notes "slight tension" between single and joint fits. A; weak L1.
 - **Bovy & Rix 2013.** 43 mono-abundance populations. §4: combined α-old and α-young constraints are "not mutually consistent" under a two-parameter potential. Giving each population its own radius brings them into agreement (Fig. 13). A; L1, partly L2. The cause was the model, not disequilibrium.
-- **Büdenbender et al. (arXiv 2014).** With radial and vertical motions decoupled, α-young gives ρ_DM = 0.014 ± 0.004 and α-old 0.0024 ± 0.0021 (2.6σ, my calculation). Cause given: the motions cannot be treated separately (tilt). A; L1, L2.
+- **Büdenbender et al. (arXiv 2014).** With radial and vertical motions decoupled, α-young gives ρ_DM = 0.015 ± 0.003 and α-old 0.0056 ± 0.0026 (published values; 2.4σ, my calculation). Cause given: the motions cannot be treated separately (tilt). A; L1, L2.
 
 ### 2016–17: B is proposed
 
@@ -104,7 +104,7 @@ Levels: L0 mention; L1 different gravity from different populations in real data
 
 | Paper | Populations and values | Size | Cause given | Explained later? |
 |---|---|---|---|---|
-| Büdenbender 2014 | α-young ρ_DM 0.014±0.004; α-old 0.0024±0.0021 | 2.6σ | Coupled R–z motion | Partly disputed: Sivertsson includes tilt and still disagrees |
+| Büdenbender 2014 | α-young ρ_DM 0.015±0.003; α-old 0.0056±0.0026 | 2.4σ | Coupled R–z motion | Partly disputed: Sivertsson includes tilt and still disagrees |
 | Sivertsson 2017 (same data) | With tilt, GeV cm⁻³: α-young 0.46 (+0.07/−0.09); α-old 0.73 (68%: 0.68–0.79). Without tilt 0.48 and 0.46 | 3.1σ with tilt | Tilt model, data, rotation curve or disequilibrium | Söding et al. 2025 suggest the tilt prior; a remark, not a reanalysis |
 | Widmark & Monari 2017 | Total ρ: 0.119, 0.096, 0.118, 0.068±0.004 | Fourth sample far lower | Potential form invalid at its heights | No test found |
 | Schutz 2017 | ρ_DM: A 0.038, F 0.019, G 0.004 (Table II) | A–G 1.9σ | Authors call this broad agreement | Not needed by the authors |

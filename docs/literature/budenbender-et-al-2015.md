@@ -2,11 +2,11 @@
 
 *The tilt of the velocity ellipsoid in the Milky Way disk.* A. Büdenbender, G. van de Ven and L. L. Watkins. MNRAS 452, 956–968. [doi:10.1093/mnras/stv1314](https://doi.org/10.1093/mnras/stv1314), [arXiv:1407.4808](https://arxiv.org/abs/1407.4808).
 
-Summary written from the accepted arXiv preprint (`arXiv:1407.4808v2`, 19 June 2015).
+Summary written from the accepted arXiv preprint (`arXiv:1407.4808v2`, 19 June 2015). The numbers were checked against the published MNRAS version on 29 December 2026. The fitted densities differ between the two, and the published values are given here.
 
 ## In brief
 
-The authors fit vertical Jeans models without tilt to two chemically selected groups of SDSS/SEGUE G dwarfs. The α-young group requires significant local dark matter, while the α-old group is consistent with none. They then measure the tilt of the velocity ellipsoid across seven abundance bins and find it is close to spherical alignment and similar across sub-samples. They conclude that radial and vertical motions cannot be decoupled, and defer tilted Jeans modelling to a later paper.
+The authors fit vertical Jeans models without tilt to two chemically selected groups of SDSS/SEGUE G dwarfs. The α-young group requires significant local dark matter, while the α-old group requires much less. They then measure the tilt of the velocity ellipsoid across seven abundance bins and find it is close to spherical alignment and similar across sub-samples. They conclude that radial and vertical motions cannot be decoupled, and defer tilted Jeans modelling to a later paper.
 
 ## Setup
 
@@ -24,11 +24,11 @@ No-tilt vertical Jeans fits (Section 3.3):
 
 | Group | $\rho_0$ (M⊙/pc³) | $\rho_\mathrm{dm}$ (M⊙/pc³) |
 |---|---|---|
-| α-young | 0.06 ± 0.011 | 0.014 ± 0.004 |
-| α-old | 0.12 ± 0.011 | 0.0024 ± 0.0021 |
+| α-young | 0.05 ± 0.01 | 0.015 ± 0.003 |
+| α-old | 0.10 ± 0.013 | 0.0056 ± 0.0026 |
 
 * Each fit reproduces its own dispersion curve well, and fails to reproduce the other group’s curve (Figure 3, bottom right).
-* Adding a metal-weak thick disc component to the potential does not remove the disagreement (Figure 7, right panel, gives $\rho_\mathrm{dm} = 0.015 \pm 0.003$ and $0.016 \pm 0.003$ M⊙/pc³ for α-young, and $0.006 \pm 0.002$ M⊙/pc³ for α-old).
+* Adding a metal-weak thick disc component to the potential does not remove the disagreement (Figure 7, right panel, gives $\rho_\mathrm{dm}$ without and with it as $0.015 \pm 0.003$ and $0.016 \pm 0.003$ M⊙/pc³ for α-young, and $0.006 \pm 0.002$ M⊙/pc³ both times for α-old).
 * Changing the halo contamination model to the inner component of [Carollo et al. (2010)](https://arxiv.org/abs/0909.3019) leaves the contamination fractions and tilt angles unchanged within the errors (Figure 6).
 * Across the seven abundance bins, $\sigma_R$ and $\sigma_z$ are roughly constant with height, and the tilt angle $\alpha_\mathrm{tilt}$ is consistent among bins at the same height (Section 4.1, Table 1, Figure 4).
 * Combined across all G dwarfs, the paper fits (Equation 16, Table 2):
@@ -56,6 +56,6 @@ The points below are this project’s reading, not claims of the paper.
 * **Sign in Equation 16.** Equation 16 has a leading minus sign, $\alpha_\mathrm{tilt} = (-0.90 \pm 0.04)\arctan(|z|/R_\odot) - (0.01 \pm 0.005)$, while the sentence right after it writes spherical alignment as $\alpha_\mathrm{tilt} = \arctan(|z|/R_\odot)$ with a plus sign.
 * **Units in Table 1.** The column header for $\langle v_R v_z\rangle$ prints `(km s⁻¹)` instead of `(km² s⁻²)`.
 * **Swapped labels in the Figure 3 caption.** The caption labels high $[\alpha/\mathrm{Fe}]$, low $[\mathrm{Fe/H}]$ as α-young and low $[\alpha/\mathrm{Fe}]$, high $[\mathrm{Fe/H}]$ as α-old. Section 3.2 and the plotted panels use the opposite (standard) definitions.
-* **Differences between Section 3.3 and Figure 7.** Section 3.3 gives $\rho_\mathrm{dm} = 0.014 \pm 0.004$ (α-young) and $0.0024 \pm 0.0021$ M⊙/pc³ (α-old), whereas the Figure 7 right panel prints $0.015 \pm 0.003$ and $0.016 \pm 0.003$ (α-young) and $0.006 \pm 0.002$ M⊙/pc³ (α-old).
+* **Preprint densities.** `arXiv:1407.4808v2`, Section 3.3, gives $\rho_\mathrm{dm} = 0.014 \pm 0.004$ (α-young) and $0.0024 \pm 0.0021$ M⊙/pc³ (α-old). Do not quote these. The published Section 3.3 agrees with its Figure 7.
 * **Table 2 bin count.** Section 4.2 gives around 1,500 stars per height bin, while the Figure 5 caption says about 1,000.
-* **Published version.** This summary used `arXiv:1407.4808v2`, not the typeset MNRAS PDF.
+* **Other items.** The sign in Equation 16, the units in Table 1, the Figure 3 caption labels and the bin count are the same in the published version.
