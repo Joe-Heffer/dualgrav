@@ -46,7 +46,7 @@ uv sync
 uv run python scripts/toy_reference_table.py
 ```
 
-This takes a few seconds. It saves a chart, `toy_reference.png`, in the `results/` folder, along with the numbers behind it. The [getting started guide](docs/code/getting-started.md) covers the other models, the output files and the tests.
+This takes a few seconds. It saves a chart, `toy_reference.png`, in the `results/` folder, along with the numbers behind it. The [getting started guide](docs/code/getting-started.md) covers the other models, the output files and the tests. [Reproducing the results](docs/code/reproducing.md) regenerates them all with one command.
 
 ## Find out more
 

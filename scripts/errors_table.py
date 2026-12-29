@@ -44,6 +44,7 @@ from dualgrav.kinematics import (
     vertical_velocity_variance_parts,
 )
 from dualgrav.metrics import rms, windowed_rms
+from dualgrav.provenance import load_input
 from dualgrav.sample import galactic_position
 from dualgrav.simulation import Grid, simulate
 from dualgrav.systematics import (
@@ -322,7 +323,7 @@ def third_population_rows(stars: dict[str, NDArray]) -> list[dict[str, object]]:
 
 def load_dr4(data_dir: Path) -> dict[str, NDArray]:
     """Read the DR4 stars, with the archive's correction to the parallax."""
-    table = np.load(data_dir / "slice_dr4.npy")
+    table = load_input(data_dir / "slice_dr4.npy")
     stars = {name: table[name] for name in table.dtype.names}
     stars["parallax"] = stars["parallax"] - stars["tentative_parallax_bias"]
     return stars
@@ -430,7 +431,7 @@ def magnitude_rows(
 def real(data_dir: Path) -> dict[str, list[dict[str, object]]]:
     """Return every table that uses real stars."""
     stars = load_tier(data_dir, "tier2")
-    selected = np.load(data_dir / "first_pass_tier2.npz")
+    selected = load_input(data_dir / "first_pass_tier2.npz")
     rows, selected_rows = match(stars, selected)
     if not np.array_equal(rows, np.arange(stars["l"].size)):
         raise ValueError("The first-pass stars are not in order")
@@ -443,9 +444,9 @@ def real(data_dir: Path) -> dict[str, list[dict[str, object]]]:
         for height in WINDOW_CENTRES_PC
     }
     dr4 = load_dr4(data_dir)
-    tier2_ids = np.load(data_dir / "slice_tier2.npy")["source_id"]
+    tier2_ids = load_input(data_dir / "slice_tier2.npy")["source_id"]
     archive = {
-        kind: np.load(data_dir / f"slice_dr4_{kind}_counts.npy")
+        kind: load_input(data_dir / f"slice_dr4_{kind}_counts.npy")
         for kind in ("stars", "candidates")
     }
     counts, errors = dr4_rows(dr4, tier2_ids, stars, sigmas, archive)

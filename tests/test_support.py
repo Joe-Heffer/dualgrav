@@ -1,12 +1,13 @@
 """Checks on time windows, settings and run records."""
 
+import hashlib
 import json
 
 import numpy as np
 import pytest
 
 from dualgrav.metrics import observed_order, windowed_rms
-from dualgrav.provenance import run_metadata
+from dualgrav.provenance import load_input, run_metadata
 from dualgrav.simulation import Grid
 
 
@@ -29,6 +30,15 @@ def test_metadata_records_inputs():
     assert record["parameters"] == {"sigma_kms": 12.0}
     assert record["random_seed"] == 7
     assert "git_commit" in record
+
+
+def test_metadata_records_the_data_that_were_read(tmp_path):
+    path = tmp_path / "stars.npy"
+    np.save(path, np.array([1.0, 2.0]))
+    assert load_input(path) == pytest.approx([1.0, 2.0])
+    record = run_metadata({}, seed=None)
+    expected = hashlib.sha256(path.read_bytes()).hexdigest()
+    assert record["input_sha256"]["stars.npy"] == expected
 
 
 @pytest.mark.parametrize("power", [1, 2, 4])

@@ -1,0 +1,22 @@
+# Keep data, results and private files out of the image. Exclude only files that
+# git ignores, so that the copy in the image has no uncommitted changes.
+context/
+data/*
+!data/README.md
+results/*
+!results/README.md
+**/*.pdf
+**/__pycache__/
+**/*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.import_linter_cache/
+.hypothesis/
+.coverage
+.coverage.*
+.cache/
+site/
+dist/
+paper/build/
