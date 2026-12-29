@@ -109,6 +109,29 @@ The default is 200 repeats, each with 400,000 stars in each population. Scaling 
 * **Bayesian distances and tighter parallax cuts,** which issue 185 also asks for
 * **Correlations between Gaia’s errors**
 
+## Measured inputs from the slice
+
+**Added on 29 December 2026, after the results with the planning values had been seen,** and before either measurement below had been made. Both use the Tier 2 first-pass stars.
+
+### Radii
+
+In each window and for each population, mock stars in the radius cases are weighted to the measured distribution of distance from the Galactic centre, in steps of 100 pc. This replaces matching the mean radius only. Steps that hold real stars and no mock stars are left out, and the share of real stars in them is reported.
+
+### Mix of low-α stars
+
+The mock changes the mix by losing colder stars with distance from the Sun. No star can be labelled as one of the colder half, so the change is read from the spread of velocities.
+
+* **Fit:** squared vertical velocity, less its error variance, over the mean of that in the window. One fit for all four windows, with a constant and a slope with distance from the plane in each, and one slope each with distance from the Galactic centre and from the Sun
+* **Errors in velocity:** radial velocity errors follow Babusiaux et al. (2022), and the others are 1.22 times the quoted ones, as [above](#quoted-errors)
+* **Conversion:** with equal halves of 16 and 21 km/s, a gradient $m$ per kpc changes the mean square velocity by $m\,(21^2 - 16^2)/4$ per kpc
+* **Value used:** the size of the fitted $m$ plus two standard errors, from 1,000 random draws of 7.3° cells of the sky. It replaces the 20% per kpc, whether it is larger or smaller
+
+This reads any change in spread with distance from the Sun as a change of mix. It cannot tell a change of mix from errors that are larger than assumed.
+
+### Two checks on the first pass
+
+These change no mock and no threshold. The first-pass estimates are repeated with (a) radial velocity errors corrected by Equation 1 of [Babusiaux et al. (2022)](https://arxiv.org/abs/2206.05989), and (b) a parallax error limit of 5% in place of 10%. The change in each pull is reported.
+
 ## What had been seen
 
 All the pages that the table links to had been read, including the first-pass estimates and the [parallax smearing](../results/first-pass.md#what-is-not-yet-trusted) figures. The choices on this page were written before any run of `scripts/null_test_2.py`. The unit tests had been run, and report only whether each check passed. A pilot of 8 repeats with seed 999 was then run at the commit that added this page. Only its run time and standard errors were looked at, and no false difference. The rule and inputs were then revised from the literature, with no false difference seen: $B$ became a sum, understated parallax errors were added, and the zero point, velocity errors and binaries were changed. The earlier version is in commit `e0d2f1c`. **The provisional results have now been seen.** Any later change to the rule or inputs must say so. The shares in the [table of labels](#wrong-labels) were calculated to check an input.
