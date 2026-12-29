@@ -1,7 +1,3 @@
-## compute
-
-::: dualgrav.compute
-
 # Code reference
 
 These pages are built from the docstrings in `src/dualgrav/`. Heights are in pc and times in Myr. Inside the package, velocities are in pc/Myr and accelerations in pc/Myr². Names ending in `_kms` hold km/s.
@@ -51,5 +47,7 @@ These pages are built from the docstrings in `src/dualgrav/`. Heights are in pc 
 ::: dualgrav.mixing
 
 ::: dualgrav.calibration
+
+::: dualgrav.compute
 
 ::: dualgrav.provenance
