@@ -24,6 +24,7 @@ from dualgrav.causebudget import (
     fit_template_cause_budget,
     mean_slab_density,
     monte_carlo_cause_budget,
+    offset_centre_coverage,
     precompute_disequilibrium,
     rotation_curve_acceleration_shift,
     rotation_curve_density_shift,
@@ -36,7 +37,11 @@ from dualgrav.units import KMS_TO_PC_PER_MYR
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from stage2_cause_budget_mock import run_benchmark
+from stage2_cause_budget_mock import (
+    _budget_parameters,
+    _scenario_with,
+    run_benchmark,
+)
 
 
 def test_surface_and_slab_density_conversions():
@@ -474,8 +479,90 @@ def test_template_fit_separable_and_collinear():
         _check_spd(np.ones((2, 3)), "m")
 
 
+@pytest.mark.parametrize("scale", [1.0, 2.0])
+def test_offset_centre_coverage_matches_gaussian_answer(scale):
+    # For a linear prediction the interval is centre ± 1.96 σ, and the centre is
+    # Gaussian about the truth with width scale × σ. The coverage is therefore
+    # P(|N(0, scale)| < 1.96) = erf(1.96 / (scale √2)).
+    weights = np.array([1.0, -2.0])
+    true_values = np.array([3.0, 5.0])
+    n_repeats, n_draws = 2000, 400
+    result = offset_centre_coverage(
+        lambda values: weights @ values,
+        weights @ true_values,
+        true_values,
+        np.array([0.5, 0.25]),
+        scale,
+        n_repeats,
+        n_draws,
+        np.random.default_rng(216),
+    )
+    expected = math.erf(1.96 / (scale * math.sqrt(2.0)))
+    # Four binomial standard errors, plus 0.01 for percentiles of 400 draws.
+    tolerance = 4.0 * math.sqrt(expected * (1.0 - expected) / n_repeats) + 0.01
+    assert float(result.coverage) == pytest.approx(expected, abs=tolerance)
+    assert float(result.coverage + result.truth_below + result.truth_above) == (
+        pytest.approx(1.0)
+    )
+    # The interval width is 2 × 1.96 σ, whatever the offset.
+    sigma = math.hypot(0.5, 2.0 * 0.25)
+    assert float(result.mean_width) == pytest.approx(3.92 * sigma, rel=0.02)
+
+
+def test_offset_centre_coverage_limits_and_validation():
+    # Limits that allow only the true value give a zero-width interval on it.
+    pinned = offset_centre_coverage(
+        lambda values: values,
+        [1.0],
+        [1.0],
+        [0.5],
+        2.0,
+        3,
+        5,
+        np.random.default_rng(1),
+        limits=(1.0, 1.0),
+    )
+    np.testing.assert_array_equal(pinned.coverage, [1.0])
+    np.testing.assert_array_equal(pinned.mean_width, [0.0])
+
+    def run(scale: float, n_repeats: int, n_draws: int) -> None:
+        offset_centre_coverage(
+            lambda values: values,
+            [1.0],
+            [1.0],
+            [0.5],
+            scale,
+            n_repeats,
+            n_draws,
+            np.random.default_rng(1),
+        )
+
+    with pytest.raises(ValueError, match="at least 1 repeat"):
+        run(1.0, 0, 5)
+    with pytest.raises(ValueError, match="2 draws"):
+        run(1.0, 3, 1)
+    with pytest.raises(ValueError, match="non-negative"):
+        run(-1.0, 3, 5)
+
+
+def test_script_parameters_rebuild_the_true_scenario():
+    base = default_benchmark_scenarios()["full_eight_causes"]
+    assert _scenario_with(base, _budget_parameters(base)) == base
+
+
 def test_script_smoke():
-    result = run_benchmark(seed=186, mc_draws=10, star_realisations=2, n_stars=20_000)
+    result = run_benchmark(
+        seed=186,
+        mc_draws=10,
+        star_realisations=2,
+        n_stars=20_000,
+        offset_repeats=2,
+    )
+    offsets = result["offset_coverage"]
+    np.testing.assert_allclose(
+        offsets["true_residual"], result["monte_carlo"]["true_residual"], atol=1e-12
+    )
+    assert set(offsets["by_offset_scale"]) == {"1.0", "2.0"}
     assert result["smooth"]["checks"]["criterion_1_pass"]
     assert result["smooth"]["checks"]["criterion_2_pass"]
     # Every isolation scenario must inject something to isolate.

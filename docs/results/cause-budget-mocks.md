@@ -5,19 +5,21 @@ Verification results for the [Stage 2 cause-budget method](../methods/cause-budg
 ## Provenance
 
 * Script: `scripts/stage2_cause_budget_mock.py`
-* Commit: `0be621a6608cbb8fc00c8d777efc85a110820860` (`git_uncommitted_changes: false`)
-* Created (UTC): `2026-12-29T08:25:44+00:00`
+* Commit: `4dae52d75175d2754dccfe60cbeabc94bf8817f5` (`git_uncommitted_changes: false`)
+* Created (UTC): `2026-12-29T15:55:08+00:00`
 * Seed: `186`
-* Parameters: `mc_draws = 200`, `star_realisations = 40`, `n_stars = 100000` per population, `heights_pc = [200, 400, 800, 1200]`, `window_half_width_pc = 150`
+* Parameters: `mc_draws = 200`, `star_realisations = 40`, `offset_repeats = 400`, `offset_scales = [1, 2]`, `n_stars = 100000` per population, `heights_pc = [200, 400, 800, 1200]`, `window_half_width_pc = 150`
 * Runtime versions: Python `3.12.3`, `dualgrav` `0.1.0`, NumPy `2.5.5`, SciPy `1.18.1`, Matplotlib `3.11.2`
 
 Before the final run, a missing `"none"` option on `MockScenario.density_law_mode` caused `steady_null` and non-`density_law` single-cause scenarios to inject a fixed-exponential bias when all eight causes were toggled on (failing Criterion 2 at 1.07 km/s/Myr). Adding `density_law_mode="none"`, fixing the `sech²(z / (2 h_z))` asymptotic slope, and letting fixed literature density laws shadow sample selection resolved this at the root without changing any threshold.
 
-A later review changed the `density_law` isolation scenario and the finite-star density-law estimate ([what changed](../methods/cause-budget.md#changes-made-after-seeing-results)). The rerun recorded here gave the same numbers as before for everything already reported.
+A later review changed the `density_law` isolation scenario and the finite-star density-law estimate ([what changed](../methods/cause-budget.md#changes-made-after-seeing-results)). The rerun after that review gave the same numbers as before for everything already reported.
+
+The run recorded here added [criterion 7](../methods/cause-budget.md#criterion-7-wrong-central-values) (issue #216). The results of criteria 1 to 6 did not change.
 
 ## Summary of criteria
 
-All six criteria from [Stage 2 cause-budget method](../methods/cause-budget.md#verification-criteria) passed. They were fixed before the run, but were first committed together with these results.
+Criteria 1 to 6 from the [Stage 2 cause-budget method](../methods/cause-budget.md#verification-criteria) passed. They were fixed before the run, but were first committed together with their results. Criterion 7 failed. It was committed before its first full run, in the commit named above.
 
 | Criterion | Metric | Measured | Threshold | Result |
 |---|---|---|---|---|
@@ -27,6 +29,7 @@ All six criteria from [Stage 2 cause-budget method](../methods/cause-budget.md#v
 | 4 (overlaps) | Max $|I_{ij}|$ for `tilt × scale_lengths`, `mix × selection`, `mix × density_law` (km/s/Myr) | `0.0371`, `0.1278`, `1.0104` | all $> 10^{-4}$ | Pass |
 | 5 (finite stars) | Max $|z|$ for `tilt`/`selection` and `baseline`; min 95% coverage | `2.50`, `2.23`; `0.95` | $|z| < 3.5$; cov $\ge 0.85$ | Pass |
 | 6 (collinearity) | `tilt`–`rotation_curve` correlation; sum tightening ratio | `-1.0000`; `111.57×` | $< -0.9$; $> 3.0\times$ | Pass |
+| 7 (wrong central values) | Min 95% coverage of the disequilibrium residual, offsets of 1 times the uncertainty | `0.8875` | $\ge 0.90$ | **Fail** |
 
 ## Eight-cause smooth benchmark
 
@@ -105,7 +108,27 @@ Across 200 draws on `full_eight_causes`, overlap-aware 95% intervals are far wid
 | `scale_lengths` | `-0.1649` | `[-0.2304, -0.0922]` | `[-0.2561, -0.0817]` | `+0.0362` |
 
 * The correlation across draws between the `tilt` and `scale_lengths` contributions grows with height: `[-0.1038, -0.1420, -0.2359, -0.3150]`.
-* The true withheld disequilibrium residual `[-0.0267, +0.1118, -0.2790, +0.2461]` lies inside the Monte Carlo 95% interval at every height: `[-0.0342, -0.0145]`, `[+0.0774, +0.1361]`, `[-0.2850, -0.2259]`, and `[+0.1949, +0.3372]`. The draws are centred on the true parameters, so this checks the propagation. It does not show recovery from wrong central values.
+* The true withheld disequilibrium residual `[-0.0267, +0.1118, -0.2790, +0.2461]` lies inside the Monte Carlo 95% interval at every height: `[-0.0342, -0.0145]`, `[+0.0774, +0.1361]`, `[-0.2850, -0.2259]`, and `[+0.1949, +0.3372]`. The draws are centred on the true parameters, so this checks the propagation. The next section tests wrong central values.
+
+## Coverage with wrong central values
+
+Here the assumed central values are themselves drawn away from the truth, on `full_eight_causes`. The [method page](../methods/cause-budget.md#criterion-7-wrong-central-values) defines the offsets, the two forms of the residual and the threshold. Each row uses 400 sets of central values, with 200 draws for each. Coverage is the share of sets whose 95% interval contains the true disequilibrium residual, which is `[-0.0267, +0.1118, -0.2790, +0.2461]` km/s/Myr.
+
+| Offset size (× uncertainty) | Residual | 200 pc | 400 pc | 800 pc | 1,200 pc | Mean interval width (km/s/Myr) |
+|---|---|---|---|---|---|---|
+| 1 | Ablation | 92.2% | 92.5% | 88.8% | 93.8% | 0.020, 0.055, 0.073, 0.134 |
+| 1 | Observed minus modelled | 93.8% | 93.8% | 96.2% | 93.2% | 0.217, 0.231, 0.184, 0.268 |
+| 2 | Ablation | 63.0% | 63.7% | 65.3% | 78.0% | 0.021, 0.052, 0.114, 0.135 |
+| 2 | Observed minus modelled | 66.5% | 66.8% | 69.0% | 69.2% | 0.225, 0.241, 0.185, 0.371 |
+
+The binomial standard error is 1.0 to 1.6 percentage points for offsets of 1 times the uncertainty, and 2.1 to 2.4 for offsets of 2 times.
+
+* **Criterion 7 failed.** The ablation residual at 800 pc has 88.75% coverage, below the 90% threshold. This is within one standard error of the threshold, but well below 95%. The other seven values are 92.2% to 96.2%.
+* **The failure is one-sided.** In all 45 missed repeats at 800 pc, the truth lies below the interval. A scan made after seeing this result varied one parameter at a time. The ablation residual depends on only three of the 13 parameters, namely the selection gradient and the two mixing fractions. At 800 pc it has a turning point at a cold mixing fraction near 0.17, close to the true value of 0.15. A wrong cold fraction can then move the residual well above the truth but hardly below it, so percentile intervals tend to miss on one side.
+* **Observed minus modelled passes at every height.** This is the form that an application to published values can compute. Its intervals are 2 to 11 times wider, because it feels every wrong parameter. At 200 pc the mean width is 0.217 km/s/Myr, about eight times the size of the true residual, so the interval says little about disequilibrium there.
+* **Understated uncertainties break the coverage.** If the central values are wrong by 2 times the stated uncertainty, coverage falls to between 63% and 78%. A linear model gives about 67%.
+
+A 95% interval on the ablation residual should therefore not be read as having 95% coverage where the residual has a turning point. Coverage for published disagreements also depends on the published uncertainties being the right size.
 
 ## Finite-star calibration
 
@@ -131,5 +154,6 @@ With four heights (200, 400, 800, 1,200 pc) and $\sigma_{\text{obs}} = 0.005$ km
 
 * These tests verify the method on synthetic mocks only. They say nothing about which causes explain the disagreements in Cheng et al. (2024), Sivertsson et al. (2018), or Li and Widrow (2021).
 * The smooth model combines 1D disequilibrium with analytic 3D terms rather than evolving a full 3D disc.
+* The coverage test draws Gaussian, independent offsets on one smooth scenario with one kick. It has no sampling noise, and the forward model has the right form. Errors in published values may be correlated, or may come from a wrong model. Coverage could then be lower.
 * The finite-star mock omits Gaia parallax errors, dust extinction, proper-motion errors, and magnitude-limited selection.
 * The collinearity test illustrates a known degeneracy between two linear-like height profiles; real published datasets have correlated height bins and additional uncertain nuisance parameters.
