@@ -48,7 +48,9 @@ from dualgrav.dustmap import healpix_nested
 from dualgrav.provenance import run_metadata
 from dualgrav.sample import LONGITUDE_RANGE
 
-ATTEMPTS = 6
+ATTEMPTS = 8
+THROTTLED_WAIT_S = 90
+"""Least wait after a server says that there have been too many requests."""
 CONNECTIONS = 4
 
 RED_CLUMP_URL = "https://nadc.china-vo.org/res/file_upload/download?id={}"
@@ -229,6 +231,8 @@ def retry[T](action: Callable[[], T]) -> T:
             if isinstance(error, urllib.error.HTTPError):
                 asked = error.headers.get("Retry-After", "")
                 wait = max(wait, int(asked) if asked.isdigit() else 0)
+                if error.code == 429:
+                    wait = max(wait, THROTTLED_WAIT_S)
             time.sleep(wait)
     raise AssertionError("unreachable")
 

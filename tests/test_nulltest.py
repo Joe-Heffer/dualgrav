@@ -19,6 +19,7 @@ from dualgrav.nulltest import (
     weighted_jeans,
 )
 from dualgrav.potentials import DiscHaloPotential
+from dualgrav.sample import radial_velocity_error_factor
 from dualgrav.systematics import selection_error, velocity_error_share
 from dualgrav.units import KMS_TO_PC_PER_MYR
 
@@ -322,3 +323,9 @@ def test_summary_pairs_each_case_with_the_clean_one():
     for row in rows[-4:]:
         assert row["added_difference_pct"] == "1.000"
         assert row["added_difference_se"] == "0.000"
+
+
+def test_radial_velocity_error_factor_matches_the_published_values():
+    found = radial_velocity_error_factor(np.array([6.0, 8.0, 10.0, 11.0, 12.0]))
+    # Worked from Table 1 of Babusiaux et al. (2022).
+    assert found == pytest.approx([1.64728, 1.64728, 1.424, 1.22902, 0.97872])
