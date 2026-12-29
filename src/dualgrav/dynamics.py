@@ -5,7 +5,8 @@ from collections.abc import Callable, Iterator
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
-from dualgrav.potentials import Potential
+from dualgrav._kernels import leapfrog_dischalo_c
+from dualgrav.potentials import DiscHaloPotential, Potential
 
 
 def leapfrog(
@@ -25,12 +26,28 @@ def leapfrog(
     Returns:
         New heights in pc and velocities in pc/Myr.
     """
-    z = np.array(z, dtype=float)
-    v = np.array(v, dtype=float)
+    z = np.array(z, dtype=float, order="C")
+    v = np.array(v, dtype=float, order="C")
+    if n_steps <= 0:
+        return z, v
+    if isinstance(potential, DiscHaloPotential) and z.shape == v.shape and z.size > 0:
+        leapfrog_dischalo_c(
+            z,
+            v,
+            potential.surface_density,
+            potential.scale_height,
+            potential.halo_density,
+            dt,
+            n_steps,
+        )
+        return z, v
+    half_dt = dt / 2
+    pull = potential.acceleration(z)
     for _ in range(n_steps):
-        v += potential.acceleration(z) * dt / 2
+        v += pull * half_dt
         z += v * dt
-        v += potential.acceleration(z) * dt / 2
+        pull = potential.acceleration(z)
+        v += pull * half_dt
     return z, v
 
 
@@ -51,12 +68,32 @@ def trace_back(
         Heights in pc and velocities in pc/Myr at t = 0, for observation times
         of 0, 1, 2, ... output intervals, up to and including ``n_outputs``.
     """
-    z = np.array(z, dtype=float)
-    v = np.array(v, dtype=float)
-    yield z, v
+    z = np.array(z, dtype=float, order="C")
+    v = np.array(v, dtype=float, order="C")
+    if isinstance(potential, DiscHaloPotential) and z.shape == v.shape and z.size > 0:
+        yield z.copy(), v.copy()
+        for _ in range(n_outputs):
+            leapfrog_dischalo_c(
+                z,
+                v,
+                potential.surface_density,
+                potential.scale_height,
+                potential.halo_density,
+                -dt,
+                steps_per_output,
+            )
+            yield z.copy(), v.copy()
+        return
+    half_dt = -dt / 2
+    pull = potential.acceleration(z)
+    yield z.copy(), v.copy()
     for _ in range(n_outputs):
-        z, v = leapfrog(z, v, potential, -dt, steps_per_output)
-        yield z, v
+        for _ in range(steps_per_output):
+            v += pull * half_dt
+            z -= v * dt
+            pull = potential.acceleration(z)
+            v += pull * half_dt
+        yield z.copy(), v.copy()
 
 
 def trace_back_changing(

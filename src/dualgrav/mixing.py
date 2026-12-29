@@ -282,6 +282,23 @@ def sliding_rms(
         raise ValueError("times must be 1D and match the first axis of values")
 
     out = np.full_like(data, np.nan, dtype=float)
+    if t.size > 0 and np.all(np.diff(t) >= 0):
+        positive = t > 0
+        t_pos = t[positive]
+        if t_pos.size == 0:
+            return out
+        sq = np.square(data[positive])
+        prefix = np.zeros((t_pos.size + 1, *data.shape[1:]), dtype=float)
+        np.cumsum(sq, axis=0, out=prefix[1:])
+        left = np.searchsorted(t_pos, t - half_width, side="left")
+        right = np.searchsorted(t_pos, t + half_width, side="right")
+        count = right - left
+        valid = count > 0
+        if np.any(valid):
+            diff = prefix[right[valid]] - prefix[left[valid]]
+            denom = count[valid].reshape((-1,) + (1,) * (data.ndim - 1))
+            out[valid] = np.sqrt(np.maximum(diff, 0.0) / denom)
+        return out
     for i, t_i in enumerate(t):
         inside = (np.abs(t - t_i) <= half_width) & (t > 0)
         if np.any(inside):

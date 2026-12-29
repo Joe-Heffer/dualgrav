@@ -40,8 +40,14 @@ docs = [
 ]
 
 [build-system]
-requires = ["uv_build>=0.11,<0.12"]
-build-backend = "uv_build"
+requires = ["setuptools>=75.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+dualgrav = ["_kernels.pyi"]
 
 [tool.ruff]
 line-length = 88

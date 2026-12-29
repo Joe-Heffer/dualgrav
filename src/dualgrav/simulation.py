@@ -12,10 +12,11 @@ from dataclasses import dataclass
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
-from dualgrav.disturbances import Forcing, Kick
+from dualgrav._kernels import trace_back_dischalo_forced_c
+from dualgrav.disturbances import Forcing, Kick, _SpiralForcing
 from dualgrav.dynamics import trace_back, trace_back_changing
 from dualgrav.populations import isothermal
-from dualgrav.potentials import Potential
+from dualgrav.potentials import DiscHaloPotential, Potential
 
 VELOCITY_EDGE_LIMIT = 1e-6
 """Largest density at the ends of the velocity grid, as a fraction of its peak at
@@ -134,6 +135,28 @@ def simulate(
     )
     n_outputs = round(grid.t_max / grid.t_output)
     every = round(grid.t_output / grid.dt)
+    times = np.arange(n_outputs + 1, dtype=float) * grid.t_output
+    if isinstance(forcing, _SpiralForcing) and isinstance(potential, DiscHaloPotential):
+        shape = (n_outputs + 1, *z.shape)
+        z_all = np.broadcast_to(z, shape).copy()
+        v_all = np.broadcast_to(v, shape).copy()
+        trace_back_dischalo_forced_c(
+            z_all,
+            v_all,
+            potential.surface_density,
+            potential.scale_height,
+            potential.halo_density,
+            grid.dt,
+            every,
+            n_outputs,
+            forcing.amplitude,
+            forcing.frequency,
+            1.0 / forcing.scale_height,
+            forcing.phase,
+            forcing.ramp,
+        )
+        f = isothermal(z_all, v_all - kick(z_all), sigma_kms, potential)
+        return Snapshots(f, times, z_centre, grid.velocities, grid.dz)
     if forcing is None:
         origins = trace_back(z, v, potential, grid.dt, every, n_outputs)
     else:
@@ -145,8 +168,7 @@ def simulate(
             trace_back_changing(z, v, acceleration, grid.dt, output * every)
             for output in range(n_outputs + 1)
         )
-    f = np.array(
-        [isothermal(z0, v0 - kick(z0), sigma_kms, potential) for z0, v0 in origins]
-    )
-    times = np.arange(n_outputs + 1, dtype=float) * grid.t_output
+    f = np.empty((n_outputs + 1, *z.shape))
+    for output, (z0, v0) in enumerate(origins):
+        f[output] = isothermal(z0, v0 - kick(z0), sigma_kms, potential)
     return Snapshots(f, times, z_centre, grid.velocities, grid.dz)
