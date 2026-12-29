@@ -12,7 +12,8 @@ With --parent, it fetches giants near the red clump whatever their quality, to s
 where the sample loses stars. See docs/results/count-audit.md.
 With --dr4, it fetches bright giants near the red clump from Gaia DR4, and counts of
 DR4 stars by magnitude. With --apogee, it fetches APOGEE DR17 chemistry, masses and
-ages. Both archives filter by longitude. See docs/methods/errors-and-selection.md.
+ages, and AspGap chemistry for the same stars. It needs the Gaia file first. Both
+archives filter by longitude. See docs/methods/errors-and-selection.md.
 With --dust, it reads the cells of two dust maps that touch the slice. It asks the
 server for those cells only. See docs/methods/selection-model.md.
 
@@ -648,6 +649,20 @@ def cached(
     return rows, record
 
 
+def fetch_apogee_aspgap(
+    stage: Callable[[str, dict[str, object], Callable[[], np.ndarray]], np.ndarray],
+    data_dir: Path,
+    apogee_ids: np.ndarray,
+) -> np.ndarray:
+    """Fetch AspGap chemistry for the APOGEE stars that are in the Gaia file.
+
+    The main AspGap file holds red clump stars only.
+    """
+    gaia = np.load(data_dir / "slice_gaia.npy")["source_id"]
+    shared = np.intersect1d(apogee_ids, gaia)
+    return stage("apogee_aspgap", aspgap_request(shared), lambda: fetch_aspgap(shared))
+
+
 def fetch_dust_maps(
     stage: Callable[[str, dict[str, object], Callable[[], np.ndarray]], np.ndarray],
 ) -> dict[str, tuple[int, ...]]:
@@ -726,7 +741,9 @@ def main() -> None:
             },
             fetch_apogee,
         )
-        write_record("slice_apogee_record", {"rows_kept": int(rows.size)})
+        chemistry = fetch_apogee_aspgap(stage, args.data_dir, rows["source_id"])
+        kept = {"apogee": int(rows.size), "apogee_aspgap": int(chemistry.size)}
+        write_record("slice_apogee_record", {"rows_kept": kept})
         return
     if args.velocities:
         rows = stage(

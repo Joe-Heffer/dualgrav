@@ -2,9 +2,7 @@
 
 This page sets out a test of whether dust makes AspGap give high-α stars the wrong label, for [issue 185](https://github.com/Joe-Heffer/dualgrav/issues/185). It compares AspGap with APOGEE in the [development slice](sample.md#the-development-slice).
 
-!!! warning "Proposed. The test has not been run"
-
-    The project owner has not yet agreed the choices here. No AspGap label has been compared with APOGEE by the dust classes on this page.
+**The project owner agreed these choices on 29 December 2026,** before any AspGap label had been compared with APOGEE by the dust classes on this page.
 
 ## Why it is needed
 

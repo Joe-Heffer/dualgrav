@@ -170,6 +170,7 @@ known_first_party = [
     "check",
     "convergence_table",
     "diagnostic_checks",
+    "dust_labels",
     "errors_table",
     "explain_figures",
     "fetch_development_slice",

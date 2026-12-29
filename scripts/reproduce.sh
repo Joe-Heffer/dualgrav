@@ -84,6 +84,7 @@ if [[ ${REAL} -eq 1 ]]; then
   step tilt_table.py --data-dir "${DATA}"
   step audit_counts.py --data-dir "${DATA}"
   step selection_model.py --data-dir "${DATA}"
+  step dust_labels.py --data-dir "${DATA}"
   step errors_table.py --real --data-dir "${DATA}"
   step purity_table.py --data-dir "${DATA}"
   # It queries the Gaia archive, unless its counts are already saved in data/.
