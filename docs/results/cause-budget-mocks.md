@@ -5,21 +5,21 @@ Verification results for the [Stage 2 cause-budget method](../methods/cause-budg
 ## Provenance
 
 * Script: `scripts/stage2_cause_budget_mock.py`
-* Commit: `4dae52d75175d2754dccfe60cbeabc94bf8817f5` (`git_uncommitted_changes: false`)
-* Created (UTC): `2026-12-29T15:55:08+00:00`
+* Commit: `8742c9a89fdbe377335ff9f1421131ffbb0edafc` (`git_uncommitted_changes: false`)
+* Created (UTC): `2026-12-29T20:48:46+00:00`
 * Seed: `186`
 * Parameters: `mc_draws = 200`, `star_realisations = 40`, `offset_repeats = 400`, `offset_scales = [1, 2]`, `n_stars = 100000` per population, `heights_pc = [200, 400, 800, 1200]`, `window_half_width_pc = 150`
 * Runtime versions: Python `3.12.3`, `dualgrav` `0.1.0`, NumPy `2.5.5`, SciPy `1.18.1`, Matplotlib `3.11.2`
 
-Before the final run, a missing `"none"` option on `MockScenario.density_law_mode` caused `steady_null` and non-`density_law` single-cause scenarios to inject a fixed-exponential bias when all eight causes were toggled on (failing Criterion 2 at 1.07 km/s/Myr). Adding `density_law_mode="none"`, fixing the `sech²(z / (2 h_z))` asymptotic slope, and letting fixed literature density laws shadow sample selection resolved this at the root without changing any threshold.
+Before the final run of the original harness (#186), a missing `"none"` option on `MockScenario.density_law_mode` caused `steady_null` and non-`density_law` single-cause scenarios to inject a fixed-exponential bias when all eight causes were toggled on (failing Criterion 2 at 1.07 km/s/Myr). Adding `density_law_mode="none"`, fixing the `sech²(z / (2 h_z))` asymptotic slope, and letting fixed literature density laws shadow sample selection resolved this at the root without changing any threshold.
 
-A later review changed the `density_law` isolation scenario and the finite-star density-law estimate ([what changed](../methods/cause-budget.md#changes-made-after-seeing-results)). The rerun after that review gave the same numbers as before for everything already reported.
+A later review changed the `density_law` isolation scenario and the finite-star density-law estimate ([what changed](../methods/cause-budget.md#changes-made-after-seeing-results)). Issue #215 then updated the finite-star harness to draw correlated radial velocities, estimate tilt from the stars, compare all terms against window-averaged truth (using `window_average`), and compute single-sample 95% coverage from star-level influence functions. Issue #216 added [criterion 7](../methods/cause-budget.md#criterion-7-wrong-central-values).
 
-The run recorded here added [criterion 7](../methods/cause-budget.md#criterion-7-wrong-central-values) (issue #216). The results of criteria 1 to 6 did not change.
+The two changes were first run separately. The run recorded here repeats both on the merged code, and gave the same numbers as each separate run.
 
 ## Summary of criteria
 
-Criteria 1 to 6 from the [Stage 2 cause-budget method](../methods/cause-budget.md#verification-criteria) passed. They were fixed before the run, but were first committed together with their results. Criterion 7 failed. It was committed before its first full run, in the commit named above.
+Criteria 1 to 6 from the [Stage 2 cause-budget method](../methods/cause-budget.md#verification-criteria) passed. They were first committed together with their results. The updated criterion 5 (#215) was committed before its first run (`7481992`). Criterion 7 failed. It was committed before its first full run (`4dae52d`).
 
 | Criterion | Metric | Measured | Threshold | Result |
 |---|---|---|---|---|
@@ -27,7 +27,7 @@ Criteria 1 to 6 from the [Stage 2 cause-budget method](../methods/cause-budget.m
 | 2 (isolation) | Max isolation error across 8 single-cause mocks, which inject 0.031 to 0.76 (km/s/Myr) | `1.11e-15` | $< 10^{-12}$ | Pass |
 | 3 (closure) | Max Shapley closure error across all scenarios and observables | `6.04e-14` | $< 10^{-12}$ | Pass |
 | 4 (overlaps) | Max $|I_{ij}|$ for `tilt × scale_lengths`, `mix × selection`, `mix × density_law` (km/s/Myr) | `0.0371`, `0.1278`, `1.0104` | all $> 10^{-4}$ | Pass |
-| 5 (finite stars) | Max $|z|$ for `tilt`/`selection` and `baseline`; min 95% coverage | `2.50`, `2.23`; `0.95` | $|z| < 3.5$; cov $\ge 0.85$ | Pass |
+| 5 (finite stars) | Max $|z|$ across all three causes and `baseline`; min single-sample 95% coverage | `2.00`, `0.41`; `0.875` | $|z| < 3.5$; cov $\ge 0.85$ | Pass |
 | 6 (collinearity) | `tilt`–`rotation_curve` correlation; sum tightening ratio | `-1.0000`; `111.57×` | $< -0.9$; $> 3.0\times$ | Pass |
 | 7 (wrong central values) | Min 95% coverage of the disequilibrium residual, offsets of 1 times the uncertainty | `0.8875` | $\ge 0.90$ | **Fail** |
 
@@ -132,16 +132,16 @@ A 95% interval on the ablation residual should therefore not be read as having 9
 
 ## Finite-star calibration
 
-Over 40 realisations with 100,000 stars per population and a ±150 pc window (`jeans_from_stars`, two-sided average), the baseline and selection checks pass Criterion 5. The largest $|z|$ for `disequilibrium` is `1.59`. It is reported but is not part of the criterion, because its truth is pointwise and the estimate is a window average.
+Over 40 realisations with 100,000 stars per population and a ±150 pc window (`jeans_from_stars`, two-sided average), with correlated radial velocities and empirical tilt estimation (`remove_flow`, `window_mean`, `tilt_term`), `baseline` and all three causes (`disequilibrium`, `tilt`, `selection`) pass Criterion 5 against window-averaged truth (using `window_average` for kicked snapshots). The largest $|z|$ values of the mean bias are `0.41` (`baseline`), `1.31` (`disequilibrium`), `1.29` (`tilt`) and `2.00` (`selection`), all below `3.5`. All 95% intervals use each single realisation's own first-order influence-function standard error, and the minimum empirical coverage across all terms and heights is `0.875`.
 
-| Term | Height (pc) | Truth (km/s/Myr) | Mean bias | Standard error | 95% coverage |
-|---|---|---|---|---|---|
-| `baseline` | 200, 400, 800, 1200 | `+0.0294, +0.0168, +0.0071, +0.0072` | `-0.0589, +0.0085, +0.0322, -0.0339` | `0.0265, 0.0328, 0.0501, 0.0628` | — |
-| `disequilibrium` | 200, 400, 800, 1200 | `+0.0203, -0.0634, +0.3934, +0.0950` | `+0.0786, +0.0046, -0.0887, +0.1242` | `0.0495, 0.0485, 0.0638, 0.1031` | `0.950, 0.975, 0.975, 0.975` |
-| `tilt` | 200, 400, 800, 1200 | `-0.0286, -0.0573, -0.1154, -0.1752` | `0.0000, 0.0000, 0.0000, 0.0000` | `0.0000, 0.0000, 0.0000, 0.0000` | `0.950, 0.975, 1.000, 1.000` |
-| `selection` | 200, 400, 800, 1200 | `-0.1010, -0.1022, -0.1011, -0.1022` | `-0.0092, +0.0429, -0.0021, -0.0302` | `0.0128, 0.0172, 0.0221, 0.0266` | `0.950, 0.975, 0.950, 0.950` |
+| Term | Height (pc) | Truth (km/s/Myr) | Mean bias | Inter-realisation SD | Mean single-sample SE | 95% coverage |
+|---|---|---|---|---|---|---|
+| `baseline` | 200, 400, 800, 1200 | `+0.0294, +0.0168, +0.0071, +0.0072` | `-0.0021, +0.0006, -0.0127, -0.0244` | `0.1567, 0.1996, 0.2407, 0.3760` | `0.1642, 0.1838, 0.2524, 0.4114` | `0.950, 0.925, 0.975, 0.975` |
+| `disequilibrium` | 200, 400, 800, 1200 | `+0.0099, -0.0445, +0.3096, +0.0987` | `-0.0240, +0.0494, +0.0029, -0.1020` | `0.2870, 0.3145, 0.4450, 0.4937` | `0.2565, 0.2859, 0.3827, 0.5954` | `0.900, 0.925, 0.900, 0.950` |
+| `tilt` | 200, 400, 800, 1200 | `-0.0290, -0.0587, -0.1174, -0.1795` | `+0.0008, -0.0010, +0.0023, +0.0019` | `0.0065, 0.0088, 0.0112, 0.0147` | `0.0069, 0.0076, 0.0100, 0.0148` | `0.975, 0.925, 0.875, 0.975` |
+| `selection` | 200, 400, 800, 1200 | `-0.1011, -0.1022, -0.1010, -0.1022` | `+0.0184, -0.0204, +0.0332, -0.0530` | `0.0980, 0.0886, 0.1456, 0.1679` | `0.1000, 0.1084, 0.1326, 0.1726` | `0.925, 0.975, 0.925, 0.925` |
 
-In the finite-star harness, `tilt` is added analytically because the 1D `Stars` draws contain no radial velocities; its sampling bias and standard error are therefore zero by construction. Its pass and its coverage are not evidence of recovery from noisy data.
+The ratio of the mean single-sample standard error to the empirical inter-realisation standard deviation lies between `0.86` and `1.22` across all four terms and all four heights. Because the radial scale lengths are held fixed at their true values inside the finite-star mock, the tilt error covers sampling noise in $\langle v_R v_z\rangle$ only, not scale-length uncertainty.
 
 ## Multi-height template collinearity
 
