@@ -23,11 +23,31 @@ from dataclasses import dataclass
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
-from dualgrav.disturbances import Forcing, Kick
+from dualgrav._kernels import evolve_particles_c, trace_back_history_c
+from dualgrav.disturbances import Forcing, Kick, _SpiralForcing
 from dualgrav.dynamics import trace_back_changing
 from dualgrav.populations import COLD_SIGMA_KMS, HOT_SIGMA_KMS, isothermal
 from dualgrav.simulation import Grid, Snapshots
 from dualgrav.units import KMS_TO_PC_PER_MYR, G
+
+_ForcingParams = tuple[int, float, float, float, float, float]
+
+
+def _forcing_params(forcing: Forcing | None) -> _ForcingParams | None:
+    """Return C kernel forcing parameters, or None for custom callables."""
+    if forcing is None:
+        return (0, 0.0, 0.0, 0.0, 0.0, 0.0)
+    if isinstance(forcing, _SpiralForcing):
+        return (
+            1,
+            forcing.amplitude,
+            forcing.frequency,
+            1.0 / forcing.scale_height,
+            forcing.phase,
+            forcing.ramp,
+        )
+    return None
+
 
 SELF_GRAVITY_GRID = Grid(n_v=1201, dt=0.5, t_output=4.0)
 """Default numerical settings. Coarser than ``Grid()``, because every output time
@@ -353,16 +373,45 @@ def evolve_particles(
         ValueError: If too much of the mass reaches the ends of the table.
     """
     table = table or Table()
-    z, v = z.copy(), v.copy()
-    total = weight.sum()
+    z = np.array(z, dtype=float, copy=True, order="C")
+    v = np.array(v, dtype=float, copy=True, order="C")
+    weight_arr = np.ascontiguousarray(weight, dtype=float)
+    total = weight_arr.sum()
     history = np.empty((n_steps + 1, table.n_z))
+    params = _forcing_params(forcing)
+    if params is not None and z.shape == v.shape and z.shape == weight_arr.shape:
+        bad_step = evolve_particles_c(
+            z,
+            v,
+            weight_arr,
+            history,
+            halo_density,
+            dt,
+            n_steps,
+            table.z_max,
+            EDGE_LIMIT,
+            *params,
+        )
+        if bad_step > 0:
+            index, fraction = table.locate(z)
+            upper = np.bincount(index, weight_arr * fraction, table.n_z)
+            mass = np.bincount(index, weight_arr, table.n_z) - upper
+            mass[1:] += upper[:-1]
+            lost = (mass[0] + mass[-1]) / total
+            elapsed = (bad_step - 1) * dt
+            raise ValueError(
+                f"{lost:.1e} of the disc's mass reached the ends of the height table "
+                f"at {table.z_max:g} pc after {elapsed:g} Myr. The limit is "
+                f"{EDGE_LIMIT:g}. Use a larger Table.z_max"
+            )
+        return GravityHistory(table, history, dt, halo_density, forcing)
     for step in range(n_steps + 1):
         if step > 0:
             z += v * dt
         # Share each particle between the two nearest heights.
         index, fraction = table.locate(z)
-        upper = np.bincount(index, weight * fraction, table.n_z)
-        mass = np.bincount(index, weight, table.n_z) - upper
+        upper = np.bincount(index, weight_arr * fraction, table.n_z)
+        mass = np.bincount(index, weight_arr, table.n_z) - upper
         mass[1:] += upper[:-1]
         # Stars past the ends are counted there. That is exact for the pull on
         # stars inside, but wrong for the stars that have left.
@@ -450,10 +499,28 @@ def follow_populations(
     z_all = np.broadcast_to((z_centre[:, None] + offsets)[..., None], shape).copy()
     v_all = np.broadcast_to(grid.velocities, shape).copy()
     # One output time at a time, so that the arrays fit in the processor's cache.
-    for output in range(n_outputs + 1):
-        z_all[output], v_all[output] = trace_back_changing(
-            z_all[output], v_all[output], history.acceleration, grid.dt, output * every
+    params = _forcing_params(history.forcing)
+    if params is not None:
+        trace_back_history_c(
+            z_all,
+            v_all,
+            np.ascontiguousarray(history.disc, dtype=float),
+            history.halo_density,
+            grid.dt,
+            every,
+            n_outputs,
+            history.table.z_max,
+            *params,
         )
+    else:
+        for output in range(n_outputs + 1):
+            z_all[output], v_all[output] = trace_back_changing(
+                z_all[output],
+                v_all[output],
+                history.acceleration,
+                grid.dt,
+                output * every,
+            )
 
     equilibrium = disc.equilibrium(history.table)
     v_all -= kick(z_all)

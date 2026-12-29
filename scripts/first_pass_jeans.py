@@ -15,7 +15,6 @@ Usage: uv run python scripts/first_pass_jeans.py [--real] [--repeats N] [--seed 
 import argparse
 import csv
 import json
-import os
 from collections.abc import Mapping
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict
@@ -25,6 +24,7 @@ import numpy as np
 from numpy.typing import NDArray
 from select_first_pass_sample import WINDOW_CENTRES_PC, WINDOW_HALF_WIDTH_PC, match
 
+from dualgrav.compute import available_cpus
 from dualgrav.estimators import isothermal_window_truth, jeans_from_stars
 from dualgrav.kinematics import (
     CORRELATIONS,
@@ -388,7 +388,7 @@ def main() -> None:
         return
 
     seeds = np.random.SeedSequence(args.seed).spawn(args.repeats)
-    with ProcessPoolExecutor(os.cpu_count()) as pool:
+    with ProcessPoolExecutor(available_cpus()) as pool:
         results = np.array(list(pool.map(mock_estimates, seeds, chunksize=5)))
     parameters |= {
         "potential": {"type": type(POTENTIAL).__name__, **asdict(POTENTIAL)},

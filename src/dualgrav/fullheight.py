@@ -235,12 +235,14 @@ def _mixture_shares(
         RuntimeError: If the steps do not settle.
     """
 
-    def loss(x: NDArray[np.float64]) -> float:
-        return float(x.sum() - share @ np.log(density @ x))
+    def loss(x: NDArray[np.float64]) -> tuple[float, NDArray[np.float64]]:
+        mix = density @ x
+        return float(x.sum() - share @ np.log(mix)), mix
 
-    x, value = start, loss(start)
+    x = start
+    value, mix = loss(start)
     for _ in range(200):
-        pull = share / (density @ x)
+        pull = share / mix
         slope = 1 - pull @ density
         curve = (density * (pull**2 / share)[:, None]).T @ density
         # Each part is steadied by its own curvature. A few stars far from the rest
@@ -263,14 +265,14 @@ def _mixture_shares(
             return x / x.sum()
         # A share of zero could leave a star with no density at all, so stop short.
         size = 0.99
-        while (new := loss(x + size * step)) > value + 1e-4 * size * (slope @ step):
+        while (new := loss(x + size * step))[0] > value + 1e-4 * size * (slope @ step):
             size /= 2
             if size < 1e-10:
                 if done:
                     # The loss is flat to rounding.
                     return x / x.sum()
                 raise RuntimeError("the shares of the mixture did not settle")
-        x, value = x + size * step, new
+        x, (value, mix) = x + size * step, new
     raise RuntimeError("the shares of the mixture did not settle")
 
 

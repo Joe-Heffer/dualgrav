@@ -4,6 +4,7 @@ The choices are in docs/methods/sample.md. Nothing here uses velocities.
 """
 
 from dataclasses import dataclass
+from functools import cache
 from itertools import pairwise
 
 import numpy as np
@@ -21,8 +22,11 @@ MAX_PARALLAX_ERROR_FRACTION = 0.1
 MAX_RUWE = 1.4
 ALPHA_GAP_DEX = 0.05
 
-# The package keeps its coefficients in module variables, which this fills.
-zpt.load_tables()
+
+@cache
+def _load_zpt_tables() -> None:
+    """Fill the zero_point module tables once, on first use."""
+    zpt.load_tables()
 
 
 def parallax_zero_point(
@@ -46,6 +50,7 @@ def parallax_zero_point(
     Returns NaN outside the range in which the correction was calibrated, and for
     stars with any other value of params_solved.
     """
+    _load_zpt_tables()
     result = np.full(g_mag.shape, np.nan)
     # The package raises an error if any star has another value.
     known = np.isin(params_solved, (31, 95))

@@ -10,7 +10,6 @@ Usage: uv run python scripts/realistic_breathing.py [--output-dir results]
 import argparse
 import csv
 import json
-import os
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict, replace
 from pathlib import Path
@@ -18,6 +17,7 @@ from pathlib import Path
 import numpy as np
 from numpy.typing import NDArray
 
+from dualgrav.compute import available_cpus
 from dualgrav.disturbances import breathing_kick, no_kick
 from dualgrav.estimators import ESTIMATORS, acceleration_error
 from dualgrav.metrics import TIME_WINDOWS, windowed_rms
@@ -188,7 +188,7 @@ def main() -> None:
     """Run every case and write the results."""
     parser = argparse.ArgumentParser(description="Compare weak breathing kicks.")
     parser.add_argument("--output-dir", type=Path, default=Path("results"))
-    parser.add_argument("--workers", type=int, default=os.cpu_count())
+    parser.add_argument("--workers", type=int, default=available_cpus())
     args = parser.parse_args()
     args.output_dir.mkdir(parents=True, exist_ok=True)
 

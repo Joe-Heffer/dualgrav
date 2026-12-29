@@ -40,8 +40,22 @@ docs = [
 ]
 
 [build-system]
-requires = ["uv_build>=0.11,<0.12"]
-build-backend = "uv_build"
+requires = ["setuptools>=75.0"]
+build-backend = "setuptools.build_meta"
+
+# uv rebuilds the extension when one of these files changes.
+[tool.uv]
+cache-keys = [
+    { file = "pyproject.toml" },
+    { file = "setup.py" },
+    { file = "src/dualgrav/_kernels.c" },
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+dualgrav = ["_kernels.pyi"]
 
 [tool.ruff]
 line-length = 88
@@ -143,7 +157,7 @@ layers = [
     "simulation",
     "disturbances | dynamics | populations",
     "potentials | kinematics",
-    "units | metrics | provenance",
+    "units | metrics | provenance | compute",
 ]
 
 [tool.deptry]

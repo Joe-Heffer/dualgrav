@@ -4,7 +4,7 @@ site_url: https://joe-heffer.github.io/dualgrav/
 repo_url: https://github.com/Joe-Heffer/dualgrav
 repo_name: Joe-Heffer/dualgrav
 copyright: >-
-  © 2026 Joe Salvador Thornhill Heffer. Documentation and figures:
+  © 2026 Joe Heffer. Documentation and figures:
   <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Code:
   <a href="https://github.com/Joe-Heffer/dualgrav/blob/main/LICENSE">MIT</a>.
 edit_uri: edit/main/docs/
@@ -98,6 +98,7 @@ nav:
           - Spiral arms (review): literature/spiral-arms.md
       - "Evaluation: population disagreement": evaluations/population-disagreement/report.md
       - "Evaluation: papers citing Banik": evaluations/population-disagreement/citing-papers.md
+      - "Evaluation: Lanyon": evaluations/lanyon/report.md
 
 hooks:
   - docs_hooks/figures.py

@@ -9,7 +9,6 @@ sign-off on #89, #94 and #122 and a Zenodo v0.2.0 tag.
 import argparse
 import json
 import math
-import os
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict, dataclass, replace
 from pathlib import Path
@@ -48,6 +47,7 @@ from dualgrav.calibration import (
     roc_curve_and_auc,
     wilson_interval,
 )
+from dualgrav.compute import available_cpus
 from dualgrav.disturbances import (
     Forcing,
     Kick,
@@ -561,7 +561,7 @@ def run_configs(
         )
 
     if tasks:
-        max_workers = min(4, os.cpu_count() or 1, len(tasks))
+        max_workers = min(4, available_cpus(), len(tasks))
         with ProcessPoolExecutor(max_workers=max_workers) as pool:
             for key, output in pool.map(_run_parallel_worker, tasks):
                 cache[key] = output

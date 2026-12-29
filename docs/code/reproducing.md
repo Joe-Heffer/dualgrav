@@ -65,4 +65,5 @@ Each result has a JSON record of:
 * No check compares the numbers written in `docs/results/` with the output of the scripts. Compare them by hand
 * Outside the container, `uv.lock` fixes the Python packages only. It does not fix the operating system, its maths libraries, uv, Pandoc or XeLaTeX
 * The container does not fix the processor
+* The number of threads changes the order of some sums in the C kernels, so results can differ by rounding
 * The same numbers from two runs show that the code is repeatable. They do not show that it is correct
