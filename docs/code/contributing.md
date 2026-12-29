@@ -47,6 +47,19 @@ Claude Code also runs the hooks set in `.claude/settings.json`:
 
 These catch mistakes and do not stop a determined agent. A shell command can edit a file without the edit rules seeing it. No check can tell whether a tolerance was loosened for a good reason, so review changes to tests and to `pyproject.toml`.
 
+## Making a release
+
+1. In a pull request, set the new version in `pyproject.toml`, `CITATION.cff` and `lean/lakefile.toml`, run `uv lock`, and merge it
+2. Tag that commit on `main` and push the tag:
+
+```sh
+git switch main && git pull
+git tag -a v0.2.0 -m v0.2.0
+git push origin v0.2.0
+```
+
+The release workflow stops if the tag does not match all three versions or is not on `main`. It runs the CI checks on one Python version, builds the paper, publishes a GitHub release with the paper attached and publishes the [container image](reproducing.md#use-the-container-image). A tag with a suffix, such as `v0.2.0rc1`, makes a pre-release. The whole repository has one version and one tag, because the code, paper and proofs describe the same results. The release does not run the Lean or reference lookup workflows.
+
 ## Changing the documents
 
 * Edit the page in place, in the same pull request as the code that it affects. Say why in the commit message

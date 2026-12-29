@@ -1,0 +1,92 @@
+name: Release
+
+# Pushing a tag such as v0.1.0 checks that commit, builds the paper, publishes a
+# GitHub release and publishes the container image.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  # The tag, the version numbers and the branch must agree before anything
+  # is published.
+  version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check that the tag matches the project
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          status=0
+          for file in pyproject.toml CITATION.cff lean/lakefile.toml; do
+            if ! grep --quiet --line-regexp --fixed-strings \
+              -e "version = \"${version}\"" -e "version: \"${version}\"" "${file}"; then
+              echo "::error file=${file}::The version does not match the tag ${GITHUB_REF_NAME}"
+              status=1
+            fi
+          done
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::The tag ${GITHUB_REF_NAME} is not on main"
+            status=1
+          fi
+          exit "${status}"
+
+  release:
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      actions: write
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # No cache, so that nothing from an earlier run reaches a published file.
+      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+        with:
+          enable-cache: false
+      - name: Install Pandoc and XeLaTeX
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pandoc \
+            texlive-xetex \
+            texlive-latex-recommended \
+            texlive-latex-extra \
+            texlive-fonts-recommended \
+            lmodern
+      - run: uv sync --locked
+      # The same checks as CI, on one Python version.
+      - run: uv run --locked pre-commit run --all-files --show-diff-on-failure
+        env:
+          SKIP: not-on-main
+      - run: uv run --locked pytest -n auto --cov
+      - name: Build HTML, EPUB, and PDF paper
+        run: ./paper/build.sh
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # A tag with a suffix, such as v0.2.0rc1, is a pre-release.
+          flags=()
+          if [[ ! "${GITHUB_REF_NAME}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            flags+=(--prerelease)
+          fi
+          gh release create "${GITHUB_REF_NAME}" \
+            paper/build/dualgrav-paper.pdf \
+            paper/build/dualgrav-paper.epub \
+            paper/build/dualgrav-paper.html \
+            --verify-tag --generate-notes "${flags[@]}"
+      # A release made with the workflow token does not start other workflows.
+      # A dispatch does, so the image is started from here.
+      - name: Start the image build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run image.yml --ref "${GITHUB_REF_NAME}"
