@@ -12,6 +12,7 @@ from dualgrav.selection import cluster_ratio, fit_logistic, logistic, smoothed_s
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 import fetch_development_slice as fetch
+import selection_model as model
 
 
 def test_sky_cells_match_healpy():
@@ -100,8 +101,7 @@ def test_smoothed_share_lies_between_the_cell_and_its_surroundings():
     kept = np.array([True, False, *[True] * 8])
     cell = np.array([0, 0, *[1] * 8])
     share = smoothed_share(kept, cell, np.array([0, 0, 0, 1]), 4, 10.0)
-    np.testing.assert_allclose(share[:3], [10 / 12, 17 / 18, 0.9])
-    assert np.isnan(share[3])
+    np.testing.assert_allclose(share, [10 / 12, 17 / 18, 0.9, 0.9])
 
 
 def test_cluster_error_counts_patches_and_not_stars():
@@ -117,3 +117,77 @@ def test_cluster_error_counts_patches_and_not_stars():
     assert once[0] == pytest.approx(found.mean() / 0.5)
     with pytest.raises(ValueError, match="two patches"):
         cluster_ratio(found, predicted, np.zeros(1000, int))
+
+
+def sky(n: int, seed: int) -> model.Table:
+    """Mock parent stars with dust near the plane and a known loss."""
+    rng = np.random.default_rng(seed)
+    height = rng.uniform(200, 1200, n) * rng.choice([-1, 1], n)
+    dust = rng.exponential(0.2, n) * np.where(height > 0, 1.5, 0.5)
+    share = np.exp(-dust)
+    true_chance = 0.1 + 0.3 * np.abs(height) / 1200
+    return {
+        "height_pc": height,
+        "radius_pc": rng.uniform(7000, 9000, n),
+        "dust": dust,
+        "cell_a_ks": np.where(rng.random(n) < 0.1, np.nan, 0.28 * dust),
+        "share": share,
+        "high_alpha": rng.random(n) < true_chance * share,
+        "patch": rng.integers(0, 100, n),
+    }
+
+
+@pytest.mark.parametrize("version", model.VERSIONS)
+def test_dust_fit_recovers_a_known_loss(version):
+    stars = sky(200_000, 1)
+    fit = model.fit_dust(stars, "high_alpha", version)
+    share = model.share_behind_dust(fit, stars)
+    # The lowest class keeps this share, and classes are compared with it.
+    known = np.isfinite(stars["cell_a_ks"])
+    dusty = stars["dust"] > model.CLASS_LIMITS[2]
+    lowest = stars["dust"] < model.CLASS_LIMITS[0]
+    if version == "catalogue_dust":
+        dusty &= known
+        lowest = stars["cell_a_ks"] < model.CATALOGUE_LIMITS[0]
+        np.testing.assert_array_equal(share[~known], 1.0)
+    truth = stars["share"][dusty].mean()
+    if version != "smooth_dust":
+        truth /= stars["share"][lowest].mean()
+    assert share[dusty].mean() == pytest.approx(truth, abs=0.03)
+
+
+def test_without_dust_nothing_is_corrected():
+    stars = sky(10_000, 1)
+    fit = model.fit_dust(stars, "high_alpha", "no_dust")
+    np.testing.assert_array_equal(model.share_behind_dust(fit, stars), 1.0)
+
+
+def test_lost_stars_are_put_back_in_the_pull():
+    """Weights of one over the share kept must return the pull of all the stars."""
+    rng = np.random.default_rng(1)
+    n = 400_000
+    side = rng.choice([-1, 1], n)
+    height = side * rng.exponential(300, n)
+    share = np.exp(-np.abs(height) / 600)
+    kept = rng.random(n) < share
+    stars = {
+        "height_pc": height,
+        "v": rng.normal(0, 20, n),
+        "v_variance": np.zeros(n),
+        "low_alpha": np.ones(n, bool),
+        "high_alpha": np.ones(n, bool),
+    }
+    seen = {name: values[kept] for name, values in stars.items()}
+    whole, lost, back = (
+        model.pulls(table, dict.fromkeys(model.POPULATIONS, weight))
+        for table, weight in (
+            (stars, np.ones(n)),
+            (seen, np.ones(kept.sum())),
+            (seen, 1 / share[kept]),
+        )
+    )
+    errors = np.hypot(back[..., 1], whole[..., 1])
+    assert np.all(np.abs(back - whole)[..., 0] < 4 * errors)
+    # An isothermal population with this fall in numbers has a pull of σ²/h.
+    assert whole[0, :, 0] == pytest.approx(20**2 / 300 * 1.0227, rel=0.05)
+    assert np.all(lost[..., 0] > whole[..., 0] + 4 * errors)

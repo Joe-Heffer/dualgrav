@@ -162,6 +162,8 @@ def load_parent(data_dir: Path) -> Table:
     high, low = LINE.split(*abundances)
     inside = cuts["longitude"] & cuts["distance"] & cuts["height"]
     table = {
+        "source_id": parent["source_id"],
+        "distance_pc": 1000 / corrected,
         "l_deg": parent["l"],
         "b_deg": parent["b"],
         "height_pc": height,
@@ -486,6 +488,19 @@ def velocity_rows(stars: Table, tier: str) -> list[dict[str, object]]:
     return rows
 
 
+def window_squares(
+    stars: Table, chosen: NDArray[np.bool_], height: float
+) -> NDArray[np.float64]:
+    """Squared velocities about a straight line in height, less the error variance.
+
+    The result is in (pc/Myr)², for the chosen stars of one window.
+    """
+    offset = (stars["height_pc"][chosen] - height) / WINDOW_HALF_WIDTH_PC
+    v = stars["v"][chosen]
+    residual = v - np.polyval(np.polyfit(offset, v, 1), offset)
+    return (residual**2 - stars["v_variance"][chosen]) * KMS_TO_PC_PER_MYR**2
+
+
 def window_rows(
     stars: Table, weights: dict[str, NDArray[np.float64]], tier: str
 ) -> list[dict[str, object]]:
@@ -497,10 +512,7 @@ def window_rows(
     ):
         chosen = stars[name] & (np.abs(z - height) < WINDOW_HALF_WIDTH_PC)
         chosen &= (stars["l_deg"] >= low) & (stars["l_deg"] < high)
-        offset = (z[chosen] - height) / WINDOW_HALF_WIDTH_PC
-        v = stars["v"][chosen]
-        residual = v - np.polyval(np.polyfit(offset, v, 1), offset)
-        squares = (residual**2 - stars["v_variance"][chosen]) * KMS_TO_PC_PER_MYR**2
+        squares = window_squares(stars, chosen, height)
         for label, weight in weights.items():
             row: dict[str, object] = {
                 "tier": tier,

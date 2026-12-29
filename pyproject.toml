@@ -175,6 +175,7 @@ known_first_party = [
     "realistic_breathing",
     "results_manifest",
     "select_first_pass_sample",
+    "selection_model",
     "self_gravity_convergence",
     "self_gravity_figure",
     "self_gravity_late",

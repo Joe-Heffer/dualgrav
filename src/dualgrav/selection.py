@@ -31,7 +31,8 @@ def smoothed_share(
         weights: Number of times to count each star. The default is one.
 
     Returns:
-        The share by cell. It is NaN where the surrounding cell has no stars.
+        The share by cell. Where the surrounding cell has no stars, it is the share
+        of all stars.
     """
     w = np.ones(kept.size) if weights is None else weights
     total = np.bincount(cell, w, n_cells)
@@ -41,7 +42,7 @@ def smoothed_share(
     around_share = np.divide(
         np.bincount(parent, good, n_parents),
         around,
-        out=np.full(n_parents, np.nan),
+        out=np.full(n_parents, good.sum() / total.sum()),
         where=around > 0,
     )
     return (good + strength * around_share[parent]) / (total + strength)
