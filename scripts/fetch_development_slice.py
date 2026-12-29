@@ -17,6 +17,9 @@ ages. Both archives filter by longitude. See docs/methods/errors-and-selection.m
 Each stage saves its output and a .request.json file that says what was asked for.
 A later run reuses the output if the request is the same, and stops if it is not.
 So a failed run can be repeated, and a changed query cannot reuse old rows.
+The red clump and AspGap stages also save each part as it arrives, in a .chunks
+folder, so a repeated run asks only for the missing parts. The folder is removed
+when the stage is complete.
 
 Usage: uv run python scripts/fetch_development_slice.py [--velocities | --parent |
            --dr4 | --apogee] [--data-dir data]
@@ -28,7 +31,9 @@ import hashlib
 import http.client
 import io
 import json
+import shutil
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from collections import Counter
@@ -47,7 +52,7 @@ CONNECTIONS = 4
 
 RED_CLUMP_URL = "https://nadc.china-vo.org/res/file_upload/download?id={}"
 RED_CLUMP_HEADER_BYTES = 14_400
-RED_CLUMP_CHUNK_ROWS = 50_000
+RED_CLUMP_CHUNK_ROWS = 25_000
 # File id, size in bytes and number of rows, on 27 December 2026.
 RED_CLUMP_FILES = {
     "tier1": (1467622, 63_878_400, 532_189),
@@ -190,6 +195,35 @@ def parse_number(text: str) -> float:
     return words[text.lower()] if text.lower() in words else float(text)
 
 
+def server_wait(error: Exception) -> int:
+    """Seconds that the server asks us to wait after an error, or 0."""
+    if not isinstance(error, urllib.error.HTTPError):
+        return 0
+    value = error.headers.get("Retry-After", "")
+    return int(value) if value.isdigit() else 0
+
+
+def saved(
+    folder: Path | None, name: str, fetch: Callable[[], np.ndarray]
+) -> np.ndarray:
+    """Load one saved part of a download, or fetch and save it."""
+    if folder is None:
+        return fetch()
+    path = folder / f"{name}.npy"
+    if not path.exists():
+        folder.mkdir(parents=True, exist_ok=True)
+        unfinished = folder / f"{name}.partial.npy"
+        np.save(unfinished, fetch())
+        unfinished.rename(path)
+    return np.load(path)
+
+
+def chunk_folder(path: Path, request: dict[str, object]) -> Path:
+    """Where the parts of one table are saved. A new request gets a new folder."""
+    digest = hashlib.sha256(json.dumps(request, sort_keys=True).encode())
+    return path.with_suffix(f".{digest.hexdigest()[:12]}.chunks")
+
+
 def retry[T](action: Callable[[], T]) -> T:
     """Call a function again after network errors, waiting longer each time."""
     for attempt in range(ATTEMPTS):
@@ -200,7 +234,7 @@ def retry[T](action: Callable[[], T]) -> T:
             if attempt == ATTEMPTS - 1:
                 raise
             print(f"Retrying after: {error}", flush=True)
-            time.sleep(5 * 2**attempt)
+            time.sleep(max(5 * 2**attempt, server_wait(error)))
     raise AssertionError("unreachable")
 
 
@@ -224,12 +258,17 @@ def read_range(url: str, start: int, length: int, total: int) -> bytes:
     return retry(action)
 
 
-def fetch_red_clump(tier: str) -> np.ndarray:
-    """Stream one red clump catalogue and return its rows inside the slice."""
+def fetch_red_clump(tier: str, folder: Path | None = None) -> np.ndarray:
+    """Stream one red clump catalogue and return its rows inside the slice.
+
+    Args:
+        tier: Key of RED_CLUMP_FILES.
+        folder: Where to save the rows inside the slice, one file for each chunk.
+    """
     file_id, total, n_rows = RED_CLUMP_FILES[tier]
     size = RED_CLUMP_DTYPE.itemsize
 
-    def chunk(first: int) -> np.ndarray:
+    def download(first: int) -> np.ndarray:
         count = min(RED_CLUMP_CHUNK_ROWS, n_rows - first)
         content = read_range(
             RED_CLUMP_URL.format(file_id),
@@ -240,6 +279,11 @@ def fetch_red_clump(tier: str) -> np.ndarray:
         rows = np.frombuffer(content, RED_CLUMP_DTYPE)
         low, high = LONGITUDE_RANGE
         return rows[(rows["l"] >= low) & (rows["l"] < high)]
+
+    def chunk(first: int) -> np.ndarray:
+        # The size is in the name, so a changed size cannot reuse old parts.
+        name = f"{first}-{RED_CLUMP_CHUNK_ROWS}"
+        return saved(folder, name, partial(download, first))
 
     with ThreadPoolExecutor(CONNECTIONS) as pool:
         rows = np.concatenate(
@@ -253,8 +297,13 @@ def group_rows(rows: np.ndarray, max_gap: int) -> list[np.ndarray]:
     return np.split(rows, np.flatnonzero(np.diff(rows) > max_gap) + 1)
 
 
-def fetch_aspgap(wanted: np.ndarray) -> np.ndarray:
-    """Return AspGap chemistry for the wanted stars."""
+def fetch_aspgap(wanted: np.ndarray, folder: Path | None = None) -> np.ndarray:
+    """Return AspGap chemistry for the wanted stars.
+
+    Args:
+        wanted: Gaia identifiers.
+        folder: Where to save matching row numbers and values as they arrive.
+    """
 
     def read(name: str, first: int, count: int) -> np.ndarray:
         offset, dtype = ASPGAP_COLUMNS[name]
@@ -264,9 +313,13 @@ def fetch_aspgap(wanted: np.ndarray) -> np.ndarray:
         )
         return np.frombuffer(content, dtype)
 
-    def matching_rows(first: int) -> np.ndarray:
+    def search(first: int) -> np.ndarray:
         ids = read("source_id", first, min(ASPGAP_CHUNK_ROWS, ASPGAP_ROWS - first))
         return first + np.flatnonzero(np.isin(ids, wanted))
+
+    def matching_rows(first: int) -> np.ndarray:
+        name = f"rows-{first}-{ASPGAP_CHUNK_ROWS}"
+        return saved(folder, name, partial(search, first))
 
     with ThreadPoolExecutor(CONNECTIONS) as pool:
         rows = np.concatenate(
@@ -283,8 +336,12 @@ def fetch_aspgap(wanted: np.ndarray) -> np.ndarray:
         print(f"AspGap: {rows.size} matches in {len(groups)} blocks", flush=True)
 
         def block(name: str, group: np.ndarray) -> np.ndarray:
-            first = int(group[0])
-            return read(name, first, int(group[-1]) - first + 1)[group - first]
+            first, last = int(group[0]), int(group[-1])
+
+            def values() -> np.ndarray:
+                return read(name, first, last - first + 1)[group - first]
+
+            return saved(folder, f"{name}-{first}-{last}", values)
 
         columns = {
             name: np.concatenate(list(pool.map(block, [name] * len(groups), groups)))
@@ -549,7 +606,13 @@ def main() -> None:
     ) -> np.ndarray:
         path = args.data_dir / f"slice_{name}.npy"
         rows, fetches[name] = cached(path, request, fetch)
+        # The table is complete, so its parts are no longer needed.
+        for folder in args.data_dir.glob(f"{path.stem}.*.chunks"):
+            shutil.rmtree(folder)
         return rows
+
+    def parts(name: str, request: dict[str, object]) -> Path:
+        return chunk_folder(args.data_dir / f"slice_{name}.npy", request)
 
     def write_record(name: str, parameters: dict[str, object]) -> None:
         record = args.data_dir / f"{name}.json"
@@ -609,10 +672,11 @@ def main() -> None:
             lambda: fetch_gaia(GAIA_PARENT_COLUMNS, GAIA_PARENT_QUERY),
         )
         parent_ids = np.sort(rows["source_id"])
+        request = aspgap_request(parent_ids)
         chemistry = stage(
             "parent_aspgap",
-            aspgap_request(parent_ids),
-            lambda: fetch_aspgap(parent_ids),
+            request,
+            partial(fetch_aspgap, parent_ids, parts("parent_aspgap", request)),
         )
         write_record(
             "slice_parent",
@@ -629,9 +693,14 @@ def main() -> None:
             },
         )
         return
+
+    def red_clump(tier: str) -> tuple[dict[str, object], Callable[[], np.ndarray]]:
+        request = red_clump_request(tier)
+        return request, partial(fetch_red_clump, tier, parts(tier, request))
+
     independent = {
-        "tier1": (red_clump_request("tier1"), lambda: fetch_red_clump("tier1")),
-        "tier2": (red_clump_request("tier2"), lambda: fetch_red_clump("tier2")),
+        "tier1": red_clump("tier1"),
+        "tier2": red_clump("tier2"),
         "gaia": (gaia_request(GAIA_COLUMNS), lambda: fetch_gaia(GAIA_COLUMNS)),
     }
     with ThreadPoolExecutor(len(independent)) as pool:
@@ -640,8 +709,9 @@ def main() -> None:
         }
         tables = {name: future.result() for name, future in futures.items()}
     wanted = np.union1d(tables["tier1"]["source_id"], tables["tier2"]["source_id"])
+    request = aspgap_request(wanted)
     tables["aspgap"] = stage(
-        "aspgap", aspgap_request(wanted), lambda: fetch_aspgap(wanted)
+        "aspgap", request, partial(fetch_aspgap, wanted, parts("aspgap", request))
     )
 
     write_record(

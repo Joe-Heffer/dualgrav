@@ -1,7 +1,9 @@
 """Checks on the download cache and retries. No test uses the network."""
 
+import email.message
 import http.client
 import sys
+import urllib.error
 from pathlib import Path
 
 import numpy as np
@@ -58,3 +60,57 @@ def test_retry_after_a_cut_off_response(monkeypatch):
 
     assert fetch.retry(action) == "done"
     assert len(calls) == 2
+
+
+def test_a_failed_download_resumes(tmp_path, monkeypatch):
+    rows = np.zeros(5, fetch.RED_CLUMP_DTYPE)
+    rows["source_id"] = np.arange(5)
+    rows["l"] = [70.0, 10.0, 80.0, 90.0, 200.0]
+    content = rows.tobytes()
+    size = fetch.RED_CLUMP_DTYPE.itemsize
+    header = fetch.RED_CLUMP_HEADER_BYTES
+    asked: list[int] = []
+    broken = [True]
+
+    def read_range(_url: str, start: int, length: int, _total: int) -> bytes:
+        first = (start - header) // size
+        asked.append(first)
+        if first == 2 and broken:
+            raise OSError("cut off")
+        return content[start - header : start - header + length]
+
+    monkeypatch.setattr(fetch, "read_range", read_range)
+    monkeypatch.setattr(fetch, "RED_CLUMP_CHUNK_ROWS", 2)
+    monkeypatch.setattr(fetch, "CONNECTIONS", 1)
+    monkeypatch.setitem(fetch.RED_CLUMP_FILES, "test", (0, header + 5 * size, 5))
+    with pytest.raises(OSError, match="cut off"):
+        fetch.fetch_red_clump("test", tmp_path)
+    broken.clear()
+    asked.clear()
+    found = fetch.fetch_red_clump("test", tmp_path)
+    assert asked == [2]
+    assert found["source_id"].tolist() == [0, 2, 3]
+
+
+def test_a_new_request_gets_a_new_chunk_folder(tmp_path):
+    path = tmp_path / "slice_test.npy"
+    first = fetch.chunk_folder(path, {"query": "a"})
+    assert first == fetch.chunk_folder(path, {"query": "a"})
+    assert first != fetch.chunk_folder(path, {"query": "b"})
+
+
+def test_retry_waits_as_long_as_the_server_asks(monkeypatch):
+    waits: list[float] = []
+    monkeypatch.setattr(fetch.time, "sleep", waits.append)
+    headers = email.message.Message()
+    headers["Retry-After"] = "90"
+    calls = []
+
+    def action() -> str:
+        calls.append(1)
+        if len(calls) == 1:
+            raise urllib.error.HTTPError("url", 429, "too many", headers, None)
+        return "done"
+
+    assert fetch.retry(action) == "done"
+    assert waits == [90]
