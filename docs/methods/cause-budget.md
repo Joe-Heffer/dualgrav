@@ -67,9 +67,9 @@ The benchmark suite (`default_benchmark_scenarios`) uses thin-disc (20 km/s) and
 
 ## Verification criteria
 
-These six criteria were fixed before running `scripts/stage2_cause_budget_mock.py` for `docs/results/cause-budget-mocks.md`. They were not recorded separately. They were first committed together with the results, so the git history cannot show that they came first. Criteria for later runs will be committed before the results.
+Criteria 1 to 6 were fixed before running `scripts/stage2_cause_budget_mock.py` for `docs/results/cause-budget-mocks.md`. They were not recorded separately. They were first committed together with the results, so the git history cannot show that they came first. Criteria for later runs will be committed before the results.
 
-The criteria are:
+They are:
 
 * **Criterion 1 (null):** On `steady_null` (with all eight causes active), maximum $|a_{\text{cold}} - a_{\text{hot}}|$ is below $10^{-12}$ km/s/Myr.
 * **Criterion 2 (isolation):** On each single-cause scenario, the Shapley value matches the solo value and all inactive causes are zero to within $10^{-12}$ km/s/Myr.
@@ -77,6 +77,28 @@ The criteria are:
 * **Criterion 4 (overlaps):** On `overlap_tilt_scales` and `overlap_mix_selection_density`, pairwise interaction indices exceed $10^{-4}$ km/s/Myr for tilt–scale lengths, mixing–selection and mixing–density law.
 * **Criterion 5 (finite-star recovery):** Over 40 realisations with 100,000 stars per population, mean biases against smooth/windowed truth for baseline, tilt and selection have $|z| < 3.5$, and the empirical nominal 95% coverage across all causes and heights is at least 85%. For 40 trials at 95% coverage, the chance of falling below this is about 0.3%.
 * **Criterion 6 (collinearity):** On the collinear tilt plus rotation-curve template test, the posterior correlation is below $-0.9$ and the combined sum uncertainty is more than 3 times tighter than the smaller marginal uncertainty.
+
+### Criterion 7: wrong central values
+
+This criterion was added for issue #216. It was committed before its first full run. The results of criteria 1 to 6 were already known, including the residual intervals for draws centred on the truth.
+
+The Monte Carlo draws above are centred on the true parameters. For published disagreements the central values will be wrong by an unknown amount. `offset_centre_coverage` tests this on `full_eight_causes`:
+
+* Each repeat draws one set of assumed central values around the truth, for all 13 uncertain parameters at once. The offsets are Gaussian.
+* It then makes 200 parameter draws around those central values, with the same standard deviations as before. The 95% interval is the 2.5th to 97.5th percentile.
+* Parameters with physical limits are moved to the limit if a central value or a draw falls outside.
+* There are 400 repeats at each of two offset sizes. The offset standard deviation is 1 or 2 times the assumed parameter uncertainty. At 1, the stated uncertainties are the right size. At 2, they are half the size they should be.
+
+Two forms of the disequilibrium residual are tested against the same true value:
+
+* **Ablation:** $v(C) - v(C\setminus\{\text{disequilibrium}\})$, with both terms at the assumed parameters. This is the residual that `monte_carlo_cause_budget` reports. Errors that add the same amount to both terms cancel, so it feels a wrong parameter only through its overlap with disequilibrium. It also uses the true kick.
+* **Observed minus modelled:** the true total disagreement minus $v(C\setminus\{\text{disequilibrium}\})$ at the assumed parameters. This is what an application to published values can compute. It feels every wrong parameter.
+
+The criterion is:
+
+* **Criterion 7 (wrong central values):** With offsets of 1 times the assumed uncertainty, the 95% interval contains the true residual in at least 90% of repeats, for both forms and at every height.
+
+A linear model would give about 94 to 95% here. The binomial standard error for 400 repeats is about 1.2 percentage points, so 90% is more than three standard errors below that. Offsets of 2 times the uncertainty are a stress test with no threshold. A linear model would give about 67%.
 
 ## Changes made after seeing results
 

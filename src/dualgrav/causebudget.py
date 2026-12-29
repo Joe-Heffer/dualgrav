@@ -532,6 +532,85 @@ def monte_carlo_cause_budget(
 
 
 @dataclass(frozen=True)
+class IntervalCoverage:
+    """How often a Monte Carlo 95% interval contains a known true value.
+
+    Attributes:
+        coverage: Fraction of repeats whose interval contains the truth.
+        truth_below: Fraction of repeats where the truth lies below the interval.
+        truth_above: Fraction of repeats where the truth lies above the interval.
+        mean_width: Mean width of the interval across repeats.
+    """
+
+    coverage: NDArray[np.float64]
+    truth_below: NDArray[np.float64]
+    truth_above: NDArray[np.float64]
+    mean_width: NDArray[np.float64]
+
+
+def offset_centre_coverage(
+    predict: Callable[[NDArray[np.float64]], ArrayLike],
+    truth: ArrayLike,
+    true_parameters: ArrayLike,
+    parameter_std: ArrayLike,
+    offset_scale: float,
+    n_repeats: int,
+    n_draws: int,
+    rng: np.random.Generator,
+    limits: tuple[ArrayLike, ArrayLike] = (-np.inf, np.inf),
+) -> IntervalCoverage:
+    """Measure 95% interval coverage when the assumed central values are wrong.
+
+    Each repeat draws one set of assumed central values around the true
+    parameters, with standard deviation ``offset_scale * parameter_std``. It
+    then draws parameters around those central values with standard deviation
+    ``parameter_std``, and takes the 2.5th to 97.5th percentiles of the
+    predictions. An ``offset_scale`` of 1 means that the stated uncertainties
+    are the right size. A larger value means that they are too small.
+
+    Args:
+        predict: Maps one parameter vector to the predicted quantity.
+        truth: True value of the predicted quantity.
+        true_parameters: True parameter vector.
+        parameter_std: Assumed standard deviation of each parameter.
+        offset_scale: Size of the central-value offsets in units of
+            ``parameter_std``.
+        n_repeats: Number of sets of assumed central values.
+        n_draws: Number of parameter draws in each repeat (at least 2).
+        rng: Random number generator.
+        limits: Lowest and highest allowed parameter values. Central values and
+            draws outside them are moved to the limit.
+    """
+    if n_repeats < 1 or n_draws < 2:
+        raise ValueError("need at least 1 repeat and 2 draws")
+    if offset_scale < 0.0:
+        raise ValueError("offset_scale must be non-negative")
+    target = np.asarray(truth, dtype=float)
+    true_values = np.asarray(true_parameters, dtype=float)
+    std = np.asarray(parameter_std, dtype=float)
+    low, high = limits
+    below = np.zeros(target.shape)
+    above = np.zeros(target.shape)
+    width = np.zeros(target.shape)
+    for _ in range(n_repeats):
+        centre = np.clip(rng.normal(true_values, offset_scale * std), low, high)
+        draws = np.clip(
+            rng.normal(centre, std, size=(n_draws, true_values.size)), low, high
+        )
+        predictions = np.stack([np.asarray(predict(d), dtype=float) for d in draws])
+        p025, p975 = np.percentile(predictions, [2.5, 97.5], axis=0)
+        below += target < p025
+        above += target > p975
+        width += p975 - p025
+    return IntervalCoverage(
+        coverage=1.0 - (below + above) / n_repeats,
+        truth_below=below / n_repeats,
+        truth_above=above / n_repeats,
+        mean_width=width / n_repeats,
+    )
+
+
+@dataclass(frozen=True)
 class TemplateFitResult:
     """Posterior summary of a Gaussian multi-height template cause fit.
 
