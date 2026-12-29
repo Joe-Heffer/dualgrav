@@ -6,6 +6,9 @@
 
 #ifdef _OPENMP
 #include <omp.h>
+#ifndef _WIN32
+#include <pthread.h>
+#endif
 #endif
 
 static const double PI = 3.14159265358979323846;
@@ -14,6 +17,49 @@ static const double G_CONST = 0.0044983875299139;
 static const double INV_SQRT2 = 0.70710678118654752440;
 
 static double TANH_TBL[641];
+
+/* Set in worker processes, which must run on one thread. After a fork, the
+ * OpenMP runtime of GCC deadlocks if the parent has already started its threads.
+ * Workers of any start method would also share the processors between them. */
+static int in_worker = 0;
+
+static int thread_count(void) {
+#ifdef _OPENMP
+    return in_worker ? 1 : omp_get_max_threads();
+#else
+    return 1;
+#endif
+}
+
+#if defined(_OPENMP) && !defined(_WIN32)
+static void mark_worker(void) {
+    in_worker = 1;
+}
+#endif
+
+/* Mark a forked child, and a process that multiprocessing started afresh. */
+static int init_workers(void) {
+#if defined(_OPENMP) && !defined(_WIN32)
+    if (pthread_atfork(NULL, NULL, mark_worker) != 0) {
+        PyErr_SetString(PyExc_OSError, "pthread_atfork failed");
+        return -1;
+    }
+#endif
+    PyObject *module = PyImport_ImportModule("multiprocessing");
+    if (module == NULL) {
+        return -1;
+    }
+    PyObject *parent = PyObject_CallMethod(module, "parent_process", NULL);
+    Py_DECREF(module);
+    if (parent == NULL) {
+        return -1;
+    }
+    if (parent != Py_None) {
+        in_worker = 1;
+    }
+    Py_DECREF(parent);
+    return 0;
+}
 
 static void init_tanh_table(void) {
     for (int k = 0; k <= 640; ++k) {
@@ -178,13 +224,7 @@ static PyObject *evolve_particles_c(PyObject *Py_UNUSED(self), PyObject *args) {
     double *next_mass = (double *)calloc((size_t)n_z, sizeof(double));
     double *dg = (double *)malloc((size_t)(n_z - 1) * sizeof(double));
 
-    int max_threads = 1;
-#ifdef _OPENMP
-    max_threads = omp_get_max_threads();
-    if (max_threads < 1) {
-        max_threads = 1;
-    }
-#endif
+    int max_threads = thread_count();
     double *thread_mass = (double *)malloc((size_t)max_threads * (size_t)n_z * sizeof(double));
     if (mass == NULL || next_mass == NULL || dg == NULL || thread_mass == NULL) {
         free(mass);
@@ -215,7 +255,7 @@ static PyObject *evolve_particles_c(PyObject *Py_UNUSED(self), PyObject *args) {
     /* Initial deposit at step 0. */
     memset(thread_mass, 0, (size_t)max_threads * (size_t)n_z * sizeof(double));
     #ifdef _OPENMP
-    #pragma omp parallel if(n >= 4096)
+    #pragma omp parallel num_threads(max_threads) if(n >= 4096)
     #endif
     {
         int tid = 0;
@@ -278,7 +318,7 @@ static PyObject *evolve_particles_c(PyObject *Py_UNUSED(self), PyObject *args) {
         }
 
         #ifdef _OPENMP
-        #pragma omp parallel if(n >= 4096)
+        #pragma omp parallel num_threads(max_threads) if(n >= 4096)
         #endif
         {
             int tid = 0;
@@ -407,7 +447,7 @@ static PyObject *trace_back_history_c(PyObject *Py_UNUSED(self), PyObject *args)
     double half_dt = 0.5 * dt;
 
     #ifdef _OPENMP
-    #pragma omp parallel
+    #pragma omp parallel num_threads(thread_count())
     #endif
     {
         double *pull = (double *)malloc((size_t)m * sizeof(double));
@@ -557,7 +597,7 @@ static PyObject *leapfrog_dischalo_c(PyObject *Py_UNUSED(self), PyObject *args) 
     double half_dt = 0.5 * dt;
 
     #ifdef _OPENMP
-    #pragma omp parallel for schedule(static) if(n >= 4096)
+    #pragma omp parallel for schedule(static) num_threads(thread_count()) if(n >= 4096)
     #endif
     for (Py_ssize_t i = 0; i < n; ++i) {
         double zi = z[i];
@@ -640,7 +680,7 @@ static PyObject *trace_back_dischalo_forced_c(
     int same_h = (f_inv_h == inv_h);
 
     #ifdef _OPENMP
-    #pragma omp parallel
+    #pragma omp parallel num_threads(thread_count())
     #endif
     {
         double *pull = (double *)malloc((size_t)m * sizeof(double));
@@ -809,7 +849,7 @@ static PyObject *noisy_score_c(PyObject *Py_UNUSED(self), PyObject *args) {
     double inv_neg = 1.0 / n_neg;
 
     #ifdef _OPENMP
-    #pragma omp parallel for schedule(static) if(n_th * n >= 100000)
+    #pragma omp parallel for schedule(static) num_threads(thread_count()) if(n_th * n >= 100000)
     #endif
     for (Py_ssize_t i = 0; i < n_th; ++i) {
         double th = thresholds[i];
@@ -869,5 +909,8 @@ static struct PyModuleDef kernels_module = {
 
 PyMODINIT_FUNC PyInit__kernels(void) {
     init_tanh_table();
+    if (init_workers() != 0) {
+        return NULL;
+    }
     return PyModule_Create(&kernels_module);
 }

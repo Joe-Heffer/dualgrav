@@ -1,6 +1,8 @@
 # Getting started
 
-Install [uv](https://docs.astral.sh/uv/), then run:
+Install [uv](https://docs.astral.sh/uv/) and a C compiler. The slowest loops are in `src/dualgrav/_kernels.c`, which `uv sync` compiles. On Linux, GCC builds it with OpenMP, so it uses every processor. Set `OMP_NUM_THREADS` to use fewer. Worker processes, as in the scripts’ process pools, use one thread each. Other systems build it without OpenMP.
+
+Then run:
 
 ```sh
 git clone https://github.com/Joe-Heffer/dualgrav.git

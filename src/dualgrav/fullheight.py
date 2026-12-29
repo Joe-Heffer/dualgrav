@@ -234,13 +234,17 @@ def _mixture_shares(
     Raises:
         RuntimeError: If the steps do not settle.
     """
+
+    def loss(x: NDArray[np.float64]) -> tuple[float, NDArray[np.float64]]:
+        mix = density @ x
+        return float(x.sum() - share @ np.log(mix)), mix
+
     x = start
-    mix = density @ x
-    value = float(x.sum() - share @ np.log(mix))
+    value, mix = loss(start)
     for _ in range(200):
         pull = share / mix
         slope = 1 - pull @ density
-        curve = (density * (pull / mix)[:, None]).T @ density
+        curve = (density * (pull**2 / share)[:, None]).T @ density
         # Each part is steadied by its own curvature. A few stars far from the rest
         # can make one part's curvature huge, and a shared amount would then hold the
         # other shares almost still.
@@ -257,26 +261,18 @@ def _mixture_shares(
         # and the best shares add up to one, so the steepest downward slope is the most
         # that could still be gained. It must be small too.
         done = -slope.min() < 1e-6
-        slope_step = float(slope @ step)
-        if done and -slope_step < 1e-12:
+        if done and -(slope @ step) < 1e-12:
             return x / x.sum()
-        dx = density @ step
-        x_sum = float(x.sum())
-        step_sum = float(step.sum())
         # A share of zero could leave a star with no density at all, so stop short.
         size = 0.99
-        while True:
-            new_mix = mix + size * dx
-            new = x_sum + size * step_sum - float(share @ np.log(new_mix))
-            if new <= value + 1e-4 * size * slope_step:
-                break
+        while (new := loss(x + size * step))[0] > value + 1e-4 * size * (slope @ step):
             size /= 2
             if size < 1e-10:
                 if done:
                     # The loss is flat to rounding.
                     return x / x.sum()
                 raise RuntimeError("the shares of the mixture did not settle")
-        x, mix, value = x + size * step, new_mix, new
+        x, (value, mix) = x + size * step, new
     raise RuntimeError("the shares of the mixture did not settle")
 
 

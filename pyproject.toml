@@ -43,6 +43,14 @@ docs = [
 requires = ["setuptools>=75.0"]
 build-backend = "setuptools.build_meta"
 
+# uv rebuilds the extension when one of these files changes.
+[tool.uv]
+cache-keys = [
+    { file = "pyproject.toml" },
+    { file = "setup.py" },
+    { file = "src/dualgrav/_kernels.c" },
+]
+
 [tool.setuptools.packages.find]
 where = ["src"]
 
