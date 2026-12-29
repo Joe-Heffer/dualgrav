@@ -74,3 +74,8 @@ It is given as a share of the low-α pull in the toy potential. It replaces `sel
 ## What had been seen
 
 The [first pass](../results/first-pass.md), the count audit and the provisional [Null Test 2 results](../results/null-test-2.md) had been seen. The audit’s dust classes, and its finding that dust hides high-α stars, shaped this model, so the pass marks are not a blind test of that finding. No star had been joined to the dust map, and no value in the map had been looked at apart from its headers and shell distances.
+
+**Two faults were corrected after a first run, whose results had been seen.** The model, the dust classes, the pass marks and the rule for the error left did not change.
+
+* The code left out 6,674 of the 51,841 first-pass stars, because they lie outside the parent sample’s limits in colour and brightness. This page says that each star gets a weight, so the code now corrects them too
+* Step 1 was drawn with whole-number weights. In 4 of 200 draws, one sparse cell then had no kept stars, which gave no error at +400 pc. The draws now use smooth random weights with a mean of one

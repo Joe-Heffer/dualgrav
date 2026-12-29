@@ -187,44 +187,64 @@ def dust_of(data_dir: Path, name: str, table: Table) -> tuple[Array, float]:
     return dust_in_front(density, centres, column, distance), edge
 
 
-def load_tables(data_dir: Path) -> tuple[Table, Table, dict[str, object]]:
-    """Return the parent stars, the first-pass stars, and facts about the join."""
-    parent = load_parent(data_dir)
-    parent["kept"] = np.logical_and.reduce([parent[name] for name in STEPS])
-    parent["map_cell"] = healpix_nested(parent["l_deg"], parent["b_deg"], MAP_NSIDE)
-    parent["patch"] = parent["map_cell"] // (MAP_NSIDE // PATCH_NSIDE) ** 2
-    distance, longitude = parent["distance_pc"], np.radians(parent["l_deg"])
-    planar = distance * np.cos(np.radians(parent["b_deg"]))
-    parent["radius_pc"] = np.hypot(
+def add_places(data_dir: Path, table: Table) -> float:
+    """Add the sky cells, radius and dust of each star. Return the map's reach in pc.
+
+    The table needs ``l_deg``, ``b_deg`` and ``distance_pc``.
+    """
+    table["map_cell"] = healpix_nested(table["l_deg"], table["b_deg"], MAP_NSIDE)
+    table["patch"] = table["map_cell"] // (MAP_NSIDE // PATCH_NSIDE) ** 2
+    longitude = np.radians(table["l_deg"])
+    planar = table["distance_pc"] * np.cos(np.radians(table["b_deg"]))
+    table["radius_pc"] = np.hypot(
         SUN_RADIUS_PC - planar * np.cos(longitude), planar * np.sin(longitude)
     )
-    parent["dust"], edge = dust_of(data_dir, "2kpc", parent)
+    table["dust"], edge = dust_of(data_dir, "2kpc", table)
+    return edge
+
+
+def load_tables(data_dir: Path) -> tuple[Table, Table, dict[str, object]]:
+    """Return the parent stars, the first-pass stars, and facts about both.
+
+    Some first-pass stars lie outside the parent sample's limits in colour and
+    brightness. They are not used to fit the model, but they are still corrected.
+    """
+    parent = load_parent(data_dir)
+    parent["kept"] = np.logical_and.reduce([parent[name] for name in STEPS])
+    edge = add_places(data_dir, parent)
     main_dust, main_edge = dust_of(data_dir, "main", parent)
     stars = load_sample(data_dir, TIER)
+    selected = load_input(data_dir / f"first_pass_{TIER}.npz")
+    rows, others = match(stars, selected)
+    if rows.size != stars["source_id"].size:
+        raise ValueError("Some selected stars are missing")
+    stars["b_deg"] = selected["b_deg"][others]
+    stars["distance_pc"] = 1000 / selected["parallax_corrected_mas"][others]
+    add_places(data_dir, stars)
+    stars["cell_a_ks"] = dust_of_cells(stars)
     parent["cell_a_ks"] = catalogue_dust_of(parent, stars)
     for name in POPULATIONS:
         parent[name] = parent[name] & parent["aspgap"] & parent[TIER]
-    rows, others = match(stars, parent)
     # Both maps start at different distances, so compare them where both reach.
-    near = distance < main_edge
-    facts: dict[str, object] = {
-        "parent_stars": int(distance.size),
-        "first_pass_stars": int(stars["source_id"].size),
-        "first_pass_stars_in_parent": int(rows.size),
-        "share_beyond_map": float((distance[others] > edge).mean()),
-        "map_edge_pc": edge,
-        "main_map_correlation": float(
-            np.corrcoef(parent["dust"][near], main_dust[near])[0, 1]
-        ),
-        "main_map_median_difference": float(
-            np.median((parent["dust"] - main_dust)[near])
-        ),
-    }
-    extra = {name: parent[name][others] for name in EXTRA_COLUMNS}
-    return parent, {k: v[rows] for k, v in stars.items()} | extra, facts
-
-
-EXTRA_COLUMNS = ("map_cell", "patch", "radius_pc", "dust", "cell_a_ks", "distance_pc")
+    near = parent["distance_pc"] < main_edge
+    shared = np.isin(stars["source_id"], parent["source_id"])
+    return (
+        parent,
+        stars,
+        {
+            "parent_stars": int(parent["kept"].size),
+            "first_pass_stars": int(shared.size),
+            "first_pass_stars_in_parent": int(shared.sum()),
+            "share_beyond_map": float((stars["distance_pc"] > edge).mean()),
+            "map_edge_pc": edge,
+            "main_map_correlation": float(
+                np.corrcoef(parent["dust"][near], main_dust[near])[0, 1]
+            ),
+            "main_map_median_difference": float(
+                np.median((parent["dust"] - main_dust)[near])
+            ),
+        },
+    )
 
 
 def mark_rows(parent: Table, rng: np.random.Generator) -> list[dict[str, object]]:
@@ -351,7 +371,9 @@ def draw(
         rng = np.random.default_rng(seed)
         chosen = rng.choice(patches, patches.size)
         patch_weights = np.bincount(chosen, minlength=12 * PATCH_NSIDE**2).astype(float)
-        star_weights = rng.poisson(1.0, parent["kept"].size).astype(float)
+        # Smooth weights stand in for counts of 0, 1, 2 and so on. A sparse cell can
+        # then never lose all its kept stars, which would give an infinite weight.
+        star_weights = rng.exponential(1.0, parent["kept"].size)
         return corrected_difference(
             stars, *corrections(parent, stars, version, star_weights, patch_weights)
         )

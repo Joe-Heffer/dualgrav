@@ -191,3 +191,19 @@ def test_lost_stars_are_put_back_in_the_pull():
     # An isothermal population with this fall in numbers has a pull of σ²/h.
     assert whole[0, :, 0] == pytest.approx(20**2 / 300 * 1.0227, rel=0.05)
     assert np.all(lost[..., 0] > whole[..., 0] + 4 * errors)
+
+
+def test_draws_stay_finite_where_the_sky_map_has_few_stars():
+    """A cell with one kept star must not get a share of zero in any draw."""
+    parent = sky(20_000, 1)
+    parent["patch"] = np.arange(20_000) % 100
+    parent["patch"][:2] = 100
+    parent["map_cell"] = parent["patch"] * 4
+    parent["kept"] = np.arange(20_000) % 10 > 0
+    parent["low_alpha"] = ~parent["high_alpha"]
+    stars = {name: values[parent["kept"]] for name, values in parent.items()}
+    stars["v"] = np.random.default_rng(1).normal(0, 20, stars["dust"].size)
+    stars["v_variance"] = np.zeros(stars["dust"].size)
+    refit = model.draw(parent, stars, "main")
+    drawn = [refit(seed) for seed in np.random.SeedSequence(1).spawn(20)]
+    assert np.isfinite(drawn).all()
