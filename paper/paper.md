@@ -466,35 +466,37 @@ are split strictly at the run level with disjoint parameters and random seeds.
 guard until a dated release fixes the design (issue #168).
 
 We ran only the 66 training runs (`scripts/stage1_training_design.py`, $t \ge
-100$ Myr, two-sided averages at $400$ and $800$ pc, giving $6{,}648$ disturbed
-and $600$ steady records). Runs in the fixed potential last 1,500 Myr. Steady and
-single-kick runs with self-gravity also last 1,500 Myr, although the settings
-planned for the held-out runs narrowly miss our limit on numerical error after
-1,200 Myr. Self-gravity runs with a spiral force stop at 600 Myr. Four design
-findings follow:
+100$ Myr, two-sided averages at $400$ and $800$ pc, giving $8{,}250$ disturbed
+and $852$ steady records). They use the numerical settings planned for the
+held-out runs. Results at coarser settings had been seen first. Runs in the
+fixed potential last 1,500 Myr. Steady and single-kick runs with self-gravity
+also last 1,500 Myr, although these settings narrowly miss our limit on
+numerical error after 1,200 Myr. Self-gravity runs with a spiral force stop at
+600 Myr. Four design findings follow:
 
 * **Receiver operating characteristic (ROC) and conditional upper envelope.**
   For detecting true errors $|e| > 10\%$ with `jeans_central`, the area under
-  the ROC curve is $0.982$ for cold errors and $0.859$ for hot errors. When
-  populations agree within $X = 2\%$ (80.4% of disturbed training records), 95%
-  of cold errors stay below $2.3\%$ and 95% of hot errors stay below $1.3\%$.
+  the ROC curve is $0.985$ for cold errors and $0.886$ for hot errors. When
+  populations agree within $X = 2\%$ (83.8% of disturbed training records), 95%
+  of cold errors stay below $2.2\%$ and 95% of hot errors stay below $1.4\%$.
   Yet the worst missed error still reaches **28.0% (cold) and 28.7% (hot)**
   from shared errors (Table 5).
 * **Decision rules on training runs.** For the primary pair, 16 and 21 km/s,
   subtracting the scaled population difference cuts the RMS error of the best
-  single population (19 km/s at 400 pc and 21 km/s at 800 pc) by 1.0% in windows
+  single population (19 km/s at 400 pc and 21 km/s at 800 pc) by 0.8% in windows
   of $\pm 200$ pc, against a required 20%. A flag at three standard errors of the
-  difference, about 12% with 35,000 stars, detects 24.0% of the 25 single-height
+  difference, about 12% with 35,000 stars, detects 26.9% of the 26 single-height
   errors above 10%, against a required 80%. The first rule fails, and the second
   is inconclusive because it needs 30 such errors. Leaving out self-gravity after
   1,200 Myr changes neither verdict. Both the window and the choice at 800 pc
   were fixed after training scores were known. At a single height, and with
-  19 km/s at both heights, the reduction was 27.6%. The first rule is judged
+  19 km/s at both heights, the reduction was 27.6% in earlier runs at coarser
+  settings. Moving to the present settings changed neither verdict. The first rule is judged
   without sampling noise. With the noise of 35,000 stars, the same correction
   increases the RMS error by 6%. The held-out runs will decide.
 * **Agreement in windows.** When windowed estimates from 35,000 stars agree
   within 5%, the error of the best single population from disequilibrium is below
-  1.5% in 95% of cases, but reaches 24.5% in the worst. Of all cases, 78% agree
+  1.7% in 95% of cases, but reaches 24.5% in the worst. Of all cases, 78% agree
   this well, so agreement does little to pick out the good ones.
 * **Finite-sample false-positive rate and rare cases.** At $N = 2{,}500$ stars,
   a fixed 5% flagging threshold gives a 53.2% analytical steady-state
@@ -506,18 +508,18 @@ findings follow:
 * **Baseline population selection.** Combining training disequilibrium RMS with
   illustrative tilt, linear selection and $N = 35{,}000$ sampling noise selects
   **16 to 21 km/s**, depending on the size of the selection error. The total RMS
-  is $2.3\%$--$3.0\%$, against $2.4\%$--$5.9\%$ for the 25 km/s reference.
+  is $2.2\%$--$2.8\%$, against $2.4\%$--$5.9\%$ for the 25 km/s reference.
   This is at 400 pc. With the nominal assumptions the rule gives 19 km/s there
   and 21 km/s at 800 pc, for one side of the plane and for the average of both.
 
-: Table 5. Conditional upper envelope of true acceleration errors ($Y_{90}$, $Y_{95}$, $Y_{\max}$) on the 6,648 disturbed 1D training records when `jeans_central` populations agree within $X\%$. **Training split only; held-out runs are locked.** {#tab:stage1-env}
+: Table 5. Conditional upper envelope of true acceleration errors ($Y_{90}$, $Y_{95}$, $Y_{\max}$) on the 8,250 disturbed 1D training records when `jeans_central` populations agree within $X\%$. **Training split only; held-out runs are locked.** {#tab:stage1-env}
 
 | Agreement cap $X$ | Cases below $X$ | Cold $Y_{90}$ | Cold $Y_{95}$ | Cold $Y_{\max}$ | Hot $Y_{90}$ | Hot $Y_{95}$ | Hot $Y_{\max}$ |
 |---|---|---:|---:|---:|---:|---:|---:|
-| $2\%$ | 5,347 (80.4%) | 1.8% | 2.3% | 28.0% | 0.9% | 1.3% | 28.7% |
-| $5\%$ | 6,110 (91.9%) | 3.0% | 4.1% | 28.0% | 1.1% | 1.7% | 28.7% |
-| $10\%$ | 6,424 (96.6%) | 4.0% | 6.3% | 37.1% | 1.2% | 2.0% | 28.7% |
-| $15\%$ | 6,527 (98.2%) | 4.4% | 7.2% | 37.1% | 1.3% | 2.2% | 28.7% |
+| $2\%$ | 6,915 (83.8%) | 1.7% | 2.2% | 28.0% | 0.8% | 1.4% | 28.7% |
+| $5\%$ | 7,699 (93.3%) | 2.7% | 3.8% | 28.0% | 1.0% | 1.8% | 28.7% |
+| $10\%$ | 8,022 (97.2%) | 3.5% | 5.6% | 37.2% | 1.2% | 2.0% | 28.7% |
+| $15\%$ | 8,129 (98.5%) | 3.8% | 6.6% | 37.2% | 1.2% | 2.2% | 28.7% |
 
 # Independent benchmarks: pulsar timing and literature curves
 
