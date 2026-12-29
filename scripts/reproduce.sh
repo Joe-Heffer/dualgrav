@@ -64,6 +64,7 @@ step make_mock.py
 step first_pass_jeans.py --data-dir "${DATA}"
 step errors_table.py --data-dir "${DATA}"
 step parallax_smearing_table.py
+step null_test_2.py
 step full_height_table.py
 step flexible_fit_table.py
 step pulsar_detectability.py
