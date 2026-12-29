@@ -65,9 +65,11 @@ The benchmark suite (`default_benchmark_scenarios`) uses thin-disc (20 km/s) and
 * A **smooth noise-free model** using analytic steady-state moments and `simulation.simulate` snapshots normalised by $\sqrt{2\pi}\,\sigma$ so that midplane density is $\nu(0) = 1$ in equilibrium.
 * A **finite-star mock** drawing particles via `mock.draw_isothermal` and `mock.make_mock`, converting midplane mixing fractions to column-density sampling probabilities, applying common-random-number thinning for selection, and estimating accelerations with two-sided `jeans_from_stars` averaging. With an assumed density law, the mean flow is fitted on each side of the plane separately, so that breathing is not counted as velocity dispersion.
 
-## Pre-registered verification criteria
+## Verification criteria
 
-These six criteria were fixed before running `scripts/stage2_cause_budget_mock.py` for `docs/results/cause-budget-mocks.md`:
+These six criteria were fixed before running `scripts/stage2_cause_budget_mock.py` for `docs/results/cause-budget-mocks.md`. They were not recorded separately. They were first committed together with the results, so the git history cannot show that they came first. Criteria for later runs will be committed before the results.
+
+The criteria are:
 
 * **Criterion 1 (null):** On `steady_null` (with all eight causes active), maximum $|a_{\text{cold}} - a_{\text{hot}}|$ is below $10^{-12}$ km/s/Myr.
 * **Criterion 2 (isolation):** On each single-cause scenario, the Shapley value matches the solo value and all inactive causes are zero to within $10^{-12}$ km/s/Myr.

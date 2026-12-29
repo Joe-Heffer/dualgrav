@@ -15,9 +15,9 @@ Before the final run, a missing `"none"` option on `MockScenario.density_law_mod
 
 A later review changed the `density_law` isolation scenario and the finite-star density-law estimate ([what changed](../methods/cause-budget.md#changes-made-after-seeing-results)). The rerun recorded here gave the same numbers as before for everything already reported.
 
-## Summary of pre-registered criteria
+## Summary of criteria
 
-All six criteria from [Stage 2 cause-budget method](../methods/cause-budget.md#pre-registered-verification-criteria) passed.
+All six criteria from [Stage 2 cause-budget method](../methods/cause-budget.md#verification-criteria) passed. They were fixed before the run, but were first committed together with these results.
 
 | Criterion | Metric | Measured | Threshold | Result |
 |---|---|---|---|---|
