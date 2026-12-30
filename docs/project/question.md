@@ -7,7 +7,7 @@ This page, the [theory](theory.md) and the [study design](../study/stages.md) de
 **What had been seen before version 3.2.** No held-out simulation run had been viewed, and no survey data outside the development slice beyond the [streaming exception](../methods/sample.md#data-sources). These had been seen:
 
 * The [toy-model results](../results/toy-models.md)
-* The training-only 1D runs. The primary pair [passes the error-reduction rule and fails the detection rule](../methods/stage1-design.md#against-model-9) on them
+* The training-only 1D runs. On them, the primary pair passed the error-reduction rule, then scored at a single height, and failed the detection rule. The error-reduction rule has [since moved to a height window](../methods/stage1-design.md#disclosure-of-what-has-been-seen), and the pair now [passes neither rule](../methods/stage1-design.md#against-model-9)
 * The [first-pass accelerations](../results/first-pass.md#result) of real stars in the slice, where the two populations disagree in one of four height windows
 * The [count audit](../results/count-audit.md), the [error and purity checks](../results/errors-and-selection.md), and the [precision estimate](../results/full-height-fit.md), which finds too few high-α red clump stars for the target
 
