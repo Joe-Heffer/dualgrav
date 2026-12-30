@@ -391,6 +391,7 @@ By disturbance and by height, for 35,000 stars that agree within 5%:
 * **Agreement does not rule out a large error.** In the worst case the estimates agree and the error is still 24.5%
 * **Agreement adds little information.** Nearly all cases agree within 10%, so the percentiles are close to those of the whole catalogue. They are small because most snapshots are mild and late, and not because the test finds the bad ones
 * **These are errors from disequilibrium only.** Model 9 also has a sampling error of about 2% with 35,000 stars, and tilt and selection errors. Add those before using the table on real data
+* **As a density.** [Error in local dark matter density](dark-matter-error.md) converts this table
 * **The largest error** is over cases with at least a 1% chance of agreeing
 * **200,000 stars** is roughly what the low-α stars outside the [development slice](sample.md#the-development-slice) might give at 400 pc, scaled from the 35,247 inside it by longitude alone. At 800 pc the same scaling gives about 29,000. Dust is likely to lower both, and the pair is only [measured at 400 pc](#why-16-and-21-kms)
 

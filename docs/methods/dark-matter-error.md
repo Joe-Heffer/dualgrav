@@ -62,3 +62,66 @@ This method was written down before any density was calculated from the simulati
 * The table above for a 1% error, and the published surface densities
 
 So the rough size of the disequilibrium term could be foreseen. The choice of McKee et al. gives the smaller visible-matter term of the two.
+
+The method has not changed since then.
+
+## Training results
+
+**These are training results.** No held-out run has been made. All are for the primary pair, 16 and 21 km/s, in 10⁻³ M⊙/pc³. The model’s own halo density is 8.4 on this scale. Every column but the last is a 95% bound.
+
+If two populations agree within 5%, the local dark matter density could still be wrong by:
+
+| Stars | Height (pc) | Cases that agree | Disequilibrium | Sampling | Visible matter | Disequilibrium and sampling | All three | Largest disequilibrium error |
+|---|---|---|---|---|---|---|---|---|
+| 35,000 | 400 | 75.9% | 0.5 | 2.8 | 7.7 | 2.9 | **8.2** | 9.4 |
+| 35,000 | 800 | 80.1% | 1.1 | 1.7 | 4.2 | 2.0 | **4.7** | 10.2 |
+| 200,000 | 400 | 99.0% | 0.5 | 1.2 | 7.7 | 1.3 | **7.8** | 9.4 |
+| 200,000 | 800 | 96.9% | 1.1 | 0.7 | 4.2 | 1.1 | **4.4** | 10.2 |
+
+With the error of Read (2014), the visible-matter term is 11.1 at 400 pc and 6.0 at 800 pc. All three terms together then give 11.5 and 6.4 with 35,000 stars.
+
+For other limits on the difference, with 35,000 stars:
+
+| Height (pc) | Agree within | Cases that agree | Disequilibrium | All three | Largest disequilibrium error |
+|---|---|---|---|---|---|
+| 400 | 2% | 36.2% | 0.5 | 8.2 | 9.4 |
+| 400 | 10% | 98.0% | 0.6 | 8.2 | 9.4 |
+| 800 | 2% | 39.8% | 1.0 | 4.6 | 10.2 |
+| 800 | 10% | 98.1% | 1.2 | 4.7 | 10.2 |
+
+By type of disturbance, with 35,000 stars that agree within 5%:
+
+| Disturbance | Height (pc) | Cases | Disequilibrium | Disequilibrium and sampling | All three | Largest disequilibrium error |
+|---|---|---|---|---|---|---|
+| Breathing | 400 | 497 | 0.5 | 3.0 | 8.3 | 9.4 |
+| Breathing | 800 | 497 | 1.2 | 2.2 | 4.8 | 10.2 |
+| Mixed | 400 | 426 | 0.6 | 2.9 | 8.2 | 2.6 |
+| Mixed | 800 | 426 | 0.8 | 2.0 | 4.6 | 3.9 |
+| Uniform | 400 | 213 | 0.1 | 2.8 | 8.2 | 1.4 |
+| Uniform | 800 | 213 | 0.2 | 1.7 | 4.5 | 1.0 |
+| Spiral force | 400 | 239 | 0.6 | 2.8 | 8.2 | 1.1 |
+| Spiral force | 800 | 239 | 1.2 | 2.0 | 4.6 | 2.2 |
+
+* **Visible matter is the largest term** at both heights. From one height alone, the 95% bound at 400 pc is about as large as the model’s halo density. At 800 pc it is about half of it
+* **Agreement does not rule out a large error.** The largest disequilibrium error among cases that agree is more than the whole halo density of the model, at both heights
+* **A tighter limit on the difference changes little.** The disequilibrium bound hardly moves between 2% and 10%, because most cases in the catalogue are mild
+
+*`scripts/stage1_training_design.py --settings held_out` and `scripts/dark_matter_error.py`, both at commit `6c99676`. The Stage 1 rerun gives the same decision score and the same missed errors for windows as the [Stage 1 page](stage1-design.md#when-windowed-estimates-agree). The JSON also holds the other pairs and star numbers.*
+
+## The held-out runs
+
+Once they are [released](stage1-design.md#steps-to-unlock), run:
+
+```sh
+uv run python scripts/dark_matter_error.py --input results/stage1_held_out/stage1_held_out.json
+```
+
+The calculation is the same for both splits. The script refuses runs at other numerical settings. It has been tested on made-up held-out records only.
+
+## What this does not show
+
+* **It is not an error bar for a published density.** A fit to many heights can separate visible matter from a halo by their different shapes. This uses one height at a time, so the visible-matter term is likely to be larger than in such a fit
+* **The 95% is a share of the simulated cases.** It depends on the mix of kicks and times in the catalogue. It is not the chance that a real density is right
+* **Some terms are left out.** Tilt, selection, the slope of the rotation curve, measurement errors, and errors in the scale height and shape of the visible matter all add to these
+* **Sampling error is treated as independent of agreement.** The two share stars at 800 pc, where model 9 is the hotter half of the pair
+* **It says nothing about real stars.** That is for [#188](https://github.com/Joe-Heffer/dualgrav/issues/188)
