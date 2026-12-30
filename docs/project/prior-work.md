@@ -65,6 +65,24 @@ The accelerations are much closer. Calculated from their central values, the two
 * **An et al. (2021)** proposed that residuals which vary with velocity at one place would reveal disequilibrium. They tested their method only on steady mocks.
 * **ClearPotential (2025)** measures the spread of the steady-state residual over velocity, and applies it to Gaia DR3. The authors say larger values may come from dust. They do not calibrate it against a known acceleration error, or compare populations.
 
+## Dark matter against MOND near the Sun
+
+A halo and MOND can give similar rotation curves but different vertical pulls. These papers compare the two near the Sun. They bear on a possible follow-up ([issue 226](https://github.com/Joe-Heffer/dualgrav/issues/226)), which is not part of the main paper.
+
+* **Lisanti et al. (2019)** ([summary](../literature/lisanti-et-al-2019.md)) found a ‘positive, but not strong’ preference for a halo over a general MOND-like force, and a stronger one over named functions. The analysis assumes a steady state. Doubling the errors on the vertical data weakened the preference slightly.
+* **Lisanti et al., posted in 2019 and published in 2023** ([summary](../literature/lisanti-et-al-2023.md)) compared a halo with superfluid dark matter, which acts like MOND in galaxies. They imitated disequilibrium by lowering the vertical acceleration by the same fraction everywhere. The halo still won at 30%. The verdict reversed at 40%. They did not use a disturbed simulation.
+* **Syaifudin et al. (2024)** ([summary](../literature/syaifudin-et-al-2024.md)) found no preference from stars within 200 pc of the plane. Their groups of stars gave different dark matter densities. They blame disequilibrium but do not test it.
+* **Wang et al. (2026)** ([summary](../literature/wang-et-al-2026.md)) report that MOND is disfavoured at more than 13σ. Their vertical data come from the phase spiral, without assuming a steady state. The method ignores the spiral’s own gravity.
+* **Pyo (2026)** ([doi:10.5281/zenodo.25651462](https://doi.org/10.5281/zenodo.25651462)) is a preprint without peer review, made with the help of language models. The results, the discussion and Supplementary Notes 3 and 6 were read. Its numbers have not been checked.
+    * It compares a halo with QUMOND, a form of MOND, and finds that the verdict depends on the limits set on visible matter. The vertical force in QUMOND is 1.19 to 1.24 times that in the halo model.
+    * If the published forces were all too low by 11%, no preference would be left. If a 7% shared error is also allowed for, this becomes 21%.
+    * It also tested two ways to measure the vertical force on mock discs, some of them disturbed. One failed its limits in 1 of 22 cases and the other in 4 of 20, all with strong disturbances. The checks for a bad result did not reliably find these failures.
+    * It estimates how often a single force measurement with a 5% error would favour the true model by more than 20 to 1. This is 93% with normal limits on visible matter, and 25 to 31% with none. These rates are for random error, not for disturbed discs.
+    * For disturbed discs it gives the accuracy of the force, but not how often the verdict is wrong.
+* **Loebman et al. (2014)** ([arXiv:1408.5388](https://arxiv.org/abs/1408.5388)) is an earlier test with halo stars. They tried the Jeans equations on one simulated galaxy that is not in a steady state, and put the bias below 10%. They then rejected several MOND models. They did not compare the two theories on the simulation. Only the relevant passages were read.
+
+**The gap.** The size of shared error that reverses the verdict has been estimated, at 30 to 40% in one analysis and about 11 to 21% in another. No paper found has measured how often a disturbed disc produces such an error, and so how often the verdict between a halo and MOND would be wrong.
+
 ## Methods that use the phase spiral
 
 These methods infer the vertical potential from the shape of the spiral in height and vertical velocity, without assuming a steady state.
@@ -108,6 +126,16 @@ A later novelty search traced the papers citing Banik et al., Sivertsson et al. 
 A third search, in December 2026, looked for later work on the Banik test. It found 48 papers citing Banik et al. in INSPIRE, Semantic Scholar and OpenAlex, and saw the citing sentence for 42. It found no repeat of the test in a 3D disc, and no measurement of how disagreement relates to true error. A follow-up check on 28 December 2026 completed the NASA ADS / SciXplorer and OpenAlex exports manually: all 39 ADS citations for Banik (`2017MNRAS.464.3775B`) are already in the 48-paper list, and Cheng (`2024MNRAS.527..959C`) has 12 citations in ADS and 14 in the OpenAlex export (15 distinct in total, adding Donlon et al. 2026, Pyo 2026 and Benaissa 2026 beyond ADS, while Franco et al. 2025 is ADS-only). On the same date, OpenAlex reported 45 citations for Banik (unchanged), 15 for Cheng (up from 13) and 127 for Sivertsson (up from 120) before hitting HTTP 429; INSPIRE-HEP remained at 26 for Banik and 5 for Cheng. Most of the reading was done by AI agents, and most papers were read only in part. The [report](../evaluations/population-disagreement/report.md) and [list of citing papers](../evaluations/population-disagreement/citing-papers.md) are in this repository.
 
 OpenAlex lists eight papers citing Kipper et al. (2021). Going by titles, and abstracts for six, none compares accelerations between populations. INSPIRE has no record of the paper, and Semantic Scholar refused the request, so this trace is incomplete.
+
+A fourth search, on 30 December 2026, traced papers citing the first four in [Dark matter against MOND near the Sun](#dark-matter-against-mond-near-the-sun).
+
+* INSPIRE gave 15, 38 and 1 papers for the superfluid paper, Lisanti et al. (2019) and Syaifudin et al. It has no record of Wang et al.
+* OpenAlex gave 12, 41, 3 and 12, with Wang et al. last. It reports one more for Lisanti et al. (2019) and for Wang et al. than it lists
+* Semantic Scholar gave 3, 20, 1 and 3, which is incomplete. OpenCitations gave 3, 28 and 1, and was not asked about Wang et al.
+* NASA ADS was not searched, because it needs an account key. Google Scholar was not tried
+* Together these make 76 records, with some duplicates. Four have no title. The full text of 16 was searched by keyword, and the parts of Pyo (2026) listed above were read. Most of the rest were judged by title, and some by abstract
+* The text of one citing preprint could not be downloaded ([doi:10.5281/zenodo.24753901](https://doi.org/10.5281/zenodo.24753901)). Its abstract describes no disturbed disc
+* Searches of arXiv, OpenAlex and the web, and of papers citing Haines et al. (2019), Banik et al. and Sivertsson et al. (2022) that mention MOND, added no measurement of the rate
 
 ## Further reading
 

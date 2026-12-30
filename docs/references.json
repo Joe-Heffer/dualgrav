@@ -612,6 +612,60 @@
     "DOI": "10.1093/mnras/stv1314"
   },
   {
+    "id": "arXiv:1408.5388",
+    "title": "The Milky Way Tomography with SDSS. V. Mapping the Dark Matter Halo",
+    "author": [
+      {
+        "family": "Loebman",
+        "given": "Sarah R."
+      },
+      {
+        "family": "Ivezic",
+        "given": "Zeljko"
+      },
+      {
+        "family": "Quinn",
+        "given": "Thomas R."
+      },
+      {
+        "family": "Bovy",
+        "given": "Jo"
+      },
+      {
+        "family": "Christensen",
+        "given": "Charlotte R."
+      },
+      {
+        "family": "Juric",
+        "given": "Mario"
+      },
+      {
+        "family": "Roskar",
+        "given": "Rok"
+      },
+      {
+        "family": "Brooks",
+        "given": "Alyson M."
+      },
+      {
+        "family": "Governato",
+        "given": "Fabio"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2014
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:1408.5388",
+    "URL": "https://arxiv.org/abs/1408.5388",
+    "DOI": "10.1088/0004-637X/794/2/151"
+  },
+  {
     "id": "arXiv:1502.03477",
     "title": "Estimating the dark matter halo mass of our Milky Way using dynamical tracers",
     "author": [
@@ -9895,6 +9949,28 @@
     "volume": "947",
     "issue": "2",
     "page": "54"
+  },
+  {
+    "id": "doi:10.5281/zenodo.24753901",
+    "title": "Three-Dimensional Galactic Tomography of Conservative Disc-Gravity Laws: Identical-Rotation Vertical Tests, Depolarization Transitions, and Covariant Tidal Screening",
+    "author": [
+      {
+        "family": "Bouille",
+        "given": "Louis Robert"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2026,
+          12,
+          22
+        ]
+      ]
+    },
+    "type": "article-journal",
+    "DOI": "10.5281/zenodo.24753901",
+    "URL": "https://doi.org/10.5281/zenodo.24753901"
   },
   {
     "id": "doi:10.5281/zenodo.25651462",
