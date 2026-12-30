@@ -15,8 +15,12 @@ Each summary says what the paper did and found, why it matters here, and what to
 * [Banik, Widrow and Dodelson (2017)](banik-widrow-dodelson-2017.md)
 * [Sivertsson et al. (2018)](sivertsson-et-al-2018.md)
 * [Haines et al. (2019)](haines-et-al-2019.md)
+* [Lisanti et al. (2019)](lisanti-et-al-2019.md)
 * [Widmark, de Salas and Monari (2021)](widmark-de-salas-monari-2021.md)
+* [Lisanti et al., published in 2023](lisanti-et-al-2023.md)
 * [Cheng et al. (2024)](cheng-et-al-2024.md)
+* [Syaifudin et al. (2024)](syaifudin-et-al-2024.md)
+* [Wang et al. (2026)](wang-et-al-2026.md)
 * [Spiral arms: origin, structure and breathing motions](spiral-arms.md)
 
 ## Comparing populations
@@ -43,6 +47,13 @@ Each summary says what the paper did and found, why it matters here, and what to
 * [Kipper et al. (2021)](https://arxiv.org/abs/2106.07076): a fit of the local acceleration field that allows for change with time
 * [Chequers et al. (2018)](https://arxiv.org/abs/1805.12449): bending waves in a 3D simulation with thin and thick discs
 * [Widmark, de Salas and Monari (2021)](https://arxiv.org/abs/2011.02490): the same unexpected result in almost all of 120 samples near the Sun
+
+## Dark matter against MOND near the Sun
+
+* [Lisanti et al. (2019)](https://arxiv.org/abs/1812.08169): radial and vertical pulls compared for a halo and MOND-like forces
+* [Lisanti et al., published in 2023](https://arxiv.org/abs/1911.12365): how large a shared error in the vertical pull must be to reverse the verdict
+* [Syaifudin et al. (2024)](https://arxiv.org/abs/2401.11534): no preference from young stars within 200 pc of the plane
+* [Wang et al. (2026)](https://arxiv.org/abs/2605.10857): rotation curve and phase spiral combined
 
 ## Breathing and the phase spiral
 
