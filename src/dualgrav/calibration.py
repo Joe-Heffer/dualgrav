@@ -242,8 +242,11 @@ def agreement_probability(
         noise: Standard error of each difference. Zero gives a sharp cut.
         cap: Largest difference that counts as agreement.
     """
-    d = np.asarray(difference, dtype=float)
-    s = np.asarray(noise, dtype=float)
+    d, s = np.broadcast_arrays(
+        np.asarray(difference, dtype=float), np.asarray(noise, dtype=float)
+    )
+    if cap < 0.0 or np.any(s < 0.0):
+        raise ValueError("cap and noise must not be negative.")
     weight = (np.abs(d) <= cap).astype(float)
     noisy = s > 0.0
     weight[noisy] = norm.cdf((cap - d[noisy]) / s[noisy]) - norm.cdf(
@@ -272,10 +275,13 @@ def combined_error_bound(
     w = np.asarray(weight, dtype=float)
     if e.size == 0 or e.shape != s.shape or e.shape != w.shape:
         raise ValueError("inputs must be non-empty and have the same shape.")
+    e, s, w = e.ravel(), s.ravel(), w.ravel()
     if np.any(s < 0.0) or np.any(w < 0.0) or w.sum() <= 0.0:
         raise ValueError("errors and weights must not be negative, or all be zero.")
     if not 0.0 < level < 1.0:
         raise ValueError("level must be between 0 and 1.")
+    active = w > 0.0
+    e, s, w = e[active], s[active], w[active]
 
     def share_within(bound: float) -> float:
         return float(w @ agreement_probability(e, s, bound) / w.sum())

@@ -14,7 +14,7 @@ import dark_matter_error
 from dark_matter_error import density_rows, density_tables, input_reasons
 from stage1_training_design import SETTINGS
 
-from dualgrav.calibration import combined_error_bound
+from dualgrav.calibration import agreement_probability, combined_error_bound
 from dualgrav.halodensity import halo_density_error, visible_matter_density_error
 from dualgrav.potentials import DiscHaloPotential
 from dualgrav.units import KMS_TO_PC_PER_MYR
@@ -60,6 +60,16 @@ def test_bad_input_is_refused():
         visible_matter_density_error(-1.0, 400.0, 250.0)
 
 
+def test_agreement_probability_broadcasts_and_validates():
+    np.testing.assert_allclose(
+        agreement_probability([-0.2, 0.0, 0.2], 0.0, 0.1), [0.0, 1.0, 0.0]
+    )
+    with pytest.raises(ValueError, match="must not be negative"):
+        agreement_probability([0.0], [0.1], -0.1)
+    with pytest.raises(ValueError, match="must not be negative"):
+        agreement_probability([0.0], [-0.1], 0.1)
+
+
 def test_combined_bound_limits():
     ones = np.ones(20)
     # A Gaussian alone gives 1.96 standard errors.
@@ -69,9 +79,19 @@ def test_combined_bound_limits():
     # With no Gaussian error it is the percentile, whatever the signs.
     errors = np.arange(1.0, 21.0) * np.where(np.arange(20) % 2, 1, -1)
     assert combined_error_bound(errors, 0 * ones, ones, 0.95) == pytest.approx(19.0)
-    # Cases with no weight do not count.
+    # Cases with no weight do not count, even if their error is huge.
     weight = (np.abs(errors) <= 10).astype(float)
     assert combined_error_bound(errors, 0 * ones, weight, 0.90) == pytest.approx(9.0)
+    assert combined_error_bound(
+        [1.0, 1e30], [0.0, 0.0], [1.0, 0.0], 0.95
+    ) == pytest.approx(1.0)
+    # Scalar and 2D inputs work like 1D inputs.
+    assert combined_error_bound(0.0, 2.0, 1.0, 0.95) == pytest.approx(
+        2 * 1.959964, rel=1e-6
+    )
+    assert combined_error_bound(
+        np.zeros((2, 2)), np.full((2, 2), 2.0), np.ones((2, 2)), 0.95
+    ) == pytest.approx(2 * 1.959964, rel=1e-6)
     # A large error with a small Gaussian one is only ever exceeded on one side.
     assert combined_error_bound([-100.0], [1.0], [1.0], 0.95) == pytest.approx(
         101.644854, rel=1e-6
@@ -186,6 +206,21 @@ def test_unsuitable_inputs_are_refused(tmp_path, monkeypatch):
     assert input_reasons(source) == ["The runs did not use the held-out settings."]
     old = [{k: v for k, v in r.items() if k != "true_pull_kms_myr"} for r in _records()]
     assert len(input_reasons({"records": old, "provenance": {"parameters": {}}})) == 3
+    no_model9 = [
+        {k: v for k, v in r.items() if k != "window_model9_error"} for r in _records()
+    ]
+    held_out = {"split": "train", "settings": asdict(SETTINGS["held_out"])}
+    assert (
+        len(
+            input_reasons(
+                {"records": no_model9, "provenance": {"parameters": held_out}}
+            )
+        )
+        == 1
+    )
+    assert input_reasons({"records": [], "provenance": {"parameters": held_out}}) == [
+        "The file has no records."
+    ]
     path = tmp_path / "coarse.json"
     path.write_text(json.dumps(source), encoding="utf-8")
     monkeypatch.setattr(sys, "argv", ["dark_matter_error", "--input", str(path)])

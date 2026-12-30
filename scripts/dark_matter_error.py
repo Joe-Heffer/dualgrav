@@ -109,7 +109,7 @@ def density_tables(records: Records) -> dict[str, Any]:
         for n_stars in ENVELOPE_STARS:
             by_height: dict[str, Any] = {}
             out[pair][str(n_stars)] = by_height
-            for height in sorted({str(r["height_pc"]) for r in cases}):
+            for height in sorted({str(r["height_pc"]) for r in cases}, key=float):
                 here = [r for r in cases if r["height_pc"] == height]
                 by_height[height] = {}
                 for kind in ("all", *sorted({str(r["kind"]) for r in here})):
@@ -132,8 +132,16 @@ def input_reasons(source: dict[str, Any]) -> list[str]:
         parameters.get("settings") != settings
     ):
         reasons.append("The runs did not use the held-out settings.")
-    if not all("true_pull_kms_myr" in r for r in source["records"]):
-        reasons.append("The records do not hold the true pull. Run Stage 1 again.")
+    records = source["records"]
+    if not records:
+        reasons.append("The file has no records.")
+    elif not all(
+        "true_pull_kms_myr" in r and "window_model9_error" in r for r in records
+    ):
+        reasons.append(
+            "The records do not hold the true pull and model 9 error. "
+            "Run Stage 1 again."
+        )
     return reasons
 
 
