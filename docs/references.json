@@ -846,6 +846,36 @@
     "DOI": "10.1093/mnras/stv2522"
   },
   {
+    "id": "arXiv:1509.05334",
+    "title": "Stars, Gas, and Dark Matter in the Solar Neighborhood",
+    "author": [
+      {
+        "family": "McKee",
+        "given": "Christopher F."
+      },
+      {
+        "family": "Parravano",
+        "given": "Antonio"
+      },
+      {
+        "family": "Hollenbach",
+        "given": "David J."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2015
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:1509.05334",
+    "URL": "https://arxiv.org/abs/1509.05334",
+    "DOI": "10.1088/0004-637X/814/1/13"
+  },
+  {
     "id": "arXiv:1605.09386",
     "title": "What to expect from dynamical modelling of galactic haloes",
     "author": [

@@ -312,6 +312,12 @@ uv run python scripts/stage1_settings_comparison.py
 
 Compares the coarse and held-out outputs of the training script, so run it with both settings first. It runs no simulation. Writes `stage1_settings_comparison/stage1_settings_comparison.json`. The run at the held-out settings takes up to an hour on 4 cores and needs about 12 GB of memory.
 
+```sh
+uv run python scripts/dark_matter_error.py
+```
+
+Turns the missed errors of the training runs into errors in [local dark matter density](../methods/dark-matter-error.md). It needs the output at the held-out settings first, and runs no simulation. Writes `dark_matter_error/dark_matter_error_train.json`. For the held-out runs, once released, add `--input results/stage1_held_out/stage1_held_out.json`.
+
 ## Stage 2 cause-budget mocks
 
 ```sh

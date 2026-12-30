@@ -232,6 +232,66 @@ class NoisyEnvelopeRow:
     max_error: float | None
 
 
+def agreement_probability(
+    difference: ArrayLike, noise: ArrayLike, cap: float
+) -> NDArray[np.float64]:
+    """Return the chance that each difference, plus Gaussian noise, is within ±cap.
+
+    Args:
+        difference: Signed difference of each case, without noise.
+        noise: Standard error of each difference. Zero gives a sharp cut.
+        cap: Largest difference that counts as agreement.
+    """
+    d = np.asarray(difference, dtype=float)
+    s = np.asarray(noise, dtype=float)
+    weight = (np.abs(d) <= cap).astype(float)
+    noisy = s > 0.0
+    weight[noisy] = norm.cdf((cap - d[noisy]) / s[noisy]) - norm.cdf(
+        (-cap - d[noisy]) / s[noisy]
+    )
+    return weight
+
+
+def combined_error_bound(
+    error: ArrayLike, gaussian_error: ArrayLike, weight: ArrayLike, level: float
+) -> float:
+    """Return the size that a known error plus Gaussian error stays below.
+
+    Each case has a signed ``error``, to which an independent Gaussian error with
+    a mean of zero is added. The bound holds for a share ``level`` of the weighted
+    cases. No random numbers are drawn.
+
+    Args:
+        error: Signed error of each case.
+        gaussian_error: Standard deviation of the Gaussian error of each case.
+        weight: Weight of each case, such as its chance of agreeing.
+        level: Share of the weight, between 0 and 1.
+    """
+    e = np.abs(np.asarray(error, dtype=float))
+    s = np.asarray(gaussian_error, dtype=float)
+    w = np.asarray(weight, dtype=float)
+    if e.size == 0 or e.shape != s.shape or e.shape != w.shape:
+        raise ValueError("inputs must be non-empty and have the same shape.")
+    if np.any(s < 0.0) or np.any(w < 0.0) or w.sum() <= 0.0:
+        raise ValueError("errors and weights must not be negative, or all be zero.")
+    if not 0.0 < level < 1.0:
+        raise ValueError("level must be between 0 and 1.")
+
+    def share_within(bound: float) -> float:
+        return float(w @ agreement_probability(e, s, bound) / w.sum())
+
+    # At the upper end every case is within its bound at this level or higher.
+    low, high = 0.0, float(np.max(e + s * norm.isf((1.0 - level) / 2.0)))
+    # Halving 60 times leaves an interval at the limit of rounding.
+    for _ in range(60):
+        middle = (low + high) / 2.0
+        if share_within(middle) >= level - 1e-12:
+            high = middle
+        else:
+            low = middle
+    return high
+
+
 def noisy_upper_envelope(
     difference: ArrayLike,
     noise: ArrayLike,
@@ -265,11 +325,7 @@ def noisy_upper_envelope(
     d, s, err = d[order], s[order], err[order]
     rows: list[NoisyEnvelopeRow] = []
     for cap in caps:
-        weight = (np.abs(d) <= cap).astype(float)
-        noisy = s > 0.0
-        weight[noisy] = norm.cdf((cap - d[noisy]) / s[noisy]) - norm.cdf(
-            (-cap - d[noisy]) / s[noisy]
-        )
+        weight = agreement_probability(d, s, cap)
         total = float(weight.sum())
         if total <= 0.0:
             rows.append(NoisyEnvelopeRow(cap, 0.0, None, None, None))
