@@ -50,6 +50,16 @@ Most of the pull near the plane comes from visible matter, so a small fractional
 
 Only the errors are used. The two totals differ by 7.1 M⊙/pc², which is more than either error. The later value is the main one because it measured the gas again, and gas is most of the error in the earlier one.
 
+**Evidence on this choice.** A short web search on 30 December 2026 looked for later values. It was made after the [training results](#training-results) had been seen, and it changed no number. The figures below were checked in the arXiv versions. Papers that cite McKee et al. were not searched one by one.
+
+* **McKee et al. is still the usual source.** [Söding et al. (2025)](https://arxiv.org/abs/2506.02956) use its stars and gas within 1.1 kpc to constrain a Jeans analysis of Gaia DR3. [Lim et al. (2023)](https://arxiv.org/abs/2305.13358) build their model of visible matter on it, and say that updates from Gaia have not changed it much
+* **No later total was found** that measures both stars and gas again. The 43.75 ± 3.04 M⊙/pc² of Söding et al. is set mainly by the McKee values, so it is not independent support
+* **The error may be too small.** Lim et al. agree that the systematic errors in the original model are probably underestimated
+* **Gas is disputed.** [Marasco et al. (2017)](https://arxiv.org/abs/1707.00743) find 4.5 ± 0.7 M⊙/pc² of atomic hydrogen near the Sun. With 40% added for helium that is about 6.3, against 10.9 ± 1.6 in McKee et al. The gap of 4.6 is larger than the 3.4 error on the total
+* **White dwarfs may be fewer.** [Lutsenko et al. (2025)](https://arxiv.org/abs/2507.06052) count stars within 100 pc with Gaia, and find about half the white dwarf density of McKee et al. They give a density near the Sun, and no surface density
+
+So the central value of McKee et al. is well supported by use, but 3.4 is best read as a lower estimate of its error. The error of Read (2014), 4.9, is a reasonable wider case. Quote both.
+
 **Adding them.** Disequilibrium error is not Gaussian, so the terms are not added in quadrature. Each agreeing case has its own signed disequilibrium error. A Gaussian error is added to it, with the sampling and visible-matter errors in quadrature. The result is the size that the total stays below in 95% of cases, each weighted by its chance of agreeing. No random numbers are drawn. A single Gaussian term gives 1.96 standard errors on the same scale.
 
 **Cases.** These are the ones that the [detection rule](../study/stages.md#stage-1-decision) scores. The two heights are never pooled, because the same error in the pull means a different density at each.

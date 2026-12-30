@@ -1034,6 +1034,40 @@
     "DOI": "10.3847/1538-4357/aa77fd"
   },
   {
+    "id": "arXiv:1707.00743",
+    "title": "Distribution and kinematics of atomic and molecular gas inside the Solar circle",
+    "author": [
+      {
+        "family": "Marasco",
+        "given": "A."
+      },
+      {
+        "family": "Fraternali",
+        "given": "F."
+      },
+      {
+        "family": "van der Hulst",
+        "given": "J. M."
+      },
+      {
+        "family": "Oosterloo",
+        "given": "T."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2017
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:1707.00743",
+    "URL": "https://arxiv.org/abs/1707.00743",
+    "DOI": "10.1051/0004-6361/201731054"
+  },
+  {
     "id": "arXiv:1708.06356",
     "title": "The Canada-France Imaging Survey: First results from the u-band component",
     "author": [
@@ -7797,6 +7831,43 @@
     "publisher": "arXiv",
     "number": "arXiv:2507.03742",
     "URL": "https://arxiv.org/abs/2507.03742"
+  },
+  {
+    "id": "arXiv:2507.06052",
+    "title": "Counting mass with Gaia: Mass Density of stars and stellar remnants in the solar neighborhood",
+    "author": [
+      {
+        "family": "Lutsenko",
+        "given": "Artem"
+      },
+      {
+        "family": "Carraro",
+        "given": "Giovanni"
+      },
+      {
+        "family": "Korchagin",
+        "given": "Vladimir"
+      },
+      {
+        "family": "Tkachenko",
+        "given": "Roman"
+      },
+      {
+        "family": "Vieira",
+        "given": "Katherine"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2025
+        ]
+      ]
+    },
+    "type": "article",
+    "publisher": "arXiv",
+    "number": "arXiv:2507.06052",
+    "URL": "https://arxiv.org/abs/2507.06052"
   },
   {
     "id": "arXiv:2510.11801",
