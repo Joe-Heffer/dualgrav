@@ -156,7 +156,7 @@ layers = [
     "dustmap | estimators | sample | selection",
     "simulation",
     "disturbances | dynamics | populations",
-    "potentials | kinematics",
+    "potentials | kinematics | halodensity",
     "units | metrics | provenance | compute",
 ]
 
@@ -169,6 +169,7 @@ known_first_party = [
     "banik_figures",
     "check",
     "convergence_table",
+    "dark_matter_error",
     "diagnostic_checks",
     "dust_labels",
     "errors_table",

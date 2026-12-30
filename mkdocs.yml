@@ -59,6 +59,7 @@ nav:
           - Claims and checks: methods/claims.md
       - Stage 1 and external benchmarks:
           - Stage 1 design: methods/stage1-design.md
+          - Error in dark matter density: methods/dark-matter-error.md
           - Pulsar detectability: methods/pulsar-detectability.md
       - Real stars and systematics:
           - The sample of real stars: methods/sample.md

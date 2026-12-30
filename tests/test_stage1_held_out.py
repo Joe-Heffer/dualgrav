@@ -52,6 +52,7 @@ from dualgrav.disturbances import no_kick
 from dualgrav.potentials import DiscHaloPotential
 from dualgrav.provenance import lock_reasons
 from dualgrav.simulation import Grid, simulate
+from dualgrav.units import KMS_TO_PC_PER_MYR
 
 
 def _git(root: Path, *args: str) -> None:
@@ -224,6 +225,18 @@ def test_reports_from_training_runs():
         cold, hot = str(r["pair"]).split("v")
         gap = float(r[f"window_err_{cold}"]) - float(r[f"window_err_{hot}"])
         assert gap == pytest.approx(float(r["window_difference"]), abs=1e-12)
+
+    # The fixed potential's pull does not change, and is 1.54 km/s/Myr at 400 pc.
+    for r in records:
+        true = -DiscHaloPotential().acceleration(float(r["height_pc"]))
+        assert float(r["true_pull_kms_myr"]) == pytest.approx(
+            float(true) / KMS_TO_PC_PER_MYR, rel=1e-9
+        )
+        # At 800 pc model 9 is the hot half of the pair. With all of the stars, its
+        # variance is half of what it adds to the variance of the difference.
+        if r["pair"] == "16v21" and r["height_pc"] == "800":
+            share = 2 * float(r["window_model9_error"]) ** 2
+            assert 0 < share < float(r["window_difference_error"]) ** 2
 
     envelope = envelope_scores(records)["16v21"]
     assert set(envelope) == {"all", "mixed"}

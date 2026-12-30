@@ -6,6 +6,8 @@ These pages are built from the docstrings in `src/dualgrav/`. Heights are in pc 
 
 ::: dualgrav.potentials
 
+::: dualgrav.halodensity
+
 ::: dualgrav.disturbances
 
 ::: dualgrav.dynamics

@@ -297,7 +297,7 @@ def window_signals(snaps: dict[float, Snapshots]) -> WindowSignals:
             for suffix in ("", "/variance"):
                 out[f"{_pair_label(pair)}/{name}{suffix}"] = np.zeros((n_times, 2))
     for sigma in snaps:
-        for form in ("jeans", "raw"):
+        for form in ("jeans", "raw", "jeans/variance"):
             out[f"{int(sigma)}/{form}"] = np.zeros((n_times, 2))
     for i_time in range(n_times):
         for i_window, z in enumerate(heights):
@@ -318,6 +318,10 @@ def window_signals(snaps: dict[float, Snapshots]) -> WindowSignals:
                 raw = _raw_window_estimate(share, z, first.velocities)
                 out[f"{int(sigma)}/jeans"][cell] += side * alone[sigma].jeans / 2
                 out[f"{int(sigma)}/raw"][cell] += side * raw / 2
+                # Half the stars are on each side, as for the signals below.
+                out[f"{int(sigma)}/jeans/variance"][cell] += (
+                    alone[sigma].jeans_error ** 2 / 2
+                )
             for cold, hot in STAGE1_PAIRS:
                 label = _pair_label((cold, hot))
                 combined = test(shares[cold] + shares[hot])
@@ -652,6 +656,9 @@ def extract_records(
             smooth,
             spec.pair_sigmas_kms,
         )
+        nine_variance = _baseline(
+            {sigma: signals[f"{int(sigma)}/jeans/variance"] for sigma in ALL_SIGMAS_KMS}
+        )
         grads = _measure_gradients(snaps_map[cold], z_arr)
         valid_t = times >= 100.0
         if spec.disturbance_kind != "steady" and np.any(valid_t):
@@ -713,6 +720,13 @@ def extract_records(
                             ).items()
                         },
                         **predictors,
+                        # For docs/methods/dark-matter-error.md. The pull is that
+                        # towards the plane, averaged over the two sides.
+                        "true_pull_kms_myr": float(-t_h / KMS_TO_PC_PER_MYR),
+                        "window_model9_error": float(
+                            math.sqrt(nine_variance[i, i_height] / DECISION_STARS)
+                            / abs(t_h)
+                        ),
                     }
                 )
 

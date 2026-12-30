@@ -749,6 +749,33 @@ def test_disc_and_halo_potential_satisfies_poisson():
         np.testing.assert_allclose(computed, exact, rtol=1e-12)
 
 
+def test_halo_density_error_from_acceleration_and_visible_matter():
+    """An error in the pull, or in the visible matter, is read as halo density.
+
+    The false versions leave out half of the pull of a slab, and the matter that
+    lies above the height.
+    """
+    grav, surface, scale, halo = sp.symbols("G Sigma h rho", positive=True)
+    extra, more = sp.symbols("Delta_a delta_Sigma", real=True)
+    enclosed = sp.tanh(z / scale)
+
+    def pull(visible, density):
+        return -2 * sp.pi * grav * visible * enclosed - 4 * sp.pi * grav * density * z
+
+    # The density that explains a pull with the visible matter held at Σ.
+    inferred = sp.symbols("rho_fit", real=True)
+
+    def fitted(measured, assumed):
+        return sp.solve(sp.Eq(pull(assumed, inferred), measured), inferred)[0]
+
+    from_pull = fitted(pull(surface, halo) + extra, surface) - halo
+    assert is_zero(from_pull + extra / (4 * sp.pi * grav * z))
+    assert not is_zero(from_pull + extra / (2 * sp.pi * grav * z))
+    from_visible = fitted(pull(surface, halo), surface + more) - halo
+    assert is_zero(from_visible + more * enclosed / (2 * z))
+    assert not is_zero(from_visible + more / (2 * z))
+
+
 def test_moments_of_a_breathing_mode_in_a_uniform_halo():
     """The start used by Banik et al. (2017), from their equation for f₁.
 
